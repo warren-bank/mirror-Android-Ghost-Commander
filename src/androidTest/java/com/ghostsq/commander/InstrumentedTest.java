@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.support.test.InstrumentationRegistry;
 import android.support.test.runner.AndroidJUnit4;
@@ -30,13 +31,21 @@ import static org.junit.Assert.*;
  */
 @RunWith(AndroidJUnit4.class)
 public class InstrumentedTest implements Commander {
-    CommanderAdapter ca;
+    private final String TAG = getClass().getName();
+    private CommanderAdapter ca;
 
     @Test
     public void useAppContext() {
         assertEquals( "com.ghostsq.commander", getContext().getPackageName() );
+        Looper.prepare();
         //testFSAdapter();
         testFTPAdapter();
+        Looper.loop();
+    }
+
+    public void nextTest() {
+        Looper ml = Looper.myLooper();
+        if( ml != null ) ml.quit();
     }
 
     public void testFSAdapter() {
@@ -55,7 +64,7 @@ public class InstrumentedTest implements Commander {
         assertNotNull( "Adapter is null!", ca );
         ca.Init( this );
         ca.setUri( u );
-        //assertEquals( "set/get URIs do not match!", u, ca.getUri() );
+        assertEquals( "set/get URIs do not match!", u, ca.getUri() );
         ca.readSource( u, null );
     }
 
@@ -64,6 +73,36 @@ public class InstrumentedTest implements Commander {
     public Context getContext() {
         return InstrumentationRegistry.getTargetContext();
     }
+
+    @Override
+    public boolean notifyMe( Message m ) {
+        assertNotNull( "Message is null!", m );
+        Log.d( TAG, "notifyMe() called. " + m.toString() );
+        assertNotNull( "Adapter is null!", ca );
+        switch( m.what ) {
+            case OPERATION_COMPLETED:
+            case OPERATION_COMPLETED_REFRESH_REQUIRED:
+                Log.d( TAG, "Completed!" );
+                Uri iu = ca.getItemUri( 1 );
+                assertNotNull( "Adapter does not return an item!", iu );
+                Log.d( TAG, "Item at pos 1 URI=" + iu.toString() );
+                InstrumentedTest.this.nextTest();
+                return true;
+            case OPERATION_FAILED:
+            case OPERATION_FAILED_LOGIN_REQUIRED:
+            case OPERATION_FAILED_REFRESH_REQUIRED:
+                fail( "Operation has failed!" );
+                return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean startEngine( Engine e ) {
+        e.start();
+        return true;
+    }
+
     @Override
     public void issue( Intent in, int ret ) {
     }
@@ -88,24 +127,6 @@ public class InstrumentedTest implements Commander {
     @Override
     public int getResolution() {
         return 0;
-    }
-    @Override
-    public boolean notifyMe( Message m ) {
-        assertTrue( "Operation has failed!", m.what == OPERATION_COMPLETED );
-        assertNotNull( "Adapter is null!", ca );
-        assertNotNull( "Adapter does not return an item!", ca.getItemUri( 1 ) );
-        return false;
-    }
-    @Override
-    public boolean startEngine( Engine e ) {
-        e.setHandler( new Handler() {
-            @Override
-            public void handleMessage( Message msg ) {
-                InstrumentedTest.this.notifyMe( msg );
-            }
-        });
-        e.start();
-        return true;
     }
 
 
