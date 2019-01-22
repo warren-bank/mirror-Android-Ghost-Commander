@@ -134,7 +134,7 @@ public class ServerForm extends Activity
             name_edit.setText(          prefs.getString( schema + "_USER", "" ) );            
             active_ftp_cb.setChecked(   prefs.getBoolean(schema + "_ACTIVE", false ) );            
             encoding_spin.setSelection( prefs.getInt(    schema + "_ENCODING", 0 ) );
-            Set<String> hist_set = ForwardCompat.getStringSet( prefs, schema + "_SERV_HIST" );
+            Set<String> hist_set = prefs.getStringSet(   schema + "_SERV_HIST", null );
             if( hist_set != null ) {
                 for( String s : hist_set )
                     server_history_adapter.add( s );

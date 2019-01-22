@@ -53,12 +53,7 @@ public class ForwardCompat
     public static Set<String> getStringSet( SharedPreferences sp, String key ) {
         return sp.getStringSet( key, null );
     }
-    
-    @TargetApi(Build.VERSION_CODES.HONEYCOMB)
-    public static SharedPreferences getDefaultSharedPreferences( Context ctx ) {
-        return ctx.getSharedPreferences( ctx.getPackageName() + "_preferences", Context.MODE_MULTI_PROCESS );
-    }    
-    
+
     @TargetApi(Build.VERSION_CODES.HONEYCOMB)
     public static void getImageFileExtraInfo( ExifInterface exif, StringBuilder sb ) { 
         String ap = exif.getAttribute( ExifInterface.TAG_APERTURE );

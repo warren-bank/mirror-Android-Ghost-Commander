@@ -81,7 +81,7 @@ public class MultRename extends Activity implements View.OnClickListener, TextWa
     }
 
     private Set<String> getHistory( SharedPreferences prefs, String key ) {
-        Set<String> hist_set = ForwardCompat.getStringSet( prefs, key );
+        Set<String> hist_set = prefs.getStringSet( key, null );
         if( hist_set == null ) {
             hist_set = new HashSet<String>();
             if( "PATTERN_HIST".equals( key ) ) {
