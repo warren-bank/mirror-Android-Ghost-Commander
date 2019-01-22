@@ -432,10 +432,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         // if( resultCode == RESULT_OK ) // FIXME How to know there were changes made in the prefs? 
         {
             SharedPreferences sharedPref = null;
-            if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB )
-                sharedPref = ForwardCompat.getDefaultSharedPreferences( this );
-            else
-                sharedPref = PreferenceManager.getDefaultSharedPreferences( this );
+            sharedPref = getSharedPreferences( getPackageName() + "_preferences", Context.MODE_MULTI_PROCESS );
             if( sharedPref == null )
                 return;
             back_exits = sharedPref.getBoolean( "exit_on_back", false );
