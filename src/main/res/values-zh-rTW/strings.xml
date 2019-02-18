@@ -413,7 +413,12 @@
 <a href="https://crowdin.com/project/ghost-commander">Translations</a>
 </p>
 <p>請發送 BUG/建議到:<br/><a href="mailto:ghost.sq2@gmail.com">ghost.sq2@gmail.com</a></p>
-<p>喜歡這個軟體? <a href="%2$s">在 PayPal 上捐贈我</a> 以便支持未來的開發.</p>
+
+%2$s
+<p>喜歡這個軟體? <a href="market://search?q=pname:com.ghostsq.commander.donate">
+捐贈</a></p>
+%3$s
+
 <h3>免責聲明：</h3>
 <p>欲使用本軟體，您需要同意以下條例:
 本軟體作者不會為任何損壞、丟失資訊、間接損壞以及任何可能由於使用本軟體而引起的問題承担責任。

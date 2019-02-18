@@ -120,11 +120,21 @@ public class ForwardCompat
         return res;
     }
 
+    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
+    public static File getCodeCacheDir( Context ctx ) {
+        return ctx.getCodeCacheDir();
+    }
+
     @TargetApi(Build.VERSION_CODES.KITKAT)
     public static int parseFileDescriptorMode( String mode ) {
         return ParcelFileDescriptor.parseMode( mode );
-    }    
-    
+    }
+
+    @TargetApi(Build.VERSION_CODES.KITKAT)
+    public static ParcelFileDescriptor[] createReliablePipe() throws IOException {
+        return ParcelFileDescriptor.createReliablePipe();
+    }
+
     @TargetApi(Build.VERSION_CODES.M)
     public static boolean requestPermission( Activity act, String[] perms, int rpc ) {
         ArrayList<String> al = new ArrayList<String>( perms.length ); 

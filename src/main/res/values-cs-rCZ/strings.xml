@@ -351,7 +351,9 @@ Stisknětě \"Zrušit\" a užijte si «Ghost Commander» zadarmo.\n
 <a href="http://sourceforge.net/projects/ghostcommander/">At SourceForge</a> 
 </p>
 <p>Chyby či návrhy prosím zašlete na<br/><a href="mailto:ghost.sq2@gmail.com">ghost.sq2@gmail.com</a></p>
-<p>Like this app? <a href="%2$s">Make a PayPal Donation</a> to support further development.</p>
+%2$s
+<p><a href="market://search?q=pname:com.ghostsq.commander.donate">Podpořit</a>.</p>
+%3$s
 <h3>PRÁVNÍ DOLOŽKA:</h3>
 <p>
 Použitím tohoto programu souhlasíte s následujícím: Autor programu není odpovědný za jakékoliv poškození, ztrátu informace, ani z toho vyplývající ztráty či jakékoliv jiné problémy, který byly nebo mohly být způsobené použitím tohoto programu. Souhlasíte s používáním tohoto programu na vlastní nebezpečí. Pokud nesouhlasíte s výše uvedeným, okamžitě přestaňtě tento program používat a odinstalujte jej.

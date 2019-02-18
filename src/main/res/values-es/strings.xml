@@ -328,6 +328,9 @@ Presiona \"Ok\" para hacer una donación fácilmente vía PayPal.\n
 <a href="http://sourceforge.net/projects/ghostcommander/">At SourceForge</a> 
 </p>
 <p>Por favor, envía bugs o sugerencias a<br/><a href="mailto:ghost.sq2@gmail.com">ghost.sq2@gmail.com</a></p>
+%2$s
+<p><a href="market://search?q=pname:com.ghostsq.commander.donate">Hacer donación</a>.</p>
+%3$s
 <h3>DISCLAIMER:</h3>
 <p>By using this software, you agree with the following:
 The author of this software is not responsible for any kind of damage, loss of information, 

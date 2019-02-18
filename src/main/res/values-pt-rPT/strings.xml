@@ -25,6 +25,9 @@
   <string name="sz">Propriedades</string>
   <string name="refresh">Recarregar</string>
   <string name="swap">Origem &lt;-&gt; Destino</string>
+  <string name="compare">Comparar</string>
+  <string name="filter">Filtrar</string>
+  <string name="filter_canceled">Filtro cancelado</string>
   <string name="enter">Alterar localização</string>
   <string name="home">Home</string>
   <string name="softkbd">Teclado</string>
@@ -44,7 +47,6 @@
   <string name="local">Armazenamento</string>
   <string name="external">Cartão externo</string>
   <string name="media">Media Store</string>
-  <string name="saf">Storage Access Framework</string>
   <string name="ftp">Sítio FTP</string>
   <string name="sftp">Sítio SFTP</string>
   <string name="smb">Partilha Windows</string>
@@ -68,7 +70,7 @@
   <string name="mount_descr">Mostra uma lista dos pontos de montagem. Monte-os no modo \'rw\' e retorne ao modo \'ro\' após fazer as alterações. Prossiga com cuidado.</string>
   <string name="apps_descr">Ver e gerir os pacotes instalados</string>
   <string name="exit_descr">Fechar a aplicação</string>
-  <string name="shortcut">Adicionar atalho</string>
+  <string name="shortcut">Adicionar atalho para o ecrã inicial</string>
   <string name="enter_ftp">Conectar a FTP</string>
   <string name="enter_smb">Conectar a um Windows PC</string>
   <string name="search_file">Pesquisa</string>
@@ -102,6 +104,7 @@
   <string name="send_to">Enviar para&#8230;</string>
   <string name="open_with">Abrir com&#8230;</string>
   <string name="open">Abrir</string>
+  <string name="open_as">Abrir como&#8230;</string>
   <string name="copy_name">Copiar nome para a área de transferência</string>
   <string name="fav_fld">Adicionar \"%s\" aos favoritos</string>
   <string name="create_zip">Criar um novo ficheiro ZIP</string>
@@ -142,6 +145,8 @@
   <string name="smaller_than">Menor\nque:</string>
   <string name="mod_after">Depois</string>
   <string name="mod_before">Antes</string>
+  <string name="show_matched">Mostrar correspondências</string>
+  <string name="hide_matched">Ocultar correspondências</string>
   <string name="launch">Iniciar</string>
   <string name="operation">Operações</string>
   <string name="view_title">Ver</string>
@@ -153,6 +158,7 @@
   <string name="search_title">Pesquisa</string>
   <string name="search_prompt">Critério de pesquisa:</string>
   <string name="rename_title">Renomear</string>
+  <string name="mult_rename_title">Renomear vários</string>
   <string name="copy_title">Copiar</string>
   <string name="move_title">Mover</string>
   <string name="send_title">Enviar para&#8230;</string>
@@ -160,6 +166,13 @@
   <string name="to_copy">&#160;</string>
   <string name="to_move">&#160;</string>
   <string name="to_rename">&#160;</string>
+  <string name="search">Pesquisar (regex):</string>
+  <string name="replace_to">Substituir por:</string>
+  <string name="preview">Prever</string>
+  <string name="mult_rename_help">Use expressões regulares padrão para pesquisar por padrões de expressões em nomes de ficheiros e substituir o que for encontrado.\n
+Na expressão de substituir, use referências recursivas como $1 para se referir a grupos de pesquisa marcados com parêntesis.\n
+Use \\$ para o símbolo $\n
+Use %# para o contador de ficheiros, %## com 2 dígitos e assim por diante.       </string>
   <string name="copy_err">Nada a copiar</string>
   <string name="rename_err">Erro ao renomear</string>
   <string name="edit_err">Erro ao editar</string>
@@ -289,12 +302,12 @@ desempacotado</string>
   <string name="summary_advanced_settings">Definições para utilizadores avançados</string>
   <string name="remote_open_size">Tamanho dos ficheiros</string>
   <string name="summary_remote_open_size">Limite máximo permitido para os ficheiros remotos a abrir localmente</string>
-  <string name="compare_content">Compare content</string>
-  <string name="summary_compare_content">Compare the files content for the files with equal names and sizes</string>
+  <string name="compare_content">Comparar conteúdo</string>
+  <string name="summary_compare_content">Comparar o conteúdo dos ficheiros pelos ficheiros com nomes e tamanhos iguais</string>
   <string name="send_content">Enviar através do fornecedor de conteúdo</string>
   <string name="summary_send_content">Desative esta opção se a sua aplicação de envio de ficheiros não implementar um \'resolver\' de conteúdo</string>
   <string name="open_content">Abrir através do fornecedor de conteúdo</string>
-  <string name="summary_open_content">Desmarque esta opção se a aplicação que abrir o ficheiro não implementar a resolução de conteúdo</string>
+  <string name="summary_open_content">Tentar abrir um ficheiro através do fornecedor de conteúdos em vez de um ficheiro regular.</string>
   <string name="panels_mode">Painéis lado a lado</string>
   <string name="summary_panels_mode">Mostrar ambos os painéis na janela principal</string>
   <string name="two_lines">Duas linhas por coluna</string>
@@ -431,25 +444,26 @@ desempacotado</string>
   <string name="online_help">Ajuda online</string>
   <string name="donation">A sua doação ajuda no desenvolvimento da aplicação.\n
 Toque \"OK\" para ser reencaminhado para o sítio PayPal ou\n
-\"Cancelar\" para continuar a utilizar o Ghost Commander gratuitamente.\n
-</string>
-  <string name="about_text"><![CDATA[
-<h1>Ghost Commander v%1$s</h1>
-<h4>Um gestor de ficheiros desenvolvido por Ghost Squared.</h4>
-<p>Na web:<br/>
-<a href="https://sites.google.com/site/ghostcommander1/">Sítio web</a><br/>
+\"Cancelar\" para continuar a utilizar o Ghost Commander gratuitamente.\n</string>
+    <string name="about_text"><![CDATA[<h1>Ghost Commander v%1$s</h1>
+<h4>Um gestor de ficheiros por Ghost Squared.</h4>
+<p>Na Internet:<br/>
+<a href="https://sites.google.com/site/ghostcommander1/">Site</a><br/>
 <a href="http://sourceforge.net/projects/ghostcommander/">No SourceForge</a>
 <a href="https://crowdin.com/project/ghost-commander">Traduções</a>
 </p>
-<p>Envie as suas sugestões ou comunique os erros encontrados para:<br/><a href="mailto:ghost.sq2@gmail.com">ghost.sq2@gmail.com</a></p>
-<p>Gosta da aplicação? <a href="%2$s">Efetue uma doação via PayPal</a> para ajudar no desenvolvimento.</p>
-<h3>DISCLAIMER:</h3>
-<p>Ao utilizar esta aplicação, você concorda com o seguinte:
-O autor desta aplicação não é responsável por qualquer tipo de estrago, perda de informação, danificações posteriores ou qualquer problema que é ou possa ser causado pela utilização da aplicação.
-Você concorda em utilizar esta aplicação por sua conta e risco. Se não concordar com alguma das informações acima referidas, pare imediatamente de utilizar a aplicação e desinstale-a do seu sistema.</p>
-]]></string>
-  <string name="keys_text"><![CDATA[
-<h3>Selecionar ficheiros</h3>
+<p>Por favor envie relatórios de erros ou sugestões para:<br/><a href="mailto:ghost.sq2@gmail.com">ghost.sq2@gmail.com</a></p>
+%2$s
+<p>Gosta desta app? <a href="market://search?q=pname:com.ghostsq.commander.donate">Faça um donativo para apoiar o desenvolvimento</a>.</p>
+%3$s
+
+<h3>LIMITAÇÃO DE RESPONSABILIDADE:</h3>
+<p>Ao utilizar este programa informático, concorda com o seguinte:
+O autor deste programa informático não é responsável por qualquer tipo de dano, perda de informação,
+danos consequentes ou quaisquer problemas que sejam ou possam ser causados pela utilização deste programa informático.
+Você concorda em utilizar este programa informático por sua conta e risco. Se não concorda com o disposto aqui pare de utilizar
+este programa imediatamente e desinstale-o.</p>]]></string>
+    <string name="keys_text"><![CDATA[<h3>Selecionar ficheiros</h3>
 <p>
 Para selecionar ficheiros ou pastas, toque no lado <b>direito</b> da linha
 e abra-os tocando no lado <b>esquerdo</b>. Um dos lados ativa os itens
@@ -526,6 +540,11 @@ Pode digitar os URI diretamente no editor conforma abaixo indicado:
 </p>
 <p>
 <a href="https://sites.google.com/site/ghostcommander1/info">Mais ajuda na web…</a>
-</p>
-]]></string>
+</p>]]></string>
+    <string name="license_text"><![CDATA[<h3>Ghost Manager</h3>
+<p>Um gestor de ficheiros</p>
+<p>Direitos de Autor © 2009-2018 Ghost Squared</p>
+<p>Este programa é um programa livre: pode distribuí-lo e/ou alterá-lo segundos os termos de da Licença Pública Geral GNU conforme publicada pela Free Software Foundation, quer na versão 3 da Licença, ou (como opção sua) qualquer outra versão posterior.</p>
+<p>Este programa é distribuído na esperança que seja útil, mas SEM QUAISQUER GARANTIAS; mesmo sem a garantia implícita de COMERCIABILIDADE ou ADEQUAÇÃO A UM PROPÓSITO PARTICULAR. Veja a Licença Pública Geral GNU para mais informações.</p>
+<p>Deve ter recebido uma cópia da Licença Pública Geral GNU junto com este programa, caso contrário consulte a página <http://www.gnu.org/licenses/></p>]]></string>
 </resources>

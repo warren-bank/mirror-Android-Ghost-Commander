@@ -427,8 +427,17 @@ public class FTP {
                 Log.v( TAG, "Establishing a new data connection to port " + server_port );
                 if( ipv6 )
                     data_socket = new Socket( host, server_port );
-                else
-                    data_socket = new Socket( InetAddress.getByAddress( addr ), server_port );
+                else {
+                    InetAddress data_addr = InetAddress.getByAddress( addr );
+                    if( data_addr.isSiteLocalAddress() ) {
+                        InetAddress cmd_addr = cmndSocket.getInetAddress();
+                        if( !cmd_addr.isSiteLocalAddress() ) {
+                            Log.w( TAG, "Server wants to connect to an unroutable address. Using server address instead..." );
+                            data_addr = cmd_addr;
+                        }
+                    }
+                    data_socket = new Socket( data_addr, server_port );
+                }
                 if( !data_socket.isConnected() ) {
                     Log.e( TAG, "Can't open PASV data socket" );
                     return null;

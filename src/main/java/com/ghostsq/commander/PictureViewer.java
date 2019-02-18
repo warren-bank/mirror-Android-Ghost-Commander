@@ -87,7 +87,7 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
         Utils.setTheme( this, sharedPref.getString( "color_themes", "d" ) );
         super.onCreate( savedInstanceState );
         try {
-          boolean ab = Utils.setActionBar( this );
+          boolean ab = Utils.setActionBar( this, true );
           if( !ab )
               requestWindowFeature( Window.FEATURE_NO_TITLE );
           touch = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.FROYO;

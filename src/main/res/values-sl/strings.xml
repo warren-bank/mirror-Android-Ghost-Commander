@@ -420,7 +420,11 @@ Tapnite \"V redu\", da se preusmerite na stran PayPal.\n
 <a href="https://crowdin.com/project/ghost-commander">Prevodi</a>
 </p>
 <p>Hrošče/predloge pošljite na :<br/><a href="mailto:ghost.sq2@gmail.com">ghost.sq2@gmail.com</a></p>
-<p>Vam je ta program všeč? <a href="%2$s">Darujte preko PayPala</a>, da podprete nadaljnji razvoj.</p>
+
+%2$s
+<p>Vam je ta program všeč?<a href="market://search?q=pname:com.ghostsq.commander.donate">Daruj</a>.</p>
+%3$s
+
 <h3>OMEJITEV ODGOVORNOSTI:</h3>
 <p>Z uporabo programske opreme se strinjate z naslednjim:
 Avtor te programske opreme ni odgovoren za nobeno škodo, izgubo podatkov, 

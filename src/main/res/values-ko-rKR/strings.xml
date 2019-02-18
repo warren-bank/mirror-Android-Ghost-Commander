@@ -191,7 +191,11 @@ Or tap \"Cancel\"\n
 <a href="http://sourceforge.net/projects/ghostcommander/">At SourceForge</a> 
 </p>
 <p>버그/제안은 다음 이메일로: <br/> <a href="mailto:ghost.sq2@gmail.com">ghost.sq2@gmail.com</a></p>
-<p>Like this app? <a href="%2$s">Make a PayPal Donation</a> to support further development.</p>       .
+
+%2$s
+<p><a href="market://search?q=pname:com.ghostsq.commander.donate">기부</a></p>
+%3$s
+
 <h3>법적고지:</h3>
 이 소프트웨어를 사용하는데 있어서,
 이 소프트웨어의 제작자는 어떠한 종류의 손해, 정보의 분실, 이로 인한 간접손해, 

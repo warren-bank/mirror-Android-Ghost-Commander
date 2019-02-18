@@ -427,8 +427,10 @@ public class ContentAdapter extends CommanderAdapterBase implements Engines.IRec
     @Override
     public InputStream getContent( Uri u, long skip ) {
         try {
+            Log.d( TAG, "getContent() " + u );
             ContentResolver cr = ctx.getContentResolver();
             InputStream is = cr.openInputStream( u );
+            Log.d( TAG, "getContent() got stream: " + is );
             is.skip( skip );
             return is;
         } catch( Exception e ) {

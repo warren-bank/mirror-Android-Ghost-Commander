@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="app_name">Ghost Commander</string>
+<resources>
+<string name="app_name" translatable="false">Ghost Commander</string>
 <string name="file">New</string>
 <string name="location">Location</string>
 <string name="list">List</string>
@@ -94,7 +95,7 @@
 <string name="rest_prefs">Restore settings</string>
 <string name="save_log">Save log to file</string>
 <string name="prefs_saved">Your preferences have been saved</string>
-<string name="prefs_restr">Your preferences have been restored</string>
+<string name="prefs_restr">Your preferences have been restored. Please restart the application.</string>
 <string name="about">About</string>
 <string name="keys">Help</string>
 <string name="new_file">Create a new text file</string>
@@ -185,7 +186,7 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="inv_path">Invalid path</string>
 <string name="find_on_fs_only">The search feature only works on the local file system</string>
 <string name="on_fs_only">This feature only works on the local file system</string>
-<string name="op_not_alwd">Operation is not allowed - select something first</string>
+<string name="op_not_alwd">Operation \"%1$s\" is not allowed - select something first</string>
 <string name="oper_item_to">%1$s %2$s to:</string>
 <string name="login_title">Login</string>
 <string name="delete_title">Delete</string>
@@ -449,7 +450,7 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="not_exported">Activity is not exported</string>
 <string name="smb_missed">Cannot load the Samba adapter: make sure the Ghost Commander SMB plugin is installed</string>
 <string name="sftp_missed">Cannot load the SFTP adapter: make sure the Ghost Commander SFTP plugin is installed.</string>
-<string name="donate">Make a donation</string>
+<string name="donate">Donate</string>
 <string name="online_help">Online help</string>
 <string name="donation">A little donation will support further development.\n
 Tap \"OK\" to be redirected to the PayPal site.\n
@@ -464,7 +465,10 @@ Tap \"OK\" to be redirected to the PayPal site.\n
 <a href="https://crowdin.com/project/ghost-commander">Translations</a>
 </p>
 <p>Please email bugs/suggestions to:<br/><a href="mailto:ghost.sq2@gmail.com">ghost.sq2@gmail.com</a></p>
-<p>Like this app? <!--a href="%2$s"></a-->Make a donation to support further development.</p>
+%2$s
+<p>Like this app? Consider installing the <a href="market://search?q=pname:com.ghostsq.commander.donate">\"donate\" version</a>.
+%3$s
+</p>
 <h3>DISCLAIMER:</h3>
 <p>By using this software, you agree with the following:
 The author of this software is not responsible for any kind of damage, loss of information, 
@@ -492,24 +496,11 @@ is forbidden. If your device\'s OS version is 5 or higher, please use the \"Stor
 The SAF mode asks the desired location on the first access and memorizes the choice
 further on. To make a choice again (in a case when a different drive was inserted),
 tap and hold on the SAF item in the \"home:\" screen, then choose \"Open\".
-
 </p>
 <h3>ZIP FILES</h3>
 <p>
 Ghost Commander can work with ZIP archives as if they were
 directories. Other archive types are not supported.
-</p>
-<h3>PLUGINS</h3>
-<p>
-Plugins, which have to be installed separately, provide access to
-Windows shared folders, SSH File Transfer Protocol and also access to
-cloud storage services: Box, Dropbox and Google Drive.
-</p>
-<h3>ROOT MODE</h3>
-<p>
-Using the root mode (superuser) features of Ghost
-Commander requires caution, only work on a rooted device. 
-BusyBox should be installed with its path defined in the settings.
 </p>
 <h3>LOCATION EDITOR</h3>
 <p>
@@ -535,7 +526,16 @@ follows:
     - Windows share
 </p><p>
 <b>root:/</b><i>path/to/folder</i><br/>
-    - Root mode
+    - Root mode<br/>
+Using the root mode (superuser) features of Ghost
+Commander requires caution, only work on a rooted device.
+BusyBox should be installed with its path defined in the settings.
+</p>
+<h3>PLUGINS</h3>
+<p>
+Plugins, which have to be installed separately, provide access to
+Windows shared folders, SSH File Transfer Protocol and also access to
+cloud storage services: Box, Dropbox and Google Drive.
 </p>
 <h3>HOT KEYS</h3>
 <p>
@@ -562,11 +562,11 @@ follows:
 </p>
 ]]></string>
 <string name="license_text"><![CDATA[
-<h3>Ghost Manager</h3>
+<h3>Ghost Commander</h3>
 <p>A file manager</p>
-<p>Copyright © 2009-2018 Ghost Squared</p>
+<p>Copyright © 2009-2019 Ghost Squared</p>
 <p>This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.</p>
 <p>This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.</p>
-<p>You should have received a copy of the GNU General Public License along with this program. If not, see <http://www.gnu.org/licenses/></p>
+<p>You should have received a copy of the GNU General Public License along with this program. If not, see http://www.gnu.org/licenses/</p>
 ]]></string>
 </resources>

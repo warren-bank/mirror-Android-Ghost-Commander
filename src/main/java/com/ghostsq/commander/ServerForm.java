@@ -127,7 +127,7 @@ public class ServerForm extends Activity
     protected void onStart() {
         try {
             super.onStart();
-            SharedPreferences prefs = getPreferences( MODE_PRIVATE );
+            SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
             server_edit.setText(        prefs.getString( schema + "_SERV", "" ) );            
             path_edit.setText(          prefs.getString( schema + "_PATH", "/" ) );            
             domain_edit.setText(        prefs.getString( schema + "_DOMAIN", "" ) );            
@@ -149,7 +149,7 @@ public class ServerForm extends Activity
     protected void onPause() {
         try {
             super.onPause();
-            SharedPreferences.Editor editor = getPreferences( MODE_PRIVATE ).edit();
+            SharedPreferences.Editor editor = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE ).edit();
             editor.putString( schema + "_SERV", server_edit.getText().toString() );            
             editor.putString( schema + "_PATH", path_edit.getText().toString() );            
             editor.putString( schema + "_DOMAIN", domain_edit.getText().toString() );            
@@ -165,7 +165,7 @@ public class ServerForm extends Activity
 
     protected void storeHistory() {
         try {
-            SharedPreferences prefs = getPreferences( MODE_PRIVATE );
+            SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
             SharedPreferences.Editor editor = prefs.edit();
 
             Set<String> hist_set = ForwardCompat.getStringSet( prefs, schema + "_SERV_HIST" );

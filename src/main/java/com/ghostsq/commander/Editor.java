@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
+import java.nio.charset.Charset;
 
 import com.ghostsq.commander.adapters.CA;
 import com.ghostsq.commander.adapters.CommanderAdapter;
@@ -18,6 +19,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.AsyncTask;
@@ -58,6 +60,7 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
     private EditText te;
     private boolean horScroll = true;
     public Uri uri;
+    public String fileName;
     public CommanderAdapter ca;
     public boolean dirty = false;
     public String encoding;
@@ -72,19 +75,34 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
     public void onCreate( Bundle savedInstanceState ) {
         super.onCreate( savedInstanceState );
         try {
-            SharedPreferences prefs = getPreferences( MODE_PRIVATE );
+            SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
             if( prefs != null ) {
-                encoding = prefs.getString( SP_ENC, "" );
                 horScroll = prefs.getBoolean( SP_NOWRAP, true );
+                encoding = prefs.getString( SP_ENC, "" );
+                try {
+                    if( !Utils.str( encoding ) || !Charset.isSupported( encoding ) )
+                        encoding = "";
+                } catch( Exception e ) {
+                    Log.e( TAG, encoding, e );
+                    encoding = "";
+                }
             }
             boolean ct_enabled = false, ab;
             ab = Utils.needActionBar( this );
             SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( this );
             Utils.setTheme( this, shared_pref.getString( "color_themes", "d" ) );
-            if( ab )
-                ab = Utils.setActionBar( this );
-            else
+            ColorsKeeper ck = new ColorsKeeper( this );
+            ck.restore();
+            if( ab ) {
+                ab = Utils.setActionBar( this, false );
+                ActionBar actionbar = getActionBar();
+                actionbar.setDisplayOptions( ActionBar.DISPLAY_SHOW_CUSTOM );
+                actionbar.setCustomView( R.layout.atitle );
+                ct_enabled = true;
+                setTitle( R.string.textvw_label );
+            } else {
                 ct_enabled = requestWindowFeature( Window.FEATURE_CUSTOM_TITLE );
+            }
             setContentView( R.layout.editor );
             if( !ab && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 &&
                     !ForwardCompat.hasPermanentMenuKey( this ) ) {
@@ -119,48 +137,32 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
             gd = new GestureDetector( this, this );
 
             // experimental!
-            te.setFilters( new InputFilter[]{new InputFilter.LengthFilter( 0x7FFFFFFF )} );
+            te.setFilters( new InputFilter[]{ new InputFilter.LengthFilter( 0x7FFFFFFF ) } );
 
             int fs = Integer.parseInt( shared_pref != null ? shared_pref.getString( "font_size", "12" ) : "12" );
             te.setTextSize( fs );
 
-            ColorsKeeper ck = new ColorsKeeper( this );
-            ck.restore();
             te.setBackgroundColor( ck.bgrColor );
             te.setTextColor( ck.fgrColor );
 
             if( ct_enabled ) {
-                getWindow().setFeatureInt( Window.FEATURE_CUSTOM_TITLE, R.layout.atitle );
-                View at = findViewById( R.id.act_title );
-                if( at != null ) {
-                    ViewParent vp = at.getParent();
-                    if( vp instanceof FrameLayout ) {
-                        FrameLayout flp = (FrameLayout) vp;
-                        flp.setBackgroundColor( ck.ttlColor );
-                        flp.setPadding( 0, 0, 0, 0 );
+                if( !ab ) {
+                    getWindow().setFeatureInt( Window.FEATURE_CUSTOM_TITLE, R.layout.atitle );
+                    View at = findViewById( R.id.act_title );
+                    if( at != null ) {
+                        ViewParent vp = at.getParent();
+                        if( vp instanceof FrameLayout ) {
+                            FrameLayout flp = (FrameLayout) vp;
+                            flp.setBackgroundColor( ck.ttlColor );
+                            flp.setPadding( 0, 0, 0, 0 );
+                        }
+                        at.setBackgroundColor( ck.ttlColor );
                     }
-                    at.setBackgroundColor( ck.ttlColor );
                 }
-
                 TextView act_name_tv = (TextView) findViewById( R.id.act_name );
                 if( act_name_tv != null ) {
                     act_name_tv.setText( R.string.editor_label );
                 }
-            }
-            uri = getIntent().getData();
-            if( ".txt".equalsIgnoreCase( Utils.getFileExt( uri.getPath() ) ) ) {
-                te.setInputType( InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES );
-            }
-
-            loader = new DataLoadTask();
-            loader.execute();
-            TextView file_name_tv = (TextView) findViewById( R.id.file_name );
-            if( file_name_tv != null ) {
-                String label_text = " - " + uri.getPath();
-                String frgm = uri.getFragment();
-                if( frgm != null )
-                    label_text += " (" + frgm + ")";
-                file_name_tv.setText( label_text );
             }
             te.setHorizontallyScrolling( horScroll );
         } catch( Exception e ) {
@@ -170,10 +172,41 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        Intent in = getIntent();
+        uri = in.getData();
+        if( uri == null ) {
+            Log.e( TAG, "No URI " + getIntent().toString() );
+            Toast.makeText( this, getString( R.string.nothing_to_open ), Toast.LENGTH_LONG ).show();
+            finish();
+            return;
+        }
+        fileName = in.getStringExtra( "filename" );
+        if( !Utils.str( fileName ) )
+            fileName = uri.getLastPathSegment();
+        if( Utils.str( fileName ) ) {
+            if( ".txt".equalsIgnoreCase( Utils.getFileExt( fileName ) ) )
+                te.setInputType( InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES );
+            TextView file_name_tv = (TextView)findViewById( R.id.file_name );
+            if( file_name_tv != null ) {
+                if( fileName.length() > 0 ) {
+                    file_name_tv.setTextSize( 32.0f / ( fileName.length() + 8 ) + 10 );
+                }
+                file_name_tv.setText( fileName );
+            }
+            else
+                setTitle( fileName );
+        }
+        loader = new DataLoadTask();
+        loader.execute();
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
-        SharedPreferences.Editor editor = getPreferences( MODE_PRIVATE ).edit();
-        editor.putString( SP_ENC, encoding == null ? "" : encoding );
+        SharedPreferences.Editor editor = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE ).edit();
+        editor.putString( SP_ENC, encoding );
         editor.putBoolean( SP_NOWRAP, horScroll );
         editor.commit();
     }
@@ -217,7 +250,7 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
         menu.add( Menu.NONE, MENU_RELD, Menu.NONE, getString( R.string.revert ) ).setIcon( android.R.drawable.ic_menu_revert );
         menu.add( Menu.NONE, MENU_WRAP, Menu.NONE, ( horScroll ? "" : "~ " ) + getString( R.string.wrap ) )
                 .setIcon( R.drawable.wrap );
-        menu.add( Menu.NONE, MENU_ENC, Menu.NONE, getString( R.string.encoding ) + " '" + Utils.getEncodingDescr( this, encoding, Utils.ENC_DESC_MODE_BRIEF ) + "'"
+        menu.add( Menu.NONE, MENU_ENC, Menu.NONE, getString( R.string.encoding ) + " '" + getEncodingDescr( encoding, Utils.ENC_DESC_MODE_BRIEF ) + "'"
         ).setIcon( android.R.drawable.ic_menu_sort_alphabetically );
         menu.add( Menu.NONE, MENU_EXIT, Menu.NONE, getString( R.string.exit ) ).setIcon( android.R.drawable.ic_notification_clear_all );
         return true;
@@ -262,7 +295,9 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
                 loader.execute();
                 return true;
             case MENU_ENC: {
-                int cen = Integer.parseInt( Utils.getEncodingDescr( this, encoding, Utils.ENC_DESC_MODE_NUMB ) );
+                String enc_num = getEncodingDescr( encoding, Utils.ENC_DESC_MODE_NUMB );
+                if( enc_num == null ) enc_num = "0";
+                int cen = Integer.parseInt( enc_num );
                 new AlertDialog.Builder( this )
                         .setTitle( R.string.encoding )
                         .setSingleChoiceItems( R.array.encoding, cen, new DialogInterface.OnClickListener() {
@@ -270,7 +305,7 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
                                 dialog.dismiss();
                                 Editor.this.encoding = getResources().getStringArray( R.array.encoding_vals )[i];
                                 Log.i( TAG, "Chosen encoding: " + Editor.this.encoding );
-                                Editor.this.showMessage( getString( R.string.encoding_set, Utils.getEncodingDescr( Editor.this, Editor.this.encoding, Utils.ENC_DESC_MODE_BRIEF ) ) );
+                                Editor.this.showMessage( getString( R.string.encoding_set, getEncodingDescr( Editor.this.encoding, Utils.ENC_DESC_MODE_BRIEF ) ) );
                             }
                         } ).show();
             }
@@ -293,6 +328,13 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
                 }
         }
         return super.onMenuItemSelected( featureId, item );
+    }
+
+    private final String getEncodingDescr( String enc_name, int mode ) {
+        String ed = Utils.getEncodingDescr( Editor.this, encoding, mode );
+        if( ed != null ) return ed;
+        if( mode == Utils.ENC_DESC_MODE_NUMB ) return "0";
+        return "";
     }
 
     private final void askToSave() {
@@ -336,7 +378,7 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
                 final String scheme = uri.getScheme();
                 InputStream is = null;
                 if( Editor.this.ca == null ) {
-                    Editor.this.ca = CA.CreateAdapterInstance( uri, Editor.this );
+                    Editor.this.ca = CA.CreateAdapterInstance( uri, Editor.this.getApplicationContext() );
                 }
                 if( Editor.this.ca != null ) {
                     Credentials crd = null;
@@ -356,7 +398,7 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
                         is.close();
                     return cs;
                 }
-                publishProgress( getString( R.string.rtexcept, uri.toString() ) );
+                publishProgress( getString( R.string.rtexcept, uri.toString(), "" ) );
             } catch( OutOfMemoryError e ) {
                 Log.e( TAG, uri.toString(), e );
                 publishProgress( getString( R.string.too_big_file, uri.getPath() ) );
@@ -418,6 +460,7 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
                 Log.e( TAG, "No output stream" );
                 return false;
             }
+            Log.d( TAG, "Gout output stream: " + os.toString() );
             try {
                 final int BUF_SIZE = 1024 * 16;
                 OutputStreamWriter osw = Editor.this.encoding != null && Editor.this.encoding.length() != 0 ?
@@ -426,7 +469,7 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
 
                 Editable e = Editor.this.te.getText();
                 int len = e.length();
-                //Log.d( TAG, "length (chars): " + len );
+                Log.d( TAG, "length (chars): " + len );
                 if( len < BUF_SIZE ) {
                     osw.write( e.toString() );
                     osw.flush();
@@ -447,11 +490,8 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
                     //Log.d( TAG, "IO iterations: " + cnt );
                 }
                 Editor.this.ca.closeStream( os );
-                File f = new File( save_uri.getPath() );
-                publishProgress( getString( R.string.saved, f != null ? f.getName() : "file" ) );
-                if( f != null )
-                    //Log.d( TAG, "Saved size (bytes): " + f.length() );
-                    return true;
+                publishProgress( getString( R.string.saved, Utils.str(fileName) ? fileName : uri.toString() ) );
+                return true;
             } catch( Throwable e ) {
                 Log.e( TAG, Favorite.screenPwd( save_uri ), e );
             }

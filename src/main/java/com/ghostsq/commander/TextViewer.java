@@ -7,6 +7,7 @@ import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.Utils;
 
 import android.annotation.SuppressLint;
+import android.app.ActionBar;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ContentResolver;
@@ -46,18 +47,27 @@ public class TextViewer extends Activity {
     public  TextView    text_view;
     public  Uri uri;
     public  String encoding;
+    boolean ab;
     
     @Override
     public void onCreate( Bundle savedInstanceState ) {
         try {
-            boolean ab, ct_enabled = false;
+            boolean ct_enabled = false;
             ab = Utils.needActionBar( this );
             SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( this );
             Utils.setTheme( this, shared_pref.getString( "color_themes", "d" ) );
-            if( ab )
-                Utils.setActionBar( this );
-            else
+            ColorsKeeper ck = new ColorsKeeper( this );
+            ck.restore();
+            if( ab ) {
+                Utils.setActionBar( this, false );
+                ActionBar actionbar = getActionBar();
+                actionbar.setDisplayOptions(ActionBar.DISPLAY_SHOW_CUSTOM);
+                actionbar.setCustomView( R.layout.atitle );
+                ct_enabled = true;
+                setTitle( R.string.textvw_label );
+            } else {
                 ct_enabled = requestWindowFeature( Window.FEATURE_CUSTOM_TITLE );
+            }
             setContentView( R.layout.textvw );
 
             if( !ab && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 &&
@@ -73,7 +83,6 @@ public class TextViewer extends Activity {
                     });
                 }
             }
-            
             int fs = Integer.parseInt( shared_pref != null ? shared_pref.getString( "font_size", "12" ) : "12" );
             text_view = (TextView)findViewById( R.id.text_view );
             if( text_view == null ) {
@@ -84,23 +93,23 @@ public class TextViewer extends Activity {
             text_view.setTextSize( fs );
             text_view.setTypeface( Typeface.create( "monospace", Typeface.NORMAL ) );
 
-            ColorsKeeper ck = new ColorsKeeper( this );
-            ck.restore();
             text_view.setBackgroundColor( ck.bgrColor );
             text_view.setTextColor( ck.fgrColor );
             
             if( ct_enabled ) {
-                Window w = getWindow();
-                w.setFeatureInt( Window.FEATURE_CUSTOM_TITLE, R.layout.atitle );
-                View at = findViewById( R.id.act_title );
-                if( at != null ) {
-                    ViewParent vp = at.getParent();
-                    if( vp instanceof FrameLayout ) {
-                        FrameLayout flp = (FrameLayout)vp;
-                        flp.setBackgroundColor( ck.ttlColor );
-                        flp.setPadding( 0, 0, 0, 0 );
+                if( !ab ) {
+                    Window w = getWindow();
+                    w.setFeatureInt( Window.FEATURE_CUSTOM_TITLE, R.layout.atitle );
+                    View at = findViewById( R.id.act_title );
+                    if( at != null ) {
+                        ViewParent vp = at.getParent();
+                        if( vp instanceof FrameLayout ) {
+                            FrameLayout flp = (FrameLayout) vp;
+                            flp.setBackgroundColor( ck.ttlColor );
+                            flp.setPadding( 0, 0, 0, 0 );
+                        }
+                        at.setBackgroundColor( ck.ttlColor );
                     }
-                    at.setBackgroundColor( ck.ttlColor );
                 }
                 TextView act_name_tv = (TextView)findViewById( R.id.act_name );
                 if( act_name_tv != null )
@@ -118,29 +127,37 @@ public class TextViewer extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
-        SharedPreferences prefs = getPreferences( MODE_PRIVATE );
+        SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
         if( prefs != null )
             encoding = prefs.getString( SP_ENC, "" );
-        uri = getIntent().getData();
-        if( !loadData() )
+        Intent in = getIntent();
+        uri = in.getData();
+        if( uri == null || !loadData() ) {
+            Log.e( TAG, "No URI " + getIntent().toString() );
+            Toast.makeText( TextViewer.this, getString( R.string.nothing_to_open ), Toast.LENGTH_LONG ).show();
             finish();
-        TextView file_name_tv = (TextView)findViewById( R.id.file_name );
-        if( uri != null ) {
-            String path = uri.getPath();
-            if( file_name_tv != null && path != null && path.length() > 0 ) {
-                String label_text = " - " + uri.getPath();
-                String frgm = uri.getFragment();
-                if( frgm != null )
-                    label_text += " (" + frgm + ")";
-                file_name_tv.setText( label_text );
+            return;
+        }
+        String fn = in.getStringExtra( "filename" );
+        if( !Utils.str( fn ) )
+            fn = uri.getLastPathSegment();
+        if( Utils.str( fn ) ) {
+            TextView file_name_tv = (TextView)findViewById( R.id.file_name );
+            if( file_name_tv != null ) {
+                if( fn.length() > 12 ) {
+                    file_name_tv.setTextSize( 32.0f / ( fn.length() + 8 ) + 10 );
+                }
+                file_name_tv.setText( fn );
             }
+            else
+                setTitle( fn );
         }
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        SharedPreferences.Editor editor = getPreferences( MODE_PRIVATE ).edit();
+        SharedPreferences.Editor editor = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE ).edit();
         editor.putString( SP_ENC, encoding == null ? "" : encoding );
         editor.commit();
     }
