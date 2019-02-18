@@ -7,10 +7,10 @@
         <item>By Date</item>
     </string-array>
     <string-array name="sorting_vals">
-        <item>n</item>
-        <item>e</item>
-        <item>s</item>
-        <item>d</item>
+        <item translatable="false">n</item>
+        <item translatable="false">e</item>
+        <item translatable="false">s</item>
+        <item translatable="false">d</item>
     </string-array>
     <string-array name="panels_mode">
         <item>Yes</item>
@@ -18,9 +18,9 @@
         <item>Auto</item>
     </string-array>
     <string-array name="panels_mode_vals">
-        <item>y</item>
-        <item>n</item>
-        <item>a</item>
+        <item translatable="false">y</item>
+        <item translatable="false">n</item>
+        <item translatable="false">a</item>
     </string-array>
     <string-array name="font_size">
         <item>7</item>
@@ -63,28 +63,28 @@
         <item>日本語</item>
         </string-array>
     <string-array name="language_vals">
-        <item></item>
-        <item>cs_CZ</item>
-        <item>da</item>
-        <item>de</item>
-        <item>en</item>
-        <item>es</item>
-        <item>fil</item>
-        <item>fr</item>
-        <item>it</item>
-        <item>hu</item>
-        <item>pl</item>
-        <item>pt_PT</item>
-        <item>sl</item>
-        <item>sv_SE</item>
-        <item>tr</item>
-        <item>bg</item>
-        <item>ru</item>
-        <item>sr_RS</item>
-        <item>ko_KR</item>
-        <item>zh_CN</item>
-        <item>zh_TW</item>
-        <item>ja</item>
+        <item translatable="false"></item>
+        <item translatable="false">cs_CZ</item>
+        <item translatable="false">da</item>
+        <item translatable="false">de</item>
+        <item translatable="false">en</item>
+        <item translatable="false">es</item>
+        <item translatable="false">fil</item>
+        <item translatable="false">fr</item>
+        <item translatable="false">it</item>
+        <item translatable="false">hu</item>
+        <item translatable="false">pl</item>
+        <item translatable="false">pt_PT</item>
+        <item translatable="false">sl</item>
+        <item translatable="false">sv_SE</item>
+        <item translatable="false">tr</item>
+        <item translatable="false">bg</item>
+        <item translatable="false">ru</item>
+        <item translatable="false">sr_RS</item>
+        <item translatable="false">ko_KR</item>
+        <item translatable="false">zh_CN</item>
+        <item translatable="false">zh_TW</item>
+        <item translatable="false">ja</item>
     </string-array>
     <string-array name="encoding">
         <item>Default</item>
@@ -108,25 +108,25 @@
         <item>HZ-GB-2312\n\t  Chinese 汉字</item>
         </string-array>
     <string-array name="encoding_vals">
-        <item></item>
-        <item>Cp1250</item>
-        <item>Cp1251</item>
-        <item>Cp1252</item>
-        <item>Cp1253</item>
-        <item>UTF8</item>
-        <item>UTF-16</item>
-        <item>UnicodeBigUnmarked</item>
-        <item>UnicodeLittleUnmarked</item>
-        <item>KOI8_R</item>
-        <item>Cp866</item>
-        <item>Shift_JIS</item>
-        <item>EUC-JP</item>
-        <item>EUC-KR</item>
-        <item>iso-2022-jp</item>
-        <item>iso-2022-kr</item>
-        <item>iso-2022-cn</item>
-        <item>GB18030</item>
-        <item>HZ-GB-2312</item>
+        <item translatable="false"></item>
+        <item translatable="false">Cp1250</item>
+        <item translatable="false">Cp1251</item>
+        <item translatable="false">Cp1252</item>
+        <item translatable="false">Cp1253</item>
+        <item translatable="false">UTF8</item>
+        <item translatable="false">UTF-16</item>
+        <item translatable="false">UnicodeBigUnmarked</item>
+        <item translatable="false">UnicodeLittleUnmarked</item>
+        <item translatable="false">KOI8_R</item>
+        <item translatable="false">Cp866</item>
+        <item translatable="false">Shift_JIS</item>
+        <item translatable="false">EUC-JP</item>
+        <item translatable="false">EUC-KR</item>
+        <item translatable="false">iso-2022-jp</item>
+        <item translatable="false">iso-2022-kr</item>
+        <item translatable="false">iso-2022-cn</item>
+        <item translatable="false">GB18030</item>
+        <item translatable="false">HZ-GB-2312</item>
         </string-array>
 
     <string-array name="color_themes">
@@ -135,8 +135,8 @@
         <item>Norton</item>
     </string-array>
     <string-array name="color_themes_vals">
-        <item>d</item>
-        <item>l</item>
-        <item>n</item>
+        <item translatable="false">d</item>
+        <item translatable="false">l</item>
+        <item translatable="false">n</item>
     </string-array>
 </resources>

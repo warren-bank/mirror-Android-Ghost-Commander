@@ -431,8 +431,8 @@
   <string name="donation">Ang isang maliit na donasyon ay sumusuporta sa karagdagang pag-unlad. \n I-tap ang \"OK\" upang ma-redirect sa site ng PayPal. \n \"Kanselahin\" upang patuloy na tangkilikin ang file na \"Ghost Commander\" nang libre
 </string>
   <string name="about_text"><![CDATA[
-<h1>Multong Kumander v%1$s</h1>
-<h4>Ang file manager by Multong Squad.</h4>
+<h1>Ghost Commander v%1$s</h1>
+<h4>Ang file manager by Ghost Squared.</h4>
 <p>Sa Web:<br/>
 <a href="https://sites.google.com/site/ghostcommander1/">Web na site</a>
 <a href="http://sourceforge.net/projects/ghostcommander/">Sa SourceForge</a>
@@ -440,7 +440,10 @@
 </p>
 <p>Pakiusap i-email ang mga bugs/suggestions sa:<br/>
 <a href="mailto:ghost.sq2@gmail.com">ghost.sq2@gmail.com</p>
-<p>Gusto ang app?<a href="%2$s"><a href="%2$s">Siguraduhin a Paypal na donasyon</a> para sumuporta sa kasalukuyang pag-unlad.</p>
+%2$s
+<p>Gusto ang app? <a href="market://search?q=pname:com.ghostsq.commander.donate">Gumawa ng donasyon</a>.</p>
+%3$s
+    
 <h3>DISCLAIMER:</h3>
 <p>Sa pamamagitan ng paggamit ng software na ito, ikaw ay mag-aagree sa mga:
 Ang may-akda ng software na ito ay hindi mananagot para sa anumang uri ng pinsala, pagkawala ng impormasyon, mga kinahinatnan na pinsala, o anumang mga isyu na maaaring, o maaaring sanhi ng paggamit ng software na ito.

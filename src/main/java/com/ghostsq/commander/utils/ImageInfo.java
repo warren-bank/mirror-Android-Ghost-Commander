@@ -27,8 +27,7 @@ public class ImageInfo {
             }
             return degrees;
         } catch( IOException e ) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
+            Log.e( TAG, path );
         }
         return 0;
     }

@@ -3,6 +3,7 @@ package com.ghostsq.commander;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import com.ghostsq.commander.R;
 
@@ -32,11 +33,14 @@ import com.ghostsq.commander.utils.Utils;
 import android.Manifest;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.DialogInterface.OnClickListener;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
@@ -787,7 +791,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             ArrayList<Uri> uris = new ArrayList<Uri>();
             Intent in = new Intent();
             in.setAction( android.content.Intent.ACTION_SEND_MULTIPLE );
-            in.setType( "*/*" );
+            in.setType( Utils.MIME_ALL );
             for( int i = 0; i < num; i++ ) {
                 if( cis.valueAt( i ) ) {
                     String fn = ca.getItemName( cis.keyAt( i ), true );
@@ -820,7 +824,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 return;
             }
             String ext = Utils.getFileExt( fn );
-            String mime = Utils.str( ext ) ? Utils.getMimeByExt( ext ) : "*/*";
+            String mime = Utils.str( ext ) ? Utils.getMimeByExt( ext ) : Utils.MIME_ALL;
             in.setType( mime );
             in.putExtra( Intent.EXTRA_SUBJECT, fn );
             in.putExtra( Intent.EXTRA_STREAM, uri );
@@ -854,7 +858,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             Log.e( TAG, "Can't obtain an URI to open with" );
             return;
         }
-        intent.setDataAndType( u, "*/*" );
+        intent.setDataAndType( u, Utils.MIME_ALL );
         Log.d( TAG, "Open uri " + u.toString() + " intent: " + intent.toString() );
         if( Build.VERSION.SDK_INT == 19 ) {
             // This will open the "Complete action with" dialog if the user doesn't have a default app set.
@@ -985,9 +989,8 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 fa.editItem( pos );
             return;
         }
-        String full_class_name = "";
+        Uri u = null;
         try {
-            Uri u;
             long size = 0;
             if( !Utils.str( file_name ) ) {
                 int pos = getSingle( touched );
@@ -1007,44 +1010,78 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 u = Uri.parse( file_name );
             if( u == null )
                 return;
+            String mime = Utils.getMimeByExt( Utils.getFileExt( file_name ) );
+            if( !Utils.str( mime ) || Utils.MIME_ALL.equals( mime ) || mime.startsWith( "application/" ) )
+                mime = "text/plain";
+
             u = u.buildUpon().encodedPath( u.getEncodedPath().replace( " ", "%20" ) ).build();
-            final String GC_EDITOR = Editor.class.getName();
-            full_class_name = GC_EDITOR;
-            if( ca instanceof FSAdapter ) {
-                SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences( c );
-                full_class_name = sharedPref.getString( "editor_activity", GC_EDITOR );
-                if( !GC_EDITOR.equals( full_class_name ) )
-                    u = u.buildUpon().scheme( "file" ).authority( "" ).build();
+
+            Credentials crd = ca.getCredentials();
+            if( crd != null ) {
+                String username = crd.getUserName();
+                FileProvider.storeCredentials( c, crd, u );
+                u = Utils.updateUserInfo( u, username );
             }
-            Intent i = new Intent( Intent.ACTION_EDIT );
-            if( !Utils.str( full_class_name ) )
-                full_class_name = GC_EDITOR;
-            int last_dot_pos = full_class_name.lastIndexOf( '.' );
-            if( last_dot_pos < 0 ) {
-                c.showMessage( "Invalid class name: " + full_class_name );
-                full_class_name = GC_EDITOR;
-                last_dot_pos = full_class_name.lastIndexOf( '.' );
+            Intent in = new Intent();
+            Uri content_uri = null;
+            if( ContentResolver.SCHEME_CONTENT.equals( u.getScheme() ) )
+                content_uri = u;
+            else if( ca instanceof FSAdapter ) {
+                SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( c );
+                boolean use_content = shared_pref.getBoolean( "open_content",
+                        android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M );
+                if( use_content )
+                    content_uri = FileProvider.makeURI( u.getPath() );
+                else if( "file".equals( u.getScheme() ) )
+                    content_uri = u;
+                else
+                    content_uri = u.buildUpon().scheme( "file" ).authority( "" ).build();
+            } else
+                content_uri = FileProvider.makeURI( u, mime );
+            in.setDataAndType( content_uri, mime );
+            in.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION |
+                         Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS );
+            in.putExtra( "filename", file_name );
+
+            PackageManager pm = c.getPackageManager();
+            List<ResolveInfo> res_infos = null;
+            String[] actions = { Intent.ACTION_EDIT, Intent.ACTION_VIEW };
+            boolean some_external = false;
+            for( int at = 0; at < actions.length; at++ ) {
+                in.setAction( actions[at] );
+                res_infos = pm.queryIntentActivities( in, 0 );
+                for( ResolveInfo ri : res_infos ) {
+                    if( ri.activityInfo != null && !ri.activityInfo.name.startsWith( "com.ghostsq.commander" ) ) {
+                        some_external = true;
+                        break;
+                    }
+                }
+                if( some_external ) break;
             }
-            
-            if( GC_EDITOR.equals( full_class_name ) && size > 1000000 ) {
-                c.showError( c.getString( R.string.too_big_file, file_name ) );
+            if( some_external ) {
+                Log.d( TAG, "Open uri " + u.toString() + " intent: " + in.toString() );
+                try {
+                    c.startActivity( in );
+                    return;
+                } catch( Exception e ) {
+                    Log.e( TAG, u.toString(), e );
+                }
+            }
+/*
+            if( res_infos.size() == 0 ) {
+                c.showMessage( c.getString( R.string.edit_err ) );
                 return;
             }
-            
-            i.setClassName( full_class_name.substring( 0, last_dot_pos ), full_class_name );
-            i.setDataAndType( u, "text/plain" );
-            Credentials crd = ca.getCredentials();
+*/
+            in.setAction( Intent.ACTION_EDIT );
+            in.setDataAndType( u, "text/plain" );
+            in.setClassName( c.getApplicationContext(), Editor.class.getName() );
             if( crd != null )
-                i.putExtra( Credentials.KEY, crd );
-            Log.d( TAG, "Open uri " + u.toString() + " intent: " + i.toString() );
-            c.startActivity( i );
-        } catch( IllegalArgumentException e ) {
-            c.showMessage( "Make sure that '" + full_class_name + "' is a correct activity name" );
-        } catch( ActivityNotFoundException e ) {
-            c.showMessage( "Activity Not Found: '" + full_class_name + "'" );
-            Log.e( TAG, full_class_name, e );
-        } catch( IndexOutOfBoundsException e ) {
-            c.showMessage( "Bad activity class name: " + e );
+                in.putExtra( Credentials.KEY, crd );
+            c.startActivity( in );
+        } catch( Exception e ) {
+            c.showMessage( c.getString( R.string.failed ) + e.getMessage() );
+            Log.e( TAG, u.toString(), e );
         }
     }
 
@@ -1069,6 +1106,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             if( ca instanceof FindAdapter ) pos = -1;
             Intent i = createImageViewIntent( uri, mime, ca, pos );
             i.setClass( c, mime.startsWith( "image/" ) ? PictureViewer.class : TextViewer.class );
+            i.putExtra( "filename", item.name );
             c.startActivity( i );
         } catch( Exception e ) {
             Log.e( TAG, "Can't view the file " + name, e );
@@ -1857,7 +1895,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     public final void restoreFaves() {
         favorites.restore();
         if( !favorites.isEmpty() ) return;
-        SharedPreferences p = c.getPreferences( Context.MODE_PRIVATE | Context.MODE_MULTI_PROCESS );
+        SharedPreferences p = c.getSharedPreferences( getClass().getSimpleName(), Context.MODE_PRIVATE | Context.MODE_MULTI_PROCESS );
         String favs = p.getString( "FAVS", "" );
         if( favs != null && favs.length() > 0 )
             favorites.setFromString( favs );

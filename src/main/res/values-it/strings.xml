@@ -401,7 +401,12 @@
 <a href="http://sourceforge.net/projects/ghostcommander/">At SourceForge</a> 
 </p>
 <p>Inviare via email i bug e i suggerimenti a<br/><a href="mailto:ghost.sq2@gmail.com">ghost.sq2@gmail.com</a></p>
-<p>Like this app? <a href="%2$s">Make a PayPal Donation</a> to support further development.</p>
+
+%2$s
+<p><a href="market://search?q=pname:com.ghostsq.commander.donate">Donazione</a>.</p>
+%3$s
+
+
 <h3>DISCLAIMER:</h3>
 <p>Utilizzando questo programma, si accettano le seguenti condizioni: l\'autore di questo programma non è può essere ritenuto responsabile per qualsiasi tipo di danno, perdita di informazioni, o qualsiasi problema che è o può essere causato dall\'uso di questo programma. Si accetta di utilizzare questo programma a proprio rischio. Se non si accettano le precedenti condizioni, cessare immediatamente di utilizzare il programma e disinstallarlo.</p>
 ]]></string>

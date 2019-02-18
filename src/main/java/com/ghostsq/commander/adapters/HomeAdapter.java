@@ -180,9 +180,13 @@ public class HomeAdapter extends CommanderAdapterBase {
                         continue; //  v4.4
                     }
                     Log.d( TAG, pkgn );
+                    if( scheme_pos > pkgn.length() )
+                        continue;
+                    String scheme = pkgn.substring( scheme_pos );
+                    if( "donate".equals( scheme ) )
+                        continue;
                     Item item = new Item();
                     ia.add( item );
-                    String scheme = pkgn.substring( scheme_pos );
                     if( "samba".equals( scheme ) ) {
                         item.name = s( R.string.smb );
                         item.attr = s( R.string.smb_descr );

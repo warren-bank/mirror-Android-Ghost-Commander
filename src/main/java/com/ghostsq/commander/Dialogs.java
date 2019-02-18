@@ -45,7 +45,7 @@ public class Dialogs implements DialogInterface.OnClickListener {
             FILE_EXIST_DIALOG = 328, SMB_PLG_DIALOG = 275, SFTP_PLG_DIALOG = 245;
     
     public final static int numDialogTypes = 7;
-    protected String toShowInAlertDialog = null, cookie = null, activeFileName;
+    protected String toShowInAlertDialog = null, cookie = null, activeFileName, toAppend = null;
     private int dialogId; 
     private long  taskId = 0;
     public  Dialog dialogObj;
@@ -458,8 +458,8 @@ public class Dialogs implements DialogInterface.OnClickListener {
                 break;
             }
             case LOGIN_DIALOG: {
-                EditText n_v = (EditText)dialog.findViewById( R.id.username_edit );
-                EditText p_v = (EditText)dialog.findViewById( R.id.password_edit );
+                EditText n_v = dialog.findViewById( R.id.username_edit );
+                EditText p_v = dialog.findViewById( R.id.password_edit );
                 if( crd != null ) {
                     String un = crd.getUserName();
                     n_v.setText( un );
@@ -511,11 +511,19 @@ public class Dialogs implements DialogInterface.OnClickListener {
                     } catch( NameNotFoundException e ) {
                         Log.e( TAG, "Package name not found", e );
                     }
-                    String txt = owner.getString(R.string.about_text, pi != null ? pi.versionName : "?", owner.getString(R.string.donate_uri) );
+                    String s2, s3;
+                    if( "donate".equals( BuildConfig.FLAVOR ) ) {
+                        s2 = "<!--";
+                        s3 = "-->";
+                    } else {
+                        s2 = "";
+                        s3 = "";
+                    }
+                    String txt = owner.getString( R.string.about_text, pi != null ? pi.versionName : "", s2, s3 );
                     TextView tv = (TextView )dialog.findViewById( R.id.text_view );
                     //if( id == R.id.about ) tv.setAutoLinkMask( Linkify.EMAIL_ADDRESSES );
                     tv.setMovementMethod( LinkMovementMethod.getInstance() );
-                    tv.setText( Html.fromHtml( txt ) );
+                    tv.setText( Html.fromHtml( txt + ( toAppend != null ? toAppend : "" ) ) );
                     break;
                 }
             case INFO_DIALOG:
@@ -603,6 +611,9 @@ public class Dialogs implements DialogInterface.OnClickListener {
 
     public void setActiveFile( String fn ) {
         this.activeFileName = fn;
+    }
+    public void setAppendedMessage( String string ) {
+        toAppend = string;
     }
     public void setMessageToBeShown( String string, String cookie_ ) {
         toShowInAlertDialog = string;

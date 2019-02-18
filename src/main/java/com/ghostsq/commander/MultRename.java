@@ -64,7 +64,7 @@ public class MultRename extends Activity implements View.OnClickListener, TextWa
             Button cancel_button = (Button)findViewById( R.id.cancel );
             cancel_button.setOnClickListener( this );
 
-            SharedPreferences prefs = getPreferences( MODE_PRIVATE );
+            SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
             pattern.setText( prefs.getString( "PATTERN", "(.+)" ) );
             replace.setText( prefs.getString( "REPLACE", "$1" ) );
 
@@ -101,7 +101,7 @@ public class MultRename extends Activity implements View.OnClickListener, TextWa
 
     private void saveStrings() {
         try {
-            SharedPreferences prefs = getPreferences( MODE_PRIVATE );
+            SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
             SharedPreferences.Editor editor = prefs.edit();
 
             Set<String> hist_set = ForwardCompat.getStringSet( prefs, "PATTERN_HIST" );

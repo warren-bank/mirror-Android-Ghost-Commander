@@ -157,7 +157,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             StrictMode.VmPolicy.Builder builder = new StrictMode.VmPolicy.Builder();
             StrictMode.setVmPolicy( builder.build() );
         }
-        ab = Utils.setActionBar( this );
+        ab = Utils.setActionBar( this, true );
         if( !ab ) {
             requestWindowFeature( Window.FEATURE_NO_TITLE );
         }
@@ -183,7 +183,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         if( BuildConfig.DEBUG ) Log.d( TAG, "Starting\n" );
         super.onStart();
 
-        SharedPreferences prefs = getPreferences( MODE_PRIVATE );
+        SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
         PackageInfo pi = null;
         try {
             pi = getPackageManager().getPackageInfo( getPackageName(), 0 );
@@ -196,9 +196,9 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             SharedPreferences.Editor editor = prefs.edit();
             editor.putBoolean( FT, false );
             editor.commit();
-            String about_text = getString( R.string.about_text, pi != null ? pi.versionName : "?", getString( R.string.donate_uri ) );
-            Dialogs dh = obtainDialogsInstance( Dialogs.INFO_DIALOG );
-            dh.setMessageToBeShown( about_text + getString( R.string.keys_text ), null );
+
+            Dialogs dh = obtainDialogsInstance( R.id.about );
+            dh.setAppendedMessage( getString( R.string.keys_text ) );
             dh.showDialog();
         }
 
@@ -231,7 +231,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             else
                 starting_intent = intent;
 
-            SharedPreferences prefs = getPreferences( MODE_PRIVATE );
+            SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
             Panels.State s = panels.createEmptyStateObject( this );
             s.restore( prefs );
             panels.restoreFaves();
@@ -263,7 +263,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         Panels.State s = panels.getState( this );
         if( s == null )
             return;
-        SharedPreferences.Editor editor = getPreferences( MODE_PRIVATE ).edit();
+        SharedPreferences.Editor editor = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE ).edit();
         s.store( editor );
         editor.commit();
         panels.storeFaves();
@@ -392,6 +392,10 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                     list_menu.setVisible( false );
             } else
                 inflater.inflate( R.menu.menu, menu );
+            if( "donate".equals( BuildConfig.FLAVOR ) ) {
+                MenuItem donate_item = menu.findItem( R.id.donate );
+                donate_item.setVisible( false );
+            }
             return true;
         } catch( Error e ) {
             e.printStackTrace();
@@ -431,8 +435,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         case REQUEST_CODE_PREFERENCES:
         // if( resultCode == RESULT_OK ) // FIXME How to know there were changes made in the prefs? 
         {
-            SharedPreferences sharedPref = null;
-            sharedPref = getSharedPreferences( getPackageName() + "_preferences", Context.MODE_MULTI_PROCESS );
+            SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences( this );
             if( sharedPref == null )
                 return;
             back_exits = sharedPref.getBoolean( "exit_on_back", false );
@@ -451,7 +454,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             panels.showToolbar( sharedPref.getBoolean( "show_toolbar", true ) );
             setConfirmMode( sharedPref );
             if( data != null && PREF_RESTORE_ACTION.equals( data.getAction() ) ) {
-                SharedPreferences prefs = getPreferences( MODE_PRIVATE | MODE_MULTI_PROCESS );
+                SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE | MODE_MULTI_PROCESS );
                 panels.restoreFaves();
             }
         }
@@ -634,7 +637,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 showDialog( id );
                 break;
             case R.id.donate:
-                startViewURIActivity( R.string.donate_uri );
+                startViewURIActivity( R.string.donate_app_uri );
                 break;
             case R.id.prefs:
             case R.id.F9:
@@ -988,13 +991,12 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 http_url += Base64.encodeToString( uri.toString().getBytes(), Base64.URL_SAFE | Base64.NO_WRAP );
             Log.d( TAG, "URI:" + http_url );
             i.setDataAndType( Uri.parse( http_url ), mime );
-
             i.setFlags( Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET );
             Log.d( TAG, "Issuing an intent: " + i.toString() );
             startActivity( i );
             return;
         } else {
-            /*
+            // !!! the following code is not compatible with the apps which want the stream be seekable !
             Uri ca_uri = uri;
             if( crd != null ) {
                 String username = crd.getUserName();
@@ -1006,7 +1008,10 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             in.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION );
             if( tryOpen( in, cu, mime ) )
                 return;
-            */
+
+
+
+
             File temp_file_dir = Utils.getTempDir( this );
             if( temp_file_dir == null )
                 return;

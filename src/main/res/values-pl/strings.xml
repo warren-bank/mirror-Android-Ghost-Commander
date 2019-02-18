@@ -387,7 +387,10 @@ Wybierz \"Anuluj\", jeśli nadal się wahasz i póki co chcesz używać «Ghost 
 </p>
 <p>Zauważone błędy, sugestie, uwagi proszę zgłaszać na<br/>
 <a href="mailto:ghost.sq2@gmail.com">ghost.sq2@gmail.com</a></p>
-<p>Like this app? <a href="%2$s">Make a PayPal Donation</a> to support further development.</p>
+%2$s
+<p><a href="market://search?q=pname:com.ghostsq.commander.donate">Wspomóż rozwój</a>.</p>
+%3$s
+
 <p>Polskie tłumaczenie: Robert Malara robert.malara+gc@gmail.com</p>       
 <h3>ZASTRZEŻENIA:</h3>
 <p>Używając niniejszej aplikacji, zgadzasz się z poniższym zastrzeżeniem:

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="GCLight" parent="android:style/Theme.DeviceDefault.Light">
+    <style name="GCLight" parent="android:style/Theme.Holo.Light">
         <item name="android:windowNoTitle">false</item>
         <item name="android:windowActionBar">false</item>
         <item name="android:actionBarSize">38dp</item>
     </style>
    
-    <style name="GCDark" parent="android:style/Theme.DeviceDefault">
+    <style name="GCDark" parent="android:Theme.Holo">
         <item name="android:windowNoTitle">false</item>
         <item name="android:windowActionBar">false</item>
         <item name="android:actionBarSize">38dp</item>

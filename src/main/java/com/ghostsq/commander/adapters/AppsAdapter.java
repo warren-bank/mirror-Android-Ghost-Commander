@@ -951,8 +951,13 @@ public class AppsAdapter extends CommanderAdapterBase {
         } else if( intFilters != null ) {
             if( position <= intFilters.length ) {
                 IntentFilter inf = intFilters[position - 1];
-                String action = inf.getAction( 0 );
-                item.name = action != null ? action : inf.toString();
+                StringBuilder actionsb = new StringBuilder();
+                for( int ai = 0; ai < inf.countActions(); ai++ ) {
+                    if( ai > 0 )
+                        actionsb.append( ", " );
+                    actionsb.append( inf.getAction( ai ) );
+                }
+                item.name = actionsb.length() > 0 ? actionsb.toString() : inf.toString();
                 StringBuilder sb = new StringBuilder( 128 );
                 int n = inf.countDataTypes();
                 if( n > 0 ) {

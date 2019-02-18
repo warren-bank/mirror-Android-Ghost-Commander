@@ -41,7 +41,8 @@ import android.text.format.DateFormat;
 public final class Utils {
     public final static String C_AUDIO = "a", C_VIDEO = "v", C_TEXT = "t", C_ZIP = "z", C_OFFICE = "o",
              C_DROID = "d", C_BOOK = "b", C_IMAGE = "i", C_MARKUP = "m", C_APP = "x", C_PDF = "p", C_UNKNOWN = "u";
-    
+    public final static String MIME_ALL = "*/*";
+
     private final static String[][] mimes = { // should be sorted!
             { ".3gpp", "audio/3gpp", C_AUDIO }, 
             { ".7z",   "application/x-7z-compressed", C_ZIP }, 
@@ -149,7 +150,7 @@ public final class Utils {
                 if( str( mime ) ) return mime;
             }
         }
-        return "*/*";
+        return MIME_ALL;
     }
     public final static String getCategoryByExt( String ext ) {
         if( !str( ext ) ) return C_UNKNOWN;
@@ -631,7 +632,7 @@ public final class Utils {
         String[] enc_nms_arr = res.getStringArray( R.array.encoding_vals );
         try {
             for( int i = 0; i < enc_nms_arr.length; i++ ) {
-                if( enc_name.equals( enc_nms_arr[i] ) ) {
+                if( enc_name.equalsIgnoreCase( enc_nms_arr[i] ) ) {
                     if( mode == ENC_DESC_MODE_NUMB )
                         return String.valueOf( i );
                     String enc_desc = enc_dsc_arr[i];
@@ -879,13 +880,14 @@ public final class Utils {
         return ab;
     }    
     
-    public final static boolean setActionBar( Activity a ) {
+    public final static boolean setActionBar( Activity a, boolean no_title_on_small) {
         boolean ab = false;
         try {
             ab = needActionBar( a );
             if( ab ) {
                 ab = a.getWindow().requestFeature( Window.FEATURE_ACTION_BAR );
-                ForwardCompat.setupActionBar( a );
+                if( no_title_on_small )
+                    ForwardCompat.setupActionBar( a );
             }
         } catch( Exception e ) {
             e.printStackTrace();

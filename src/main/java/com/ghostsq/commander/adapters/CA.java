@@ -6,7 +6,9 @@ import java.lang.reflect.Method;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Environment;
 import android.util.Log;
 
@@ -14,9 +16,11 @@ import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.root.MountAdapter;
 import com.ghostsq.commander.root.RootAdapter;
+import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.Utils;
 
 import dalvik.system.DexClassLoader;
+import dalvik.system.PathClassLoader;
 
 /**
  * <code>CA</code> class
@@ -53,15 +57,20 @@ final public class CA {
         if( ca != null )
             ca.Init( c );
         return ca;
-    }    
+    }
+
+    public final static CommanderAdapter CreateAdapterInstance( Uri uri, Context c ) {
+        return CreateAdapterInstance( uri, c, null );
+    }
 
     /**
-     * @param scheme - the URI prefix
+     * @param uri    - the URI to have access to
      * @param c      - current context
-     * @return an instance of the adapter. 
+     * @param pcl    - has to be a PathClassLoader !
+     * @return an instance of the adapter.
      *   ??? should it return FSAdapter or null on a failure???
      */
-    public final static CommanderAdapter CreateAdapterInstance( Uri uri, Context c ) {
+    public final static CommanderAdapter CreateAdapterInstance( Uri uri, Context c, ClassLoader pcl ) {
         String scheme = uri.getScheme();
         if( !Utils.str( scheme ) ) return new FSAdapter( c );
         final int scheme_h = scheme.hashCode();
@@ -81,7 +90,7 @@ final public class CA {
             else
                 return new ContentAdapter( c );
         }
-        CommanderAdapter ca = CreateExternalAdapter( c, scheme );
+        CommanderAdapter ca = CreateExternalAdapter( c, scheme, pcl );
         return ca == null ? new FSAdapter( c ) : ca;
     }
     
@@ -91,40 +100,56 @@ final public class CA {
      * @return an instance of the adapter or null on failure
      */
 //    @SuppressLint("NewApi")     // all of the sudden, lint considers the DexClassLoader.loadClass() as from a higher API, but according to the docs, the method belongs to API level 1
-    @SuppressLint("NewApi")
-    public static CommanderAdapter CreateExternalAdapter( Context ctx, String scheme ) {
+    private static CommanderAdapter CreateExternalAdapter( Context ctx, String scheme, ClassLoader pcl ) {
         try {
-            File dex_f = ctx.getDir( scheme, Context.MODE_PRIVATE );
-            if( dex_f == null || !dex_f.exists() ) {
-                Log.w( TAG, "app.data storage is not accessable, trying to use the SD card" );
-                File sd = Environment.getExternalStorageDirectory();
-                if( sd == null ) return null; // nowhere to store the dex :(
-                dex_f = new File( sd, "temp" );
-                if( !dex_f.exists() )
-                    dex_f.mkdir();
+            String pkg_name = "com.ghostsq.commander." + ( "smb".equals( scheme ) ? "samba" : scheme );
+            String cls_name = pkg_name + "." + scheme;
+            Class<?> creator_class = null;
+            File dex_f = null;
+            if( true || android.os.Build.VERSION.SDK_INT < Build.VERSION_CODES.O ) {
+                if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP )
+                    dex_f = ForwardCompat.getCodeCacheDir( ctx );
+                else
+                    dex_f = ctx.getDir( scheme, Context.MODE_PRIVATE );
+                if( dex_f == null || !dex_f.exists() ) {
+                    Log.w( TAG, "app.data storage is not accessible, trying to use the SD card" );
+                    File sd = Environment.getExternalStorageDirectory();
+                    if( sd == null ) return null; // nowhere to store the dex :(
+                    dex_f = new File( sd, "temp" );
+                    if( !dex_f.exists() )
+                        dex_f.mkdir();
+                }
             }
-            String pkg_name = "com.ghostsq.commander." + ( "smb".equals( scheme ) ? "samba" : scheme ); 
-            ApplicationInfo ai = ctx.getPackageManager().getApplicationInfo( pkg_name, 0 );
-            
+            PackageManager pm = ctx.getPackageManager();
+            ApplicationInfo ai = pm.getApplicationInfo( pkg_name, 0 );
+
             Log.i( TAG, scheme + " package is " + ai.sourceDir );
-            
-            ClassLoader pcl = ctx.getClass().getClassLoader();
-            DexClassLoader cl = new DexClassLoader( ai.sourceDir, dex_f.getAbsolutePath(), null, pcl );
+
+            if( pcl == null || !(pcl instanceof PathClassLoader) )
+                pcl = ctx.getClass().getClassLoader();
+            DexClassLoader cl = new DexClassLoader( ai.sourceDir, dex_f != null ? dex_f.getAbsolutePath() : null, null, pcl );
             //
-            Class<?> creatorClass = cl.loadClass( pkg_name + "." + scheme );
-            Log.i( TAG, "Class has been loaded " + creatorClass.toString() );
+            creator_class = cl.loadClass( cls_name );
+            if( dex_f != null ) {
+                try {
+                    File[] list = dex_f.listFiles();
+                    for( int i = 0; i < list.length; i++ )
+                        list[i].delete();
+                } catch( Exception e ) {
+                    Log.w( TAG, "Can't remove the plugin's .dex: ", e );
+                }
+            }
+            Log.i( TAG, "Class has been loaded " + creator_class );
             
-            try {
-                File[] list = dex_f.listFiles();
-                for( int i = 0; i < list.length; i++ )
-                    list[i].delete();
+            Method cim = creator_class.getMethod( "createInstance", Context.class );
+            if( cim == null ) {
+                Log.e( TAG, "Can't get the createInstance() static method of " + creator_class );
+                return null;
             }
-            catch( Exception e ) {
-                Log.w( TAG, "Can't remove the plugin's .dex: ", e );
-            }
-            Method cim = creatorClass.getMethod( "createInstance", Context.class );
-            if( cim != null )
-                return (CommanderAdapter)cim.invoke( null, ctx ); 
+            Object ca_obj = cim.invoke( null, ctx );
+            if( ca_obj instanceof CommanderAdapter )
+                return (CommanderAdapter)ca_obj;
+            Log.e( TAG, "Unknown object was created: " + ca_obj );
         }
         catch( Throwable e ) {
             Log.e( TAG, "This class can't be created: " + scheme, e );

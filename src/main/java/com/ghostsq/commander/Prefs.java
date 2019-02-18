@@ -5,6 +5,9 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.sql.Date;
+import java.text.SimpleDateFormat;
+import java.util.Enumeration;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
@@ -52,7 +55,7 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
             SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( this );
             Utils.setTheme( this, sp.getString( "color_themes", "d" ) );
             Utils.changeLanguage( this );
-            boolean ab = Utils.setActionBar( this );
+            boolean ab = Utils.setActionBar( this, false );
             super.onCreate( savedInstanceState );
             ck = new ColorsKeeper( this );
 
@@ -268,34 +271,31 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
         Toast.makeText(this, s, Toast.LENGTH_LONG).show();
     }
     
-    static final String[] prefFileNames = {
-        "FileCommander.xml",                                                                                                                                        
-        "com.ghostsq.commander_preferences.xml",                                                                                                                    
-        "colors.xml",
-        "ServerForm.xml",
-        "Favorites.xml",
-        "Editor.xml",
-        "TextViewer.xml"
-    };    
-    
     private final void savePrefs( File sp_dir, File f ) {
         try {
-            if( f.exists() ) f.delete();
+            if( f.exists() ) {
+                File pf = f.getParentFile();
+                String fn = f.getName();
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd_HHmmss");
+                fn = fn.substring( 0, fn.length() - 4 ) + "_" + sdf.format( new Date( f.lastModified() ) ) + ".zip";
+                f.renameTo( new File( pf, fn ) );
+            }
             ZipOutputStream zos = new ZipOutputStream( new FileOutputStream( f ) );
-            for( int i = 0; i < prefFileNames.length; i++ ) {
+            File[] sp_files = sp_dir.listFiles();
+            for( int i = 0; i < sp_files.length; i++ ) {
                 InputStream is = null; 
                 try {
-                    is = new FileInputStream( new File( sp_dir, prefFileNames[i] ) );
+                    is = new FileInputStream( sp_files[i] );
                 } catch( Exception e ) {}
                 if( is != null ) {
-                    zos.putNextEntry( new ZipEntry( prefFileNames[i] ) );
+                    zos.putNextEntry( new ZipEntry( sp_files[i].getName() ) );
                     Utils.copyBytes( is, zos );
                     is.close();
                     zos.closeEntry();
                 }
             }
             zos.close();
-            showMessage( getString( R.string.prefs_saved ) );
+            showMessage( getString( R.string.prefs_saved ) + "\n" + f.getAbsolutePath() );
         } catch( Throwable e ) {
             e.printStackTrace();
         }
@@ -307,15 +307,18 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
             for( File of : ff )
                 of.delete();
             ZipFile zf = new ZipFile( f );
-            for( int i = 0; i < prefFileNames.length; i++ ) {
-                ZipEntry ze = zf.getEntry( prefFileNames[i] );
-                if( ze != null ) {
-                    InputStream is = zf.getInputStream( ze );
-                    OutputStream os = new FileOutputStream( new File( sp_dir, prefFileNames[i] ) );
-                    Utils.copyBytes( is, os );
-                    is.close();
-                    os.close();
-                }
+            Enumeration<? extends ZipEntry> z_entries = zf.entries();
+            while( z_entries.hasMoreElements() ) {
+                ZipEntry ze = z_entries.nextElement();
+                if( ze == null ) continue;
+                String fn = ze.getName();
+                if( fn.endsWith( "_preferences.xml" ) )
+                    fn = getPackageName() + "_preferences.xml";
+                InputStream is = zf.getInputStream( ze );
+                OutputStream os = new FileOutputStream( new File( sp_dir, fn ) );
+                Utils.copyBytes( is, os );
+                is.close();
+                os.close();
             }
             showMessage( getString( R.string.prefs_restr ) );
         } catch( Throwable e ) {

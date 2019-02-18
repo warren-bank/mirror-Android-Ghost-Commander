@@ -376,7 +376,9 @@ Tap \"OK\" for at gå til PayPal site.\n
 </p> 
 <p>Send email bugs/forslag til:<br/>
 <a href="mailto:ghost.sq2@gmail.com">ghost.sq2@gmail.com</a></p>
-<p>Like this app? <a href="%2$s">Make a PayPal Donation</a> to support further development.</p>
+%2$s
+<p><a href="market://search?q=pname:com.ghostsq.commander.donate">Doner venligst</a>.</p>
+%3$s
 <h3>DISCLAIMER:</h3>
 <p>Ved at bruge dette program accepter du følgende:
 Udvikleren afdette program er ikke ansvarlig for nogen skade, tab af information,
