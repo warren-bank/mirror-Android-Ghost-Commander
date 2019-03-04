@@ -12,6 +12,8 @@ import android.annotation.TargetApi;
 import android.app.ActionBar;
 import android.app.Activity;
 import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
@@ -21,6 +23,7 @@ import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.BitmapDrawable;
@@ -71,7 +74,7 @@ public class ForwardCompat
         try {
             return new ExifInterface( is );
         } catch( IOException e ) {
-            Log.e( "getExifInterfaceFromStream()", "", e );
+            Log.e( "getExifI.F.S.()", "", e );
         }
         return null;
     }
@@ -91,13 +94,28 @@ public class ForwardCompat
     }
     
     @TargetApi(Build.VERSION_CODES.JELLY_BEAN)
-    public static Notification buildNotification( Context ctx, String str, PendingIntent pi ) {
-         return new Notification.Builder( ctx )
-                 .setContentTitle( str )
-                 .setContentText( str )
-                 .setSmallIcon( R.drawable.icon )
+    public static Notification buildNotification( Context ctx, String title, String text, PendingIntent pi, String ch_id ) {
+        Notification.Builder nb;
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.O )
+            nb = new Notification.Builder( ctx, ch_id );
+        else
+            nb = new Notification.Builder( ctx );
+        Bitmap large_icon = BitmapFactory.decodeResource( ctx.getResources(), R.drawable.icon );
+        return nb.setContentTitle( title )
+                 .setContentText( text )
+                 .setSmallIcon( Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ? R.drawable.not_icon : R.drawable.icon )
+                 .setLargeIcon( large_icon )
                  .setContentIntent( pi )
                  .build();
+    }
+
+    @TargetApi(Build.VERSION_CODES.O)
+    public  static void createNotificationChannel( NotificationManager n_m, String c_id, String ch_name, String  ch_descr, int ch_importance ) {
+        NotificationChannel channel = new NotificationChannel( c_id, ch_name, ch_importance );
+        channel.setDescription( ch_descr );
+        if( ch_importance > NotificationManager.IMPORTANCE_DEFAULT )
+            channel.setLockscreenVisibility( Notification.VISIBILITY_PUBLIC );
+        n_m.createNotificationChannel( channel );
     }
 
     @TargetApi(Build.VERSION_CODES.KITKAT)

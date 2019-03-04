@@ -531,9 +531,9 @@ Die manuelle Eingabe von Quell-URIs in den Speicher-Editor geschieht folgenderma
 <p>
 <a href="https://sites.google.com/site/ghostcommander1/info">Weitere Hilfe online…</a>
 </p>]]></string>
-    <string name="license_text"><![CDATA[<h3>Ghost Manager</h3>
+    <string name="license_text"><![CDATA[<h3>Ghost Commander</h3>
 <p>Eine Dateiverwaltung</p>
-<p>Copyright © 2009-2018 Ghost Squared</p>
+<p>Copyright © 2009-2019 Ghost Squared</p>
 <p>Dieses Programm ist freie Software: Gemäß den Bedingungen der GNU General Public License, veröffentlicht durch die Free Software Foundation, können SIe es entweder nach Version 3 der Lizenz oder (wahlweise) jeder Nachfolgeversion weiterverbreiten und/oder verändern.</p>
 <p>DIeses Programm wird in der Hoffnung angeboten, sich als nützlich zu erweisen, allerdings OHNE JEDE GARANTIE; selbst ohne implizierte Zusicherung der GEBRAUCHSTAUGLICHKEIT oder EIGNUNG FÜR EINEN BESTIMMTEN ZWECK. Weitere Einzelheiten dazu finden Sie in der GNU General Public License.</p>
 <p>Sie sollten zusammen mit diesem Programm eine Kopie der GNU General Public License erhalten haben. Falls nicht, siehe <http://www.gnu.org/licenses/></p>]]></string>

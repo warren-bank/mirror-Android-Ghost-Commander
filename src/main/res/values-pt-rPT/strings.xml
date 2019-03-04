@@ -541,9 +541,9 @@ Pode digitar os URI diretamente no editor conforma abaixo indicado:
 <p>
 <a href="https://sites.google.com/site/ghostcommander1/info">Mais ajuda na web…</a>
 </p>]]></string>
-    <string name="license_text"><![CDATA[<h3>Ghost Manager</h3>
+    <string name="license_text"><![CDATA[<h3>Ghost Commander</h3>
 <p>Um gestor de ficheiros</p>
-<p>Direitos de Autor © 2009-2018 Ghost Squared</p>
+<p>Direitos de Autor © 2009-2019 Ghost Squared</p>
 <p>Este programa é um programa livre: pode distribuí-lo e/ou alterá-lo segundos os termos de da Licença Pública Geral GNU conforme publicada pela Free Software Foundation, quer na versão 3 da Licença, ou (como opção sua) qualquer outra versão posterior.</p>
 <p>Este programa é distribuído na esperança que seja útil, mas SEM QUAISQUER GARANTIAS; mesmo sem a garantia implícita de COMERCIABILIDADE ou ADEQUAÇÃO A UM PROPÓSITO PARTICULAR. Veja a Licença Pública Geral GNU para mais informações.</p>
 <p>Deve ter recebido uma cópia da Licença Pública Geral GNU junto com este programa, caso contrário consulte a página <http://www.gnu.org/licenses/></p>]]></string>

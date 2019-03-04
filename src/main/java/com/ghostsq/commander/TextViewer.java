@@ -4,12 +4,14 @@ import com.ghostsq.commander.adapters.CA;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.ForwardCompat;
+import com.ghostsq.commander.utils.TextSearcher;
 import com.ghostsq.commander.utils.Utils;
 
 import android.annotation.SuppressLint;
 import android.app.ActionBar;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.ContentResolver;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -20,35 +22,45 @@ import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+import android.text.Selection;
+import android.text.Spannable;
 import android.util.Log;
 import android.view.KeyEvent;
+import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.ViewParent;
 import android.view.Window;
+import android.view.WindowManager;
+import android.widget.CheckBox;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
+import android.widget.RadioButton;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.Toolbar;
 
 import java.io.InputStream;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-public class TextViewer extends Activity {
+public class TextViewer extends Activity implements DialogInterface.OnClickListener, TextSearcher.SearchSink {
     public  final static String TAG = "TextViewerActivity";
     private final static String SP_ENC = "encoding";
     public  final static String STRURI = "string:";
     public  final static String STRKEY = "string";
-    private final static int VIEW_BOT = 595, VIEW_TOP = 590, VIEW_ENC = 363;
     private ScrollView scrollView;
-    public  TextView    text_view;
+    public  TextView     textView;
     public  Uri uri;
     public  String encoding;
-    boolean ab;
-    
+    private boolean ab;
+    private Dialog searchDialog;
+    private TextSearcher ts;
+
     @Override
     public void onCreate( Bundle savedInstanceState ) {
         try {
@@ -68,7 +80,7 @@ public class TextViewer extends Activity {
             } else {
                 ct_enabled = requestWindowFeature( Window.FEATURE_CUSTOM_TITLE );
             }
-            setContentView( R.layout.textvw );
+            super.setContentView( R.layout.textvw );
 
             if( !ab && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 &&
               !ForwardCompat.hasPermanentMenuKey( this ) ) {
@@ -84,17 +96,17 @@ public class TextViewer extends Activity {
                 }
             }
             int fs = Integer.parseInt( shared_pref != null ? shared_pref.getString( "font_size", "12" ) : "12" );
-            text_view = (TextView)findViewById( R.id.text_view );
-            if( text_view == null ) {
+            textView = (TextView)findViewById( R.id.text_view );
+            if( textView == null ) {
                 Log.e( TAG, "No text view to show the content!" );
                 finish();
                 return;
             }
-            text_view.setTextSize( fs );
-            text_view.setTypeface( Typeface.create( "monospace", Typeface.NORMAL ) );
+            textView.setTextSize( fs );
+            textView.setTypeface( Typeface.create( "monospace", Typeface.NORMAL ) );
 
-            text_view.setBackgroundColor( ck.bgrColor );
-            text_view.setTextColor( ck.fgrColor );
+            textView.setBackgroundColor( ck.bgrColor );
+            textView.setTextColor( ck.fgrColor );
             
             if( ct_enabled ) {
                 if( !ab ) {
@@ -182,12 +194,25 @@ public class TextViewer extends Activity {
         char c = (char)event.getUnicodeChar();
         switch( c ) {
         case 'q':
+        case '0':
             finish();
             return true;
         case 'g':
-            return dispatchCommand( VIEW_TOP );
+            return dispatchCommand( R.id.top );
         case 'G':
-            return dispatchCommand( VIEW_BOT );
+            return dispatchCommand( R.id.bot );
+        case '/':
+            textView.post( new Runnable() {
+                @Override
+                public void run() {
+                    dispatchCommand( R.id.search );
+                }
+            } );
+            return true;
+        case 'n':
+            return searchAgain( true );
+        case 'p':
+            return searchAgain( false );
         }
         return super.onKeyDown( keyCode, event );
     }
@@ -195,9 +220,10 @@ public class TextViewer extends Activity {
     @Override
     public boolean onPrepareOptionsMenu( Menu menu ) {
         menu.clear();
-        menu.add( Menu.NONE, VIEW_TOP, Menu.NONE, getString( R.string.go_top   ) ).setIcon( android.R.drawable.ic_media_previous );
-        menu.add( Menu.NONE, VIEW_BOT, Menu.NONE, getString( R.string.go_end   ) ).setIcon( android.R.drawable.ic_media_next );
-        menu.add( Menu.NONE, VIEW_ENC, Menu.NONE, getString( R.string.encoding ) + " '" + Utils.getEncodingDescr( this, encoding, 
+        menu.add( Menu.NONE, R.id.top, Menu.NONE, getString( R.string.go_top   ) ).setIcon( android.R.drawable.ic_media_previous );
+        menu.add( Menu.NONE, R.id.bot, Menu.NONE, getString( R.string.go_end   ) ).setIcon( android.R.drawable.ic_media_next );
+        menu.add( Menu.NONE, R.id.search,   Menu.NONE, getString( R.string.search_file ) ).setIcon( android.R.drawable.ic_menu_search );
+        menu.add( Menu.NONE, R.id.encoding, Menu.NONE, getString( R.string.encoding ) + " '" + Utils.getEncodingDescr( this, encoding,
                                                Utils.ENC_DESC_MODE_BRIEF ) + "'" ).setIcon( android.R.drawable.ic_menu_sort_alphabetically );
         menu.add( Menu.NONE, R.id.exit, Menu.NONE, getString( R.string.exit    ) ).setIcon( android.R.drawable.ic_notification_clear_all );        return true;
     }
@@ -209,13 +235,16 @@ public class TextViewer extends Activity {
 
     public boolean dispatchCommand( int id ) {
         switch( id ) {
-        case VIEW_BOT:
+        case R.id.bot:
             scrollView.fullScroll( View.FOCUS_DOWN );
             return true;
-        case VIEW_TOP:
+        case R.id.top:
             scrollView.fullScroll( View.FOCUS_UP );
             return true;
-        case VIEW_ENC: {
+        case R.id.search:
+            showDialog( R.id.search );
+            return false;
+        case R.id.encoding: {
                 int cen = Integer.parseInt( Utils.getEncodingDescr( this, encoding, Utils.ENC_DESC_MODE_NUMB ) );
                 new AlertDialog.Builder( this )
                     .setTitle( R.string.encoding )
@@ -245,9 +274,9 @@ public class TextViewer extends Activity {
             break;
         }
         return false;
-    }    
+    }
 
-     private class DataLoadTask extends AsyncTask<Void, String, CharSequence> {
+    private class DataLoadTask extends AsyncTask<Void, String, CharSequence> {
         @Override
         protected CharSequence doInBackground( Void... v ) {
             Uri uri = TextViewer.this.uri;
@@ -294,6 +323,7 @@ public class TextViewer extends Activity {
         protected void onProgressUpdate( String... err ) {
             Toast.makeText( TextViewer.this, err[0], Toast.LENGTH_LONG ).show();
         }
+
         @Override
         protected void onPostExecute( CharSequence cs ) {
             try {
@@ -302,8 +332,8 @@ public class TextViewer extends Activity {
                     return;
                 }
                 Log.d( TAG, "Loaded charactes: " + cs.length() );
-                if( TextViewer.this.text_view != null )
-                    TextViewer.this.text_view.setText( cs );
+                if( TextViewer.this.textView != null )
+                    TextViewer.this.textView.setText( cs );
             } catch( Throwable e ) {
                 onProgressUpdate( getString( R.string.failed ) + e.getLocalizedMessage() );
                 e.printStackTrace();
@@ -319,7 +349,7 @@ public class TextViewer extends Activity {
                     Intent i = getIntent();
                     String str = i.getStringExtra( STRKEY );
                     if( str != null ) {
-                        text_view.setText( str );
+                        textView.setText( str );
                         return true;
                     }
                     return false;
@@ -335,5 +365,77 @@ public class TextViewer extends Activity {
             }
         }
         return false;
+    }
+
+    @Override
+    protected Dialog onCreateDialog( int id ) {
+        if( searchDialog != null )
+            return searchDialog;
+        LayoutInflater factory = LayoutInflater.from( this );
+        View view = factory.inflate( R.layout.text_search, null );
+        AlertDialog ad = new AlertDialog.Builder( this )
+                .setView( view )
+                .setTitle( R.string.search_title )
+                .setPositiveButton( R.string.dialog_ok, this )
+                .setNegativeButton( R.string.dialog_cancel, this )
+                .create();
+        ad.getWindow().setSoftInputMode( WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE );
+        return ad;
+    }
+
+    @Override
+    protected void onPrepareDialog( int id, Dialog dialog ) {
+        super.onPrepareDialog( id, dialog );
+    }
+
+    // --- DialogInterface.OnClickListener implementation ---
+
+    @Override
+    public void onClick( DialogInterface di, int which ) {
+        if( which != DialogInterface.BUTTON_POSITIVE ) {
+            di.cancel();
+            return;
+        }
+        Dialog d = (Dialog)di;
+        String  finds = ((EditText)d.findViewById( R.id.pattern )).getText().toString();
+        boolean regex = ((CheckBox)d.findViewById( R.id.regex )).isChecked();
+        boolean backw = ((CheckBox)d.findViewById( R.id.backwards )).isChecked();
+        boolean cases = ((CheckBox)d.findViewById( R.id.case_sensitive )).isChecked();
+        startSearch( finds, !cases, regex, !backw );
+    }
+
+    private boolean startSearch( String search_for, boolean ignore_case, boolean regex, boolean down ) {
+        if( ts == null ) ts = new TextSearcher( this );
+        CharSequence cs = textView.getText();
+        if( !(cs instanceof Spannable ) ) return false;
+        ts.setTextToSearchIn( cs );
+        if( regex )
+            ts.setSearchRegEx( search_for, ignore_case );
+        else
+            ts.setSearchString( search_for, ignore_case );
+        boolean found = ts.search( false, down );
+        if( !found )
+        Toast.makeText( TextViewer.this, getString( R.string.not_found ), Toast.LENGTH_SHORT ).show();
+        return found;
+    }
+
+    private boolean searchAgain( boolean down ) {
+        if( ts == null ) {
+            showDialog( R.id.search );
+            return false;
+        }
+        boolean found = ts.search( true, down );
+        if( !found )
+        Toast.makeText( TextViewer.this, getString( R.string.not_found ), Toast.LENGTH_SHORT ).show();
+        return found;
+    }
+
+    // --- TextSearcher.SearchSink implementation ---
+
+    @Override
+    public void found( int beg, int end ) {
+        CharSequence cs = textView.getText();
+        if( !(cs instanceof Spannable ) ) return;
+        Selection.setSelection( (Spannable)cs, beg, end );
     }
 }

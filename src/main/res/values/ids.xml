@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <!-- Buttons -->
   <item type="id" name="F1" />
   <item type="id" name="F2" />
   <item type="id" name="F2t" />
@@ -45,8 +44,11 @@
   <item type="id" name="rescan_dir" />  
   <item type="id" name="compare" />  
   <item type="id" name="find" />  
-  <item type="id" name="filter" />  
-  <item type="id" name="donate" />  
+  <item type="id" name="filter" />
+  <item type="id" name="donate" />
+  <item type="id" name="top" />
+  <item type="id" name="bot" />
+  <item type="id" name="encoding" />
 </resources>
 
 

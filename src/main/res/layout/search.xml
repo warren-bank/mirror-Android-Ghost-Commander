@@ -12,11 +12,11 @@
 
     <CheckBox
         android:id="@+id/for_dirs"
-        android:layout_width="wrap_content"
+        android:layout_width="90sp"
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
         android:layout_alignParentRight="true"
-        android:textSize="12sp"
+        android:textSize="11sp"
         android:checked="true"
         android:text="@string/for_dirs" />
     <CheckBox
@@ -26,7 +26,7 @@
         android:layout_below="@id/for_dirs"
         android:layout_alignLeft="@id/for_dirs"
         android:layout_marginTop="-10dip"
-        android:textSize="12sp"
+        android:textSize="11sp"
         android:checked="true"
         android:text="@string/for_files" />
     
@@ -48,7 +48,9 @@
         android:capitalize="none"
         android:gravity="fill_horizontal"
         android:inputType="textUri"
-        android:scrollHorizontally="true" />
+        android:scrollHorizontally="true">
+        <requestFocus/>
+    </EditText>
 
     <RelativeLayout
         android:id="@+id/search_params"
@@ -60,7 +62,7 @@
         
       <CheckBox
           android:id="@+id/in_subf"
-          android:layout_width="wrap_content"
+          android:layout_width="90sp"
           android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
         android:layout_alignParentRight="true"

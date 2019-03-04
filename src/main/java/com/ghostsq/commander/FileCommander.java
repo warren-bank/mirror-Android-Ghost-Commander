@@ -74,6 +74,8 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     public final static int REQUEST_CODE_PREFERENCES = 1, REQUEST_CODE_SRV_FORM = 2, REQUEST_CODE_OPEN = 3, REQUEST_CODE_MULT_RENAME = 4;
     public final static int SMB_ACT = 2751, FTP_ACT = 4501, SFTP_ACT = 2450;
     public final static String PREF_RESTORE_ACTION = "com.ghostsq.commander.PREF_RESTORE";
+    private final static String ONGOING_CHANNEL  = "com.ghostsq.commander.channel.ONGOING";
+    private final static String ATTENTION_CHANNEL= "com.ghostsq.commander.channel.ATTENTION";
 
     private ArrayList<Dialogs> dialogs;
     private ProgressDialog waitPopup;
@@ -174,6 +176,13 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         panels = new Panels( this, sxs );
         setConfirmMode( shared_pref );
         notMan = (NotificationManager)getSystemService( Context.NOTIFICATION_SERVICE );
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ) {
+            ForwardCompat.createNotificationChannel( notMan, ONGOING_CHANNEL, "ONGOING_CHANNEL", "ONGOING_CHANNEL descr",
+                    NotificationManager.IMPORTANCE_LOW );
+            ForwardCompat.createNotificationChannel( notMan, ATTENTION_CHANNEL, "ATTENTION_CHANNEL", "ATTENTION_CHANNEL descr",
+                    NotificationManager.IMPORTANCE_HIGH );
+        }
+
         bindService( new Intent( this, BackgroundWork.class ), this, Context.BIND_AUTO_CREATE );
         if( BuildConfig.DEBUG ) Log.d( TAG, "Create's done\n" );
     }
@@ -1104,7 +1113,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 @Override
                 public void run() {
                     pd.cancel();
-                    FileCommander.this.showError( getString( R.string.error, temp_file.getName() ) );
+                    FileCommander.this.showError( getString( R.string.cant_open ) + "\n" + temp_file.getName() );
                 }
             } );
         }
@@ -1352,7 +1361,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             if( notMan != null )
                 notMan.cancel( (int)task_id );
             if( !on ) {
-                setSystemNotification( (int)task_id, progress );
+                setSystemAttentionNotification( (int)task_id, progress );
                 return progress.what != OPERATION_SUSPENDED_FILE_EXIST;
             }
             if( waitPopup != null ) {
@@ -1465,19 +1474,24 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         if( n_id.last + 1000 > cur_time )
             return;
         n_id.last = cur_time;
-        int ic_id = Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ? R.drawable.not_icon : R.drawable.icon;
-        Notification notification = new Notification( ic_id, getString( R.string.inprogress ), n_id.started );
-        notification.contentIntent = getPendingIntent( id, null );
+        Notification notification;
+        String title = getString( R.string.inprogress );
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN ) {
+            notification = ForwardCompat.buildNotification( this, title, "", getPendingIntent( id, null ), ONGOING_CHANNEL );
+        } else {
+            notification = new Notification( R.drawable.icon, title, n_id.started );
+            notification.contentIntent = getPendingIntent( id, null );
+        }
         notification.flags |= Notification.FLAG_ONGOING_EVENT;
         RemoteViews not_view = new RemoteViews( getPackageName(), R.layout.progress );
-        not_view.setTextViewText( R.id.text, str.replace( "\n", " " ) );
+        not_view.setTextViewText( R.id.text, str);//.replace( "\n", " " ) );
         not_view.setProgressBar( R.id.progress_bar, 100, p, false );
         not_view.setTextViewText( R.id.percent, "" + p + "%" );
         notification.contentView = not_view;
         notMan.notify( id, notification );
     }
 
-    private void setSystemNotification( int id, Message msg ) {
+    private void setSystemAttentionNotification( int id, Message msg ) {
         if( notMan == null || msg == null )
             return;
         String str = "";
@@ -1494,15 +1508,13 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         }
 
         Notification notification = null;
-        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN )
-            notification = ForwardCompat.buildNotification( this, str, getPendingIntent( id, msg ) );
-        else {
-            int ic_id = Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ? R.drawable.not_icon : R.drawable.icon;
-            notification = new Notification( ic_id, str, System.currentTimeMillis() );
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN ) {
+            notification = ForwardCompat.buildNotification( this, "", str, getPendingIntent( id, msg ), ATTENTION_CHANNEL );
+        } else {
+            notification = new Notification( R.drawable.icon, str, System.currentTimeMillis() );
             //        notification.setLatestEventInfo( this, getString( R.string.app_name ), str, getPendingIntent( id, msg ) );
             notification.flags |= Notification.FLAG_ONLY_ALERT_ONCE | Notification.FLAG_AUTO_CANCEL;
         }
-
         if( msg.what == OPERATION_SUSPENDED_FILE_EXIST ) {
             notification.flags |= Notification.FLAG_SHOW_LIGHTS;
             notification.defaults |= Notification.DEFAULT_VIBRATE;

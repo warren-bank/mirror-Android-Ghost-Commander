@@ -493,9 +493,9 @@ Ghost Commander可以像打開文件夾一樣打開標准的ZIP文件。但不�
 </p>
 ]]></string>
 <string name="license_text"><![CDATA[
-<h3>Ghost Manager</h3>
+<h3>Ghost Commander</h3>
 <p>一個文件管理器</p>
-<p>Copyright © 2009-2014 Ghost Squared</p>
+<p>Copyright © 2009-2019 Ghost Squared</p>
 <p>這是一個自由軟體：你可以分享它，或者根據自由軟體基金會的「GNU通用公共許可證」(高於3的版本)修改它。</p>
 <p>此程式是分布式的，希望它有用，但沒有任何担保；甚至沒有隱含商業性或任何特定的目的。詳情請參閱GNU通用公共許可證。</p>
 <p>你應該已經隨程式收到了GNU通用公共許可證的副本。如果沒有，參見 <http://www.gnu.org/licenses/></p>
