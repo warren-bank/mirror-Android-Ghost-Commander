@@ -8,7 +8,7 @@ android {
         applicationId "com.ghostsq.commander"
         minSdkVersion 14
         targetSdkVersion 28
-        versionCode 377
+        versionCode 378
         versionName "1.56.6"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }

@@ -25,6 +25,8 @@
   <string name="refresh">Обновить</string>
   <string name="swap">Обменять</string>
   <string name="compare">Сравнить</string>
+  <string name="filter">Фильтр</string>
+  <string name="filter_canceled">Фильтр снят</string>
   <string name="enter">Ввести адрес или URI</string>
   <string name="home">Домой</string>
   <string name="softkbd">Клавиатура</string>
@@ -181,7 +183,7 @@ $1 - группа символов в оригинальном имени фай
   <string name="find_on_fs_only">Функция поиска пока работает только на локальной файловой системе.</string>
   <string name="on_fs_only">Данная операция работает только с локальной файловой системой</string>
   <string name="op_not_alwd">Операция «%1$s» не допустима. Сперва выберите что-либо.</string>
-  <string name="oper_item_to">%1$s %2$s в:</string>
+  <string name="oper_item_to">\n%1$s «%2$s» в:</string>
   <string name="login_title">Идентификация</string>
   <string name="delete_title">Удаление</string>
   <string name="delete_err">Нечего удалять</string>
@@ -410,6 +412,12 @@ $1 - группа символов в оригинальном имени фай
   <string name="go_prev">Предыдущий</string>
   <string name="rot_right">Повернуть вправо</string>
   <string name="rot_left">Повернуть влево</string>
+  <string name="find_str">Строка для поиска:</string>
+  <string name="regex">Регулярное выражение</string>
+  <string name="backwards">Назад</string>
+  <string name="case_sensitive">Учитывать регистр</string>
+  <string name="not_found">Не найдено</string>
+
   <string name="encoding">Кодировка</string>
   <string name="encoding_set">Выбрана кодировка «%1$s», перезагрузите файл. Если сохранить сейчас, то изменится исходная кодировка файла.</string>
   <string name="no_such_file">Файл «%1$s» не найден</string>

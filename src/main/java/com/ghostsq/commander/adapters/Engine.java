@@ -15,7 +15,7 @@ import android.util.Log;
 
 public class Engine extends Thread {
     protected final String TAG = getClass().getSimpleName();
-    protected final static int CUT_LEN = 36, DELAY = 1000, MILLI = 1000;
+    protected final static int CUT_LEN = 36, DELAY = 300, MILLI = 1000;
     protected final static double PERC = 100.;
     protected Handler thread_handler = null;
 	protected boolean stop = false;

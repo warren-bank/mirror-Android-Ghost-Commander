@@ -178,6 +178,12 @@ Use \\$ for the $ sign.\n
 Use %# for file counter, %## with 2 digits and so on.       
 </string>
 
+<string name="find_str">Search string:</string>
+<string name="regex">Regular expression</string>
+<string name="backwards">Backwards</string>
+<string name="case_sensitive">Case Sensitive</string>
+<string name="not_found">Not found</string>
+
 <string name="copy_err">Nothing to copy</string>
 <string name="rename_err">Cannot rename</string>
 <string name="edit_err">Not editable</string>
@@ -461,8 +467,8 @@ Tap \"OK\" to be redirected to the PayPal site.\n
 <h4>A file manager by Ghost Squared.</h4>
 <p>On the Web:<br/>
 <a href="https://sites.google.com/site/ghostcommander1/">Web site</a><br/>
-<a href="http://sourceforge.net/projects/ghostcommander/">At SourceForge</a>
-<a href="https://crowdin.com/project/ghost-commander">Translations</a>
+<a href="http://sourceforge.net/projects/ghostcommander/">Source code</a><br/>
+Help <a href="https://crowdin.com/project/ghost-commander">translate</a> to your language.
 </p>
 <p>Please email bugs/suggestions to:<br/><a href="mailto:ghost.sq2@gmail.com">ghost.sq2@gmail.com</a></p>
 %2$s

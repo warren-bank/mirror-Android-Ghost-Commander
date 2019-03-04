@@ -363,13 +363,13 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
       int sci = ii[2]; 
       int mci = ii[3];
       int dci = ii[4];
-        
+
       SAFItem item = new SAFItem();
       String id = c.getString( ici );
       item.origin = DocumentsContract.buildDocumentUriUsingTree( u, id );
       item.mime = c.getString( mci );
-      item.attr = item.mime; 
-      item.dir = Document.MIME_TYPE_DIR.equals( item.attr ); 
+      item.dir = Document.MIME_TYPE_DIR.equals( item.mime );
+      item.attr = item.dir ? "" : item.mime;
       item.name = ( item.dir ? "/" : "" ) + c.getString( nci );
       item.size = c.getLong( sci );
       item.date = new Date( c.getLong( dci ) );

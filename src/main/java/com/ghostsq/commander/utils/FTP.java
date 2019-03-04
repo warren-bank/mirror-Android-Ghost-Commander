@@ -559,12 +559,11 @@ public class FTP {
                 return false;
             }
             byte buf[] = new byte[BLOCK_SIZE];
-            int  n = 0, last_n = 0;
+            int  n = 0;
         	while( true ) {
         		n = in.read( buf );
         		if( n < 0 ) break;
         		out.write( buf, 0, n );
-        		last_n = n;
         		if( report_to != null )
         			if( !report_to.completed( n, false ) ) {
         			    out.close();
@@ -573,10 +572,9 @@ public class FTP {
         				return false;
         			}
         	}
-        	if( report_to != null ) report_to.completed( last_n, true );
+        	if( report_to != null ) report_to.completed( 0, true );
         	out.close();
-        	waitForPositiveResponse();
-        	return true;
+            return waitForPositiveResponse();
         }
         catch( Exception e ) {
         	debugPrint( e.getLocalizedMessage() );
@@ -615,13 +613,12 @@ public class FTP {
             return false;
         try {
             byte buf[] = new byte[BLOCK_SIZE];
-            int  n = 0, last_n = 0;
+            int  n = 0;
         	while( true ) {
         		n = in.read( buf );
         		//Log.v( TAG, "FTP has read " + n + "bytes" );
         		if( n < 0 ) break;
         		out.write( buf, 0, n );
-        		last_n = n;
         		if( report_to != null ) {
         			if( !report_to.completed( n, false ) ) {
         			    executeCommand( "ABOR" );
@@ -629,7 +626,7 @@ public class FTP {
         			}
         		}
         	}
-        	if( report_to != null ) report_to.completed( last_n, true );
+        	if( report_to != null ) report_to.completed( 0, true );
         	return true;
         }
         catch( IOException e ) {
