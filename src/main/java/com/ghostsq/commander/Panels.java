@@ -1561,117 +1561,131 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         // Log.v( TAG, "panel key:" + keyCode + ", uchar:" +
         // event.getUnicodeChar() + ", shift: " + event.isShiftPressed() );
 
-        if( v instanceof ListView ) {
-            locationBar.closeGoPanel();
-            if( event.getAction() == KeyEvent.ACTION_DOWN ) {
-                char ch = (char)event.getUnicodeChar();
-                if( ch >= 'A' && ch <= 'z' || ch == '.' ) {
-                    quickSearch( ch );
-                    return true;
-                }
-                resetQuickSearch();
-                switch( ch ) {
-                case '(':
-                case ')': {
-                    int which = ch == '(' ? LEFT : RIGHT;
-                    locationBar.openGoPanel( which, getFolderUriWithAuth( isCurrent( which ) ) );
-                }
-                    return true;
-                case '*':
-                    addCurrentToFavorites();
-                    return true;
-                case '{':
-                case '}':
-                    setPanelCurrent( ch == '{' ? Panels.LEFT : Panels.RIGHT );
-                    return true;
-                case '#':
-                    setLayoutMode( !sxs );
-                    return true;
-                case '~':
-                    swapPanels();
-                    return true;
-                case '%':
-                    compareItems();
-                    return true;
-                case '+':
-                case '-':
-                    c.showDialog( ch == '+' ? Dialogs.SELECT_DIALOG : Dialogs.UNSELECT_DIALOG );
-                    return true;
-                case '"':
-                    c.dispatchCommand( R.id.sz );
-                    return true;
-                case '2':
-                    c.dispatchCommand( R.id.F2 );
-                    return true;
-                case '3':
-                    c.dispatchCommand( R.id.F3 );
-                    return true;
-                case '4':
-                    c.dispatchCommand( R.id.F4 );
-                    return true;
-                case '5':
-                    c.dispatchCommand( R.id.F5 );
-                    return true;
-                case '6':
-                    c.dispatchCommand( R.id.F6 );
-                    return true;
-                case '7':
-                    c.dispatchCommand( R.id.F7 );
-                    return true;
-                case '8':
-                    c.dispatchCommand( R.id.F8 );
-                    return true;
-                case ' ':
-                    list[current].checkItem( true );
-                    return true;
-                }
-                switch( keyCode ) {
-                case KeyEvent.KEYCODE_DEL:
-                    if( !c.backExit() )
-                        goUp();
-                    return true;
-                case KeyEvent.KEYCODE_DPAD_UP:
-                case KeyEvent.KEYCODE_DPAD_DOWN:
-                    resetQuickSearch();
-                    if( event.isShiftPressed() ) {
-                        list[current].checkItem( false );
-                        // ListView will not move to next item on Shift+DPAD, so
-                        // let's remove the Shift
-                        // bit from meta state and re-dispatch the event.
-                        KeyEvent shiftStrippedEvent = new KeyEvent( event.getDownTime(), event.getEventTime(), KeyEvent.ACTION_DOWN,
-                                keyCode, event.getRepeatCount(), event.getMetaState()
-                                        & ~( KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON | KeyEvent.META_SHIFT_RIGHT_ON ) );
-                        return v.onKeyDown( keyCode, shiftStrippedEvent );
-                    }
-                    return false;
-                case KeyEvent.KEYCODE_DPAD_RIGHT:
-                    if( arrowsLegacy ) {
-                        list[current].checkItem( true );
-                        return true;
-                    }
-                    break;
-                case KeyEvent.KEYCODE_VOLUME_UP:
-                    if( volumeLegacy ) {
-                        list[current].checkItem( true );
-                        return true;
-                    }
-                    break;
-                case KeyEvent.KEYCODE_DPAD_LEFT:
-                    if( arrowsLegacy ) {
-                        togglePanels( false );
-                        return true;
-                    }
-                default:
-                    return false;
-                }
+        if( !(v instanceof ListView) )
+            return false;
+        locationBar.closeGoPanel();
+        if( event.getAction() == KeyEvent.ACTION_UP ) {
+            if( keyCode == KeyEvent.KEYCODE_BACK ) {
+                if( !c.backExit() )
+                    goUp();
+                return true;
             }
-            if( event.getAction() == KeyEvent.ACTION_UP ) {
-                if( keyCode == KeyEvent.KEYCODE_BACK ) {
-                    if( !c.backExit() )
-                        goUp();
-                    return true;
+        }
+
+        if( event.getAction() != KeyEvent.ACTION_DOWN )
+            return false;
+
+        int to_dispatch = -1;
+
+        char ch = (char)event.getUnicodeChar();
+        if( ch >= 'A' && ch <= 'z' || ch == '.' ) {
+            quickSearch( ch );
+            return true;
+        }
+        resetQuickSearch();
+        switch( ch ) {
+        case '(':
+        case ')': {
+            int which = ch == '(' ? LEFT : RIGHT;
+            locationBar.openGoPanel( which, getFolderUriWithAuth( isCurrent( which ) ) );
+        }
+            return true;
+        case '*':
+            addCurrentToFavorites();
+            return true;
+        case '{':
+        case '}':
+            setPanelCurrent( ch == '{' ? Panels.LEFT : Panels.RIGHT );
+            return true;
+        case '#':
+            setLayoutMode( !sxs );
+            return true;
+        case '~':
+            swapPanels();
+            return true;
+        case '%':
+            compareItems();
+            return true;
+        case '+':
+        case '-':
+            c.showDialog( ch == '+' ? Dialogs.SELECT_DIALOG : Dialogs.UNSELECT_DIALOG );
+            return true;
+        case '"':
+            c.dispatchCommand( R.id.sz );
+            return true;
+        case '2':
+            to_dispatch = R.id.F2;
+            break;
+        case '3':
+            c.dispatchCommand( R.id.F3 );
+            return true;
+        case '4':
+            c.dispatchCommand( R.id.F4 );
+            return true;
+        case '5':
+            to_dispatch = R.id.F5;
+            break;
+        case '6':
+            to_dispatch = R.id.F6;
+            break;
+        case '7':
+            to_dispatch = R.id.F7;
+            break;
+        case '8':
+            c.dispatchCommand( R.id.F8 );
+            return true;
+        case ' ':
+            list[current].checkItem( true );
+            return true;
+        }
+        if( to_dispatch != -1 ) {
+            final int _to_dispatch = to_dispatch;
+            v.post( new Runnable() {
+                @Override
+                public void run() {
+                    c.dispatchCommand( _to_dispatch );
                 }
+            } );
+            return true;
+        }
+        switch( keyCode ) {
+        case KeyEvent.KEYCODE_DEL:
+            if( !c.backExit() )
+                goUp();
+            return true;
+        case KeyEvent.KEYCODE_DPAD_UP:
+        case KeyEvent.KEYCODE_DPAD_DOWN:
+            resetQuickSearch();
+            if( event.isShiftPressed() ) {
+                list[current].checkItem( false );
+                // ListView will not move to next item on Shift+DPAD, so
+                // let's remove the Shift
+                // bit from meta state and re-dispatch the event.
+                KeyEvent shiftStrippedEvent = new KeyEvent( event.getDownTime(), event.getEventTime(), KeyEvent.ACTION_DOWN,
+                        keyCode, event.getRepeatCount(), event.getMetaState()
+                                & ~( KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON | KeyEvent.META_SHIFT_RIGHT_ON ) );
+                return v.onKeyDown( keyCode, shiftStrippedEvent );
             }
+            return false;
+        case KeyEvent.KEYCODE_DPAD_RIGHT:
+            if( arrowsLegacy ) {
+                list[current].checkItem( true );
+                return true;
+            }
+            break;
+        case KeyEvent.KEYCODE_VOLUME_UP:
+            if( volumeLegacy ) {
+                list[current].checkItem( true );
+                return true;
+            }
+            break;
+        case KeyEvent.KEYCODE_DPAD_LEFT:
+            if( arrowsLegacy ) {
+                togglePanels( false );
+                return true;
+            }
+        default:
+            return false;
         }
         return false;
     }
