@@ -180,6 +180,7 @@ Use %# for file counter, %## with 2 digits and so on.
 
 <string name="find_str">Search string:</string>
 <string name="regex">Regular expression</string>
+<string name="whole_words">Whole words</string>
 <string name="backwards">Backwards</string>
 <string name="case_sensitive">Case Sensitive</string>
 <string name="not_found">Not found</string>
