@@ -48,6 +48,12 @@
         android:layout_gravity="left"
         android:text="@string/regex" />
     <CheckBox
+        android:id="@+id/whole_words"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="left"
+        android:text="@string/whole_words" />
+    <CheckBox
         android:id="@+id/case_sensitive"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

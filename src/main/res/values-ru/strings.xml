@@ -414,6 +414,7 @@ $1 - группа символов в оригинальном имени фай
   <string name="rot_left">Повернуть влево</string>
   <string name="find_str">Строка для поиска:</string>
   <string name="regex">Регулярное выражение</string>
+  <string name="whole_words">Отдельные слова</string>
   <string name="backwards">Назад</string>
   <string name="case_sensitive">Учитывать регистр</string>
   <string name="not_found">Не найдено</string>

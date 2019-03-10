@@ -28,6 +28,7 @@ import android.util.Log;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.View.OnClickListener;
@@ -72,8 +73,9 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
             ck.restore();
             if( ab ) {
                 Utils.setActionBar( this, false );
+                MenuInflater inflater = getMenuInflater();
                 ActionBar actionbar = getActionBar();
-                actionbar.setDisplayOptions(ActionBar.DISPLAY_SHOW_CUSTOM);
+                actionbar.setDisplayOptions( ActionBar.DISPLAY_SHOW_CUSTOM );
                 actionbar.setCustomView( R.layout.atitle );
                 ct_enabled = true;
                 setTitle( R.string.textvw_label );
@@ -191,6 +193,7 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
 
     @Override
     public boolean onKeyDown( int keyCode, KeyEvent event ) {
+        int c_id = -1;
         char c = (char)event.getUnicodeChar();
         switch( c ) {
         case 'q':
@@ -202,31 +205,53 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
         case 'G':
             return dispatchCommand( R.id.bot );
         case '/':
+            c_id = R.id.search;
+            break;
+        case 'n':
+            c_id = R.id.search_down;
+            break;
+        case 'p':
+            c_id = R.id.search_up;
+            break;
+        }
+        if( c_id != -1 ) {
+            final int _c_id = c_id;
             textView.post( new Runnable() {
                 @Override
                 public void run() {
-                    dispatchCommand( R.id.search );
+                    dispatchCommand( _c_id );
                 }
             } );
             return true;
-        case 'n':
-            return searchAgain( true );
-        case 'p':
-            return searchAgain( false );
         }
         return super.onKeyDown( keyCode, event );
     }
     
     @Override
-    public boolean onPrepareOptionsMenu( Menu menu ) {
-        menu.clear();
-        menu.add( Menu.NONE, R.id.top, Menu.NONE, getString( R.string.go_top   ) ).setIcon( android.R.drawable.ic_media_previous );
-        menu.add( Menu.NONE, R.id.bot, Menu.NONE, getString( R.string.go_end   ) ).setIcon( android.R.drawable.ic_media_next );
-        menu.add( Menu.NONE, R.id.search,   Menu.NONE, getString( R.string.search_file ) ).setIcon( android.R.drawable.ic_menu_search );
-        menu.add( Menu.NONE, R.id.encoding, Menu.NONE, getString( R.string.encoding ) + " '" + Utils.getEncodingDescr( this, encoding,
-                                               Utils.ENC_DESC_MODE_BRIEF ) + "'" ).setIcon( android.R.drawable.ic_menu_sort_alphabetically );
-        menu.add( Menu.NONE, R.id.exit, Menu.NONE, getString( R.string.exit    ) ).setIcon( android.R.drawable.ic_notification_clear_all );        return true;
+    public boolean onCreateOptionsMenu( Menu menu ) {
+        try {
+            Utils.changeLanguage( this );
+            MenuInflater inflater = getMenuInflater();
+            inflater.inflate( R.menu.text_menu, menu );
+            MenuItem mi_sd = menu.findItem( R.id.search_down );
+            MenuItem mi_su = menu.findItem( R.id.search_up );
+            boolean vis = ts != null;
+            mi_sd.setVisible( vis );
+            mi_su.setVisible( vis );
+            return true;
+        } catch( Error e ) {
+            e.printStackTrace();
+        }
+        return false;
     }
+
+    @Override
+    public boolean onPrepareOptionsMenu( Menu menu ) {
+        MenuItem mi_en = menu.findItem( R.id.encoding );
+        mi_en.setTitle( getString( R.string.encoding ) + " '" + Utils.getEncodingDescr( this, encoding, Utils.ENC_DESC_MODE_BRIEF ) + "'" );
+        return super.onPrepareOptionsMenu( menu );
+    }
+
     @Override
     public boolean onMenuItemSelected( int featureId, MenuItem item ) {
         if( dispatchCommand( item.getItemId() ) ) return true; 
@@ -243,7 +268,14 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
             return true;
         case R.id.search:
             showDialog( R.id.search );
-            return false;
+            return true;
+        case R.id.search_up:
+            searchAgain( false );
+            return true;
+        case R.id.search_down:
+            searchAgain( true );
+            return true;
+
         case R.id.encoding: {
                 int cen = Integer.parseInt( Utils.getEncodingDescr( this, encoding, Utils.ENC_DESC_MODE_NUMB ) );
                 new AlertDialog.Builder( this )
@@ -401,21 +433,23 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
         boolean regex = ((CheckBox)d.findViewById( R.id.regex )).isChecked();
         boolean backw = ((CheckBox)d.findViewById( R.id.backwards )).isChecked();
         boolean cases = ((CheckBox)d.findViewById( R.id.case_sensitive )).isChecked();
-        startSearch( finds, !cases, regex, !backw );
+        boolean words = ((CheckBox)d.findViewById( R.id.whole_words )).isChecked();
+        startSearch( finds, !cases, regex, words, !backw );
     }
 
-    private boolean startSearch( String search_for, boolean ignore_case, boolean regex, boolean down ) {
+    private boolean startSearch( String search_for, boolean ignore_case, boolean regex, boolean words, boolean down ) {
         if( ts == null ) ts = new TextSearcher( this );
         CharSequence cs = textView.getText();
         if( !(cs instanceof Spannable ) ) return false;
         ts.setTextToSearchIn( cs );
         if( regex )
-            ts.setSearchRegEx( search_for, ignore_case );
+            ts.setSearchRegEx( search_for, ignore_case, words );
         else
-            ts.setSearchString( search_for, ignore_case );
+            ts.setSearchString( search_for, ignore_case, words );
         boolean found = ts.search( false, down );
         if( !found )
-        Toast.makeText( TextViewer.this, getString( R.string.not_found ), Toast.LENGTH_SHORT ).show();
+            Toast.makeText( TextViewer.this, getString( R.string.not_found ), Toast.LENGTH_SHORT ).show();
+        invalidateOptionsMenu();
         return found;
     }
 
@@ -425,8 +459,9 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
             return false;
         }
         boolean found = ts.search( true, down );
-        if( !found )
-        Toast.makeText( TextViewer.this, getString( R.string.not_found ), Toast.LENGTH_SHORT ).show();
+        if( !found ) {
+            Toast.makeText( TextViewer.this, getString( R.string.not_found ), Toast.LENGTH_SHORT ).show();
+        }
         return found;
     }
 
@@ -434,8 +469,10 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
 
     @Override
     public void found( int beg, int end ) {
+        Log.d( TAG, "found: " + beg + "-" + end );
         CharSequence cs = textView.getText();
         if( !(cs instanceof Spannable ) ) return;
         Selection.setSelection( (Spannable)cs, beg, end );
+        textView.requestFocus();
     }
 }

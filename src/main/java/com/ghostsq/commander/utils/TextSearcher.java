@@ -17,6 +17,7 @@ public class TextSearcher {
     private CharSequence cs;
     private int          textLen;
     private Pattern      searchPattern;
+    private boolean      wholeWords;
     private int          strBeg = 0, strEnd = 0;
     private Matcher      curMatcher;
     private ArrayList<MatchResult> findings;
@@ -36,12 +37,14 @@ public class TextSearcher {
         lastFinding = -1;
     }
 
-    public final void setSearchRegEx( String ss, boolean ignore_case ) {
+    public final void setSearchRegEx( String ss, boolean ignore_case, boolean words ) {
+        wholeWords = words;
         searchPattern = Pattern.compile( ss, ignore_case ? CASE_INSENSITIVE : 0 );
         reset();
     }
 
-    public final void setSearchString( String ss, boolean ignore_case ) {
+    public final void setSearchString( String ss, boolean ignore_case, boolean words ) {
+        wholeWords = words;
         searchPattern = Pattern.compile( Pattern.quote( ss ), ignore_case ? CASE_INSENSITIVE : 0 );
         reset();
     }
@@ -103,8 +106,15 @@ public class TextSearcher {
             if( s != null ) {
                 curMatcher = searchPattern.matcher( s );
                 findings = new ArrayList<MatchResult>();
-                while( curMatcher.find() )
+                while( curMatcher.find() ) {
+                    if( wholeWords ) {
+                        int beg = curMatcher.start();
+                        if( beg > 0 && Character.isLetterOrDigit( s.charAt( beg-1 ) ) ) continue;
+                        int end = curMatcher.end();
+                        if( end < s.length()-1 && Character.isLetterOrDigit( s.charAt( end ) ) ) continue;
+                    }
                     findings.add( curMatcher.toMatchResult() );
+                }
                 lastFinding = forward ? 0 : findings.size()-1;
             }
             else
