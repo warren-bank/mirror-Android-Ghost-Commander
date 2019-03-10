@@ -53,17 +53,17 @@ import android.widget.Toast;
 
 public class Editor extends Activity implements TextWatcher, OnTouchListener, OnGestureListener {
     private final static String TAG = "EditorActivity";
-    private final static String SP_ENC = "encoding", SP_NOWRAP = "no_wrap";
+    private final static String SP_ENC = "encoding", SP_NOWRAP = "no_wrap", SP_SS = "sel_start", SP_SE = "sel_end", SP_FN = "file";
     final static int MENU_SAVE = 214, MENU_SVAS = 212, MENU_RELD = 439, MENU_WRAP = 241, MENU_ENC = 363, MENU_EXIT = 323;
 //	final static String URI = "URIfileForEdit";
 
     private EditText te;
     private boolean horScroll = true;
-    public Uri uri;
-    public String fileName;
-    public CommanderAdapter ca;
-    public boolean dirty = false;
-    public String encoding;
+    public  Uri uri;
+    public  String fileName;
+    public  CommanderAdapter ca;
+    public  boolean dirty = false;
+    public  String encoding;
     private DataLoadTask loader = null;
     private GestureDetector gd = null;
     private Scroller sc = null;
@@ -75,6 +75,8 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
     public void onCreate( Bundle savedInstanceState ) {
         super.onCreate( savedInstanceState );
         try {
+            uri = null;
+            fileName = null;
             SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
             if( prefs != null ) {
                 horScroll = prefs.getBoolean( SP_NOWRAP, true );
@@ -128,7 +130,7 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
                     } );
                 }
             }
-            te = (EditText) findViewById( R.id.editor );
+            te = (EditText)findViewById( R.id.editor );
             te.addTextChangedListener( this );
             te.setOnTouchListener( this );
             sc = new Scroller( this );
@@ -137,7 +139,7 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
             gd = new GestureDetector( this, this );
 
             // experimental!
-            te.setFilters( new InputFilter[]{ new InputFilter.LengthFilter( 0x7FFFFFFF ) } );
+            te.setFilters( new InputFilter[] { new InputFilter.LengthFilter( 0x7FFFFFFF ) } );
 
             int fs = Integer.parseInt( shared_pref != null ? shared_pref.getString( "font_size", "12" ) : "12" );
             te.setTextSize( fs );
@@ -174,6 +176,7 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
     @Override
     protected void onStart() {
         super.onStart();
+        if( uri != null ) return;
         Intent in = getIntent();
         uri = in.getData();
         if( uri == null ) {
@@ -208,7 +211,17 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
         SharedPreferences.Editor editor = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE ).edit();
         editor.putString( SP_ENC, encoding );
         editor.putBoolean( SP_NOWRAP, horScroll );
+        editor.putInt( SP_SS, te.getSelectionStart() );
+        editor.putInt( SP_SE, te.getSelectionEnd() );
+        editor.putString( SP_FN, fileName );
         editor.commit();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if( fileName != null )
+            restoreSelection();
     }
 
     @Override
@@ -362,6 +375,17 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
         Toast.makeText( this, s, Toast.LENGTH_LONG ).show();
     }
 
+    private void restoreSelection() {
+        SharedPreferences sp = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
+        if( !fileName.equals( sp.getString( SP_FN, null ) ) ) return;
+        int ss = sp.getInt( SP_SS, 0 ), se = sp.getInt( SP_SE, 0 );
+        int len = te.getText().length();
+        if( len < ss || len < se ) return;
+        Log.d( TAG, "Restoring selection from SP: " + ss + "-" + se );
+        te.setSelection( ss, se );
+        te.requestFocus();
+    }
+
     private class DataLoadTask extends AsyncTask<Void, String, CharSequence> {
         private ProgressDialog pd;
 
@@ -420,6 +444,7 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
             Editor.this.te.setText( cs );
             Editor.this.dirty = false;
             Editor.this.loader = null;
+            Editor.this.restoreSelection();
         }
     }
 
