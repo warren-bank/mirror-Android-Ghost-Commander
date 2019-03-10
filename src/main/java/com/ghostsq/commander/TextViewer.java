@@ -24,6 +24,12 @@ import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.text.Selection;
 import android.text.Spannable;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.TextUtils;
+import android.text.method.ScrollingMovementMethod;
+import android.text.style.BackgroundColorSpan;
+import android.text.style.ForegroundColorSpan;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -56,6 +62,7 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
     public  final static String STRKEY = "string";
     private ScrollView scrollView;
     public  TextView     textView;
+    private ColorsKeeper ck;
     public  Uri uri;
     public  String encoding;
     private boolean ab;
@@ -69,7 +76,7 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
             ab = Utils.needActionBar( this );
             SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( this );
             Utils.setTheme( this, shared_pref.getString( "color_themes", "d" ) );
-            ColorsKeeper ck = new ColorsKeeper( this );
+            ck = new ColorsKeeper( this );
             ck.restore();
             if( ab ) {
                 Utils.setActionBar( this, false );
@@ -109,7 +116,10 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
 
             textView.setBackgroundColor( ck.bgrColor );
             textView.setTextColor( ck.fgrColor );
-            
+//???
+            ScrollingMovementMethod smm = new ScrollingMovementMethod();
+            textView.setMovementMethod( smm );
+
             if( ct_enabled ) {
                 if( !ab ) {
                     Window w = getWindow();
@@ -130,6 +140,9 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
                     act_name_tv.setText( R.string.textvw_label );
             }
             scrollView = (ScrollView)findViewById( R.id.scroll_view );
+
+
+
             super.onCreate( savedInstanceState );
         }
         catch( Exception e ) {
@@ -416,8 +429,20 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
     }
 
     @Override
-    protected void onPrepareDialog( int id, Dialog dialog ) {
-        super.onPrepareDialog( id, dialog );
+    protected void onPrepareDialog( int id, Dialog d ) {
+        super.onPrepareDialog( id, d );
+        EditText pattern = d.findViewById( R.id.pattern );
+        CheckBox regex   = d.findViewById( R.id.regex );
+        CheckBox cases   = d.findViewById( R.id.case_sensitive );
+        CheckBox words   = d.findViewById( R.id.whole_words );
+        CheckBox backw   = d.findViewById( R.id.backwards );
+        SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
+        pattern.setText(  prefs.getString( "pattern", "" ) );
+        regex.setChecked( prefs.getBoolean( "regex", false ) );
+        cases.setChecked( prefs.getBoolean( "cases", false ) );
+        words.setChecked( prefs.getBoolean( "words", false ) );
+        backw.setChecked( prefs.getBoolean( "backw", false ) );
+        pattern.setSelection( 0, pattern.getText().length() );
     }
 
     // --- DialogInterface.OnClickListener implementation ---
@@ -434,6 +459,13 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
         boolean backw = ((CheckBox)d.findViewById( R.id.backwards )).isChecked();
         boolean cases = ((CheckBox)d.findViewById( R.id.case_sensitive )).isChecked();
         boolean words = ((CheckBox)d.findViewById( R.id.whole_words )).isChecked();
+        SharedPreferences.Editor editor = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE ).edit();
+        editor.putString( "pattern", finds );
+        editor.putBoolean( "regex", regex );
+        editor.putBoolean( "cases", cases );
+        editor.putBoolean( "words", words );
+        editor.putBoolean( "backw", backw );
+        editor.commit();
         startSearch( finds, !cases, regex, words, !backw );
     }
 
@@ -471,8 +503,31 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
     public void found( int beg, int end ) {
         Log.d( TAG, "found: " + beg + "-" + end );
         CharSequence cs = textView.getText();
-        if( !(cs instanceof Spannable ) ) return;
-        Selection.setSelection( (Spannable)cs, beg, end );
+        if( !(cs instanceof Spannable ) ) {
+            Log.e( TAG, "Text is not spannable!" );
+            return;
+        }
+        Spannable sp = (Spannable)cs;
+        BackgroundColorSpan[] bspans = sp.getSpans( 0, sp.length(), BackgroundColorSpan.class );
+        for( BackgroundColorSpan bcs : bspans )
+            sp.removeSpan( bcs );
+        ForegroundColorSpan[] fspans = sp.getSpans( 0, sp.length(), ForegroundColorSpan.class );
+        for( ForegroundColorSpan fcs : fspans )
+            sp.removeSpan( fcs );
+        sp.setSpan( new BackgroundColorSpan( ck.selColor ), beg, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE );
+        sp.setSpan( new ForegroundColorSpan( ck.sfgColor ), beg, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE );
+        int line = textView.getLayout().getLineForOffset( beg );
+        int y = (int)((line + 0.5) * textView.getLineHeight ());
+        y -= scrollView.getHeight() / 2;
+        scrollView.smoothScrollTo(0, y );
+/*
+
+        Spannable ss = new SpannableString( cs );
+        ss.setSpan( new BackgroundColorSpan(0xFF8B008B), beg, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE );
+
+
+*/
+//        Selection.setSelection( sp, beg, end );
         textView.requestFocus();
     }
 }
