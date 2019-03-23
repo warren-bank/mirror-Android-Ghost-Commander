@@ -31,6 +31,7 @@
         android:allowBackup="true"
         android:launchMode="singleTask"
         android:process="com.ghostsq.commander">
+        
       <meta-data android:name="com.google.android.gms.version" android:value="11020000" />
         
         <activity

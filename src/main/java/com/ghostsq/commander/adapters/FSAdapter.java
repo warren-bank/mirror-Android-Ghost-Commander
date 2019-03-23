@@ -465,6 +465,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
         	if( list != null ) {
         		notify( Commander.OPERATION_STARTED );
         		commander.startEngine( new DeleteEngine( this, list ) );
+        		return true;
         	}
 		} catch( Exception e ) {
 		    notify( e.getMessage(), Commander.OPERATION_FAILED );

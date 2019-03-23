@@ -8,9 +8,15 @@ android {
         applicationId "com.ghostsq.commander"
         minSdkVersion 14
         targetSdkVersion 28
-        versionCode 379
-        versionName "1.57b1"
+        versionCode 382
+        versionName "1.57b4"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+    }
+    lintOptions {
+        checkReleaseBuilds false
+        // Or, if you prefer, you can continue to check for errors in release builds,
+        // but continue the build even when errors are found:
+        //abortOnError false
     }
     buildTypes {
         release {

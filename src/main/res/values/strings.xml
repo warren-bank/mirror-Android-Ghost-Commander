@@ -4,7 +4,7 @@
 <string name="file">New</string>
 <string name="location">Location</string>
 <string name="list">List</string>
-<string name="app">Application</string>
+<string name="app">App</string>
 <string name="help">Help</string>
 <string name="F1">Help</string>
 <string name="F2">Rename</string>
@@ -56,7 +56,7 @@
 <string name="root">Root mode</string>
 <string name="mount">Mount points</string>
 <string name="mount_b">Mounts</string>
-<string name="apps">Applications</string>
+<string name="apps">Apps</string>
 <string name="exit">Exit</string>
 <string name="forget">Forget (app exits)</string>
 <string name="favs_descr">View and manage your list of favorite folders and sites</string>
@@ -66,12 +66,12 @@
 <string name="saf_descr">Modify the external SD card or USB-OTG via the Storage Access Framework (SAF) interface</string>
 <string name="ftp_descr">Connect to an FTP server</string>
 <string name="sftp_descr">Connect to an SSH FTP (sftp) server</string>
-<string name="smb_descr">Connect to shared folders on a Windows machine</string>
+<string name="smb_descr">Connect to shared Windows folders</string>
 <string name="plugins_descr">Look for more Ghost Commander plugins</string>
 <string name="root_descr">For rooted devices only: manage critical system files. Only proceed if you know what you\'re doing.</string>
 <string name="mount_descr">Display a list of all mount points. Remount them to \"rw\" mode, then back to \"ro\" mode after changes. Proceed with caution.</string>
 <string name="apps_descr">View and manage installed packages</string>
-<string name="exit_descr">Close the application</string>
+<string name="exit_descr">Close the app</string>
 <string name="shortcut">Add shortcut to Home screen</string>
 <string name="enter_ftp">Connect to FTP</string>
 <string name="enter_smb">Connect to Windows PC</string>
@@ -95,7 +95,7 @@
 <string name="rest_prefs">Restore settings</string>
 <string name="save_log">Save log to file</string>
 <string name="prefs_saved">Your preferences have been saved</string>
-<string name="prefs_restr">Your preferences have been restored. Please restart the application.</string>
+<string name="prefs_restr">Your preferences have been restored. Please restart the app.</string>
 <string name="about">About</string>
 <string name="keys">Help</string>
 <string name="new_file">Create a new text file</string>
@@ -203,7 +203,7 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="search_done">Search complete</string>
 <string name="done">Done</string>
 <string name="interrupted">Interrupted</string>
-<string name="cant_copy_to_itself">Cannot copy the directory \"%s\" to itself or below</string>
+<string name="cant_copy_to_itself">Cannot copy the folder \"%s\" to itself or below</string>
 <string name="too_deep_hierarchy">The file hierarchy is too deep</string>
 <string name="nothing_found">No files found</string>
 <string name="preparing">Preparing…</string>
@@ -223,8 +223,8 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="canceled">Canceled</string>
 <string name="oom_err">Out of memory</string>
 <string name="unkn_err">Unknown error</string>
-<string name="cant_md">Unable to create directory \"%s\"</string>
-<string name="cant_cd">Cannot browse the directory \"%s\"</string>
+<string name="cant_md">Unable to create folder \"%s\"</string>
+<string name="cant_cd">Cannot browse the folder \"%s\"</string>
 <string name="file_exist">File \"%s\" already exists</string>
 <string name="sec_err">Security issue\n%s</string>
 <string name="not_accs">File not accessible\n%s</string>
@@ -257,9 +257,9 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="report_m" ><![CDATA[ %1$d items were ]]></string>
 
 <string name="sz_folder"><![CDATA[<b>Folder:</b> \"%1$s\"\n%2$d files ]]></string>
-<string name="sz_dirnum"><![CDATA[ in %1$d director%2$s]]></string>
-<string name="sz_dirsfx_s">y</string>
-<string name="sz_dirsfx_p">ies</string>
+<string name="sz_dirnum"><![CDATA[ in %1$d sub-folder%2$s]]></string>
+<string name="sz_dirsfx_s"></string>
+<string name="sz_dirsfx_p">s</string>
 <string name="sz_file"><![CDATA[<b>File:</b> \"%s\"]]></string>
 <string name="sz_files"><![CDATA[<b>Files:</b> %d ]]></string>
 <string name="sz_Nbytes"><![CDATA[\n<b>Size:</b> %1$s]]></string>
@@ -268,7 +268,6 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="sz_total"><![CDATA[<b>Total:</b> %1$s\n<b>Free:</b> %2$s]]></string>
 <string name="busy">Busy!</string>
 <string name="cd_title">Go</string>
-<string name="cd_prompt">Change directory to:</string>
 <string name="not_supported">This operation is not supported</string>
 <string name="select_some">No selection made</string>
 <string name="select">Select</string>
@@ -313,16 +312,14 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="advanced">Advanced</string>
 <string name="advanced_settings">Miscellaneous</string>
 <string name="summary_advanced_settings">Extra settings for advanced users</string>
-
 <string name="remote_open_size">File size threshold</string>
 <string name="summary_remote_open_size">Maximum remote file size allowed to be opened locally</string>
 <string name="compare_content">Compare content</string>
-<string name="summary_compare_content">Compare the files content for the files with equal names and sizes</string>
-
+<string name="summary_compare_content">Compare file contents for files with similar names and sizes</string>
 <string name="send_content">Send using content provider</string>
-<string name="summary_send_content">Try to uncheck if your file sending application does not implement a content resolver</string>
+<string name="summary_send_content">Try to untick if your file sending app doesn\'t implement a ContentResolver</string>
 <string name="open_content">Open using content provider</string>
-<string name="summary_open_content">Try to open a file via content provider rather than as a regular file.</string>
+<string name="summary_open_content">Try to open a file via the content provider rather than as a regular file.</string>
 <string name="panels_mode">Side-by-side panels</string>
 <string name="summary_panels_mode">Show both panels side-by-side in a split screen view</string>
 <string name="two_lines">Two lines in a row</string>
@@ -363,7 +360,7 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="sorting">Sorting method</string>
 <string name="summary_sorting">Choose how to sort files and folders</string>
 <string name="sort_case">Ignore case in sorting</string>
-<string name="summary_sort_case">Check this to ignore case sensitivity in file and folder sorting</string>
+<string name="summary_sort_case">Tick this to ignore case sensitivity in file and folder sorting</string>
 <string name="show_hidden">Show hidden files</string>
 <string name="summary_show_hidden">Show files and folders with a preceding dot in their names</string>
 <string name="compatibility_settings">Hardware buttons</string>
@@ -375,7 +372,7 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="volume_mode">Override volume buttons</string>
 <string name="summary_volume_mode">Volume buttons perform toggle/select</string>
 <string name="exit_on_back">Back button exits</string>
-<string name="summary_exit_on_back">Back button closes the application</string>
+<string name="summary_exit_on_back">Back button closes the app</string>
 <string name="colors">Colors</string>
 <string name="summary_colors">Modify background and foreground colors</string>
 <string name="bgr_color_picker">Background</string>
@@ -395,10 +392,10 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="pick_color">Set color</string>
 <string name="color">Color</string>
 <string name="color_themes">Themes</string>
-<string name="summary_color_themes">Set all application colors to one chosen theme</string>
+<string name="summary_color_themes">Set all app colors to one chosen theme</string>
 <string name="language">Language</string>
 <string name="summary_language">Override the system language</string>
-<string name="restart_to_apply_lang">Restart the application to apply the new language</string>
+<string name="restart_to_apply_lang">Restart the app to apply the new language</string>
 <string name="editor_activity">Custom text editor</string>
 <string name="summary_editor_activity">Enter the activity name of an external text editor</string>
 <string name="busybox_location">Path to BusyBox</string>
@@ -410,7 +407,7 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="summary_cpmv_err_ign">Suppress root mode errors when a file is copied to a file system which does not support permissions.</string>
 
 <string name="scan_all">Scan all files</string>
-<string name="summary_scan_all">Uncheck to scan only media files</string>
+<string name="summary_scan_all">Untick to scan only media files</string>
 <string name="execute_command">Execute a command</string>
 <string name="nothing_to_open">Nothing to open</string>
 <string name="remind_to_save">Don\'t forget to save your changes</string>
@@ -432,12 +429,12 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="no_such_file">No such file \"%1$s\"</string>
 <string name="too_big_file">The file \"%1$s\" is too big</string>
 <string name="binary_file">The file \"%1$s\" is binary, you could damage it. Edit at your own risk.</string>
-<string name="cant_open_dir">\"%1$s\" is a directory</string>
+<string name="cant_open_dir">\"%1$s\" is a folder</string>
 <string name="cant_view_empt">File \"%1$s\" is empty</string>
 <string name="cant_open">Cannot open the file</string>
 <string name="cant_save">Cannot save the file</string>
 <string name="nav_warn">You\'re opening a system folder - tampering with it may cause damage. Continue?</string>
-<string name="nav_warn_cmt">Tap "Cancel" to go safely to the /sdcard folder, or tap "Exit" to close the application.</string>
+<string name="nav_warn_cmt">Tap "Cancel" to go safely to the /sdcard folder, or tap "Exit" to close the app.</string>
 <string name="no_such_folder">\"%1$s\" is not a valid folder!</string>
 <string name="fav_added">\"%1$s\" was added to your favorites</string>
 <string name="no_root">Not root?</string>
@@ -450,7 +447,7 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="inst_date">Date</string>
 <string name="pkg_size">Size</string>
 <string name="process">Process name</string>
-<string name="app_class">App. class</string>
+<string name="app_class">App class</string>
 <string name="affinity">Task Affinity</string>
 <string name="permissions">Permissions</string>
 <string name="flags">Flags</string>
@@ -477,79 +474,78 @@ Help <a href="https://crowdin.com/project/ghost-commander">translate</a> to your
 %3$s
 </p>
 <h3>DISCLAIMER:</h3>
-<p>By using this software, you agree with the following:
-The author of this software is not responsible for any kind of damage, loss of information, 
+<p>
+By using this software, you agree to the following conditions:
+The author of this software is not responsible for any kind of damage, loss of information/data,
 consequential damages, or any issues that are, or could be caused by the use of this software.
-You agree to use this software at your own risk. If you don\'t agree to the above, stop using this software immediately and uninstall it.</p>
+You agree to use this software at your sole risk. If you don\'t agree to the above conditions,
+immediately cease using this software and uninstall it.</p>
 ]]></string>
 <string name="keys_text"><![CDATA[
 <h3>SELECTING FILES</h3>
 <p>
-To select files and folders, tap on the <b>right</b> side of their rows and
-open them by tapping on the <b>left</b>. That\'s right, one side will activate
-items and the other side will select them.
+To select files and folders, tap to the <b>right</b> of their rows and open them by tapping to the <b>left</b>.
+That\'s right, one side will activate items and the other one will select them.
 </p>
 <h3>COPYING AND MOVING</h3>
 <p>
-Copy or move files and folders by first choosing the target destination
-in one panel, then swipe (or toggle) back to the other panel and select
-the items you wish to transfer. Then commit the desired operation.
+Copy or move files and folders by first choosing the target destination in one panel, then swipe (or toggle) back to the other panel and select the items you wish to transfer. Then commit the desired operation.
 </p>
 <h3>EXTERNAL CARDS AND USB OTG</h3>
 <p>
-Due to the system restrictions, direct writing access to the files on an external drive
-is forbidden. If your device\'s OS version is 5 or higher, please use the \"Storage Access Framework\" 
-(SAF) mode to make changes on such locations.<br/>
-The SAF mode asks the desired location on the first access and memorizes the choice
-further on. To make a choice again (in a case when a different drive was inserted),
+Due to restrictions imposed by the system, direct writing access to the files on an external drive
+is prohibited. If the OS version of your device is 5 or higher, please use the \"Storage Access Framework\"
+(SAF) mode to make changes to such locations.<br/>
+The SAF mode queries the desired location on first access and memorizes the choice
+later on. To make a choice again (e.g. in case a different drive was inserted),
 tap and hold on the SAF item in the \"home:\" screen, then choose \"Open\".
 </p>
 <h3>ZIP FILES</h3>
 <p>
-Ghost Commander can work with ZIP archives as if they were
-directories. Other archive types are not supported.
+Ghost Commander can handle ZIP archives as if they were
+folders. Other archive types are not supported.
 </p>
 <h3>LOCATION EDITOR</h3>
 <p>
 To enter a location manually (and to see a drop-down list of your
-favorites) long-press on the panel\'s header to open the location
+favorites), long-press the panel\'s header to open the location
 editor.\n
 You can enter resource URIs into the location editor manually as
 follows:
 </p><p>
 <b>ftp://</b><i>host.com</i><b>/</b><i>folder</i><br/>
-    - Anonymous FTP
+- Anonymous FTP
 </p><p>
 <b>ftp://</b><i>user</i><b>:</b><i>pass</i><b>@</b><i>ftp_host</i><b>/</b><i>folder</i><br/>
-    - Authenticated FTP
+- Authenticated FTP
 </p><p>
 <b>sftp://</b><i>user</i><b>:</b><i>pass</i><b>@</b><i>sftp_host</i><b>/</b><i>folder</i><br/>
-    - SSH FTP<br/>
-    If you have a private key to authenticate, put it to the file
-    <b>/sdcard/.GhostCommander/keys/</b><i>exact_host_name</i><br/>
-    In this case the password is the passphrase to your keyfile.
+- SSH FTP<br/>
+If you have a private authentication key, enter it into the file
+<b>/sdcard/.GhostCommander/keys/</b><i>exact_host_name</i><br/>
+In this case, the password will be the passphrase to your key file.
 </p><p>
 <b>smb://</b><i>domain</i><b>;</b><i>user</i><b>:</b><i>pass</i><b>@</b><i>server</i><b>/</b><i>share</i><br/>
-    - Windows share
+- Windows share
 </p><p>
 <b>root:/</b><i>path/to/folder</i><br/>
-    - Root mode<br/>
+- Root mode<br/>
 Using the root mode (superuser) features of Ghost
-Commander requires caution, only work on a rooted device.
+Commander require caution, and will only work on a rooted device.
 BusyBox should be installed with its path defined in the settings.
 </p>
 <h3>PLUGINS</h3>
 <p>
 Plugins, which have to be installed separately, provide access to
-Windows shared folders, SSH File Transfer Protocol and also access to
+shared Windows folders, SSH File Transfer Protocol as well as
 cloud storage services: Box, Dropbox and Google Drive.
 </p>
 <h3>HOT KEYS</h3>
 <p>
 <b><i>VolumeUp</i></b> - Select files and folders<br/>
 <b><i>VolumeDn</i></b> - Toggle between the panels<br/>
-<b>+</b>, <b>-</b>  - Select or unselect items in the current folder<br/>  
-<b>(</b>, <b>)</b>  - Enter a location manually and view your favorites<br/>
+<b>+</b>, <b>-</b> - Select or unselect items in the current folder<br/>
+<b>(</b>, <b>)</b> - Enter a location manually and view your favorites<br/>
 <b>*</b> - Add the current folder to your favorites<br/>
 <b>\"</b> - Show detailed information for the selected item(s)<br/>
 <b>=</b> - Display the same location in the other panel (synchronize)<br/>
@@ -561,7 +557,7 @@ cloud storage services: Box, Dropbox and Google Drive.
 <b>7</b> - Create a new folder<br/>
 <b>8</b> - Delete selected item(s)<br/>
 <b>9</b> - Open preferences/settings<br/>
-<b>0</b> - Close the application<br/>
+<b>0</b> - Close the app<br/>
 <b>[A-z]</b> - Quick search<br/>
 </p>
 <p>
