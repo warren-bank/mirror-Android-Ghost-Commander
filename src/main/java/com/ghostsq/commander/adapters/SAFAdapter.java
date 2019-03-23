@@ -711,6 +711,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         	if( list != null ) {
         		notify( Commander.OPERATION_STARTED );
         		commander.startEngine( new DeleteEngine( list ) );
+        		return true;
         	}
 		} catch( Exception e ) {
 		    notify( e.getMessage(), Commander.OPERATION_FAILED );

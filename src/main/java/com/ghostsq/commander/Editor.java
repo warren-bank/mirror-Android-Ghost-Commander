@@ -15,7 +15,6 @@ import com.ghostsq.commander.utils.Utils;
 
 import android.annotation.SuppressLint;
 import android.app.ActionBar;
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.DialogInterface;
@@ -37,9 +36,9 @@ import android.view.GestureDetector.OnGestureListener;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.MotionEvent;
 import android.view.View;
-import android.view.View.OnClickListener;
 import android.view.View.OnTouchListener;
 import android.view.ViewParent;
 import android.view.Window;
@@ -51,10 +50,10 @@ import android.widget.Scroller;
 import android.widget.TextView;
 import android.widget.Toast;
 
-public class Editor extends Activity implements TextWatcher, OnTouchListener, OnGestureListener {
+public class Editor extends TextActivityBase implements TextWatcher, OnTouchListener, OnGestureListener {
     private final static String TAG = "EditorActivity";
     private final static String SP_ENC = "encoding", SP_NOWRAP = "no_wrap", SP_SS = "sel_start", SP_SE = "sel_end", SP_FN = "file";
-    final static int MENU_SAVE = 214, MENU_SVAS = 212, MENU_RELD = 439, MENU_WRAP = 241, MENU_ENC = 363, MENU_EXIT = 323;
+//    final static int MENU_SAVE = 214, MENU_SVAS = 212, MENU_RELD = 439, MENU_WRAP = 241, MENU_ENC = 363, MENU_EXIT = 323;
 //	final static String URI = "URIfileForEdit";
 
     private EditText te;
@@ -93,7 +92,7 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
             ab = Utils.needActionBar( this );
             SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( this );
             Utils.setTheme( this, shared_pref.getString( "color_themes", "d" ) );
-            ColorsKeeper ck = new ColorsKeeper( this );
+            ck = new ColorsKeeper( this );
             ck.restore();
             if( ab ) {
                 ab = Utils.setActionBar( this, false );
@@ -101,7 +100,7 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
                 actionbar.setDisplayOptions( ActionBar.DISPLAY_SHOW_CUSTOM );
                 actionbar.setCustomView( R.layout.atitle );
                 ct_enabled = true;
-                setTitle( R.string.textvw_label );
+                setTitle( R.string.editor_label );
             } else {
                 ct_enabled = requestWindowFeature( Window.FEATURE_CUSTOM_TITLE );
             }
@@ -161,7 +160,7 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
                         at.setBackgroundColor( ck.ttlColor );
                     }
                 }
-                TextView act_name_tv = (TextView) findViewById( R.id.act_name );
+                TextView act_name_tv = (TextView)findViewById( R.id.act_name );
                 if( act_name_tv != null ) {
                     act_name_tv.setText( R.string.editor_label );
                 }
@@ -256,7 +255,31 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
     }
 
     @Override
+    public boolean onCreateOptionsMenu( Menu menu ) {
+        try {
+            Utils.changeLanguage( this );
+            MenuInflater inflater = getMenuInflater();
+            inflater.inflate( R.menu.edit_menu, menu );
+            MenuItem mi_sd = menu.findItem( R.id.search_down );
+            MenuItem mi_su = menu.findItem( R.id.search_up );
+            boolean vis = ts != null;
+            mi_sd.setVisible( vis );
+            mi_su.setVisible( vis );
+            return true;
+        } catch( Error e ) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    @Override
     public boolean onPrepareOptionsMenu( Menu menu ) {
+        MenuItem mi_en = menu.findItem( R.id.encoding );
+        mi_en.setTitle( getString( R.string.encoding ) + " '" + Utils.getEncodingDescr( this, encoding, Utils.ENC_DESC_MODE_BRIEF ) + "'" );
+        MenuItem mi_wr = menu.findItem( R.id.wrap );
+        mi_wr.setTitle( ( horScroll ? "" : "~ " ) + getString( R.string.wrap ) );
+        return super.onPrepareOptionsMenu( menu );
+/*
         menu.clear();
         menu.add( Menu.NONE, MENU_SAVE, Menu.NONE, getString( R.string.save ) ).setIcon( android.R.drawable.ic_menu_save );
         menu.add( Menu.NONE, MENU_SVAS, Menu.NONE, getString( R.string.save_as ) ).setIcon( android.R.drawable.ic_menu_save );
@@ -267,15 +290,25 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
         ).setIcon( android.R.drawable.ic_menu_sort_alphabetically );
         menu.add( Menu.NONE, MENU_EXIT, Menu.NONE, getString( R.string.exit ) ).setIcon( android.R.drawable.ic_notification_clear_all );
         return true;
+*/
     }
 
     @Override
     public boolean onMenuItemSelected( int featureId, MenuItem item ) {
         switch( item.getItemId() ) {
-            case MENU_SAVE:
+            case R.id.search:
+                showDialog( R.id.search );
+                return true;
+            case R.id.search_up:
+                searchAgain( false );
+                return true;
+            case R.id.search_down:
+                searchAgain( true );
+                return true;
+            case R.id.save:
                 new DataSaveTask( false ).execute( uri );
                 return true;
-            case MENU_SVAS:
+            case R.id.save_as:
                 try {
                     LayoutInflater factory = LayoutInflater.from( this );
                     View iv = factory.inflate( R.layout.input, null );
@@ -303,11 +336,11 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
                     Log.e( TAG, "", e );
                 }
                 return true;
-            case MENU_RELD:
+            case R.id.reload:
                 loader = new DataLoadTask();
                 loader.execute();
                 return true;
-            case MENU_ENC: {
+            case R.id.encoding: {
                 String enc_num = getEncodingDescr( encoding, Utils.ENC_DESC_MODE_NUMB );
                 if( enc_num == null ) enc_num = "0";
                 int cen = Integer.parseInt( enc_num );
@@ -323,7 +356,7 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
                         } ).show();
             }
             return true;
-            case MENU_WRAP:
+            case R.id.wrap:
                 try {
                     EditText te = (EditText) findViewById( R.id.editor );
                     horScroll = horScroll ? false : true;
@@ -332,7 +365,7 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
                     Log.e( TAG, "", e );
                 }
                 return true;
-            case MENU_EXIT:
+            case R.id.exit:
                 if( dirty )
                     askToSave();
                 else {
@@ -383,6 +416,22 @@ public class Editor extends Activity implements TextWatcher, OnTouchListener, On
         if( len < ss || len < se ) return;
         Log.d( TAG, "Restoring selection from SP: " + ss + "-" + se );
         te.setSelection( ss, se );
+        te.requestFocus();
+    }
+
+    // --- TextActivityBase ---
+
+    @Override
+    protected CharSequence getText() {
+        return te != null ? te.getText() : null;
+    }
+
+    @Override
+    protected void scrollTo( int pos ) {
+        int line = te.getLayout().getLineForOffset( pos );
+        int y = (int)((line + 0.5) * te.getLineHeight());
+        y -= te.getHeight() / 2;
+        te.scrollTo( 0, y );
         te.requestFocus();
     }
 

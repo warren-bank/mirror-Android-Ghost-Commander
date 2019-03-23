@@ -912,7 +912,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             return;
         String esc_fn = Utils.escapePath( f.getAbsolutePath() );
         Uri uri;
-        if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.O )
+        if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !f.isDirectory() )
             uri = FileProvider.makeURI( esc_fn );
         else
             uri = Uri.parse( "file://" + esc_fn );
@@ -1397,8 +1397,17 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     }
     
     public final void deleteItems( boolean touch ) {
-        if( getListAdapter( true ).deleteItems( getMultiple( touch ) ) )
+        SparseBooleanArray cis = getMultiple( touch );
+        if( getListAdapter( true ).deleteItems( cis ) ) {
+            int lowest = Integer.MAX_VALUE;
+            for( int i = 0; i < cis.size(); i++ ) {
+                if( !cis.valueAt( i ) ) continue;
+                int k = cis.keyAt( i );
+                if( k < lowest ) lowest = k;
+            }
+            list[current].setSelection( lowest, 0 );
             list[current].flv.clearChoices();
+        }
     }
 
     // /////////////////////////////////////////////////////////////////////////////////

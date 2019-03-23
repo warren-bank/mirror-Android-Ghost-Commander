@@ -21,6 +21,9 @@
           android:title="@string/go_end"
           android:icon="@android:drawable/ic_media_next"
           android:showAsAction="never"/>
+    <item android:id="@+id/wrap"
+          android:title="@string/wrap"
+          android:showAsAction="never"/>
     <item android:id="@+id/encoding"
           android:title="@string/encoding"
           android:icon="@android:drawable/ic_menu_search"

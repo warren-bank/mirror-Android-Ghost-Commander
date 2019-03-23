@@ -335,12 +335,12 @@ public class ListHelper {
         }
     }
 
-    public final void setSelection( int i, int y_ ) {
-        final ListView flv$ = flv;
-        final int position$ = i, y$ = y_;
-        flv$.post( new Runnable() {
+    public final void setSelection( int i, int y ) {
+        final ListView _flv = flv;
+        final int _position = i, _y = y;
+        flv.post( new Runnable() {
             public void run() {
-                flv$.setSelectionFromTop( position$, y$ > 0 ? y$ : flv$.getHeight() / 2 );
+                _flv.setSelectionFromTop( _position, _y > 0 ? _y : _flv.getHeight() / 2 );
             }
         } );
         currentPosition = i;

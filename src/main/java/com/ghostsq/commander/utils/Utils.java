@@ -536,8 +536,10 @@ public final class Utils {
         if( is != null ) {
             try {
                 int bytes = is.available();
-                if( bytes < 1024 || bytes > 1048576 )
-                    bytes = 10240;
+                if( bytes < 1024  )
+                    bytes = 1024;
+                if( bytes > 1048576 )
+                    bytes = 1048576;
                 char[] chars = new char[bytes];
                 InputStreamReader isr = null;
                 if( str( encoding ) ) {
@@ -563,11 +565,11 @@ public final class Utils {
                     }
                     sb.append( chars, 0, n );
                     if( available_supported ) {
-                        for( int i = 0; i < 10; i++ ) {
+                        for( int i = 1; i < 5; i++ ) {
                             if( is.available() > 0 )
                                 break;
                             // Log.v( "readStreamToBuffer", "Waiting the rest " + i );
-                            Thread.sleep( 20 );
+                            Thread.sleep( 10 * i );
                         }
                         if( is.available() == 0 ) {
                             // Log.v( "readStreamToBuffer", "No more data!" );

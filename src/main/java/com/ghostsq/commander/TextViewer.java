@@ -4,14 +4,10 @@ import com.ghostsq.commander.adapters.CA;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.ForwardCompat;
-import com.ghostsq.commander.utils.TextSearcher;
 import com.ghostsq.commander.utils.Utils;
 
-import android.annotation.SuppressLint;
 import android.app.ActionBar;
-import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.Dialog;
 import android.content.ContentResolver;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -22,17 +18,8 @@ import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
-import android.text.Selection;
-import android.text.Spannable;
-import android.text.SpannableString;
-import android.text.Spanned;
-import android.text.TextUtils;
-import android.text.method.ScrollingMovementMethod;
-import android.text.style.BackgroundColorSpan;
-import android.text.style.ForegroundColorSpan;
 import android.util.Log;
 import android.view.KeyEvent;
-import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
@@ -40,34 +27,24 @@ import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.ViewParent;
 import android.view.Window;
-import android.view.WindowManager;
-import android.widget.CheckBox;
-import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
-import android.widget.RadioButton;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.widget.Toolbar;
 
 import java.io.InputStream;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.io.InputStreamReader;
+import java.io.UnsupportedEncodingException;
 
-public class TextViewer extends Activity implements DialogInterface.OnClickListener, TextSearcher.SearchSink {
+public class TextViewer extends TextActivityBase implements View.OnLayoutChangeListener {
     public  final static String TAG = "TextViewerActivity";
     private final static String SP_ENC = "encoding";
     public  final static String STRURI = "string:";
     public  final static String STRKEY = "string";
     private ScrollView scrollView;
     public  TextView     textView;
-    private ColorsKeeper ck;
     public  Uri uri;
-    public  String encoding;
-    private boolean ab;
-    private Dialog searchDialog;
-    private TextSearcher ts;
 
     @Override
     public void onCreate( Bundle savedInstanceState ) {
@@ -80,7 +57,6 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
             ck.restore();
             if( ab ) {
                 Utils.setActionBar( this, false );
-                MenuInflater inflater = getMenuInflater();
                 ActionBar actionbar = getActionBar();
                 actionbar.setDisplayOptions( ActionBar.DISPLAY_SHOW_CUSTOM );
                 actionbar.setCustomView( R.layout.atitle );
@@ -116,9 +92,6 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
 
             textView.setBackgroundColor( ck.bgrColor );
             textView.setTextColor( ck.fgrColor );
-//???
-            ScrollingMovementMethod smm = new ScrollingMovementMethod();
-            textView.setMovementMethod( smm );
 
             if( ct_enabled ) {
                 if( !ab ) {
@@ -140,8 +113,8 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
                     act_name_tv.setText( R.string.textvw_label );
             }
             scrollView = (ScrollView)findViewById( R.id.scroll_view );
-
-
+            scrollView.setBackgroundColor( ck.bgrColor );
+            scrollView.addOnLayoutChangeListener( this );
 
             super.onCreate( savedInstanceState );
         }
@@ -303,17 +276,23 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
                     }).show();
             }
             return true;
-            /*
-        case WRAP: 
+        case R.id.wrap:
             try {
-                EditText te = (EditText)findViewById( R.id.editor );
-                horScroll = horScroll ? false : true;
-                te.setHorizontallyScrolling( horScroll ); 
+                int maxw = -1;
+                if( android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.JELLY_BEAN )
+                    maxw = textView.getMaxWidth();
+                if( maxw == Integer.MAX_VALUE || maxw == -1 ) {
+                     int sw = scrollView.getWidth();
+                     Log.d( TAG, "scroll width: " + sw );
+                    textView.setMaxWidth( sw );
+                 } else {
+                     textView.setMaxWidth( Integer.MAX_VALUE );
+                 }
             }
             catch( Exception e ) {
-                System.err.println("Exception: " + e );
-            } 
-            */
+                Log.e( TAG,"", e );
+            }
+            return true;
         case R.id.exit:
             finish();
             break;
@@ -321,7 +300,35 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
         return false;
     }
 
-    private class DataLoadTask extends AsyncTask<Void, String, CharSequence> {
+    @Override
+    public void onLayoutChange( View v, int left, int top, int right, int bottom, int oldLeft, int oldTop, int oldRight, int oldBottom ) {
+        int maxw = -1;
+        if( android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.JELLY_BEAN )
+            maxw = textView.getMaxWidth();
+        if( maxw != Integer.MAX_VALUE && maxw != -1 ) {
+             int sw = scrollView.getWidth();
+             if( maxw != sw ) {
+                 Log.d( TAG, "layout has changed. New scroll width: " + sw );
+                 textView.setMaxWidth( sw );
+             }
+         }
+    }
+
+    @Override
+    protected CharSequence getText() {
+        return textView.getText();
+    }
+
+    @Override
+    protected void scrollTo( int pos ) {
+        int line = textView.getLayout().getLineForOffset( pos );
+        int y = (int)((line + 0.5) * textView.getLineHeight());
+        y -= scrollView.getHeight() / 2;
+        scrollView.smoothScrollTo( 0, y );
+        textView.requestFocus();
+    }
+
+    private class DataLoadTask extends AsyncTask<Void, CharSequence, CharSequence> {
         @Override
         protected CharSequence doInBackground( Void... v ) {
             Uri uri = TextViewer.this.uri;
@@ -344,17 +351,71 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
                         is = ca.getContent( uri );
                     }
                 }
-                if( is != null ) {
-                    CharSequence cs = Utils.readStreamToBuffer( is, encoding );
-                    if( ca != null ) { 
-                        ca.closeStream( is );
-                        ca.prepareToDestroy();
+                if( is == null ) return null;
+
+                int bytes = is.available();
+                if( bytes < 1024  )
+                    bytes = 1024;
+                if( bytes > 32768 )
+                    bytes = 32768;
+                char[] chars = new char[bytes];
+                InputStreamReader isr = null;
+                if( Utils.str( encoding ) ) {
+                    try {
+                        isr = new InputStreamReader( is, encoding );
+                    } catch( UnsupportedEncodingException e ) {
+                        Log.w( TAG, encoding, e );
+                        isr = new InputStreamReader( is );
                     }
-                    else
-                        is.close();
-                    return cs;
+                } else
+                    isr = new InputStreamReader( is );
+                StringBuffer sb = new StringBuffer( bytes );
+                int n = -1, last_len = 0, avail = is.available();
+                Log.v( TAG, "Initially available " + avail );
+                boolean available_supported = avail > 0;
+                while( true ) {
+                    Log.v( TAG, "Trying to read " + bytes + " chars" );
+                    n = isr.read( chars, 0, bytes );
+                    Log.v( TAG, "Have read " + n + " chars" );
+                    if( n < 0 )
+                        break;
+                    for( int i = 0; i < n; i++ ) {
+                        if( chars[i] == 0x0D )
+                            chars[i] = ' ';
+                    }
+                    sb.append( chars, 0, n );
+                    int len = sb.length();
+                    if( last_len == 0 ) {
+                        last_len = len;
+                        Log.v( TAG, "Passing the current buffer of " + len + " chars" );
+                        publishProgress( sb );
+                    }
+                    if( available_supported ) {
+                        for( int i = 1; i < 5; i++ ) {
+                            avail = is.available();
+                            Log.v( TAG, "Available " + avail );
+                            if( avail > 0 )
+                                break;
+                            Log.v( TAG, "Waiting the rest " + i );
+                            Thread.sleep( 20 * i );
+                        }
+                        if( is.available() == 0 ) {
+                            Log.v( TAG, "No more data!" );
+                            break;
+                        }
+                    }
                 }
-                publishProgress( getString( R.string.cant_open ) );
+                if( ca != null ) {
+                    ca.closeStream( is );
+                    ca.prepareToDestroy();
+                }
+                else
+                    is.close();
+                int len = sb.length();
+                if( len > last_len ) {
+                    Log.d( TAG, "Final buffer passing" );
+                    return sb;
+                }
             } catch( OutOfMemoryError e ) {
                 Log.e( TAG, uri.toString(), e );
                 publishProgress( getString( R.string.too_big_file, uri.getPath() ) );
@@ -364,25 +425,36 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
             }
             return null;
         }
-        @Override
-        protected void onProgressUpdate( String... err ) {
-            Toast.makeText( TextViewer.this, err[0], Toast.LENGTH_LONG ).show();
-        }
+
+        int prev_len = 0;
 
         @Override
-        protected void onPostExecute( CharSequence cs ) {
+        protected void onProgressUpdate( CharSequence... css ) {
             try {
-                if( cs == null ) {
+                if( TextViewer.this.textView == null ) {
+                    Log.e( TAG, "No TextView!" );
+                    return;
+                }
+                if( css == null ) {
                     Log.e( TAG, "Nothing loaded!" );
                     return;
                 }
-                Log.d( TAG, "Loaded charactes: " + cs.length() );
-                if( TextViewer.this.textView != null )
-                    TextViewer.this.textView.setText( cs );
+                onPostExecute( css[0] );
             } catch( Throwable e ) {
                 onProgressUpdate( getString( R.string.failed ) + e.getLocalizedMessage() );
                 e.printStackTrace();
             }
+        }
+
+        @Override
+        protected void onPostExecute( CharSequence cs ) {
+            if( cs == null ) return;
+            int len = cs.length();
+            Log.d( TAG, "Loaded characters: " + len );
+            if( prev_len >= len ) return;
+            prev_len = len;
+            TextViewer.this.textView.setText( cs );
+            Log.d( TAG, "Saved to textview " );
         }
      }
      
@@ -412,122 +484,4 @@ public class TextViewer extends Activity implements DialogInterface.OnClickListe
         return false;
     }
 
-    @Override
-    protected Dialog onCreateDialog( int id ) {
-        if( searchDialog != null )
-            return searchDialog;
-        LayoutInflater factory = LayoutInflater.from( this );
-        View view = factory.inflate( R.layout.text_search, null );
-        AlertDialog ad = new AlertDialog.Builder( this )
-                .setView( view )
-                .setTitle( R.string.search_title )
-                .setPositiveButton( R.string.dialog_ok, this )
-                .setNegativeButton( R.string.dialog_cancel, this )
-                .create();
-        ad.getWindow().setSoftInputMode( WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE );
-        return ad;
-    }
-
-    @Override
-    protected void onPrepareDialog( int id, Dialog d ) {
-        super.onPrepareDialog( id, d );
-        EditText pattern = d.findViewById( R.id.pattern );
-        CheckBox regex   = d.findViewById( R.id.regex );
-        CheckBox cases   = d.findViewById( R.id.case_sensitive );
-        CheckBox words   = d.findViewById( R.id.whole_words );
-        CheckBox backw   = d.findViewById( R.id.backwards );
-        SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
-        pattern.setText(  prefs.getString( "pattern", "" ) );
-        regex.setChecked( prefs.getBoolean( "regex", false ) );
-        cases.setChecked( prefs.getBoolean( "cases", false ) );
-        words.setChecked( prefs.getBoolean( "words", false ) );
-        backw.setChecked( prefs.getBoolean( "backw", false ) );
-        pattern.setSelection( 0, pattern.getText().length() );
-    }
-
-    // --- DialogInterface.OnClickListener implementation ---
-
-    @Override
-    public void onClick( DialogInterface di, int which ) {
-        if( which != DialogInterface.BUTTON_POSITIVE ) {
-            di.cancel();
-            return;
-        }
-        Dialog d = (Dialog)di;
-        String  finds = ((EditText)d.findViewById( R.id.pattern )).getText().toString();
-        boolean regex = ((CheckBox)d.findViewById( R.id.regex )).isChecked();
-        boolean backw = ((CheckBox)d.findViewById( R.id.backwards )).isChecked();
-        boolean cases = ((CheckBox)d.findViewById( R.id.case_sensitive )).isChecked();
-        boolean words = ((CheckBox)d.findViewById( R.id.whole_words )).isChecked();
-        SharedPreferences.Editor editor = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE ).edit();
-        editor.putString( "pattern", finds );
-        editor.putBoolean( "regex", regex );
-        editor.putBoolean( "cases", cases );
-        editor.putBoolean( "words", words );
-        editor.putBoolean( "backw", backw );
-        editor.commit();
-        startSearch( finds, !cases, regex, words, !backw );
-    }
-
-    private boolean startSearch( String search_for, boolean ignore_case, boolean regex, boolean words, boolean down ) {
-        if( ts == null ) ts = new TextSearcher( this );
-        CharSequence cs = textView.getText();
-        if( !(cs instanceof Spannable ) ) return false;
-        ts.setTextToSearchIn( cs );
-        if( regex )
-            ts.setSearchRegEx( search_for, ignore_case, words );
-        else
-            ts.setSearchString( search_for, ignore_case, words );
-        boolean found = ts.search( false, down );
-        if( !found )
-            Toast.makeText( TextViewer.this, getString( R.string.not_found ), Toast.LENGTH_SHORT ).show();
-        invalidateOptionsMenu();
-        return found;
-    }
-
-    private boolean searchAgain( boolean down ) {
-        if( ts == null ) {
-            showDialog( R.id.search );
-            return false;
-        }
-        boolean found = ts.search( true, down );
-        if( !found ) {
-            Toast.makeText( TextViewer.this, getString( R.string.not_found ), Toast.LENGTH_SHORT ).show();
-        }
-        return found;
-    }
-
-    // --- TextSearcher.SearchSink implementation ---
-
-    @Override
-    public void found( int beg, int end ) {
-        Log.d( TAG, "found: " + beg + "-" + end );
-        CharSequence cs = textView.getText();
-        if( !(cs instanceof Spannable ) ) {
-            Log.e( TAG, "Text is not spannable!" );
-            return;
-        }
-        Spannable sp = (Spannable)cs;
-        BackgroundColorSpan[] bspans = sp.getSpans( 0, sp.length(), BackgroundColorSpan.class );
-        for( BackgroundColorSpan bcs : bspans )
-            sp.removeSpan( bcs );
-        ForegroundColorSpan[] fspans = sp.getSpans( 0, sp.length(), ForegroundColorSpan.class );
-        for( ForegroundColorSpan fcs : fspans )
-            sp.removeSpan( fcs );
-        sp.setSpan( new BackgroundColorSpan( ck.selColor ), beg, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE );
-        sp.setSpan( new ForegroundColorSpan( ck.sfgColor ), beg, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE );
-        int line = textView.getLayout().getLineForOffset( beg );
-        int y = (int)((line + 0.5) * textView.getLineHeight ());
-        y -= scrollView.getHeight() / 2;
-        scrollView.smoothScrollTo(0, y );
-/*
-
-        Spannable ss = new SpannableString( cs );
-        ss.setSpan( new BackgroundColorSpan(0xFF8B008B), beg, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE );
-
-
-*/
-//        Selection.setSelection( sp, beg, end );
-        textView.requestFocus();
-    }
 }
