@@ -22,6 +22,7 @@ public class TextSearcher {
     private Matcher      curMatcher;
     private ArrayList<MatchResult> findings;
     private int          lastFinding;
+    private boolean      lastDown = true;
 
     public interface SearchSink {
         void found( int beg, int end );
@@ -55,6 +56,19 @@ public class TextSearcher {
         reset();
     }
 
+    public final boolean search( int from_pos, boolean down ) {
+        reset();
+        if( down ) {
+            strBeg = from_pos;
+            strEnd = textLen;
+        } else {
+            strBeg = 0;
+            strEnd = from_pos;
+        }
+        textLen = cs.length();
+        return search( true, down );
+    }
+
     public final boolean search( boolean continue_last, boolean down ) {
         if( searchPattern == null ) return false;
         if( cs == null ) return false;
@@ -63,6 +77,7 @@ public class TextSearcher {
             strBeg = 0;
             strEnd = textLen;
         }
+        lastDown = down;
         if( down ) {
             if( curMatcher != null ) {
                 if( searchInString( null, true ) )
@@ -131,5 +146,13 @@ public class TextSearcher {
         findings   = null;
         lastFinding = -1;
         return false;
+    }
+
+    public void invalidateCurrentString() {
+        curMatcher = null;
+    }
+
+    public boolean lastDirectionWasDown() {
+        return lastDown;
     }
 }

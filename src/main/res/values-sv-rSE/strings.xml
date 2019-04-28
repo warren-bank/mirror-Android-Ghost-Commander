@@ -59,7 +59,7 @@
     <string name="forget">Glöm (app avslutas)</string>
     <string name="favs_descr">Visa och hantera din lista med favoritmappar och sidor</string>
     <string name="local_descr">Bläddra, organisera och modifiera innehållet i det primära filsystemet</string>
-    <string name="external_descr">Komma åt filer på det fysiskt införas SD-kortet. På en del enheter kan det vara skrivskyddat</string>
+    <string name="external_descr">Filer på det fysiskt införda SD-kortet. På en del enheter kan det vara skrivskyddat. Använd i så fall SAF-läget.</string>
     <string name="media_descr">Bläddra bland dina mediafiler så som systemet ser dem.</string>
     <string name="saf_descr">Modifiera det externa SD-kortet eller USB-OTG via gränssnittet Storage Access Framework (SAF)</string>
     <string name="ftp_descr">Ansluta till en FTP-server</string>
@@ -93,7 +93,7 @@
     <string name="rest_prefs">Inställningar för återställ</string>
     <string name="save_log">Spara loggen till en fil</string>
     <string name="prefs_saved">Dina inställningar har sparats</string>
-    <string name="prefs_restr">Inställningarna har återställts</string>
+    <string name="prefs_restr">Dina inställningarna har återställts. Starta om appen.</string>
     <string name="about">Om</string>
     <string name="keys">Hjälp</string>
     <string name="new_file">Skapa en ny textfil</string>
@@ -173,6 +173,12 @@
 I ersättningssträngen använder du backreferens som $1 för att referera till en sökgrupp markerad med parentes.\n
 Använd \\$ för $-tecken.\n
 Använd %# för filräknare, %## med 2 siffror osv.       </string>
+    <string name="find_str">Söksträng:</string>
+    <string name="regex">Reguljära uttryck</string>
+    <string name="whole_words">Hela ord</string>
+    <string name="backwards">Baklänges</string>
+    <string name="case_sensitive">Skiftlägeskänslig</string>
+    <string name="not_found">Kunde inte hittas</string>
     <string name="copy_err">Inget att kopiera</string>
     <string name="rename_err">Kan inte döpa om</string>
     <string name="edit_err">Inte redigerbar</string>
@@ -181,7 +187,7 @@ Använd %# för filräknare, %## med 2 siffror osv.       </string>
     <string name="inv_path">Ogiltig sökväg</string>
     <string name="find_on_fs_only">Sökfunktionen fungerar bara på lokala filer</string>
     <string name="on_fs_only">Denna funktion fungerar bara på det lokala filsystemet</string>
-    <string name="op_not_alwd">Åtgärden är inte tillåten - välj något först</string>
+    <string name="op_not_alwd">Åtgärden \"%1$s\" är inte tillåten - välj något först</string>
     <string name="oper_item_to">%1$s %2$s till:</string>
     <string name="login_title">Logga in</string>
     <string name="delete_title">Ta bort</string>
@@ -306,6 +312,7 @@ Använd %# för filräknare, %## med 2 siffror osv.       </string>
     <string name="send_content">Skickas med innehållsleverantören</string>
     <string name="summary_send_content">Prova att inaktivera om din filsändarapplikation inte har en innehållsresolver</string>
     <string name="open_content">Skickas med innehållsleverantören</string>
+    <string name="summary_open_content">Försök att öppna en fil via innehållsleverantören snarare än en vanlig fil.</string>
     <string name="panels_mode">Paneler sida vid sida</string>
     <string name="summary_panels_mode">Visa båda panelerna sida vid sida i en delad skärmvy</string>
     <string name="two_lines">Två linjer i rad</string>
@@ -328,6 +335,7 @@ Använd %# för filräknare, %## med 2 siffror osv.       </string>
     <string name="prevent_root">Varna när du lämnar /sdcard</string>
     <string name="summary_prevent_root">Varna när du kommer till enhetens rotmapp</string>
     <string name="show_root">Visa avancerade hemobjekt</string>
+    <string name="summary_show_root">Startsidan kommer att omfatta ”root-läge”, ”monteringspunkter” och ”mediabutik”</string>
     <string name="root_root">Automatisk root-läge</string>
     <string name="summary_root_root">Växla till root-läge vid enhetens rotmapp</string>
     <string name="thumbnails">Aktivera miniatyrbilder</string>
@@ -441,38 +449,27 @@ Använd %# för filräknare, %## med 2 siffror osv.       </string>
     <string name="online_help">Online-hjälp</string>
     <string name="donation">En liten donation skulle stöda fortsatt utveckling.\n
 Tryck \"OK\" för att bli vidarebefordrad till PayPal.\n
-\"Avbryt\" för att fortsätta använda «Ghost Commander» gratis.\n
-</string>
-  <string name="about_text"><![CDATA[
-<h1>Ghost Commander v%1$s</h1>
+\"Avbryt\" för att fortsätta använda «Ghost Commander» gratis.\n</string>
+  <string name="about_text"><![CDATA[<h1>Ghost Commander v%1$s</h1>
 <h4>En filhanterare av Ghost Squared.</h4>
 <p>På nätet:<br/>
 <a href="https://sites.google.com/site/ghostcommander1/">Hemsida</a><br/>
-<a href="http://sourceforge.net/projects/ghostcommander/">SourceForge</a>
-<a href="https://crowdin.com/project/ghost-commander">Översättningar</a>
+<a href="http://sourceforge.net/projects/ghostcommander/">Källkod</a><br/>
+Hjälp till med att <a href="https://crowdin.com/project/ghost-commander">översätta</a> till ditt språk.
 </p>
-<p>Skicka e-post om fel/förslag till:<br/><a href="mailto:ghost.sq2@gmail.com">ghost.sq2@gmail.com</a></p>
-
+<p>E-posta gärna fel/förslag till:<br/><a href="mailto:ghost.sq2@gmail.com">ghost.sq2@gmail.com</a></p>
 %2$s
-<p>Gillar du appen? <a href="market://search?q=pname:com.ghostsq.commander.donate">
-Gör en donation</a> för att stöda framtida utveckling.</p>
+<p>Gillar du appen? Då ska du absolut <a href="market://search?q=pname:com.ghostsq.commander.donate">\"donera\" och installera den här versionen</a>.
 %3$s
-
-
-<h3>DISCLAIMER:</h3>
-<p>Genom att använda detta program, godkänner du följande:
-Författaren till detta program är inte ansvarig för någon form av skada eller förlust av information, 
-följdskador eller eventuella problem som är, eller kan orsakas av användning av detta program.
-Du godkänner att använda detta program på egen risk. Om du inte samtycker till ovanstående, sluta använda detta program omedelbart och avinstallera det.</p>
-]]></string>
-  <string name="keys_text"><![CDATA[
-<h3>MARKERA FILER</h3>
-<p>
-För att markera filer och mappars, tryck på <b>höger</b> sida på raden och
-öppna dem genom att trycka på <b>vänster</b> sida. Helt riktigt, en sida aktiverar
-objekten och den andra sidan markerar dem.
 </p>
-<h3>KOPIERA OCH FLYTTA</h3>
+<h3>VARNING:</h3>
+<p>
+Genom att använda denna programvara godkänner du följande villkor:
+Författaren av denna programvara är inte ansvarig för någon form av skada, förlust av information/data,
+följdskador eller eventuella problem som är eller kan orsakas av användningen av denna programvara.
+Du godkänner att använda denna programvara på egen risk. Om du inte godkänner ovanstående villkor,
+omedelbart upphöra med att använda den här programvaran och avinstallera den.</p>]]></string>
+  <string name="keys_text"><![CDATA[<h3>SELECTING FILES</h3>
 <p>
 Kopiera eller flytta filer och mappar genom att först välja målpanel
 på ena sidan, byt sedan sida och markerar de objekten du vill

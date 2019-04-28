@@ -72,6 +72,7 @@
   <string name="enter_ftp">FTP сервер</string>
   <string name="enter_smb">Сеть Windows</string>
   <string name="search_file">Поиск</string>
+  <string name="replace">Замена</string>
   <string name="menu">Меню</string>
   <string name="sort_by_name">По имени</string>
   <string name="sort_by_ext">По расширению</string>
@@ -129,7 +130,7 @@
   <string name="dialog_abort">Прервать</string>
   <string name="dialog_retry">Повторить</string>
   <string name="dialog_ignore">Игнорировать</string>
-  <string name="dialog_replace_all">Заменять все</string>
+  <string name="dialog_replace_all">Заменить все</string>
   <string name="dialog_skip_all">Не заменять</string>
   <string name="dialog_select">Пометить</string>
   <string name="dialog_unselect">Снять пометку</string>
@@ -417,8 +418,7 @@ $1 - группа символов в оригинальном имени фай
   <string name="whole_words">Отдельные слова</string>
   <string name="backwards">Назад</string>
   <string name="case_sensitive">Учитывать регистр</string>
-  <string name="not_found">Не найдено</string>
-
+  <string name="not_found">Поиск завершён.</string>
   <string name="encoding">Кодировка</string>
   <string name="encoding_set">Выбрана кодировка «%1$s», перезагрузите файл. Если сохранить сейчас, то изменится исходная кодировка файла.</string>
   <string name="no_such_file">Файл «%1$s» не найден</string>

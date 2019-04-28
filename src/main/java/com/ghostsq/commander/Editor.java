@@ -50,13 +50,13 @@ import android.widget.Scroller;
 import android.widget.TextView;
 import android.widget.Toast;
 
-public class Editor extends TextActivityBase implements TextWatcher, OnTouchListener, OnGestureListener {
+public class Editor extends TextActivityBase implements TextWatcher, OnTouchListener, OnGestureListener, TextEditor.onSelectionChangedListener {
     private final static String TAG = "EditorActivity";
     private final static String SP_ENC = "encoding", SP_NOWRAP = "no_wrap", SP_SS = "sel_start", SP_SE = "sel_end", SP_FN = "file";
 //    final static int MENU_SAVE = 214, MENU_SVAS = 212, MENU_RELD = 439, MENU_WRAP = 241, MENU_ENC = 363, MENU_EXIT = 323;
 //	final static String URI = "URIfileForEdit";
 
-    private EditText te;
+    private TextEditor te;
     private boolean horScroll = true;
     public  Uri uri;
     public  String fileName;
@@ -66,6 +66,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
     private DataLoadTask loader = null;
     private GestureDetector gd = null;
     private Scroller sc = null;
+    private boolean selectionBySearch = false, autoReplace = false;
 
     /**
      * Called when the activity is first created.
@@ -129,7 +130,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
                     } );
                 }
             }
-            te = (EditText)findViewById( R.id.editor );
+            te = (TextEditor)findViewById( R.id.editor );
             te.addTextChangedListener( this );
             te.setOnTouchListener( this );
             sc = new Scroller( this );
@@ -166,6 +167,8 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
                 }
             }
             te.setHorizontallyScrolling( horScroll );
+            te.setHighlightColor( ck.selColor );
+            te.addOnSelectionChangedListener( this );
         } catch( Exception e ) {
             Log.e( TAG, "", e );
             finish();
@@ -260,11 +263,15 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
             Utils.changeLanguage( this );
             MenuInflater inflater = getMenuInflater();
             inflater.inflate( R.menu.edit_menu, menu );
-            MenuItem mi_sd = menu.findItem( R.id.search_down );
-            MenuItem mi_su = menu.findItem( R.id.search_up );
-            boolean vis = ts != null;
-            mi_sd.setVisible( vis );
-            mi_su.setVisible( vis );
+            boolean sm = false, rm = false;
+            if( ts != null ) {
+                sm = true;
+                rm = isReplaceMode() && selectionBySearch;
+            }
+            menu.findItem( R.id.search_down ).setVisible( sm );
+            menu.findItem( R.id.search_up ).setVisible( sm );
+            menu.findItem( R.id.replace_this ).setVisible( sm && rm );
+            menu.findItem( R.id.replace_all ).setVisible( sm && rm );
             return true;
         } catch( Error e ) {
             e.printStackTrace();
@@ -279,31 +286,26 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
         MenuItem mi_wr = menu.findItem( R.id.wrap );
         mi_wr.setTitle( ( horScroll ? "" : "~ " ) + getString( R.string.wrap ) );
         return super.onPrepareOptionsMenu( menu );
-/*
-        menu.clear();
-        menu.add( Menu.NONE, MENU_SAVE, Menu.NONE, getString( R.string.save ) ).setIcon( android.R.drawable.ic_menu_save );
-        menu.add( Menu.NONE, MENU_SVAS, Menu.NONE, getString( R.string.save_as ) ).setIcon( android.R.drawable.ic_menu_save );
-        menu.add( Menu.NONE, MENU_RELD, Menu.NONE, getString( R.string.revert ) ).setIcon( android.R.drawable.ic_menu_revert );
-        menu.add( Menu.NONE, MENU_WRAP, Menu.NONE, ( horScroll ? "" : "~ " ) + getString( R.string.wrap ) )
-                .setIcon( R.drawable.wrap );
-        menu.add( Menu.NONE, MENU_ENC, Menu.NONE, getString( R.string.encoding ) + " '" + getEncodingDescr( encoding, Utils.ENC_DESC_MODE_BRIEF ) + "'"
-        ).setIcon( android.R.drawable.ic_menu_sort_alphabetically );
-        menu.add( Menu.NONE, MENU_EXIT, Menu.NONE, getString( R.string.exit ) ).setIcon( android.R.drawable.ic_notification_clear_all );
-        return true;
-*/
     }
 
     @Override
     public boolean onMenuItemSelected( int featureId, MenuItem item ) {
         switch( item.getItemId() ) {
             case R.id.search:
-                showDialog( R.id.search );
+            case R.id.replace:
+                showDialog( item.getItemId() );
                 return true;
             case R.id.search_up:
                 searchAgain( false );
                 return true;
             case R.id.search_down:
                 searchAgain( true );
+                return true;
+            case R.id.replace_this:
+                replace();
+                return true;
+            case R.id.replace_all:
+                replaceAll();
                 return true;
             case R.id.save:
                 new DataSaveTask( false ).execute( uri );
@@ -427,13 +429,77 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
     }
 
     @Override
-    protected void scrollTo( int pos ) {
-        int line = te.getLayout().getLineForOffset( pos );
-        int y = (int)((line + 0.5) * te.getLineHeight());
-        y -= te.getHeight() / 2;
-        te.scrollTo( 0, y );
-        te.requestFocus();
+    protected boolean searchAgain( boolean down ) {
+        if( ts == null ) {
+            showDialog( R.id.search );
+            return false;
+        }
+        int beg = te.getSelectionStart();
+        int end = te.getSelectionEnd();
+        if( beg < 0 || end < 0 ) {
+            showDialog( R.id.replace );
+            return false;
+        }
+        boolean found = ts.search( down ? end : beg, down );
+        if( !found ) {
+            Toast.makeText( this, getString( R.string.not_found ), Toast.LENGTH_SHORT ).show();
+            autoReplace = false;
+        }
+        return found;
     }
+
+    protected void replace() {
+        if( ts == null || replaceTo == null ) {
+            showDialog( R.id.replace );
+            return;
+        }
+        CharSequence cs = getText();
+        if( !(cs instanceof Editable) ) {
+            Log.e( TAG, "Text is not editable!" );
+            return;
+        }
+        Editable ed = (Editable)cs;
+        int beg = te.getSelectionStart();
+        int end = te.getSelectionEnd();
+        if( beg < 0 || end < 0 ) {
+            showDialog( R.id.replace );
+            return;
+        }
+        ed.replace( beg, end, replaceTo );
+        ts.invalidateCurrentString();
+        searchAgain( ts.lastDirectionWasDown() );
+    }
+
+    protected void replaceAll() {
+        autoReplace = true;
+        replace();
+    }
+
+
+    // --- TextSearcher.SearchSink implementation ---
+
+    @Override
+    public void found( int beg, int end ) {
+        te.setSelection( beg, end );
+        if( !selectionBySearch ) {
+            selectionBySearch = true;
+            invalidateOptionsMenu();
+        }
+        if( autoReplace )
+            replace();
+    }
+
+    // --- TextEditor.onSelectionChangedListener implementation ---
+
+    @Override
+    public void onSelectionChanged( int selStart, int selEnd ) {
+        if( selectionBySearch ) {
+            selectionBySearch = false;
+            invalidateOptionsMenu();
+        }
+    }
+
+    // --- file I/O ---
 
     private class DataLoadTask extends AsyncTask<Void, String, CharSequence> {
         private ProgressDialog pd;
