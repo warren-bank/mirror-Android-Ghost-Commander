@@ -2,7 +2,7 @@
   android:layout_width="fill_parent" 
   android:layout_height="fill_parent"
     >
-<EditText 
+<com.ghostsq.commander.TextEditor
 	android:id="@+id/editor" 
 	android:layout_width="fill_parent" 
 	android:layout_height="fill_parent"

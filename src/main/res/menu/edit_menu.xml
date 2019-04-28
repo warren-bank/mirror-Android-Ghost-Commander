@@ -15,6 +15,15 @@
           android:title="@string/search_file"
           android:icon="@android:drawable/ic_menu_search"
           android:showAsAction="never"/>
+    <item android:id="@+id/replace"
+          android:title="@string/replace"
+          android:icon="@android:drawable/ic_menu_search"
+          android:showAsAction="never"/>
+    <item android:id="@+id/replace_this"
+          android:title="@string/replace"
+          android:icon="@android:drawable/ic_menu_edit"
+          android:showAsAction="always"
+          android:visible="false"/>
     <item android:id="@+id/search_down"
           android:title="@string/go_next"
           android:icon="@drawable/ic_find_next_mtrl_alpha"
@@ -24,6 +33,11 @@
           android:title="@string/go_prev"
           android:icon="@drawable/ic_find_previous_mtrl_alpha"
           android:showAsAction="always"
+          android:visible="false"/>
+    <item android:id="@+id/replace_all"
+          android:title="@string/dialog_replace_all"
+          android:icon="@android:drawable/ic_media_play"
+          android:showAsAction="never"
           android:visible="false"/>
     <item android:id="@+id/wrap"
           android:title="@string/wrap"

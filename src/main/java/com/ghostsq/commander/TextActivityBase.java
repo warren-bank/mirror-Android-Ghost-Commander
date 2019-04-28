@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
+import android.text.Editable;
 import android.text.Spannable;
 import android.text.Spanned;
 import android.text.style.BackgroundColorSpan;
@@ -15,6 +16,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import com.ghostsq.commander.utils.TextSearcher;
@@ -26,9 +28,10 @@ public abstract class TextActivityBase extends Activity implements DialogInterfa
     protected ColorsKeeper ck;
     protected Dialog searchDialog;
     protected TextSearcher ts;
+    protected String       replaceTo;
+//    protected int begLastFound = -1, endLastFound = -1;
 
     protected abstract CharSequence getText();
-    protected abstract void scrollTo( int pos );
 
     @Override
     protected Dialog onCreateDialog( int id ) {
@@ -56,11 +59,18 @@ public abstract class TextActivityBase extends Activity implements DialogInterfa
         CheckBox backw   = d.findViewById( R.id.backwards );
         SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
         pattern.setText(  prefs.getString( "pattern", "" ) );
+        pattern.setSelection( 0, pattern.getText().length() );
         regex.setChecked( prefs.getBoolean( "regex", false ) );
         cases.setChecked( prefs.getBoolean( "cases", false ) );
         words.setChecked( prefs.getBoolean( "words", false ) );
         backw.setChecked( prefs.getBoolean( "backw", false ) );
-        pattern.setSelection( 0, pattern.getText().length() );
+
+        LinearLayout rb = d.findViewById( R.id.replace_block );
+        boolean rm = id == R.id.replace;
+        rb.setVisibility( rm ? View.VISIBLE : View.GONE );
+        backw.setVisibility( rm ? View.GONE : View.VISIBLE );
+        if( rm )
+            ( (EditText) rb.findViewById( R.id.replace_to ) ).setText( prefs.getString( "replace", "" ) );
     }
 
     // --- DialogInterface.OnClickListener implementation ---
@@ -77,12 +87,20 @@ public abstract class TextActivityBase extends Activity implements DialogInterfa
         boolean backw = ((CheckBox)d.findViewById( R.id.backwards )).isChecked();
         boolean cases = ((CheckBox)d.findViewById( R.id.case_sensitive )).isChecked();
         boolean words = ((CheckBox)d.findViewById( R.id.whole_words )).isChecked();
+        LinearLayout rb = d.findViewById( R.id.replace_block );
+        if( rb.getVisibility() == View.VISIBLE )
+            replaceTo = ((EditText)rb.findViewById( R.id.replace_to )).getText().toString();
+        else
+            replaceTo = null;
+
         SharedPreferences.Editor editor = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE ).edit();
         editor.putString( "pattern", finds );
         editor.putBoolean( "regex", regex );
         editor.putBoolean( "cases", cases );
         editor.putBoolean( "words", words );
         editor.putBoolean( "backw", backw );
+        if( replaceTo != null )
+            editor.putString( "replace", replaceTo );
         editor.commit();
         startSearch( finds, !cases, regex, words, !backw );
     }
@@ -116,6 +134,10 @@ public abstract class TextActivityBase extends Activity implements DialogInterfa
         return found;
     }
 
+    protected boolean isReplaceMode() {
+        return replaceTo != null;
+    }
+
     protected void clearFound( Spannable sp ) {
         BackgroundColorSpan[] bspans = sp.getSpans( 0, sp.length(), BackgroundColorSpan.class );
         for( BackgroundColorSpan bcs : bspans )
@@ -123,22 +145,5 @@ public abstract class TextActivityBase extends Activity implements DialogInterfa
         ForegroundColorSpan[] fspans = sp.getSpans( 0, sp.length(), ForegroundColorSpan.class );
         for( ForegroundColorSpan fcs : fspans )
             sp.removeSpan( fcs );
-    }
-
-    // --- TextSearcher.SearchSink implementation ---
-
-    @Override
-    public void found( int beg, int end ) {
-        Log.d( TAG, "found: " + beg + "-" + end );
-        CharSequence cs = getText();
-        if( !(cs instanceof Spannable ) ) {
-            Log.e( TAG, "Text is not spannable!" );
-            return;
-        }
-        Spannable sp = (Spannable)cs;
-        clearFound( sp );
-        sp.setSpan( new BackgroundColorSpan( ck.selColor ), beg, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE );
-        sp.setSpan( new ForegroundColorSpan( ck.sfgColor ), beg, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE );
-        scrollTo( beg );
     }
 }

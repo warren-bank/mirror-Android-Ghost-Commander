@@ -18,6 +18,10 @@ import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+import android.text.Spannable;
+import android.text.Spanned;
+import android.text.style.BackgroundColorSpan;
+import android.text.style.ForegroundColorSpan;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.Menu;
@@ -319,13 +323,29 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
         return textView.getText();
     }
 
-    @Override
     protected void scrollTo( int pos ) {
         int line = textView.getLayout().getLineForOffset( pos );
         int y = (int)((line + 0.5) * textView.getLineHeight());
         y -= scrollView.getHeight() / 2;
         scrollView.smoothScrollTo( 0, y );
         textView.requestFocus();
+    }
+
+    // --- TextSearcher.SearchSink implementation ---
+
+    @Override
+    public void found( int beg, int end ) {
+        Log.d( TAG, "found: " + beg + "-" + end );
+        CharSequence cs = getText();
+        if( !(cs instanceof Spannable ) ) {
+            Log.e( TAG, "Text is not spannable!" );
+            return;
+        }
+        Spannable sp = (Spannable)cs;
+        clearFound( sp );
+        sp.setSpan( new BackgroundColorSpan( ck.selColor ), beg, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE );
+        sp.setSpan( new ForegroundColorSpan( ck.sfgColor ), beg, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE );
+        scrollTo( end );
     }
 
     private class DataLoadTask extends AsyncTask<Void, CharSequence, CharSequence> {

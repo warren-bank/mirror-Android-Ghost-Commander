@@ -24,7 +24,8 @@
           android:showAsAction="always">
           <menu>
               <item android:id="@id/by_name"
-                  android:title="@string/sort_by_name"/>
+                  android:title="@string/sort_by_name"
+                  android:icon="@android:drawable/ic_menu_sort_alphabetically"/>
               <item android:id="@id/by_ext"
                   android:title="@string/sort_by_ext"/>
               <item android:id="@id/by_size"
@@ -39,7 +40,8 @@
           android:showAsAction="always">
           <menu>
               <item android:id="@id/sel_all"
-                   android:title="@string/select_b"/>
+                   android:title="@string/select_b"
+                   android:icon="@drawable/ic_menu_mark"/>
               <item android:id="@id/uns_all"
                    android:title="@string/unselect_b"/>
               <item android:id="@id/compare"
