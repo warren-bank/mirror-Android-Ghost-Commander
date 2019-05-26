@@ -17,6 +17,7 @@ import java.net.UnknownHostException;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.NoSuchElementException;
@@ -265,11 +266,18 @@ public class FTP {
                     mbSwitchToUTF8();
                     
                     String path = u.getPath();
-                    if( !Utils.str( path ) ) path = File.separator;
-                    if( !setCurrentDir( path ) && !"..".equals( path ) ) {
-                        if( !makeDir( path ) || !setCurrentDir( path ) )
-                            return NO_WHERE;
-                    }
+                    do {
+                        if( !Utils.str( path ) ) path = File.separator;
+                        if( !setCurrentDir( path ) && !"..".equals( path ) ) {
+                            if( File.separator.equals( path ) )
+                                return NO_WHERE;
+                            int last_sl_pos = path.lastIndexOf( File.separatorChar );
+                            if( last_sl_pos == path.length() - 1 )
+                                last_sl_pos = path.lastIndexOf( File.separatorChar, path.length() - 2 );
+                            path = path.substring( 0, last_sl_pos );
+                        } else
+                            break;
+                    } while( true );
                 }
                 return LOGGED_IN;
             }

@@ -171,33 +171,39 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     @Override
     protected void onReadComplete() {
         Log.v( TAG, "UI thread finishes the items obtaining. reader=" + reader );
-        if( reader instanceof ListEngine ) {
-            ListEngine list_engine = (ListEngine)reader;
-            items = null;
-            parentLink = !Utils.str( list_engine.path ) || list_engine.path.equals( SLS ) ? SLS : PLS;
-            boolean hide = ( mode & MODE_HIDDEN ) == HIDE_MODE;
-            if( hide || filter != null ) {
-                LsItem[] tmp_items = list_engine.getItems();
-                if( tmp_items != null ) {
-                    ArrayList<LsItem> al = new ArrayList<LsItem>( tmp_items.length );
-                    for( int i = 0; i < tmp_items.length; i++ ) {
-                        LsItem lsi = tmp_items[i];
-                        if( hide && lsi.getName().charAt( 0 ) == '.' )
-                            continue;
-                        if( filter != null && !((LsItem.FilterProps)filter).isMatched( lsi ) ) continue; 
-                        al.add( lsi );    
-                    }
-                    items = new LsItem[al.size()];
-                    al.toArray( items );
-                }
-            }
-            else
-                items = list_engine.getItems();
-            numItems = items != null ? items.length + 1 : 1;
-            notifyDataSetChanged();
-            if( theUserPass != null )
-                theUserPass.dirty = false; 
+        if( !(reader instanceof ListEngine) )
+            return;
+        ListEngine list_engine = (ListEngine)reader;
+        items = null;
+        String requested_path = Utils.mbAddSl( uri.getPath() );
+        String actual_path = Utils.mbAddSl( list_engine.getActualPath() );
+        if( !requested_path.equals( actual_path ) ) {
+            commander.showError( ctx.getString( R.string.cant_cd, requested_path ) );
+            uri = uri.buildUpon().path( actual_path ).build();
         }
+        parentLink = !Utils.str( actual_path ) || actual_path.equals( SLS ) ? SLS : PLS;
+        boolean hide = ( mode & MODE_HIDDEN ) == HIDE_MODE;
+        if( hide || filter != null ) {
+            LsItem[] tmp_items = list_engine.getItems();
+            if( tmp_items != null ) {
+                ArrayList<LsItem> al = new ArrayList<LsItem>( tmp_items.length );
+                for( int i = 0; i < tmp_items.length; i++ ) {
+                    LsItem lsi = tmp_items[i];
+                    if( hide && lsi.getName().charAt( 0 ) == '.' )
+                        continue;
+                    if( filter != null && !((LsItem.FilterProps)filter).isMatched( lsi ) ) continue;
+                    al.add( lsi );
+                }
+                items = new LsItem[al.size()];
+                al.toArray( items );
+            }
+        }
+        else
+            items = list_engine.getItems();
+        numItems = items != null ? items.length + 1 : 1;
+        notifyDataSetChanged();
+        if( theUserPass != null )
+            theUserPass.dirty = false;
     }
     
     @Override

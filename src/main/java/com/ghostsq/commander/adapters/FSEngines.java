@@ -65,11 +65,15 @@ public final class FSEngines {
                 if( files_ != null ) break;
                 if( err_msg == null )
                     err_msg = a.ctx.getString( R.string.no_such_folder, dir_name );
-                if( dir == null || ( dir_name = dir.getParent() ) == null ) {
-                    Log.e( TAG, "Wrong folder '" + dir_name + "'" );
+                dir_name = dir.getParent();
+                if( dir_name == null ) {
+                    Log.e( TAG, "Wrong folder '" + a.getDir() + "'" );
                     sendProgress( a.s( R.string.inv_path ), Commander.OPERATION_FAILED, pass_back_on_done );
                     return;
                 }
+            }
+            if( err_msg != null ) {
+               sendReport( err_msg );
             }
             sendProgress( null, Commander.OPERATION_COMPLETED, pass_back_on_done );
         }
