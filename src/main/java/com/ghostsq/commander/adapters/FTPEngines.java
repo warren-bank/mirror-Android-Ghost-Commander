@@ -57,9 +57,9 @@ public final class FTPEngines {
         private boolean ascending;
         private boolean needReconnect;
         private LsItem[] items_tmp;
+        private String path;
         public  String pass_back_on_done;
-        public  String path;
-        
+
         ListEngine( FTPAdapter a, Handler h, FTP ftp_, boolean need_reconnect_, String pass_back_on_done_ ) {
             super( a.ctx, (FTPCredentials)a.getCredentials(), a.getUri(), ftp_ );
             setHandler( h );
@@ -68,9 +68,15 @@ public final class FTPEngines {
             this.mode = a.getMode();
             this.ascending = ( this.mode & CommanderAdapter.MODE_SORT_DIR ) == CommanderAdapter.SORT_ASC;
         }
+
         public LsItem[] getItems() {
             return items_tmp;
-        }       
+        }
+        public String getActualPath() {
+            return path;
+        }
+
+
         @Override
         public void run() {
             try {

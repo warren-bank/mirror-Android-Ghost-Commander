@@ -436,7 +436,7 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="cant_save">Cannot save the file</string>
 <string name="nav_warn">You\'re opening a system folder - tampering with it may cause damage. Continue?</string>
 <string name="nav_warn_cmt">Tap "Cancel" to go safely to the /sdcard folder, or tap "Exit" to close the app.</string>
-<string name="no_such_folder">\"%1$s\" is not a valid folder!</string>
+<string name="no_such_folder">Folder \"%1$s\" is not available.</string>
 <string name="fav_added">\"%1$s\" was added to your favorites</string>
 <string name="no_root">Not root?</string>
 <string name="manage">Manage</string>

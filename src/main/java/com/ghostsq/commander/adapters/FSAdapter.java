@@ -151,6 +151,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
     }
     
     protected FileItem[] filesToItems( File[] files_ ) {
+        if( files_ == null ) return null;
         int num_files = files_.length;
         int num = num_files;
         boolean hide = ( mode & MODE_HIDDEN ) == HIDE_MODE;
