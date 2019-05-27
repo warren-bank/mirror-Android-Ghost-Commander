@@ -57,8 +57,13 @@ public class HomeAdapter extends CommanderAdapterBase {
     private Item[] items = null;
 
     private Item makeItem( int[] mode, String scheme ) {
+        return makeItem(mode, scheme, null );
+    }
+
+     private Item makeItem( int[] mode, String scheme, String ext ) {
         Item item = new Item();
-        item.name = s( mode[0] );
+//PP
+        item.name = s( mode[0] ) + ( Utils.str(ext) ? ": " + ext : "" );
         item.attr = s( mode[1] );
         item.icon_id = mode[2];
         item.origin = scheme;
@@ -124,16 +129,17 @@ public class HomeAdapter extends CommanderAdapterBase {
 
             ia.add( makeItem( FAVS, "favs" ) );
             ia.add( makeItem( LOCAL,"fs" ) );
-            
+
+            String[] dirs = null;
             if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT ) {
                 String fs = Environment.getExternalStorageDirectory().getAbsolutePath();
                 fs = Utils.mbAddSl( fs );
-                String[] dirs = ForwardCompat.getStorageDirs( ctx );
+                dirs = ForwardCompat.getStorageDirs( ctx );
                 if( dirs != null ) {
                     for( int i = 0; i < dirs.length; i++ ) {
-                        if( !Utils.str( dirs[i] ) ) continue;
-                        if(  fs.equals( dirs[i] ) ) continue;
-                        Item item = makeItem( EXTERNAL, dirs[i] );
+                        String path = dirs[i];
+                        if( !Utils.str( path ) || fs.equals( path ) ) continue;
+                        Item item = makeItem( EXTERNAL, path, path );
                         ia.add( item ); 
                     }
                 }
@@ -147,6 +153,20 @@ public class HomeAdapter extends CommanderAdapterBase {
                 Item item = makeItem( SAF, SAFAdapter.ORG_SCHEME );
                 item.dir = true;
                 ia.add( item );
+
+                String fs = Environment.getExternalStorageDirectory().getAbsolutePath();
+                fs = Utils.mbAddSl( fs );
+                if( dirs != null ) {
+                    for( int i = 0; i < dirs.length; i++ ) {
+                        String path = dirs[i];
+                        if( !Utils.str( path ) || fs.equals( path ) ) continue;
+                        String simple_uri = SAFAdapter.ORG_SCHEME + ":" + path;
+                        item = makeItem( SAF, simple_uri, path );
+                        item.dir = true;
+                        item.attr = s( SAFAdapter.loadURI( ctx, simple_uri ) == null ? R.string.saf_pick : R.string.saf_picked );
+                        ia.add( item );
+                    }
+                }
             }
             
             ia.add( makeItem( FTP, "ftp" ) );
@@ -270,6 +290,9 @@ public class HomeAdapter extends CommanderAdapterBase {
     @Override
     public void openItem( int position ) {
         Item item = (Item)getItem( position );
+        if( item.origin == null )
+            return;
+
         String uri_s = null;
         if( "ftp".equals( item.origin ) ) { 
             commander.dispatchCommand( FileCommander.FTP_ACT ); 
@@ -293,11 +316,10 @@ public class HomeAdapter extends CommanderAdapterBase {
             commander.dispatchCommand( R.id.exit ); 
             return; 
         }
-        if( "saf".equals( item.origin ) ) {
-            SharedPreferences saf_sp = ctx.getSharedPreferences( SAFAdapter.ORG_SCHEME, Activity.MODE_PRIVATE );
-            if( saf_sp != null )
-                uri_s = saf_sp.getString( "tree_root_uri", null );
+        if( item.origin.toString().startsWith( SAFAdapter.ORG_SCHEME ) ) {
+            uri_s = SAFAdapter.loadURI( ctx, item.origin.toString() );
             if( uri_s == null ) {
+                SAFAdapter.picking_generic = SAFAdapter.ORG_SCHEME.equals( item.origin );
                 commander.issue( Lollipop.getDocTreeIntent(), Commander.REQUEST_OPEN_DOCUMENT_TREE );
                 return;
             }
@@ -359,8 +381,10 @@ public class HomeAdapter extends CommanderAdapterBase {
             ContentAdapter.populateHomeContextMenu( ctx, menu );
             return;
         }
-        if( SAFAdapter.ORG_SCHEME.startsWith( schema ) )
-            menu.add( 0, OPEN_SAF, 0, ctx.getString( R.string.open ) );
+        if( SAFAdapter.ORG_SCHEME.startsWith( schema ) ) {
+            menu.add( 0, FORGET_CMD, 0, R.string.cancel );
+            return;
+        }
         if( item.dir ) {
             File plugin_prefs_f = getPluginPrefsFile( (String)item.origin ); 
             if( plugin_prefs_f.exists() )
@@ -412,7 +436,11 @@ public class HomeAdapter extends CommanderAdapterBase {
             }
             if( item.dir ) {
                 if( FORGET_CMD == command_id ) {
-                    File plugin_prefs_f = getPluginPrefsFile( schema ); 
+                    if( SAFAdapter.ORG_SCHEME.equals( item.origin ) ) {
+                        SAFAdapter.saveURI( ctx, null );
+                        return;
+                    }
+                    File plugin_prefs_f = getPluginPrefsFile( schema );
                     if( plugin_prefs_f.exists() ) {
                         plugin_prefs_f.delete();
                         commander.dispatchCommand( R.id.exit );
