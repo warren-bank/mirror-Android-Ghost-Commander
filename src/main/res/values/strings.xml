@@ -64,6 +64,8 @@
 <string name="external_descr">Access files on the physically inserted SD card. It may be read-only on some devices. Use the SAF mode in such a case.</string>
 <string name="media_descr">Browse your media files as the system sees them.</string>
 <string name="saf_descr">Modify the external SD card or USB-OTG via the Storage Access Framework (SAF) interface</string>
+<string name="saf_pick">Please pick the corresponding SAF root folder.</string>
+<string name="saf_picked">The SAF root folder has been picked and ready to use.</string>
 <string name="ftp_descr">Connect to an FTP server</string>
 <string name="sftp_descr">Connect to an SSH FTP (sftp) server</string>
 <string name="smb_descr">Connect to shared Windows folders</string>

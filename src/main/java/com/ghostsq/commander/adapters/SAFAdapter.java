@@ -53,6 +53,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     private final static String TAG = "SAFAdapter";
     public  final static String ORG_SCHEME = "saf";
     public  final static int    OPEN_SAF = 9036;
+    public  static boolean picking_generic = false;
     private boolean primary = false;
 
     class SAFItem extends CommanderAdapter.Item  implements FSEngines.IFileItem {
@@ -1397,7 +1398,29 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     public static void saveURI( Context ctx, Uri uri ) {
         SharedPreferences saf_sp = ctx.getSharedPreferences( SAFAdapter.ORG_SCHEME, Activity.MODE_PRIVATE );
         SharedPreferences.Editor editor = saf_sp.edit();
-        editor.putString( "tree_root_uri", uri != null ? uri.toString() : null );
+        if( uri == null ) {
+            editor.remove( SAFAdapter.ORG_SCHEME );
+        } else if( picking_generic ) {
+            editor.putString( SAFAdapter.ORG_SCHEME, uri.toString() );
+            picking_generic = false;
+        } else {
+            List<String> segments = uri.getPathSegments();
+            if( segments != null && segments.size() >= 2 && "tree".equals( segments.get( 0 ) ) ) {
+                String simple_uri = SAFAdapter.ORG_SCHEME + ":" + "/storage/" + segments.get( 1 ).replace( ":", "/" );
+                editor.putString( simple_uri, uri.toString() );
+            }
+        }
         editor.commit();
+    }
+
+    public static String loadURI( Context ctx, String simple_uri ) {
+        SharedPreferences saf_sp = ctx.getSharedPreferences( SAFAdapter.ORG_SCHEME, Activity.MODE_PRIVATE );
+        if( saf_sp == null ) return null;
+        if( simple_uri != null ) {
+            String saf_uri_s = saf_sp.getString( simple_uri, null );
+            if( saf_uri_s != null )
+                return saf_uri_s;
+        }
+        return null;
     }
 }
