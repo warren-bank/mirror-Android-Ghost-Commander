@@ -174,7 +174,7 @@ public class HomeAdapter extends CommanderAdapterBase {
             Utils.changeLanguage( ctx );            
             final String package_prefix = "com.ghostsq.commander";
             final String this_package = ctx.getPackageName();
-            final int scheme_pos = package_prefix.length() + 1;
+            final int sfx_pos = package_prefix.length() + 1;
             PackageManager  pm = ctx.getPackageManager();
             ApplicationInfo ai = pm.getApplicationInfo( this_package, 0 );
             String[]    ghosts = pm.getPackagesForUid( ai.uid );
@@ -200,19 +200,19 @@ public class HomeAdapter extends CommanderAdapterBase {
                         continue; //  v4.4
                     }
                     Log.d( TAG, pkgn );
-                    if( scheme_pos > pkgn.length() )
+                    if( sfx_pos > pkgn.length() )
                         continue;
-                    String scheme = pkgn.substring( scheme_pos );
-                    if( "donate".equals( scheme ) )
+                    String pkg_sfx = pkgn.substring( sfx_pos );
+                    if( "donate".equals( pkg_sfx ) )
                         continue;
                     Item item = new Item();
                     ia.add( item );
-                    if( "samba".equals( scheme ) ) {
+                    if( "samba".equals( pkg_sfx ) ||  "smb".equals( pkg_sfx ) ) {
                         item.name = s( R.string.smb );
                         item.attr = s( R.string.smb_descr );
                         item.icon_id = R.drawable.smb;
                     } else
-                    if( "sftp".equals( scheme ) ) {
+                    if( "sftp".equals( pkg_sfx ) ) {
                         item.name = s( R.string.sftp );
                         item.attr = s( R.string.sftp_descr );
                         item.icon_id = R.drawable.sftp;
@@ -234,7 +234,7 @@ public class HomeAdapter extends CommanderAdapterBase {
                         item.setIcon( logo != null ?  logo  :  pm.getApplicationIcon( pai ) );
                         item.dir = true;    // to be used in the "forget" feature
                     }
-                    item.origin = scheme; 
+                    item.origin = pkg_sfx;
                 }
             }
             ia.add( makeItem( PLUGINS, "pl" ) );
@@ -302,7 +302,7 @@ public class HomeAdapter extends CommanderAdapterBase {
             commander.dispatchCommand( FileCommander.SFTP_ACT ); 
             return; 
         }
-        if( "samba".equals( item.origin ) ) { 
+        if( "samba".equals( item.origin ) || "smb".equals( item.origin ) ) {
             commander.dispatchCommand( FileCommander.SMB_ACT ); 
             return; 
         }

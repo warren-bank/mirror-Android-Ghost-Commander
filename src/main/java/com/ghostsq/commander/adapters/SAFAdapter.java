@@ -1413,14 +1413,21 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         editor.commit();
     }
 
-    public static String loadURI( Context ctx, String simple_uri ) {
-        SharedPreferences saf_sp = ctx.getSharedPreferences( SAFAdapter.ORG_SCHEME, Activity.MODE_PRIVATE );
-        if( saf_sp == null ) return null;
-        if( simple_uri != null ) {
-            String saf_uri_s = saf_sp.getString( simple_uri, null );
-            if( saf_uri_s != null )
-                return saf_uri_s;
+    public static String loadURI( Context ctx, String simple_uri_s ) {
+        if( simple_uri_s == null ) return null;
+        if( ORG_SCHEME.equals( simple_uri_s ) ) {
+            SharedPreferences saf_sp = ctx.getSharedPreferences( SAFAdapter.ORG_SCHEME, Activity.MODE_PRIVATE );
+            if( saf_sp == null ) return null;
+            if( simple_uri_s != null ) {
+                String saf_uri_s = saf_sp.getString( simple_uri_s, null );
+                if( saf_uri_s != null )
+                    return saf_uri_s;
+            }
+            return null;
         }
-        return null;
+        Uri in_uri = Uri.parse( simple_uri_s );
+        String vol_id = in_uri.getLastPathSegment();
+        Uri tree_uri = DocumentsContract.buildTreeDocumentUri( "com.android.externalstorage.documents", vol_id + ":" );
+        return tree_uri == null ? null : tree_uri.toString();
     }
 }
