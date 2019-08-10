@@ -90,19 +90,23 @@ final public class CA {
             else
                 return new ContentAdapter( c );
         }
-        CommanderAdapter ca = CreateExternalAdapter( c, scheme, pcl );
+        CommanderAdapter ca = null;
+        String pkg_name = "com.ghostsq.commander." + scheme;
+        ca = CreateExternalAdapter( c, scheme, pkg_name, pcl );
+        if( ca == null && "smb".equals( scheme ) )
+            ca = CreateExternalAdapter( c, scheme, "com.ghostsq.commander.samba", pcl );
         return ca == null ? new FSAdapter( c ) : ca;
     }
     
     /**
      * @param ctx - current context
      * @param scheme - the suffix of the plugin's package name
+     * @param package name
      * @return an instance of the adapter or null on failure
      */
 //    @SuppressLint("NewApi")     // all of the sudden, lint considers the DexClassLoader.loadClass() as from a higher API, but according to the docs, the method belongs to API level 1
-    private static CommanderAdapter CreateExternalAdapter( Context ctx, String scheme, ClassLoader pcl ) {
+    private static CommanderAdapter CreateExternalAdapter( Context ctx, String scheme, String pkg_name, ClassLoader pcl ) {
         try {
-            String pkg_name = "com.ghostsq.commander." + ( "smb".equals( scheme ) ? "samba" : scheme );
             String cls_name = pkg_name + "." + scheme;
             Class<?> creator_class = null;
             File dex_f = null;
