@@ -109,6 +109,13 @@
                 android:entryValues="@array/font_size"
                 android:dialogTitle="@string/font_size" 
                 android:defaultValue="12"/>
+        <ListPreference
+                android:key="text_font_size"
+                android:summary="@string/summary_font_size"
+                android:entries="@array/font_size"
+                android:entryValues="@array/font_size"
+                android:dialogTitle="@string/font_size"
+                android:defaultValue="12"/>
 	    <PreferenceScreen
 	                android:key="colors"
 	                android:title="@string/colors"

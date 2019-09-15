@@ -141,7 +141,10 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
             // experimental!
             te.setFilters( new InputFilter[] { new InputFilter.LengthFilter( 0x7FFFFFFF ) } );
 
-            int fs = Integer.parseInt( shared_pref != null ? shared_pref.getString( "font_size", "12" ) : "12" );
+            String s_tfs = shared_pref.getString( "text_font_size", null );
+            if( s_tfs == null )
+                s_tfs = shared_pref.getString( "font_size", "12" );
+            int fs = Integer.parseInt( s_tfs  );
             te.setTextSize( fs );
 
             te.setBackgroundColor( ck.bgrColor );

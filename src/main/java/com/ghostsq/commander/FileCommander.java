@@ -1299,6 +1299,8 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 }
             }
             Bundle b = progress.getData();
+            if( string == null )
+                string = b.getString( MESSAGE_STRING );
             String cookie = b != null ? b.getString( NOTIFY_COOKIE ) : null;
             if( progress.what == Commander.OPERATION_STARTED ) {
                 setProgressBarIndeterminateVisibility( true );

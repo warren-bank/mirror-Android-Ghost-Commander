@@ -267,19 +267,19 @@ public final class FTPEngines {
                         if( f.isDirectory() ) {
                             if( !dest.mkdir() ) {
                                 if( !dest.exists() || !dest.isDirectory() ) {
-                                    errMsg = "Can't create folder \"" + dest.getCanonicalPath() + "\"";
+                                    error( "Can't create folder \"" + dest.getCanonicalPath() + "\"", true );
                                     break;
                                 }
                             }
                             LsItem[] subItems = ftp.getDirList( pathName, true );
                             if( subItems == null ) {
-                                errMsg = "Failed to get the file list of the subfolder '" + pathName + "'.\n FTP log:\n\n" + ftp.getLog();
+                                error( "Failed to get the file list of the subfolder '" + pathName + "'.\n FTP log:\n\n" + ftp.getLog(), true );
                                 break;
                             }
                             counter += copyFiles( subItems, pathName + File.separator );
                             if( errMsg != null ) break;
                             if( move && !ftp.rmDir( pathName ) ) {
-                                errMsg = "Failed to remove folder '" + pathName + "'.\n FTP log:\n\n" + ftp.getLog();
+                                error( "Failed to remove folder '" + pathName + "'.\n FTP log:\n\n" + ftp.getLog(), true );
                                 break;
                             }
                         }

@@ -395,7 +395,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                 row_view.setBackgroundColor( 0 ); // transparent
             }
             boolean fat = ( mode & MODE_FINGERF ) == FAT_MODE;
-            final int  LEFT_P = 1;
+            final int  LEFT_P = 2;
             final int RIGHT_P = 2;
             
             ImageView imgView = (ImageView)row_view.findViewById( R.id.fld_icon );
