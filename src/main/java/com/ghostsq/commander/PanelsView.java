@@ -56,8 +56,7 @@ public class PanelsView extends ViewGroup {
         if( sxs ) {
             panel_width /= 2;
             panel_width -= 1;
-        } else
-            panel_width -= 4;
+        }
         int w_spec = MeasureSpec.makeMeasureSpec( panel_width, MeasureSpec.EXACTLY );
         int h_spec = MeasureSpec.makeMeasureSpec( av_h - 10, MeasureSpec.EXACTLY );
         if( ls != null && rs != null ) {

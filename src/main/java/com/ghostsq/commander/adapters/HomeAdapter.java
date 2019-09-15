@@ -30,6 +30,7 @@ import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.preference.PreferenceManager;
 import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
@@ -211,6 +212,7 @@ public class HomeAdapter extends CommanderAdapterBase {
                         item.name = s( R.string.smb );
                         item.attr = s( R.string.smb_descr );
                         item.icon_id = R.drawable.smb;
+                        item.dir = "smb".equals( pkg_sfx );
                     } else
                     if( "sftp".equals( pkg_sfx ) ) {
                         item.name = s( R.string.sftp );
@@ -237,7 +239,7 @@ public class HomeAdapter extends CommanderAdapterBase {
                     item.origin = pkg_sfx;
                 }
             }
-            ia.add( makeItem( PLUGINS, "pl" ) );
+//            ia.add( makeItem( PLUGINS, "pl" ) );  // ?how to show only plugins, not other apps???
             if( root ) {
                 ia.add( makeItem( ROOT, "root" ) );
                 ia.add( makeItem( MOUNT, "mount" ) );

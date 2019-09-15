@@ -649,13 +649,13 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
                     if( entry.isDirectory() ) {
                         if( !dest_file.mkdir() ) {
                             if( !dest_file.exists() || !dest_file.isDirectory() ) {
-                                errMsg = "Can't create folder \"" + dest_file.getAbsolutePath() + "\"";
+                                error( "Can't create folder \"" + dest_file.getAbsolutePath() + "\"", true );
                                 break;
                             }
                         }
                         FileHeader[] subItems = GetFolderList( entry_name_fixed );
                         if( subItems == null ) {
-                            errMsg = "Failed to get the file list of the subfolder '" + rel_name + "'.\n";
+                            error( "Failed to get the file list of the subfolder '" + rel_name + "'.\n", true );
                             break;
                         }
                         counter += copyFiles( subItems, rel_name );
@@ -1040,7 +1040,7 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
             try {
                 for( int i = 0; i < sub_list.length; i++ ) {
                     if( stop || isInterrupted() ) {
-                        errMsg = "Canceled";
+                        error( "Canceled", true );
                         break;
                     }
                     File f = sub_list[i];
@@ -1061,7 +1061,7 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
                 }
             } catch( Exception e ) {
                 Log.e( TAG, "addToList()", e );
-                errMsg = "Exception: " + e.getMessage();
+                error( "Exception: " + e.getMessage(), true );
             }
             return total_size;
         }

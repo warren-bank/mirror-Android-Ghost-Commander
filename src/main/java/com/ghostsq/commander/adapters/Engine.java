@@ -160,11 +160,14 @@ public class Engine extends Thread {
         sendReceiveReq( paths, move );
     }    
     protected final void error( String err ) {
+        error( err, false );
+    }
+    protected final void error( String err, boolean flush ) {
         Log.e( getClass().getSimpleName(), err == null ? "Unknown error" : err );
     	if( errMsg == null )
     		errMsg = err;
     	else
-    		errMsg += "\n" + err;
+    	    errMsg = errMsg + "\n" +err;
     }
     protected final boolean noErrors() {
         return errMsg == null;

@@ -122,6 +122,12 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
                     cat_inps.removePreference( show_actionbar );
                 }
             }
+
+            Preference text_font_size = findPreference( "text_font_size" );
+            if( text_font_size != null ) {
+                text_font_size.setTitle( getString( R.string.textvw_label ) + "/" + getString( R.string.editor_label ) );
+            }
+
         }
         catch( Exception e ) {
             Log.e( TAG, null, e );

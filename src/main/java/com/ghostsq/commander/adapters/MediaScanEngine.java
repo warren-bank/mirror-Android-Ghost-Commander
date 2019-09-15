@@ -172,7 +172,7 @@ public class MediaScanEngine extends Engine implements MediaScannerConnection.Me
             if( f.isFile() && f.length() == 0 ) {
                 if( cr.delete( uri, null, null ) > 0 ) {
                     Log.w( "scanMedia()", "Deleteing " + path );
-                    f.delete();
+                    //f.delete();
                 }
             }
         }
@@ -195,7 +195,7 @@ public class MediaScanEngine extends Engine implements MediaScannerConnection.Me
                     if( f.isFile() && f.length() == 0 ) {
                         if( ctx.getContentResolver().delete( uri, null, null ) > 0 ) {
                             Log.w( "scanMedia()", "Deleteing " + path );
-                            f.delete();
+                            //f.delete();
                         }
                     }
                 }

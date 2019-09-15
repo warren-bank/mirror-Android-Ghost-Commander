@@ -57,11 +57,13 @@
   <string name="apps">Anwendungen</string>
   <string name="exit">Beenden</string>
   <string name="forget">Account entfernen (App wird beendet)</string>
-  <string name="favs_descr">Anzeige und Verwaltung der Favoriten (Verzeichnisse und Verbindungen)</string>
-  <string name="local_descr">Durchsuchen, verwalten und bearbeiten des primären Dateisystems</string>
+  <string name="favs_descr">Favoriten (Verzeichnisse und Verbindungen) anzeigen und verwalten</string>
+  <string name="local_descr">Inhalte des primären Dateisystems durchsuchen, verwalten und bearbeiten</string>
   <string name="external_descr">Greifen Sie auf die Dateien der physisch eingesetzten SD-Karte zu. Sie kann auf manchen Geräten schreibgeschützt sein. Verwenden Sie in einem solchen Fall den SAF-Modus.</string>
   <string name="media_descr">Durchsuchen Sie Ihre Mediendateien, wie das System sie sieht.</string>
   <string name="saf_descr">Modifizieren Sie die externe SD-Karte oder den USB-OTG-Speicher über die Schnittstelle »Storage Access Framework (SAF)«</string>
+  <string name="saf_pick">Bitte entsprechendes SAF-Wurzelverzeichnis auswählen.</string>
+  <string name="saf_picked">Das SAF-Wurzelverzeichnis wurde ausgewählt und steht zur Verfügung.</string>
   <string name="ftp_descr">Mit einem FTP-Server verbinden</string>
   <string name="sftp_descr">Mit einem SSH-FTP-Server verbinden</string>
   <string name="smb_descr">Mit freigegebenen Verzeichnissen eines Windows-PC verbinden</string>
@@ -94,7 +96,7 @@
   <string name="rest_prefs">Einstellungen wiederherstellen</string>
   <string name="save_log">Log in Datei speichern</string>
   <string name="prefs_saved">Einstellungen wurden gesichert</string>
-  <string name="prefs_restr">Einstellungen wurden wiederhergestellt</string>
+  <string name="prefs_restr">Einstellungen wurden wiederhergestellt. Bitte App neu starten.</string>
   <string name="about">Über</string>
   <string name="keys">Hilfe</string>
   <string name="new_file">Neue Textdatei anlegen</string>
@@ -188,7 +190,7 @@ Verwenden Sie %# für einen Dateizähler, %## für einen mit 2 Stellen usw.     
   <string name="inv_path">Ungültiger Pfad</string>
   <string name="find_on_fs_only">Die Suchfunktion ist nur auf dem lokalen Dateisystem möglich.</string>
   <string name="on_fs_only">Diese Funktion ist nur auf dem lokalen Dateisystem möglich.</string>
-  <string name="op_not_alwd">Operation ist nicht möglich - zuerst etwas auswählen</string>
+  <string name="op_not_alwd">Operation \"%1$s\" ist nicht möglich - zuerst etwas auswählen</string>
   <string name="oper_item_to">\"%2$s\" %1$s nach:</string>
   <string name="login_title">Login</string>
   <string name="delete_title">Löschen</string>
@@ -308,10 +310,10 @@ Verwenden Sie %# für einen Dateizähler, %## für einen mit 2 Stellen usw.     
   <string name="remote_open_size">Dateigrößen-Begrenzung</string>
   <string name="summary_remote_open_size">Maximale Größe einer entfernten Datei, die lokal geöffnet werden darf</string>
   <string name="compare_content">Inhalt vergleichen</string>
-  <string name="summary_compare_content">Datei-Inhalt mit Dateien gleichen Namens und gleicher Größe vergleichen</string>
+  <string name="summary_compare_content">Datei-Inhalte von Dateien gleichen Namens und gleicher Größe vergleichen</string>
   <string name="send_content">Senden mittels ContentProvider</string>
   <string name="summary_send_content">Deaktivieren, wenn die Sende-Anwendung keinen ContentResolver implementiert hat</string>
-  <string name="open_content">Öffnen mit Content Provider</string>
+  <string name="open_content">Mit Content Provider öffnen</string>
   <string name="summary_open_content">Versuchen Sie, eine Datei über den Content-Provider und nicht wie eine normale Datei zu öffnen.</string>
   <string name="panels_mode">Zweifenstermodus</string>
   <string name="summary_panels_mode">Beide Fenster nebeneinander auf geteiltem Bildschirm anzeigen</string>
@@ -450,7 +452,7 @@ Verwenden Sie %# für einen Dateizähler, %## für einen mit 2 Stellen usw.     
   <string name="donation">Gefällt Ihnen Ghost Commander? Bitte unterstützen Sie die Entwicklung dieser App mit einer kleinen Spende.\n
 Drücken Sie \"Ok\", um über PayPal zu spenden.\n
 Drücken Sie \"Abbrechen\", um Ghost Commander einfach weiter zu nutzen.\n</string>
-    <string name="about_text"><![CDATA[<h1>Ghost Commander v%1$s</h1>
+  <string name="about_text"><![CDATA[<h1>Ghost Commander v%1$s</h1>
 <h4>Ein Dateimanager von Ghost Squared.</h4>
 <p>Im Web:<br/>
 <a href="https://sites.google.com/site/ghostcommander1/"> Internetseite</a><br/>
@@ -465,7 +467,7 @@ Drücken Sie \"Abbrechen\", um Ghost Commander einfach weiter zu nutzen.\n</stri
 <p>Wenn Sie die Software verwenden, stimmen Sie folgendem zu:
 Der Urheber der Software übernimmt keine Verantwortung für jede Art von Schaden, Datenverlust, Folgeschäden oder jegliche Probleme, die aus der Verwendung der Software entstehen könnten.
 Sie stimmen zu, diese Software auf eigenes Risiko zu verwenden. Wenn Sie dem nicht zustimmen, beenden und deinstallieren Sie die Software unverzüglich.</p>]]></string>
-    <string name="keys_text"><![CDATA[<h3>DATEIEN AUSWÄHLEN</h3>
+  <string name="keys_text"><![CDATA[<h3>DATEIEN AUSWÄHLEN</h3>
 <p>
 Um Dateien und Verzeichnisse zu markieren, tippen Sie die Einträge auf der <b>rechten</b> Seite an und öffnen Sie sie, indem Sie sie <b>links</b> antippen. Genau, eine Seite wird die Elemente markieren, die andere aktivieren.
 </p>
@@ -537,7 +539,7 @@ Die manuelle Eingabe von Quell-URIs in den Speicher-Editor geschieht folgenderma
 <p>
 <a href="https://sites.google.com/site/ghostcommander1/info">Weitere Hilfe online…</a>
 </p>]]></string>
-    <string name="license_text"><![CDATA[<h3>Ghost Commander</h3>
+  <string name="license_text"><![CDATA[<h3>Ghost Commander</h3>
 <p>Eine Dateiverwaltung</p>
 <p>Copyright © 2009-2019 Ghost Squared</p>
 <p>Dieses Programm ist freie Software: Gemäß den Bedingungen der GNU General Public License, veröffentlicht durch die Free Software Foundation, können SIe es entweder nach Version 3 der Lizenz oder (wahlweise) jeder Nachfolgeversion weiterverbreiten und/oder verändern.</p>

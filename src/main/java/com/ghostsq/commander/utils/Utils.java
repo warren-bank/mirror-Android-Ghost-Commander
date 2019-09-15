@@ -63,7 +63,7 @@ public final class Utils {
             { ".dex",  "application/octet-stream", C_DROID },
             { ".djvu", "image/vnd.djvu", C_IMAGE },
             { ".doc",  "application/msword", C_OFFICE },
-            { ".docx", "application/msword", C_OFFICE },
+            { ".docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", C_OFFICE },
             { ".epub", "application/epub+zip", C_BOOK }, 
             { ".fb2",  "application/fb2", C_BOOK },
             { ".flac", "audio/flac", C_AUDIO },            
@@ -109,7 +109,7 @@ public final class Utils {
             { ".pmd",  "application/x-pmd", C_OFFICE },   //      PlanMaker Spreadsheet
             { ".png",  "image/png", C_IMAGE }, 
             { ".ppt",  "application/vnd.ms-powerpoint", C_OFFICE }, 
-            { ".pptx", "application/vnd.ms-powerpoint", C_OFFICE }, 
+            { ".pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation", C_OFFICE },
             { ".prd",  "application/x-prd", C_OFFICE },   //      SoftMaker Presentations Document
             { ".ra",   "audio/x-pn-realaudio", C_AUDIO }, 
             { ".ram",  "audio/x-pn-realaudio", C_AUDIO },
@@ -133,7 +133,7 @@ public final class Utils {
             { ".wma",  "audio/x-ms-wma", C_AUDIO }, 
             { ".wmv",  "video/x-ms-wmv", C_VIDEO }, 
             { ".xls",  "application/vnd.ms-excel", C_OFFICE }, 
-            { ".xlsx", "application/vnd.ms-excel", C_OFFICE }, 
+            { ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", C_OFFICE },
             { ".xml",  "text/xml", C_MARKUP }, 
             { ".xsl",  "text/xml", C_MARKUP }, 
             { ".zip",  "application/zip", C_ZIP } 
@@ -513,13 +513,11 @@ public final class Utils {
 
     @SuppressLint("InlinedApi")
     public static void setTheme( Context ctx, String code ) {
-        int t_id = 0;
-        if( "l".equals( code ) ) {
-            t_id = R.style.GCLight;
-        } else {
-            t_id = R.style.GCDark;
-        }
-        ctx.setTheme( t_id );
+        ctx.setTheme( getThemeId( code ) );
+    }
+
+    public static int getThemeId( String code ) {
+        return "l".equals( code ) ? R.style.GCLight : R.style.GCDark;
     }
 
     public static void setDialogTheme( Context ctx, String code ) {
