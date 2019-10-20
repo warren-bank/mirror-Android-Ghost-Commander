@@ -278,22 +278,17 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     @Override
     public void setUri( Uri uri_ ) {
         if( this.uri == null && isTreeUri( uri_ ) ) {
-            try {
-                ctx.getContentResolver().takePersistableUriPermission( uri_,
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION |
-                        Intent.FLAG_GRANT_WRITE_URI_PERMISSION );
-            } catch( Exception e ) {
-                Log.e( TAG, uri_.toString() );
+            if( isPermitted( ctx, uri_ ) ) {
+                this.uri = DocumentsContract.buildDocumentUriUsingTree( uri_,
+                           DocumentsContract.getTreeDocumentId( uri_ ));
             }
-            this.uri = DocumentsContract.buildDocumentUriUsingTree( uri_, 
-                       DocumentsContract.getTreeDocumentId( uri_ ));        
         }
         else {
             this.uri = uri_;
             this.primary = isPrimary( uri_ );
         }
     }
- 
+
     public final ArrayList<SAFItem> getChildren( Uri u ) {
         Cursor c = null;
         try {
@@ -1413,6 +1408,18 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         editor.commit();
     }
 
+    public static boolean isPermitted( Context ctx, Uri uri_ ) {
+        try {
+            ctx.getContentResolver().takePersistableUriPermission( uri_,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION |
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION );
+            return true;
+        } catch( Exception e ) {
+            Log.e( TAG, uri_.toString() );
+        }
+        return false;
+   }
+
     public static String loadURI( Context ctx, String simple_uri_s ) {
         if( simple_uri_s == null ) return null;
         if( ORG_SCHEME.equals( simple_uri_s ) ) {
@@ -1428,6 +1435,8 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         Uri in_uri = Uri.parse( simple_uri_s );
         String vol_id = in_uri.getLastPathSegment();
         Uri tree_uri = DocumentsContract.buildTreeDocumentUri( "com.android.externalstorage.documents", vol_id + ":" );
-        return tree_uri == null ? null : tree_uri.toString();
+        if( tree_uri == null )
+            return null;
+        return isPermitted( ctx, tree_uri ) ? tree_uri.toString() : null;
     }
 }
