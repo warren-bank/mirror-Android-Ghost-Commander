@@ -218,6 +218,7 @@ public class HomeAdapter extends CommanderAdapterBase {
                         item.name = s( R.string.sftp );
                         item.attr = s( R.string.sftp_descr );
                         item.icon_id = R.drawable.sftp;
+                        item.dir = true;
                     } else {                        
                         Utils.changeLanguage( ctx, pre );
                         if( pai.descriptionRes != 0 ) {
@@ -384,7 +385,8 @@ public class HomeAdapter extends CommanderAdapterBase {
             return;
         }
         if( SAFAdapter.ORG_SCHEME.startsWith( schema ) ) {
-            menu.add( 0, FORGET_CMD, 0, R.string.cancel );
+            menu.add( 0, OPEN_SAF,   0, R.string.open_as );
+            menu.add( 0, FORGET_CMD, 0, R.string.forget );
             return;
         }
         if( item.dir ) {
@@ -413,6 +415,8 @@ public class HomeAdapter extends CommanderAdapterBase {
         String class_n    = package_n + ".Prefs";
         Intent intent = new Intent();
         intent.setComponent( new ComponentName( package_n, class_n ) );
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( ctx );
+        intent.putExtra( "theme", sp.getString( "color_themes", "d" ) );
         return intent;
     }        
    
@@ -440,6 +444,7 @@ public class HomeAdapter extends CommanderAdapterBase {
                 if( FORGET_CMD == command_id ) {
                     if( SAFAdapter.ORG_SCHEME.equals( item.origin ) ) {
                         SAFAdapter.saveURI( ctx, null );
+                        commander.dispatchCommand( R.id.exit );
                         return;
                     }
                     File plugin_prefs_f = getPluginPrefsFile( schema );
