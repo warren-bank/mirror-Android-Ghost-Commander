@@ -191,8 +191,14 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
                     menu.add( 0, R.id.open_zip, 0, R.string.open_as );
                     menu.add( 0, R.id.extract,  0, R.string.extract_zip );
                 }
-                if( item.dir && num == 1 && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB )
-                    menu.add( 0, R.id.rescan_dir, 0, R.string.rescan );
+                if( item.dir && num == 1 ) {
+                    if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
+                        if( SAFAdapter.getTreeUri( ctx, ((FileItem)item).f().getAbsolutePath() ) != null )
+                            menu.add( 0, R.id.open_via_SAF, 0, R.string.saf );
+                    }
+                    if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB )
+                        menu.add( 0, R.id.rescan_dir, 0, R.string.rescan );
+                }
             }
             super.populateContextMenu( menu, acmi, num );
         } catch( Exception e ) {
@@ -202,10 +208,14 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
 
     @Override
     public void doIt( int command_id, SparseBooleanArray cis ) {
+        FileItem[] list = bitsToFilesEx( cis );
+        if ( list == null || list.length == 0 ) return;
+        if( R.id.open_via_SAF == command_id ) {
+            Uri saf_uri = SAFAdapter.getTreeUri( ctx, list[0].f().getAbsolutePath() );
+            commander.Navigate( saf_uri, null, null );
+            return;
+        }
         if( R.id.rescan_dir == command_id ) {
-            FileItem[] list = bitsToFilesEx( cis );
-            if ( list == null || list.length == 0 ) return;
-            
             SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( ctx );
             MediaScanEngine mse = new MediaScanEngine( ctx, list[0].f().getAbsoluteFile(), sp.getBoolean( "scan_all", true ), true );
             mse.setHandler( new SimpleHandler() );

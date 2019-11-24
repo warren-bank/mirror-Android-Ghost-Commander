@@ -469,11 +469,15 @@ public final class Utils {
     }
     
     public final static String join( String[] a, String sep ) {
+        return joinEx( a, sep, 0 );
+    }
+
+    public final static String joinEx( String[] a, String sep, int from ) {
         if( a == null )
             return "";
         StringBuffer buf = new StringBuffer( 256 );
         boolean first = true;
-        for( int i = 0; i < a.length; i++ ) {
+        for( int i = from; i < a.length; i++ ) {
             if( first )
                 first = false;
             else if( sep != null )
@@ -577,7 +581,7 @@ public final class Utils {
                 }
                 return sb;
             } catch( Throwable e ) {
-                Log.e( "Utils.readStreamToBuffer()", "Error on reading a stream", e );
+                Log.e( "Utils", "Error on reading a stream", e );
             }
         }
         return null;

@@ -417,6 +417,7 @@ public class HomeAdapter extends CommanderAdapterBase {
         intent.setComponent( new ComponentName( package_n, class_n ) );
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( ctx );
         intent.putExtra( "theme", sp.getString( "color_themes", "d" ) );
+        intent.putExtra( "language", sp.getString( "language", "" ) );
         return intent;
     }        
    

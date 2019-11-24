@@ -178,7 +178,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
 
         return resolved;
     }
-    
+
     public final String getPath( Uri u, boolean dir ) {
         return getPath( ctx, u, dir );
     }
@@ -1438,5 +1438,24 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         if( tree_uri == null )
             return null;
         return isPermitted( ctx, tree_uri ) ? tree_uri.toString() : null;
+    }
+
+    public final static Uri getTreeUri( Context ctx, String path ) {
+        if( path == null )  return null;
+        String[]  ps = path.split( "/" );
+        if( ps == null || ps.length < 3 || !"storage".equals( ps[1] ) )
+            return null;
+        String vol_doc_id = null, doc_id = null;
+        if( "emulated".equals( ps[2] ) ) {
+            vol_doc_id = "primary:";
+            doc_id = vol_doc_id + Utils.joinEx( ps, "/", 4 );
+        } else {
+            vol_doc_id = ps[2] + ":";
+            doc_id = vol_doc_id + Utils.joinEx( ps, "/", 3 );
+        }
+        Uri tree_uri = DocumentsContract.buildTreeDocumentUri( "com.android.externalstorage.documents", vol_doc_id );
+        if( tree_uri == null || !isPermitted( ctx, tree_uri ) )
+            return null;
+        return DocumentsContract.buildDocumentUriUsingTree( tree_uri, doc_id );
     }
 }
