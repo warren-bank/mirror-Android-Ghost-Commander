@@ -56,7 +56,7 @@
   <string name="mount_b">Einhängepunkte</string>
   <string name="apps">Anwendungen</string>
   <string name="exit">Beenden</string>
-  <string name="forget">Account entfernen (App wird beendet)</string>
+  <string name="forget">Vergessen (App wird beendet)</string>
   <string name="favs_descr">Favoriten (Verzeichnisse und Verbindungen) anzeigen und verwalten</string>
   <string name="local_descr">Inhalte des primären Dateisystems durchsuchen, verwalten und bearbeiten</string>
   <string name="external_descr">Greifen Sie auf die Dateien der physisch eingesetzten SD-Karte zu. Sie kann auf manchen Geräten schreibgeschützt sein. Verwenden Sie in einem solchen Fall den SAF-Modus.</string>

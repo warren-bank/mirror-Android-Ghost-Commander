@@ -23,6 +23,7 @@ import android.preference.PreferenceManager;
 import android.text.Editable;
 import android.text.Html;
 import android.text.format.DateFormat;
+import android.text.format.Formatter;
 import android.text.method.LinkMovementMethod;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -594,9 +595,10 @@ public class Dialogs implements DialogInterface.OnClickListener {
             if( speed > 0 ) {
                 progressCounter++;
                 progressAcSpeed += speed;
-                long avgsp = progressAcSpeed / progressCounter;  
-                String str = Utils.getHumanSize( speed ) + "/" + owner.getString( R.string.second ) + 
-                      " (" + Utils.getHumanSize( avgsp ) + "/" + owner.getString( R.string.second ) + ")";
+                long avgsp = progressAcSpeed / progressCounter;
+                // Utils.getHumanSize( speed )
+                String str = Formatter.formatFileSize( owner, speed ).trim() + "/" + owner.getString( R.string.second ) +
+                      " (" + Formatter.formatFileSize( owner, avgsp ).trim() + "/" + owner.getString( R.string.second ) + ")";
                 speed_t.setText( str );
             } 
             else if( speed < 0 || progress == 0 ) { 

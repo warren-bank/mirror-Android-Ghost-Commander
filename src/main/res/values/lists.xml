@@ -22,25 +22,25 @@
         <item translatable="false">n</item>
         <item translatable="false">a</item>
     </string-array>
-    <string-array name="font_size">
-        <item>7</item>
-        <item>8</item>
-        <item>9</item>
-        <item>10</item>
-        <item>11</item>
-        <item>12</item>
-        <item>13</item>
-        <item>14</item>
-        <item>15</item>
-        <item>16</item>
-        <item>17</item>
-        <item>18</item>
-        <item>20</item>
-        <item>22</item>
-        <item>24</item>
-        <item>32</item>
-        <item>48</item>
-        <item>64</item>
+    <string-array translatable="false" name="font_size">
+        <item translatable="false">7</item>
+        <item translatable="false">8</item>
+        <item translatable="false">9</item>
+        <item translatable="false">10</item>
+        <item translatable="false">11</item>
+        <item translatable="false">12</item>
+        <item translatable="false">13</item>
+        <item translatable="false">14</item>
+        <item translatable="false">15</item>
+        <item translatable="false">16</item>
+        <item translatable="false">17</item>
+        <item translatable="false">18</item>
+        <item translatable="false">20</item>
+        <item translatable="false">22</item>
+        <item translatable="false">24</item>
+        <item translatable="false">32</item>
+        <item translatable="false">48</item>
+        <item translatable="false">64</item>
     </string-array>
     <string-array name="language">
         <item>Default</item>
@@ -58,6 +58,7 @@
         <item>Slovenščina</item>
         <item>Svenska</item>
         <item>Türkçe</item>
+        <item>Беларуская</item>
         <item>Български</item>
         <item>Русский</item>
         <item>Српски</item>
@@ -82,6 +83,7 @@
         <item translatable="false">sl</item>
         <item translatable="false">sv_SE</item>
         <item translatable="false">tr</item>
+        <item translatable="false">be</item>
         <item translatable="false">bg</item>
         <item translatable="false">ru</item>
         <item translatable="false">sr_RS</item>
