@@ -56,6 +56,7 @@ public final class Utils {
             { ".bz",   "application/x-bzip2", C_ZIP },
             { ".bz2",  "application/x-bzip2", C_ZIP },
             { ".cab",  "application/x-compressed", C_ZIP },
+            { ".cer",  "application/pkix-cert", C_APP },
             { ".chm",  "application/vnd.ms-htmlhelp", C_OFFICE },
             { ".conf", "application/x-conf", C_APP },
             { ".csv",  "text/csv", C_TEXT }, 
@@ -105,6 +106,7 @@ public final class Utils {
             { ".ogv",  "video/ogg", C_VIDEO },    // RFC 5334 
             { ".opml", "text/xml", C_MARKUP }, 
             { ".pdf",  "application/pdf", C_PDF }, 
+            { ".pfx",  "application/x-pkcs12", C_APP },
             { ".php",  "text/php", C_MARKUP },
             { ".pmd",  "application/x-pmd", C_OFFICE },   //      PlanMaker Spreadsheet
             { ".png",  "image/png", C_IMAGE }, 
@@ -226,23 +228,6 @@ public final class Utils {
             return "";
         int dot = file_name.lastIndexOf( "." );
         return dot >= 0 ? file_name.substring( dot ) : "";
-    }
-
-    public final static String[] prepareWildcard( String wc ) {
-        if( !str(wc) ) wc = "*";
-        return ( "\02" + wc.toLowerCase() + "\03" ).split( "\\*" );
-    }
-
-    public final static boolean match( String text, String[] cards ) {
-        int pos = 0;
-        String lc_text = "\02" + text.toLowerCase() + "\03";
-        for( String card : cards ) {
-            int idx = lc_text.indexOf( card, pos );
-            if( idx < 0 )
-                return false;
-            pos = idx + card.length();
-        }
-        return true;
     }
 
     public final static int deleteDirContent( File d ) {

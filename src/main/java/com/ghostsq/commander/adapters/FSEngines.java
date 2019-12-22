@@ -1,5 +1,7 @@
 package com.ghostsq.commander.adapters;
 
+import java.io.BufferedInputStream;
+import java.io.Closeable;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -9,12 +11,13 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.channels.ClosedByInterruptException;
 import java.util.ArrayList;
+import java.util.Date;
 
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.adapters.CommanderAdapter.Item;
-import com.ghostsq.commander.adapters.Engine;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.utils.ImageInfo;
+import com.ghostsq.commander.SearchProps;
 import com.ghostsq.commander.utils.Utils;
 
 import android.content.ContentResolver;
@@ -41,28 +44,47 @@ public final class FSEngines {
     public static class ListEngine extends Engine {
         private String      pass_back_on_done;
         private FSAdapter   a;
-        private File[]      files_ = null;
+        private File[]      files = null;
         private File        dir = null;
-        
-        ListEngine( FSAdapter a, Handler h, String pass_back_on_done_ ) {
+        private SearchProps sq;
+        private Context     ctx;
+        private int         depth = 0;
+
+        ListEngine( FSAdapter a, SearchProps sq, Handler h, String pass_back_on_done_ ) {
             setHandler( h );
             this.a = a;
+            this.ctx = a.ctx;
+            this.sq = sq;
             pass_back_on_done = pass_back_on_done_;
         }
         public File getDirFile() {
             return dir;
         }       
         public File[] getFiles() {
-            return files_;
+            return files;
         }       
         @Override
         public void run() {
             String err_msg = null;
             String dir_name = a.getDir();
+            if( sq != null ) {
+                try {
+                    ArrayList<File> result = new ArrayList<File>();
+                    dir = new File( dir_name );
+                    searchInFolder( dir, result );
+                    files = new File[result.size()];
+                    result.toArray( files );
+                } catch( Exception e ) {
+                    Log.e( TAG, dir_name, e );
+                }
+                sendProgress( null, Commander.OPERATION_COMPLETED, pass_back_on_done );
+                return;
+            }
+
             while( true ) {
                 dir = new File( dir_name );
-                files_ = dir.listFiles();
-                if( files_ != null ) break;
+                files = dir.listFiles();
+                if( files != null ) break;
                 if( err_msg == null )
                     err_msg = a.ctx.getString( R.string.no_such_folder, dir_name );
                 dir_name = dir.getParent();
@@ -76,6 +98,89 @@ public final class FSEngines {
                sendReport( err_msg );
             }
             sendProgress( null, Commander.OPERATION_COMPLETED, pass_back_on_done );
+        }
+
+        protected final void searchInFolder( File dir, ArrayList<File> result ) throws Exception {
+            try {
+                String dir_path = dir.getAbsolutePath();
+                long cur_time = System.currentTimeMillis();
+                if( cur_time - progress_last_sent > 500 ) {
+                    progress_last_sent = cur_time;
+                    sendProgress( dir_path, progress = 0 );
+                }
+                if( dir_path.compareTo( "/sys" ) == 0 ) return;
+                if( dir_path.compareTo( "/dev" ) == 0 ) return;
+                if( dir_path.compareTo( "/proc" ) == 0 ) return;
+                File[] subfiles = dir.listFiles();
+                if( subfiles == null || subfiles.length == 0 )
+                    return;
+                final double conv = 100. / subfiles.length;
+                for( int i = 0; i < subfiles.length; i++ ) {
+                    sleep( 1 );
+                    if( stop || isInterrupted() )
+                        throw new Exception( ctx.getString( R.string.interrupted ) );
+                    File f = subfiles[i];
+                    int np = (int)(i * conv);
+                    if( np - conv + 1 > progress ) {
+                        cur_time = System.currentTimeMillis();
+                        if( cur_time - progress_last_sent > 1000 ) {
+                            progress_last_sent = cur_time;
+                            sendProgress( f.getAbsolutePath(), progress = np );
+                        }
+                    }
+                    //Log.v( TAG, "Looking at file " + f.getAbsolutePath() );
+                    if( isMatched( f ) ) {
+                        result.add( f );
+                    }
+                    if( !sq.olo && f.isDirectory() ) {
+                        if( depth++ > 30 )
+                            throw new Exception( ctx.getString( R.string.too_deep_hierarchy ) );
+                        searchInFolder( f, result );
+                        depth--;
+                    }
+                    if( isStopReq() ) return;
+                }
+            } catch( Exception e ) {
+                Log.e( TAG, "Exception on search: ", e );
+            }
+        }
+
+        private final boolean isMatched( File f ) {
+            if( f == null ) return false;
+            try {
+                boolean dir = f.isDirectory();
+                if( dir ) {
+                    if( !sq.dirs  ) return false;
+                } else {
+                    if( !sq.files ) return false;
+                }
+                long modified = f.lastModified();
+                if(  sq.mod_after != null && modified <  sq.mod_after.getTime() ) return false;
+                if( sq.mod_before != null && modified > sq.mod_before.getTime() ) return false;
+                long size = f.length();
+                if( size < sq.larger_than || size > sq.smaller_than )
+                    return false;
+                if( !sq.match( f.getName() ) )
+                    return false;
+                if( sq.content != null && !dir && !searchInsideFile( f, sq.content ) )
+                    return false;
+                return true;
+            }
+            catch( Exception e ) {
+                Log.e( TAG, f.getName(), e );
+            }
+            return false;
+        }
+
+        private final boolean searchInsideFile( File f, String search_for ) {
+            FileInputStream fis = null;
+            try {
+                return searchInContent( new FileInputStream( f ), f.length(), f.getName(), search_for );
+            }
+            catch( Exception e ) {
+                Log.e( TAG, "File: " + f.getName() + ", str=" + search_for, e );
+            }
+            return false;
         }
     }
     
@@ -540,6 +645,99 @@ public final class FSEngines {
                 }
             }
             return counter;
+        }
+    }
+
+    public static class Receiver implements IReceiver {
+        private Uri     mDest;
+        private File    dirFile;
+
+        Receiver( Uri dir ) {
+            mDest = dir;
+            dirFile = new File( dir.getPath() );
+        }
+
+        private final Uri buildItemUri( String name ) {
+            return mDest.buildUpon().appendPath( name ).build();
+        }
+
+        @Override
+        public OutputStream receive( String fn ) {
+            try {
+                File new_file = new File( dirFile, fn );
+                return new FileOutputStream( new_file );
+            } catch( FileNotFoundException e ) {
+                Log.e( TAG, fn, e );
+            }
+            return null;
+        }
+        @Override
+        public void closeStream( Closeable s ) {
+            try {
+                if( s != null )
+                    s.close();
+            } catch( IOException e ) {
+                Log.e( TAG, "", e );
+            }
+        }
+
+        @Override
+        public Uri getItemURI( String name, boolean dir ) {
+            File file = new File( dirFile, name );
+            if( !file.exists() ) return null;
+            return mDest.buildUpon().appendPath( name ).build();
+        }
+
+        @Override
+        public boolean isDirectory( Uri item_uri ) {
+            if( item_uri == null ) return false;
+            File file = new File( item_uri.getPath() );
+            return file.isDirectory();
+        }
+
+        @Override
+        public Uri makeDirectory( String new_dir_name ) {
+            try {
+                File new_dir_file = new File( dirFile, new_dir_name );
+                new_dir_file.mkdir();
+                return getItemURI( new_dir_name, true );
+            } catch( Exception e ) {
+                Log.e( TAG, mDest + " / " + new_dir_name, e );
+            }
+            return null;
+        }
+
+        @Override
+        public boolean delete( Uri item_uri ) {
+            try {
+                if( item_uri == null ) return false;
+                File file = new File( item_uri.getPath() );
+                if( !file.exists() ) return false;
+                file.delete();
+            } catch( Exception e ) {
+                Log.e( TAG, item_uri.getPath(), e );
+            }
+            return false;
+        }
+
+        @Override
+        public boolean setDate( Uri item_uri, Date timestamp ) {
+            try {
+                String item_path = item_uri.getPath();
+                File item_file = new File( item_path );
+                if( !item_file.exists() ) return false;
+                Utils.setFullPermissions( item_file );
+                item_file.setLastModified( timestamp.getTime() );
+                return true;
+            } catch( Exception e ) {
+                Log.e( TAG, item_uri.getPath(), e );
+            }
+            return false;
+        }
+
+        @Override
+        public boolean done() {
+            return true;
         }
     }
 }

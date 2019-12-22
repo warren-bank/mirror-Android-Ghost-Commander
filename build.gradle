@@ -8,8 +8,8 @@ android {
         applicationId "com.ghostsq.commander"
         minSdkVersion 14
         targetSdkVersion 28
-        versionCode 393
-        versionName "1.57.2b2"
+        versionCode 395
+        versionName "1.60a1"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
     lintOptions {

@@ -9,8 +9,6 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Arrays;
-import java.util.regex.Pattern;
-import java.util.regex.PatternSyntaxException;
 
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.adapters.Engines.IReciever;
@@ -19,10 +17,10 @@ import com.ghostsq.commander.adapters.FSEngines.CalcSizesEngine;
 import com.ghostsq.commander.adapters.FSEngines.CopyEngine;
 import com.ghostsq.commander.adapters.FSEngines.DeleteEngine;
 import com.ghostsq.commander.adapters.FSEngines.ListEngine;
-import com.ghostsq.commander.adapters.FileItem;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.utils.Lollipop;
 import com.ghostsq.commander.utils.Replacer;
+import com.ghostsq.commander.SearchProps;
 import com.ghostsq.commander.utils.Utils;
 
 import android.content.Context;
@@ -39,16 +37,13 @@ import android.widget.AdapterView;
 
 public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever {
     private   final static String TAG = "FSAdapter";
-
-    private   String     dirName;
+    private   Uri        uri;
     protected FileItem[] items;
     
     ThumbnailsThread tht = null;
     
     public FSAdapter( Context ctx_ ) {
         super( ctx_ );
-        dirName = null;
-        items = null;
     }
 
     @Override
@@ -67,6 +62,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
         case SEND:
         case MULT_RENAME:
         case FILTER:
+        case RECEIVER:
             return true;
         default: return super.hasFeature( feature );
         }
@@ -74,11 +70,11 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
     
     @Override
     public String toString() {
-        return Utils.mbAddSl( dirName );
+        return uri != null ? uri.toString() : "";
     }
 
     public String getDir() {
-        return dirName;
+        return uri.getPath();
     }
 
     /*
@@ -88,7 +84,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
     @Override
     public Uri getUri() {
         try {
-            return Uri.parse( Utils.escapePath( toString() ) );
+            return uri;
         } catch( Exception e ) {
             e.printStackTrace();
         }
@@ -96,22 +92,23 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
     }
 
     @Override
-    public void setUri( Uri uri ) {
-        String schm = uri.getScheme();
+    public void setUri( Uri uri_ ) {
+        String schm = uri_.getScheme();
         if( Utils.str( schm ) && !"file".equals( schm ) ) return;
-        dirName = Utils.mbAddSl( uri.getPath() );
+        uri = uri_;
     }
     
     @Override
-    public boolean readSource( Uri d, String pass_back_on_done ) {
+    public boolean readSource( Uri uri_, String pass_back_on_done ) {
     	try {
-            if( d != null )
-                dirName = d.getPath();
-            if( dirName == null ) {
-                notify( s( R.string.inv_path ) + ": " + ( d == null ? "null" : d.toString() ), Commander.OPERATION_FAILED );
+            if( uri_ != null )
+                setUri( uri_ );
+            if( uri == null ) {
+                notify( s( R.string.inv_path ) + ": " + ( uri_ == null ? "null" : uri_.toString() ), Commander.OPERATION_FAILED );
                 return false;
             }
-            reader = new ListEngine( this, readerHandler, pass_back_on_done );
+            search = SearchProps.parseSearchQueryParams( ctx, uri );
+            reader = new ListEngine( this, search, readerHandler, pass_back_on_done );
             reader.start();
             return true;
         } catch( Exception e ) {
@@ -125,18 +122,20 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
 
     @Override
     protected void onReadComplete() {
-        if( reader instanceof ListEngine ) {
-            ListEngine le = (ListEngine)reader;
-            File dir = le.getDirFile();
-            if( dir == null ) return;
-            dirName = dir.getAbsolutePath(); 
-            items = filesToItems( le.getFiles() );
-            parentLink = dir.getParent() == null ? SLS : PLS;
-            notifyDataSetChanged();
-            startThumbnailCreation();
+        if( !(reader instanceof ListEngine) ) return;
+        ListEngine le = (ListEngine)reader;
+        File act_dir = le.getDirFile();
+        if( act_dir == null ) return;
+        String act_path = act_dir.getAbsolutePath();
+        if( !Utils.mbAddSl( uri.getPath() ).equals( Utils.mbAddSl( act_path ) ) ) {
+            setUri( uri.buildUpon().path( act_path ).build() );
         }
+        items = filesToItems( le.getFiles() );
+        parentLink = act_dir.getParent() == null ? SLS : PLS;
+        notifyDataSetChanged();
+        startThumbnailCreation();
     }
-    
+
     protected void startThumbnailCreation() {
         if( thumbnail_size_perc > 0 ) {
             //Log.i( TAG, "thumbnails " + thumbnail_size_perc );
@@ -145,7 +144,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             tht = new ThumbnailsThread( this, new Handler() {
                 public void handleMessage( Message msg ) {
                     notifyDataSetChanged();
-                } }, dirName, items );
+                } }, uri.getPath(), items );
             tht.start();
         }
     }
@@ -226,11 +225,16 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
     @Override
     public void openItem( int position ) {
         if( position == 0 ) {
-            if( parentLink == SLS ) 
+            if( search != null ) {
+                Uri u = uri.buildUpon().clearQuery().build();
+                commander.Navigate( u, null, null );
+                return;
+            }
+            if( parentLink == SLS )
                 commander.Navigate( Uri.parse( HomeAdapter.DEFAULT_LOC ), null, null );
             else {
-                if( dirName == null ) return;
-                File cur_dir_file = new File( dirName );
+                if( uri == null ) return;
+                File cur_dir_file = new File( uri.getPath() );
                 String parent_dir = cur_dir_file.getParent();
                 commander.Navigate( Uri.parse( Utils.escapePath( parent_dir != null ? parent_dir : DEFAULT_DIR ) ), null,
                                     cur_dir_file.getName() );
@@ -264,7 +268,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             return position == 0 ? parentLink : null;
         if( full ) {
             if( position == 0 ) {
-                return dirName != null ? ( new File( dirName ) ).getParent() : null;
+                return uri != null ? ( new File( uri.getPath() ) ).getParent() : null;
             } else {
                 File f = items[position - 1].f();
                 return f != null ? f.getAbsolutePath() : null;
@@ -273,7 +277,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             if( position == 0 ) return parentLink;
             FileItem item = items[position - 1];
             String name = item.name;
-            if( name != null && item.dir && !(this instanceof FindAdapter) ) {
+            if( name != null && item.dir ) {
                 return name.replace( "/", "" );
             } else
                 return name;
@@ -301,7 +305,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
                 File[] list = { items[position - 1].f() };
                 String dest_name;
                 if( newName.indexOf( SLC ) < 0 ) {
-                    dest_name = dirName;
+                    dest_name = uri.getPath();
                     if( dest_name.charAt( dest_name.length()-1 ) != SLC )
                         dest_name += SLS;
                     dest_name += newName;
@@ -313,7 +317,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             }
             boolean ok = false;
             File f = items[position - 1].f();
-            File new_file = new File( dirName, newName );
+            File new_file = new File( uri.getPath(), newName );
             if( new_file.exists() ) {
                 if( f.equals( new_file ) ) {
                     commander.showError( s( R.string.rename_err ) );
@@ -322,7 +326,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
                 String old_ap =        f.getAbsolutePath();
                 String new_ap = new_file.getAbsolutePath();
                 if( old_ap.equalsIgnoreCase( new_ap ) ) {
-                    File tmp_file = new File( dirName, newName + "_TMP_" );
+                    File tmp_file = new File( uri.getPath(), newName + "_TMP_" );
                     ok = f.renameTo( tmp_file );
                     ok = tmp_file.renameTo( new_file );
                 } else {
@@ -372,7 +376,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             File f = ff[i];
             if( f.getName().equals( replaced ) )
                 return;
-            File new_file = new File( dirName, replaced );
+            File new_file = new File( uri.getPath(), replaced );
             if( !new_file.exists() ) {
                 if( !f.renameTo( new_file ) ) {
                     String err_msg = FSAdapter.this.s( R.string.rename_err ) + " " + f.getName();
@@ -443,7 +447,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
 		try {
 		    String file_path;
             if( name.charAt( 0 ) != '/' )
-                file_path = Utils.mbAddSl(dirName ) + name;
+                file_path = Utils.mbAddSl( uri.getPath() ) + name;
             else
                 file_path = name;
 			File f = new File( file_path );
@@ -459,7 +463,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
     public void createFolder( String new_name ) {
         
         try {
-            if( (new File( dirName, new_name )).mkdir() ) {
+            if( (new File( uri.getPath(), new_name )).mkdir() ) {
                 notifyRefr( new_name );
                 return;
             }
@@ -493,11 +497,12 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
     }
 
     @Override
+    @Deprecated
     public boolean receiveItems( String[] uris, int move_mode ) {
     	try {
             if( uris == null || uris.length == 0 )
             	return false;
-            File dest_file = new File( dirName );
+            File dest_file = new File( uri.getPath() );
             if( dest_file.exists() ) {
                 if( !dest_file.isDirectory() )
                     return false;
@@ -509,7 +514,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             File[] list = Utils.getListOfFiles( uris );
             if( list != null ) {
                 notify( Commander.OPERATION_STARTED );
-                commander.startEngine( new CopyEngine( this, list, dirName, move_mode, false ) );
+                commander.startEngine( new CopyEngine( this, list, uri.getPath(), move_mode, false ) );
 	            return true;
             }
 		} catch( Exception e ) {
@@ -625,5 +630,10 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
     @Override
     public IReciever getReceiver() {
         return this;
+    }   // deprecated
+
+    @Override
+    public IReceiver getReceiver( Uri dir )  {
+        return new FSEngines.Receiver( dir );
     }
 }

@@ -39,8 +39,7 @@ final public class CA {
     protected static final int     ftp_schema_h =    "ftp".hashCode();  
     protected static final int    sftp_schema_h =   "sftp".hashCode();  
     protected static final int     smb_schema_h =    "smb".hashCode();  
-    protected static final int    find_schema_h =   "find".hashCode();  
-    protected static final int    root_schema_h =   "root".hashCode();  
+    protected static final int    root_schema_h =   "root".hashCode();
     protected static final int     mnt_schema_h =  "mount".hashCode();  
     protected static final int    apps_schema_h =   "apps".hashCode();
     protected static final int    favs_schema_h =   "favs".hashCode();
@@ -49,7 +48,7 @@ final public class CA {
     protected static final int content_schema_h ="content".hashCode();
 
     public final static boolean isLocal( String scheme ) {
-        return scheme == null || scheme.length() == 0 || "file".equals( scheme ) || "find".equals( scheme );
+        return scheme == null || scheme.length() == 0 || "file".equals( scheme );
     }
     
     public final static CommanderAdapter CreateAdapter( Uri uri, Commander c ) {
@@ -78,7 +77,6 @@ final public class CA {
         if(   home_schema_h == scheme_h ) return new HomeAdapter( c );
         if(    zip_schema_h == scheme_h ) return new ZipAdapter( c ); 
         if(    ftp_schema_h == scheme_h ) return new FTPAdapter( c ); 
-        if(   find_schema_h == scheme_h ) return new FindAdapter( c );
         if(   root_schema_h == scheme_h ) return new RootAdapter( c );
         if(    mnt_schema_h == scheme_h ) return new MountAdapter( c );
         if(   apps_schema_h == scheme_h ) return new AppsAdapter( c ); 
@@ -101,7 +99,7 @@ final public class CA {
     /**
      * @param ctx - current context
      * @param scheme - the suffix of the plugin's package name
-     * @param package name
+     * @param pkg_name name
      * @return an instance of the adapter or null on failure
      */
 //    @SuppressLint("NewApi")     // all of the sudden, lint considers the DexClassLoader.loadClass() as from a higher API, but according to the docs, the method belongs to API level 1

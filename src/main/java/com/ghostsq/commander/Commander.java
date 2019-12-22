@@ -18,11 +18,10 @@ import android.os.Message;
 public interface Commander {
     public final static int REQUEST_CODE_PREFERENCES = 1, REQUEST_CODE_SRV_FORM = 2;    
     
-	final static int UNKNOWN = 0, 
+	final static int UNKNOWN = 0, GO_ON = 0,
 	                 ABORT   = 1,
 	                 REPLACE = 2, 
 	                 SKIP    = 4,
-	                 DECIDED = 6,
                      APPLY_ALL   = 8,
 	                 REPLACE_ALL = 8|2,
 	                 SKIP_ALL    = 8|4;

@@ -8,44 +8,39 @@ import android.text.format.DateFormat;
 import com.ghostsq.commander.adapters.CommanderAdapter.Item;
 import com.ghostsq.commander.utils.Utils;
 
-public class FilterProps {
+public class Query {
     public String  file_mask;
-    public boolean dirs, files, include_matched; 
+    public boolean dirs, files;
     public long    larger_than, smaller_than = Long.MAX_VALUE; 
     public Date    mod_after, mod_before;
     
-    protected String[] cards; 
-    
-    private boolean isItMatched( Item item ) {
-        String item_name = item.name;
-        if( item.dir ) {
-            if( !dirs )
+    protected String[] cards;
+    protected boolean cs = false;
+
+    public Query() {}
+
+    public Query( String file_mask ) {
+        if( file_mask != null )
+            cs = !file_mask.equals( file_mask.toLowerCase() );
+    }
+
+    public final static String[] prepareWildcard( String wc ) {
+        if( !Utils.str(wc) ) wc = "*";
+        return ( "\02" + wc.toLowerCase() + "\03" ).split( "\\*" );
+    }
+
+    public final static boolean match( String text, String[] cards_ ) {
+        int pos = 0;
+        String lc_text = "\02" + text.toLowerCase() + "\03";
+        for( String card : cards_ ) {
+            int idx = lc_text.indexOf( card, pos );
+            if( idx < 0 )
                 return false;
-            item_name = item.name.replace( "/", "" );
-        } else {
-            if( !files )
-                return false;
-            if( item.size < larger_than || item.size > smaller_than ) 
-                return false;
+            pos = idx + card.length();
         }
-        if( Utils.str( file_mask ) ) {
-            if( cards == null )
-                cards = Utils.prepareWildcard( file_mask );
-            if( !Utils.match( item_name, cards ) )
-                return false;
-        }
-        long modified = item.date.getTime();
-        if( mod_after  != null && modified <  mod_after.getTime() ) 
-            return false;  
-        if( mod_before != null && modified > mod_before.getTime() ) 
-            return false;  
         return true;
     }
-    
-    public boolean isMatched( Item item ) {
-        return !(isItMatched( item ) ^ include_matched);
-    }
-    
+
     public String getString( Context ctx ) {
         StringBuilder sb = new StringBuilder();
         if( !( dirs && files ) ) {
@@ -76,18 +71,38 @@ public class FilterProps {
             if( sb.length() > 0 ) sb.append( ", " );
             String pr = ctx.getString( R.string.bigger_than );
             sb.append( pr.replace( '\n', ' ' ).replace( ':', ' ' ) );
-            sb.append( Utils.getHumanSize( larger_than ) );
+            sb.append( Utils.getHumanSize( larger_than ).replace( " ", "" ) );
         }
         if( smaller_than < Long.MAX_VALUE ) {
             if( sb.length() > 0 ) sb.append( ", " );
             String pr = ctx.getString( R.string.smaller_than );
             sb.append( pr.replace( '\n', ' ' ).replace( ':', ' ' ) );
-            sb.append( Utils.getHumanSize( smaller_than ) );
+            sb.append( Utils.getHumanSize( smaller_than ).replace( " ", "" ) );
         }
         if( sb.length() == 0 )
-            return null;
+            return "";
         sb.append( " " );
-        return ctx.getString( include_matched ? R.string.show_matched : R.string.hide_matched) + 
-                ": " + sb.toString();
+        return sb.toString();
+    }
+
+    public final String[] getCards() {
+        if( cards != null )
+            return cards;
+        if( file_mask == null || file_mask.indexOf( '*' ) < 0 )
+            return null;
+        cards = prepareWildcard( file_mask );
+        return cards;
+    }
+
+    public final boolean match( String text ) {
+        if( text == null ) return false;
+        if( getCards() != null )
+            return match( text, cards );
+        else if( file_mask != null ) {
+            if( !cs )
+                text = text.toLowerCase();
+            return text.contains( file_mask );
+        } else
+            return true; // any string matches
     }
 }

@@ -2,20 +2,14 @@ package com.ghostsq.commander;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
-
-import com.ghostsq.commander.R;
 
 import com.ghostsq.commander.adapters.CA;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.adapters.CommanderAdapterBase;
 import com.ghostsq.commander.adapters.FSAdapter;
 import com.ghostsq.commander.adapters.FavsAdapter;
-import com.ghostsq.commander.adapters.FindAdapter;
 import com.ghostsq.commander.adapters.HomeAdapter;
-import com.ghostsq.commander.adapters.ItemComparator;
-import com.ghostsq.commander.adapters.MSAdapter;
 import com.ghostsq.commander.adapters.SAFAdapter;
 import com.ghostsq.commander.adapters.ZipAdapter;
 import com.ghostsq.commander.adapters.CommanderAdapter.Feature;
@@ -26,13 +20,10 @@ import com.ghostsq.commander.root.RootAdapter;
 import com.ghostsq.commander.toolbuttons.ToolButton;
 import com.ghostsq.commander.toolbuttons.ToolButtons;
 import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.utils.Crypt;
 import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.Utils;
 
-import android.Manifest;
 import android.app.AlertDialog;
-import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -47,13 +38,11 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.net.Uri;
-import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Parcelable;
 import android.preference.PreferenceManager;
-import android.provider.MediaStore;
 import android.text.ClipboardManager;
 import android.util.Log;
 import android.util.SparseBooleanArray;
@@ -1103,7 +1092,6 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             String mime = Utils.getMimeByExt( Utils.getFileExt( item.name ) );
             if( mime == null )
                 mime = "application/octet-stream";
-            if( ca instanceof FindAdapter ) pos = -1;
             Intent i = createImageViewIntent( uri, mime, ca, pos );
             i.setClass( c, mime.startsWith( "image/" ) ? PictureViewer.class : TextViewer.class );
             i.putExtra( "filename", item.name );
@@ -1479,7 +1467,6 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                     }
                     if( !Utils.str( uri.getScheme() ) )
                         uri = uri.buildUpon().scheme( "file" ).authority( "" ).build();
-                    if( ca instanceof FindAdapter ) position = -1;
                     Intent i = createImageViewIntent( uri, mime, ca, position );
                     i.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION | 
                                 Intent.FLAG_GRANT_WRITE_URI_PERMISSION );

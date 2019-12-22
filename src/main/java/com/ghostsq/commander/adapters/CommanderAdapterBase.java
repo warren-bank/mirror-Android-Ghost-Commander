@@ -14,11 +14,12 @@ import java.util.regex.Pattern;
 
 import com.ghostsq.commander.ColorsKeeper;
 import com.ghostsq.commander.FilterProps;
+import com.ghostsq.commander.Query;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.root.RootAdapter;
 import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.utils.ForwardCompat;
+import com.ghostsq.commander.SearchProps;
 import com.ghostsq.commander.utils.Utils;
 
 import android.content.Context;
@@ -26,7 +27,6 @@ import android.content.Intent;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
@@ -71,6 +71,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
     protected String parentLink = SLS;
     protected int numItems = 0;
     protected FilterProps filter;
+    protected SearchProps search;
 
     public  int shownFrom = 0, shownNum = 3;
     
@@ -660,7 +661,12 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
     public void setFilter( FilterProps filter ) {
         this.filter = filter; 
     }
-    
+
+    @Override
+    public SearchProps getSearch() {
+        return search;
+    }
+
     public final static int getIconId( String file ) {
         String cat = Utils.getCategoryByExt( Utils.getFileExt( file ) );
         if( Utils.C_UNKNOWN.equals( cat ) )return R.drawable.unkn;
@@ -848,7 +854,12 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
     }
 
     @Override
+    @Deprecated
     public Engines.IReciever getReceiver() {
+        return null;
+    }
+    
+    public IReceiver getReceiver( Uri dir )  {
         return null;
     }
     
@@ -863,4 +874,5 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
     protected final String s( int r_id ) {
         return ctx.getString( r_id );
     }
+
 }

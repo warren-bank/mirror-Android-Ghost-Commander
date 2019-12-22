@@ -7,7 +7,9 @@ import java.util.Date;
 
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.FilterProps;
+import com.ghostsq.commander.Query;
 import com.ghostsq.commander.utils.Credentials;
+import com.ghostsq.commander.SearchProps;
 
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
@@ -198,7 +200,8 @@ public interface CommanderAdapter {
         CHKBL,
         SCROLL,
         MULT_RENAME,
-        FILTER
+        FILTER,
+        RECEIVER
     }
     
     /**
@@ -210,7 +213,7 @@ public interface CommanderAdapter {
     /**
      * Pass the user credentials to be used later
      * 
-     * @param user credentials
+     * @param crd credentials
      */
     public void setCredentials( Credentials crd );
 
@@ -309,13 +312,22 @@ public interface CommanderAdapter {
 	 * @param move_mode move mode
 	 * @return          true if succeeded
 	 */
+	@Deprecated
 	public boolean receiveItems( String[] fileURIs, int move_mode );
 
 	/**
 	 * A cast method since at this moment an adapter is also the implementation of the IReciever
 	 * @return interface with receiveItems()
 	 */
+	@Deprecated
 	public Engines.IReciever getReceiver();
+
+    /**
+     * Create a new IReceiver object which able to receive items to the specific directory
+     * @param dir - Uri of the the directory to receive the items
+     * @return IReceiver object
+     */
+	public IReceiver getReceiver( Uri dir );
 	
     /**
      * @param fileURI - the location of the file  
@@ -325,24 +337,24 @@ public interface CommanderAdapter {
     public Item getItem( Uri fileURI );
 
     /**
-     * @param fileURI - the location of the file
+     * @param item_URI - the location of the item
      * @param skip    - tells the data provider to start from a middle point  
      * @return        - the content of the file
      * The caller has to call closeStream() after it's done working with the content
      */
-    public InputStream getContent( Uri fileURI, long skip );
+    public InputStream getContent( Uri item_URI, long skip );
 
     /**
      *  same as getContent( fileURI, 0 );
      */
-    public InputStream getContent( Uri fileURI );
+    public InputStream getContent( Uri item_URI );
 
     /**
-     * @param fileURI - the location of the file
+     * @param item_URI - the location of the file
      * @return  stream to data be written 
      * The caller has to call closeStream() after it's done working with the content
      */
-    public OutputStream saveContent( Uri fileURI );
+    public OutputStream saveContent( Uri item_URI );
     
     /**
      * @param s - the stream obtained by the getContent() or saveContent() methods to be closed by calling this  
@@ -356,7 +368,7 @@ public interface CommanderAdapter {
     public boolean createFile( String name );
 
     /**
-     * @param path - the location of the folder (directory) to create  
+     * @param name - the location of the folder (directory) to create
      */
 	public void createFolder( String name );
 
@@ -368,7 +380,7 @@ public interface CommanderAdapter {
     
     /**
      * @param command_id - command id to execute
-     * @param items - selected or checked items to work with  
+     * @param cis - selected or checked items to work with
      */
     public void doIt( int command_id, SparseBooleanArray cis );
 
@@ -388,6 +400,8 @@ public interface CommanderAdapter {
 	 * the filter could be controlled through the following methods
 	 */
     public FilterProps getFilter();
-    public void cancelFilter();
     public void setFilter( FilterProps filter );
+    public void cancelFilter();
+
+    public SearchProps getSearch();
 }

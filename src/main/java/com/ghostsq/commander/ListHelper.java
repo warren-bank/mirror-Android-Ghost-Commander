@@ -13,7 +13,6 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
-import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -312,7 +311,7 @@ public class ListHelper {
     public final void checkItems( boolean set, String mask, boolean dir, boolean file ) {
         try {
             if( false == dir && false == file ) return;   // should it issue a warning?
-            String[] cards = Utils.prepareWildcard( mask );
+            String[] cards = Query.prepareWildcard( mask );
             ListAdapter la = flv.getAdapter();
             CommanderAdapter ca = (CommanderAdapter)la;
             if( la != null && cards != null ) {
@@ -326,7 +325,7 @@ public class ListHelper {
                             if( !file ) continue;
                         }
                     }
-                    if( Utils.match( ca.getItemName( i, false ), cards ) )
+                    if( Query.match( ca.getItemName( i, false ), cards ) )
                         flv.setItemChecked( i, set );
                 }
             }
@@ -363,15 +362,21 @@ public class ListHelper {
     
     public final String getActiveItemsSummary( boolean touched ) {
         CommanderAdapter adapter = (CommanderAdapter)flv.getAdapter();
-        String filter_info = null;
-        FilterProps filter = adapter.getFilter();
-        if( filter != null )
-            filter_info = filter.getString( p.c );
-        if( filter_info == null )
-            filter_info = "";
-        else
-            filter_info += "  /  ";
-        
+        StringBuilder filter_info = new StringBuilder();
+        Query search = adapter.getSearch();
+        if( search != null ) {
+            filter_info.append( p.c.getString( R.string.search_file ) );
+            filter_info.append( ": " );
+            filter_info.append( search.getString( p.c ) );
+            filter_info.append( "  /  " );
+        }
+        Query filter = adapter.getFilter();
+        if( filter != null ) {
+            filter_info.append( p.c.getString( R.string.filter ) );
+            filter_info.append( ": " );
+            filter_info.append( filter.getString( p.c ) );
+            filter_info.append( "  /  " );
+        }
         SparseBooleanArray cis = getMultiple( touched );
         int counter = Utils.getCount( cis );
         long total_size = 0;
@@ -383,7 +388,7 @@ public class ListHelper {
                     if( !Utils.str( item_name ) )
                         item_name = adapter.getItemName( pos, true );   // when that works?
                     if( item_name == null ) item_name = "";
-                    return filter_info + item_name;
+                    return filter_info.toString() + item_name;
                 }
                 if( adapter instanceof FSAdapter ) {
                     Item item = adapter.getItem( adapter.getItemUri( pos ) );
@@ -393,14 +398,14 @@ public class ListHelper {
             }
         }
         String items = null;
-        if( counter < 5 )
+        if( counter < 5 && counter > 1 )
             items = p.c.getString( R.string.items24 );
         if( items == null || items.length() == 0 || "\u00A0".equals( items ) )
             items = p.c.getString( R.string.items );
         String res = "" + counter + " " + items;
         if( total_size > 0 )
             res += " (" + Utils.getHumanSize( total_size ) + "b)";
-        return filter_info + res;
+        return filter_info.toString() + res;
     }
 
     /**

@@ -1,6 +1,6 @@
 package com.ghostsq.commander;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
@@ -45,8 +45,9 @@ public class Dialogs implements DialogInterface.OnClickListener {
             INFO_DIALOG = 864, LOGIN_DIALOG = 995, SELECT_DIALOG = 239, UNSELECT_DIALOG = 762,
             FILE_EXIST_DIALOG = 328, SMB_PLG_DIALOG = 275, SFTP_PLG_DIALOG = 245;
     
-    public final static int numDialogTypes = 7;
+    private final static int numDialogTypes = 7;
     protected String toShowInAlertDialog = null, cookie = null, activeFileName, toAppend = null;
+    public  Object data;
     private int dialogId; 
     private long  taskId = 0;
     public  Dialog dialogObj;
@@ -57,6 +58,10 @@ public class Dialogs implements DialogInterface.OnClickListener {
     private Credentials   crd = null;
     private int which_panel = -1;
     private boolean pw_only = false;
+
+    static ArrayList<Dialogs> createDialogsArray() {
+        return new ArrayList<>( numDialogTypes );
+    }
 
     Dialogs( FileCommander owner_, int id ) {
         owner = owner_;
@@ -433,19 +438,52 @@ public class Dialogs implements DialogInterface.OnClickListener {
                     dialog.setTitle( R.string.search_title );
                     if( prompt != null )
                         prompt.setText( R.string.search_prompt );
-                }                
+                }
+                Query q = null;
+                if( data instanceof Query )
+                    q = (Query)data;
+
                 if( edit != null ) {
                     Editable edit_text = edit.getText();
                     if( edit_text.length() == 0 )
-                        edit.setText( "*" );
+                        edit.setText( q == null ? "*" : q.file_mask );
                 }
+                if( q != null ) {
+                    ((CheckBox)dialogObj.findViewById( R.id.for_dirs  )).setChecked( q.dirs );
+                    ((CheckBox)dialogObj.findViewById( R.id.for_files )).setChecked( q.files );
+
+                    SearchProps sp = null;
+                    if( q instanceof SearchProps ) {
+                        sp = (SearchProps)q;
+                        ((CheckBox)dialogObj.findViewById( R.id.in_subf )).setChecked( !sp.olo );
+                    }
+                    EditText eb = dialogObj.findViewById( R.id.edit_bigger );
+                    if( q.larger_than > 0 )
+                        eb.setText( String.valueOf( q.larger_than ) );
+                    EditText es = dialogObj.findViewById( R.id.edit_smaller );
+                    if( q.smaller_than < Long.MAX_VALUE )
+                        es.setText( String.valueOf( q.smaller_than ) );
+                }
+                java.text.DateFormat df = null;
                 Button mod_after_date = (Button)dialog.findViewById( R.id.mod_after_date );
-                if( mod_after_date != null )
+                if( mod_after_date != null ) {
                     new DatePickerButton( owner, mod_after_date );
+                    if( q != null && q.mod_after != null ) {
+                        ( (CheckBox)dialogObj.findViewById( R.id.mod_after ) ).setChecked( true );
+                        if( df == null ) df = DateFormat.getDateFormat( owner );
+                        mod_after_date.setText( df.format( q.mod_after ) );
+                    }
+                }
 
                 Button mod_before_date = (Button)dialog.findViewById( R.id.mod_before_date );
-                if( mod_before_date != null )
+                if( mod_before_date != null ) {
                     new DatePickerButton( owner, mod_before_date );
+                    if( q != null && q.mod_before != null ) {
+                        ( (CheckBox)dialogObj.findViewById( R.id.mod_before ) ).setChecked( true );
+                        if( df == null ) df = DateFormat.getDateFormat( owner );
+                        mod_before_date.setText( df.format( q.mod_before ) );
+                    }
+                }
                 break;
             }
             case UNSELECT_DIALOG:
@@ -730,48 +768,35 @@ public class Dialogs implements DialogInterface.OnClickListener {
                             break;
                         case R.id.find: 
                             if( file_name.length() > 0 ) {
-                                StringBuilder sb = new StringBuilder( 128 );
-                                sb.append( "q=" ).append( Utils.escapeRest( file_name ) );
+                                SearchProps sp = new SearchProps( file_name );
                                 try {
-                                    boolean dirs  = ((CheckBox)dialogObj.findViewById( R.id.for_dirs  )).isChecked();
-                                    boolean files = ((CheckBox)dialogObj.findViewById( R.id.for_files )).isChecked();
-                                    if( dirs != files ) {
-                                        sb.append( dirs ? "&d=1" : "&f=1" );
-                                    } else 
-                                        if( !dirs ) break;
-                                    boolean one_level_only = !((CheckBox)dialogObj.findViewById( R.id.in_subf )).isChecked();
-                                    if( one_level_only )
-                                        sb.append( "&o=1" );
+                                    sp.dirs  = ((CheckBox)dialogObj.findViewById( R.id.for_dirs  )).isChecked();
+                                    sp.files = ((CheckBox)dialogObj.findViewById( R.id.for_files )).isChecked();
+                                    sp.olo   =!((CheckBox)dialogObj.findViewById( R.id.in_subf )).isChecked();
                                     String cs = ((EditText)dialogObj.findViewById( R.id.edit_content )).getText().toString();
-                                    if( cs.length() > 0 )
-                                        sb.append( "&c=" ).append( Utils.escapeRest( cs ) );
-
+                                    if( Utils.str( cs ) )
+                                        sp.content = cs;
                                     String bts = ((EditText)dialogObj.findViewById( R.id.edit_bigger  )).getText().toString();
                                     if( bts.length() > 0 )
-                                        sb.append( "&l=" ).append( bts );
+                                        sp.larger_than = Long.parseLong( bts );
                                     String sts = ((EditText)dialogObj.findViewById( R.id.edit_smaller )).getText().toString();
                                     if( sts.length() > 0 )
-                                        sb.append( "&s=" ).append( sts );
-                                    
+                                        sp.smaller_than = Long.parseLong( sts );
+                                    java.text.DateFormat df = DateFormat.getDateFormat( owner.getContext() );
                                     if( ((CheckBox)dialogObj.findViewById( R.id.mod_after )).isChecked() ) {
                                         CharSequence macs = ((Button)dialogObj.findViewById( R.id.mod_after_date )).getText();
                                         if( macs.length() > 0 )
-                                            sb.append( "&a=" ).append( macs );
+                                            sp.mod_after = df.parse( macs.toString() );
                                     }
                                     if( ((CheckBox)dialogObj.findViewById( R.id.mod_before )).isChecked() ) {
                                         CharSequence mbcs = ((Button)dialogObj.findViewById( R.id.mod_before_date )).getText();
                                         if( mbcs.length() > 0 )
-                                            sb.append( "&b=" ).append( mbcs );
+                                            sp.mod_before = df.parse( mbcs.toString() );
                                     }
                                 } catch( Exception e ) {
                                     Log.e( TAG, file_name, e );
                                 }
-                                
-                                Uri.Builder uri_b = new Uri.Builder()
-                                    .scheme( "find" )
-                                    .path( cookie )
-                                    .encodedQuery( sb.toString() );
-                                owner.Navigate( uri_b.build(), null, null );
+                                owner.Search( sp );
                             }
                             break;
                         case UNSELECT_DIALOG:

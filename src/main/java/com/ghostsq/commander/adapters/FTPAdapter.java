@@ -11,14 +11,11 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
-import java.util.regex.Pattern;
-import java.util.regex.PatternSyntaxException;
 
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.FilterProps;
+import com.ghostsq.commander.Query;
 import com.ghostsq.commander.R;
-import com.ghostsq.commander.adapters.CommanderAdapter;
-import com.ghostsq.commander.adapters.CommanderAdapterBase;
 import com.ghostsq.commander.adapters.Engines.IReciever;
 import com.ghostsq.commander.adapters.FTPEngines.CalcSizesEngine;
 import com.ghostsq.commander.adapters.FTPEngines.CopyFromEngine;
@@ -69,6 +66,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
         case REAL:
         case MULT_RENAME:
         case FILTER:
+        case RECEIVER:
             return true;
         default: return super.hasFeature( feature );
         }
@@ -106,7 +104,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     
     @Override
     public void setFilter( FilterProps filter ) {
-        this.filter = new LsItem.FilterProps( filter );
+        this.filter = new LsItem.LsFilterProps( filter );
     }
     
     @Override
@@ -191,7 +189,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
                     LsItem lsi = tmp_items[i];
                     if( hide && lsi.getName().charAt( 0 ) == '.' )
                         continue;
-                    if( filter != null && !((LsItem.FilterProps)filter).isMatched( lsi ) ) continue;
+                    if( filter != null && !((LsItem.LsFilterProps)filter).isMatched( lsi ) ) continue;
                     al.add( lsi );
                 }
                 items = new LsItem[al.size()];
@@ -305,7 +303,6 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
                 return false;
             } 
             if( !checkReadyness() ) return false;
-            Engines.IReciever recipient = null;
             File dest = null;
             if( move && to instanceof FTPAdapter ) {
                 Uri to_uri = to.getUri();
@@ -317,17 +314,8 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
                     return true;
                 }
             } 
-            if( to instanceof FSAdapter  ) {
-                dest = new File( to.toString() );
-                if( !dest.exists() ) dest.mkdirs();
-                if( !dest.isDirectory() )
-                    throw new RuntimeException( s( R.string.inv_dest ) );
-            } else {
-                dest = new File( createTempDir() );
-                recipient = to.getReceiver(); 
-            }
             notify( Commander.OPERATION_STARTED );
-            CopyFromEngine cfe = new CopyFromEngine( commander, theUserPass, uri, subItems, dest, move, recipient, ftp.getActiveMode(), ftp.getCharset() );
+            CopyFromEngine cfe = new CopyFromEngine( commander, theUserPass, uri, subItems, move, ftp.getActiveMode(), ftp.getCharset(), to );
             commander.startEngine( cfe );
             return true;
         }
@@ -451,6 +439,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     }
 
     @Override
+    @Deprecated
     public boolean receiveItems( String[] uris, int move_mode ) {
     	try {
             if( uris == null || uris.length == 0 ) {
@@ -716,5 +705,10 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     @Override
     public IReciever getReceiver() {
         return this;
+    }
+
+    @Override
+    public IReceiver getReceiver( Uri dir )  {
+        return new FTPEngines.Receiver( ftp, dir );
     }
 }

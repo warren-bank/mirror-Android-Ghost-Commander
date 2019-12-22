@@ -1,5 +1,9 @@
 package com.ghostsq.commander.adapters;
 
+import android.net.Uri;
+
+import java.io.Closeable;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Iterator;
 
@@ -46,6 +50,7 @@ public class Engines extends ArrayList<Engine> {
         }        
     }
 
+    @Deprecated
     public interface IReciever {
         public final static String NOTIFY_ITEMS_TO_RECEIVE = "itms";
         public boolean receiveItems( String[] fileURIs, int move_mode );
