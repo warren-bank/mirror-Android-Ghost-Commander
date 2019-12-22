@@ -1,13 +1,21 @@
 package com.ghostsq.commander.adapters;
 
+import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.R;
+import com.ghostsq.commander.SearchProps;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.Utils;
 
+import android.content.Context;
 import android.location.Address;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
@@ -19,10 +27,14 @@ public class Engine extends Thread {
     protected final static double PERC = 100.;
     protected Handler thread_handler = null;
 	protected boolean stop = false;
+	protected long    progress_last_sent = System.currentTimeMillis();
+	protected int     progress = 0;
 	protected String  errMsg = null;
 	protected long    threadStartedAt = 0;
     protected int     file_exist_behaviour = Commander.UNKNOWN;
-    protected Engines.IReciever recipient = null; 
+    protected byte[] buf = null;
+    protected Engines.IReciever recipient = null;   // deprecated, to delete
+
 
     protected Engine() {
     }
@@ -253,5 +265,158 @@ public class Engine extends Thread {
         } catch( Exception e ) {
             Log.e( TAG, dir.getAbsolutePath(), e );
         }
+    }
+
+    protected Uri handleDirOnReceiver( Commander commander, IReceiver receiver, String name ) {
+        try {
+            Context ctx = commander.getContext();
+            Uri dest_dir_uri = receiver.getItemURI( name, true );
+            if( dest_dir_uri == null ) {
+                dest_dir_uri = receiver.makeDirectory( name );
+                if( dest_dir_uri == null ) {
+                    error( ctx.getString( R.string.cant_md, name ), true );
+                    return null;
+                }
+            }
+            if( !receiver.isDirectory( dest_dir_uri ) ) {
+                error( ctx.getString( R.string.cant_md, name ) + "\n" + ctx.getString( R.string.file_exist, name ), true );
+                return null;
+            }
+            return dest_dir_uri;
+        } catch( Exception e ) {
+            Log.w( TAG, "Interrupted", e );
+        }
+        return null;
+    }
+
+    protected int handleItemOnReceiver( Commander commander, IReceiver receiver, Uri dest_item_uri, String name ) {
+        try {
+            Context ctx = commander.getContext();
+            if( dest_item_uri != null ) {
+                int res = askOnFileExist( ctx.getString( R.string.file_exist, name ), commander );
+                if( res == Commander.REPLACE ) {
+                    if( !receiver.delete( dest_item_uri ) ) {
+                        error( ctx.getString( R.string.cant_del, name ) );
+                        return Commander.ABORT;
+                    }
+                } else
+                    return res;
+            }
+        } catch( Exception e ) {
+            Log.w( TAG, name, e );
+            return Commander.ABORT;
+        }
+        return Commander.GO_ON;
+    }
+
+    protected boolean copyItemBytes( Context ctx, IReceiver receiver, InputStream is, String name, long size, java.util.Date ts ) {
+        int fnl = name.length();
+        String rep_s = ctx.getString( R.string.copying,
+                fnl > CUT_LEN ? "\u2026" + name.substring( fnl - CUT_LEN ) : name );
+
+        long copied = 0;
+        String sz_s = Utils.getHumanSize( size, false );
+        double conv = 100. / size;
+        int n;
+        OutputStream os = null;
+        try {
+            os = receiver.receive( name );
+            if( this.buf == null )
+                this.buf = new byte[65536];
+            while( ( n = is.read( buf ) ) != -1 ) {
+                os.write( buf, 0, n );
+                copied += n;
+                sendProgress( rep_s + sizeOfsize( copied, sz_s ), (int)( copied * conv ) );
+                Thread.sleep( 1 );
+            }
+        } catch( Exception e ) {
+            Log.e( TAG, name, e );
+            String msg = e.getMessage();
+            error( ctx.getString( R.string.acc_err, name, msg ) );
+            return false;
+        } finally {
+            try {
+                if( is != null ) is.close();
+            } catch( IOException e ) {
+                Log.e( TAG, name, e );
+            }
+            if( os != null ) receiver.closeStream( os );
+        }
+        Uri dest_item_uri = receiver.getItemURI( name, false );
+        if( dest_item_uri != null )
+            receiver.setDate( dest_item_uri, ts );
+        return true;
+    }
+
+    protected final boolean isMatched( CommanderAdapter.Item item, SearchProps sq ) {
+        if( item == null ) return false;
+        try {
+            boolean dir = item.dir;
+            if( dir ) {
+                if( !sq.dirs  ) return false;
+            } else {
+                if( !sq.files ) return false;
+            }
+            if( item.date != null ) {
+                long modified = item.date.getTime();
+                if( sq.mod_after  != null && modified < sq.mod_after.getTime()  ) return false;
+                if( sq.mod_before != null && modified > sq.mod_before.getTime() ) return false;
+            }
+            if( item.size < sq.larger_than || item.size > sq.smaller_than )
+                return false;
+            if( !sq.match( item.name ) )
+                return false;
+            return true;
+        }
+        catch( Exception e ) {
+            Log.e( TAG, item.name, e );
+        }
+        return false;
+    }
+
+    // This method does not close the input stream!
+    protected final boolean searchInContent( InputStream is, long sz, String name, String search_for ) {
+        long start_time = System.currentTimeMillis();
+        try {
+            byte[] bb = search_for.getBytes();
+            final  int  l = search_for.length();
+            final  double conv = 100. / sz;
+            BufferedInputStream bis = new BufferedInputStream( is, Math.min( (int)sz, 1048576 ) );
+            int    cnt = 0, p = 0;
+            while( true ) {
+                int ch = bis.read();
+                if( ch == -1 )
+                    return false;
+                if( ch == bb[0] ) {
+                    bis.mark( l );
+                    for( int i = 1; i < l; i++ ) {
+                        ch = bis.read();
+                        if( ch == -1 )
+                            return false;
+                        if( ch != bb[i] ) {
+                            bis.reset();
+                            break;
+                        }
+                        if( i >= l-1 )
+                            return true;
+                    }
+                }
+                int np = (int)(cnt++ * conv);
+                if( np - 10 > p ) {
+                    final long cur_time = System.currentTimeMillis();
+                    if( cur_time - progress_last_sent > 1000 ) {
+                        progress_last_sent = cur_time;
+                        sendProgress( name, progress, p = np );
+                    }
+                }
+                if( isStopReq() ) return false;
+            }
+        }
+        catch( Exception e ) {
+            Log.e( TAG, "File: " + name + ", str=" + search_for, e );
+        } finally {
+            Log.d( TAG, "Elapsed time: " + (System.currentTimeMillis() - start_time ) + "ms" );
+        }
+        return false;
     }
 }

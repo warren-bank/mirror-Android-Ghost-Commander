@@ -46,7 +46,7 @@
   <string name="local">Локальные файлы</string>
   <string name="external">Внешняя карта</string>
   <string name="ftp">FTP сервер</string>
-  <string name="sftp">SFTP сайт</string>
+  <string name="sftp">SFTP сервер</string>
   <string name="smb">Сеть Windows</string>
   <string name="plugins">Все плагины</string>
   <string name="root">root режим</string>
@@ -139,10 +139,10 @@
   <string name="for_dirs">Папки</string>
   <string name="in_subf">Подпапки</string>
   <string name="content">Содержит текст</string>
-  <string name="bigger_than">Больше,\nчем:</string>
-  <string name="smaller_than">Меньше,\nчем:</string>
-  <string name="mod_after">Позже</string>
-  <string name="mod_before">Раньше</string>
+  <string name="bigger_than">Больше\nчем:</string>
+  <string name="smaller_than">Меньше\nчем:</string>
+  <string name="mod_after">Позднее</string>
+  <string name="mod_before">Ранее</string>
   <string name="launch">Запустить</string>
   <string name="operation">Операция</string>
   <string name="view_title">Просмотр</string>
@@ -181,7 +181,7 @@ $1 - группа символов в оригинальном имени фай
   <string name="no_items">Не с чем совершить данную операцию.</string>
   <string name="inv_dest">Недопустимое место для копирования</string>
   <string name="inv_path">Неправильный путь</string>
-  <string name="find_on_fs_only">Функция поиска пока работает только на локальной файловой системе.</string>
+  <string name="find_on_fs_only">Функция поиска здесь не поддерживается.</string>
   <string name="on_fs_only">Данная операция работает только с локальной файловой системой</string>
   <string name="op_not_alwd">Операция «%1$s» не допустима. Сперва выберите что-либо.</string>
   <string name="oper_item_to">\n%1$s «%2$s» в:</string>
@@ -280,7 +280,7 @@ $1 - группа символов в оригинальном имени фай
   <string name="other">Other</string>
   <string name="connect">Соединить</string>
   <string name="cancel">Отмена</string>
-  <string name="ftp_connected">Подключились к FTP \"%1$s\",\n с именем \"%2$s\"</string>
+  <string name="ftp_connected">Подключились к \"%1$s\",\n с именем \"%2$s\"</string>
   <string name="ftp_upload_failed">Не удалось отправить «%1$s».\n Журнал FTP:\n\n%2$s</string>
   <string name="ftp_mkdir_failed">Не удалось создать папку \"%1$s\".\n Журнал FTP:\n\n\"%2$s\</string>
   <string name="ftp_nologin">Пользователь не аутентифицирован.</string>

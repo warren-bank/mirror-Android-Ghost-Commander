@@ -10,8 +10,6 @@ import com.ghostsq.commander.adapters.CA;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.adapters.CommanderAdapter.Item;
 import com.ghostsq.commander.adapters.Engine;
-import com.ghostsq.commander.adapters.FSAdapter;
-import com.ghostsq.commander.adapters.FindAdapter;
 import com.ghostsq.commander.adapters.MediaScanEngine;
 import com.ghostsq.commander.adapters.SAFAdapter;
 import com.ghostsq.commander.root.MountAdapter;
@@ -38,7 +36,6 @@ import android.os.Message;
 import android.os.Parcelable;
 import android.os.StrictMode;
 import android.preference.PreferenceManager;
-import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
@@ -166,7 +163,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         // TODO: show progress when there is no title
         // requestWindowFeature( Window.FEATURE_INDETERMINATE_PROGRESS );
 
-        dialogs = new ArrayList<Dialogs>( Dialogs.numDialogTypes );
+        dialogs = Dialogs.createDialogsArray();
         back_exits = shared_pref.getBoolean( "exit_on_back", false );
         lang = shared_pref.getString( "language", "" );
         Utils.changeLanguage( this );
@@ -851,23 +848,22 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
 
     private final void showSearchDialog() {
         CommanderAdapter ca = panels.getListAdapter( true );
-        if( ca instanceof FSAdapter || ca instanceof FindAdapter ) {
-            String cur_s = ca.toString();
-            if( cur_s != null ) {
-                Uri cur_uri = Uri.parse( cur_s );
-                if( cur_uri != null ) {
-                    String cur_path = cur_uri.getPath();
-                    if( cur_path != null ) {
-                        Dialogs dh = obtainDialogsInstance( R.id.find );
-                        dh.setCookie( cur_path );
-                        showDialog( R.id.find );
-                        return;
-                    }
-                }
-            }
-            showMessage( "Error" );
+        if( ca != null && ca.hasFeature( CommanderAdapter.Feature.SEARCH ) ) {
+            Dialogs dh = obtainDialogsInstance( R.id.find );
+            dh.data = ca.getSearch();
+            showDialog( R.id.find );
+            return;
         } else
             showError( getString( R.string.find_on_fs_only ) );
+    }
+
+    public void Search( SearchProps q ) {
+        CommanderAdapter ca = panels.getListAdapter( true );
+        Uri u = ca.getUri();
+        if( u == null )
+            return;
+        u = q.updateUri( this, u );
+        Navigate( u, null, null );
     }
 
     /*

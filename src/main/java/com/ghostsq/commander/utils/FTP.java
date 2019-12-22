@@ -46,7 +46,7 @@ public class FTP {
     private Map<Integer, Socket> dataSockets = new HashMap<Integer, Socket>();
     
     private Charset charset = null;
-    
+
     private final boolean sendCommand( String cmd ) {
         try {
         	if( outputStream == null || cmndSocket == null || !cmndSocket.isConnected() )
@@ -499,7 +499,7 @@ public class FTP {
         Integer key = Integer.valueOf( ds_hash );
         Socket dataSocket = dataSockets.remove( key );
         if( dataSocket == null ) return;
-        cleanUpDataCommand( dataSocket, false );
+        cleanUpDataCommand( dataSocket, true );
     }
     
     public final synchronized void clearLog() {
@@ -675,9 +675,21 @@ public class FTP {
     public final boolean makeDir( String dir ) throws InterruptedException {
     	return executeCommand( "MKD " + dir );
     }
-    public final boolean rmDir( String dir ) throws InterruptedException {
+    public final boolean removeDir( String dir ) throws InterruptedException {
     	return executeCommand( "RMD " + dir );
     }
+    public final synchronized long getSize( String file_name ) {
+        try {
+            sendCommand( "SIZE " + file_name );
+            String answer = getReplyLine();
+            if( answer != null && answer.length() >= 4 && isPositiveComplete( getReplyCode( answer ) ) )
+                return Long.parseLong( answer.substring( 4 ) );
+        } catch( NumberFormatException e ) {
+            Log.e( TAG, file_name, e );
+        }
+        return -1;
+    }
+
     public final boolean delete( String name ) throws InterruptedException {
     	return executeCommand( "DELE " + name );
     }

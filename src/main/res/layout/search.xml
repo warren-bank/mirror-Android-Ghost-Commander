@@ -54,7 +54,6 @@
 
     <RelativeLayout
         android:id="@+id/search_params"
-        android:layout_marginTop="2dip"
         android:layout_width="fill_parent"
         android:layout_height="wrap_content"
         android:layout_below="@id/for_files"
@@ -74,7 +73,8 @@
             android:id="@+id/content_prompt"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content"
-          android:layout_alignParentTop="true"
+            android:layout_marginTop="2dip"
+            android:layout_alignParentTop="true"
             android:layout_alignParentLeft="true"
             android:text="@string/content" />
         <EditText

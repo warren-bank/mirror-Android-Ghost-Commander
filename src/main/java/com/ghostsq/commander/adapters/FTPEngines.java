@@ -1,21 +1,19 @@
 package com.ghostsq.commander.adapters;
 
 import java.io.ByteArrayInputStream;
+import java.io.Closeable;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.net.UnknownHostException;
 import java.nio.charset.Charset;
 import java.util.Arrays;
 import java.util.Date;
-import java.util.regex.Pattern;
-import java.util.regex.PatternSyntaxException;
 
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.adapters.FTPAdapter.FTPCredentials;
-import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.LsItem;
 import com.ghostsq.commander.utils.FTP;
 import com.ghostsq.commander.utils.Replacer;
@@ -210,17 +208,16 @@ public final class FTPEngines {
   public static class CopyFromEngine extends CopyEngine 
   {
         private LsItem[]  mList;
-        private File      dest_folder;
         private boolean   move;
         private Commander commander;
+        private CommanderAdapter rcp;
 
-        CopyFromEngine( Commander c, FTPCredentials crd_, Uri uri_, LsItem[] list, File dest, boolean move_, Engines.IReciever recipient_, boolean active, Charset cs ) {
+        CopyFromEngine( Commander c, FTPCredentials crd_, Uri uri_, LsItem[] list, boolean move_, boolean active, Charset cs, CommanderAdapter rcp ) {
             super( c.getContext(), crd_, uri_, active, cs );
             commander = c;
             mList = list;
-            dest_folder = dest;
             move = move_;
-            recipient = recipient_;
+            this.rcp = rcp;
         }
         @Override
         public void run() {
@@ -233,14 +230,21 @@ public final class FTPEngines {
                     sendResult( "" );
                     return;
                 }
-                
+                if( !rcp.hasFeature( CommanderAdapter.Feature.RECEIVER ) ) {    // temporary
+                    FSAdapter fsa = new FSAdapter( commander.getContext() );
+                    fsa.setUri( Uri.parse( Utils.createTempDir( ctx ).getAbsolutePath() ) );
+                    super.recipient = rcp.getReceiver();
+                    rcp = fsa;
+                } else
+                    recipient = null;
+
                 wifiLock.acquire();
-                int total = copyFiles( mList, "" );
+                int total = copyFiles( mList, "", rcp.getUri() );
                 wifiLock.release();
-                
+
                 if( recipient != null ) {
-                      sendReceiveReq( dest_folder, move );
-                      return;
+                    sendReceiveReq( new File( rcp.getUri().getPath() ), move );
+                    return;
                 }
                 sendResult( Utils.getOpReport( ctx, total, R.string.downloaded ) );
             } catch( InterruptedException e ) {
@@ -252,9 +256,11 @@ public final class FTPEngines {
             super.run();
         }
     
-        private final int copyFiles( LsItem[] list, String path ) throws InterruptedException {
+        private final int copyFiles( LsItem[] list, String path, Uri dest_dir_uri ) throws InterruptedException {
             int counter = 0;
             try {
+                IReceiver receiver = rcp.getReceiver( dest_dir_uri );
+
                 for( int i = 0; i < list.length; i++ ) {
                     if( stop || isInterrupted() ) {
                         error( ctx.getString( R.string.interrupted ) );
@@ -262,52 +268,47 @@ public final class FTPEngines {
                     }
                     LsItem f = list[i];
                     if( f != null ) {
+                        String name = f.getName();
                         String pathName = path + f.getName();
-                        File dest = new File( dest_folder, pathName );
                         if( f.isDirectory() ) {
-                            if( !dest.mkdir() ) {
-                                if( !dest.exists() || !dest.isDirectory() ) {
-                                    error( "Can't create folder \"" + dest.getCanonicalPath() + "\"", true );
-                                    break;
-                                }
-                            }
+                            Uri dest_subdir_uri = handleDirOnReceiver( commander, receiver, name );
+                            if( dest_subdir_uri == null )
+                                break;
                             LsItem[] subItems = ftp.getDirList( pathName, true );
                             if( subItems == null ) {
                                 error( "Failed to get the file list of the subfolder '" + pathName + "'.\n FTP log:\n\n" + ftp.getLog(), true );
                                 break;
                             }
-                            counter += copyFiles( subItems, pathName + File.separator );
+                            counter += copyFiles( subItems, pathName + File.separator, dest_subdir_uri );
                             if( errMsg != null ) break;
-                            if( move && !ftp.rmDir( pathName ) ) {
+                            if( move && !ftp.removeDir( pathName ) ) {
                                 error( "Failed to remove folder '" + pathName + "'.\n FTP log:\n\n" + ftp.getLog(), true );
                                 break;
                             }
                         }
                         else {
-                            if( dest.exists()  ) {
-                                int res = askOnFileExist( ctx.getString( R.string.file_exist, dest.getAbsolutePath() ), commander );
-                                if( res == Commander.ABORT ) break;
-                                if( res == Commander.SKIP )  continue;
-                                if( res == Commander.REPLACE ) {
-                                    if( !dest.delete() ) {
-                                        error( ctx.getString( R.string.cant_del, dest.getAbsoluteFile() ) );
-                                        break;
-                                    }
-                                }
-                            }
+                            Uri dest_item_uri = receiver.getItemURI( name, false );
+                            int res = handleItemOnReceiver( commander, receiver, dest_item_uri, name );
+                            if( res == Commander.ABORT ) break;
+                            if( res == Commander.SKIP )  continue;
                             int pnl = pathName.length();
                             progressMessage = ctx.getString( R.string.retrieving, 
                                     pnl > CUT_LEN ? "\u2026" + pathName.substring( pnl - CUT_LEN ) : pathName ); 
                             sendProgress( progressMessage, 0 );
                             setCurFileLength( f.length() );
-                            FileOutputStream out = new FileOutputStream( dest );
+                            OutputStream out = receiver.receive( name );
                             ftp.clearLog();
                             if( !ftp.retrieve( pathName, out, this ) ) {
                                 error( "Can't download file '" + pathName + "'.\n FTP log:\n\n" + ftp.getLog() );
-                                dest.delete();
+                                receiver.closeStream( out );
+                                dest_item_uri = receiver.getItemURI( name, false );
+                                receiver.delete( dest_item_uri );
                                 break;
                             }
-                            else if( move ) {
+                            receiver.closeStream( out );
+                            dest_item_uri = receiver.getItemURI( name, false );
+                            receiver.setDate( dest_item_uri, f.getDate() );
+                            if( move ) {
                                 if( !ftp.delete( pathName ) ) {
                                     error( "Can't delete file '" + pathName + "'.\n FTP log:\n\n" + ftp.getLog() );
                                     break;
@@ -315,12 +316,6 @@ public final class FTPEngines {
                             }
                             progressMessage = "";
                         }
-                        Date ftp_file_date = f.getDate();
-                        if( ftp_file_date != null )
-                            // if fails, see https://code.google.com/p/android/issues/detail?id=25460
-                            dest.setLastModified( ftp_file_date.getTime() );
-                        dest.setWritable( true, false );
-                        dest.setReadable( true, false );
                         counter++;
                     }
                 }
@@ -329,7 +324,7 @@ public final class FTPEngines {
                 error( "Runtime Exception: " + e.getMessage() );
                 Log.e( TAG, "", e );
             }
-            catch( IOException e ) {
+            catch( Exception e ) {
                 error( "Input-Output Exception: " + e.getMessage() );
                 Log.e( TAG, "", e );
             }
@@ -338,7 +333,6 @@ public final class FTPEngines {
     }
 
       // --- CopyToEngine ---
-  
     public static class CopyToEngine extends CopyEngine {
         private   File[]  mList;
         private   int     basePathLen;
@@ -471,7 +465,7 @@ public final class FTPEngines {
                             counter += delFiles( subItems, pathName + File.separator );
                             if( errMsg != null ) break;
                             ftp.clearLog();
-                            if( !ftp.rmDir( pathName ) ) {
+                            if( !ftp.removeDir( pathName ) ) {
                                 error( "Failed to remove folder '" + pathName + "'.\n FTP log:\n\n" + ftp.getLog() );
                                 break;
                             }
@@ -721,4 +715,107 @@ public final class FTPEngines {
                 sendRefrReq( newFileName );
         }
     }
+
+    public static class Receiver implements IReceiver {
+        private final static String TAG = "FTPReceiver";
+        private   Uri            mDest;
+        protected Context        ctx;
+        protected FTPCredentials crd;
+        protected FTP            ftp;
+
+        Receiver( FTP ftp, Uri dir ) {
+            this.ftp = ftp;
+            mDest = dir;
+            if( dir == null )
+                Log.e( TAG, "dest dir URI is null!" );
+        }
+
+        private final Uri buildItemUri( String name ) {
+            return mDest.buildUpon().appendPath( name ).build();
+        }
+
+        @Override
+        public OutputStream receive( String fn ) {
+            try {
+                Uri u = buildItemUri( fn );
+                return ftp.prepStore( u.getPath() );
+            } catch( Exception e ) {
+                Log.e( TAG, fn, e );
+            }
+            return null;
+        }
+        @Override
+        public void closeStream( Closeable s ) {
+            try {
+                if( s != null )
+                    s.close();
+                ftp.doneWithData( s.hashCode() );
+            } catch( IOException e ) {
+                Log.e( TAG, "", e );
+            }
+        }
+
+        @Override
+        public Uri getItemURI( String name, boolean dir ) {
+            Uri u = buildItemUri( name );
+            long sz = ftp.getSize( u.getPath() );
+            if( sz < 0 )
+                return dir && isDirectory( u ) ? u : null;
+            return u;
+        }
+
+        @Override
+        public boolean isDirectory( Uri item_uri ) {
+            String wd = null;
+            try {
+                wd = ftp.getCurrentDir();
+                if( !Utils.str( wd ) )
+                    return false;
+                return ftp.setCurrentDir( item_uri.getPath() );
+            } catch( Exception e ) {
+                Log.e( TAG, item_uri.toString(), e );
+            } finally {
+                try {
+                    if( Utils.str( wd ) )
+                        ftp.setCurrentDir( wd );
+                } catch( Exception e ) {
+                    Log.e( TAG, wd, e );
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public Uri makeDirectory( String new_dir_name ) {
+            try {
+                Uri u = buildItemUri( new_dir_name );
+                return ftp.makeDir( u.getPath() ) ? u : null;
+            } catch( Exception e ) {
+                Log.e( TAG, mDest + " / " + new_dir_name, e );
+            }
+            return null;
+        }
+
+        @Override
+        public boolean delete( Uri item_uri ) {
+            try {
+                return ftp.delete( item_uri.getPath() );
+            } catch( Exception e ) {
+                Log.e( TAG, item_uri.toString(), e );
+            }
+            return false;
+        }
+
+        @Override
+        public boolean setDate( Uri item_uri, Date timestamp ) {
+            return false;
+        }
+
+        @Override
+        public boolean done() {
+            return true;
+        }
+    }
+
+
 }

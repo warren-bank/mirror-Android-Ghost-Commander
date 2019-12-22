@@ -9,6 +9,8 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.ghostsq.commander.FilterProps;
+import com.ghostsq.commander.Query;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 
 import android.util.Log;
@@ -202,16 +204,16 @@ public class LsItem {
         return new LsItem[n];
     }
 
-    static public class FilterProps extends com.ghostsq.commander.FilterProps {
-        public FilterProps( com.ghostsq.commander.FilterProps from ) {
-            this.file_mask = from.file_mask;
-            this.dirs = from.dirs; 
-            this.files = from.files; 
-            this.include_matched = from.include_matched; 
-            this.larger_than = from.larger_than; 
-            this.smaller_than = from.smaller_than;  
-            this.mod_after = from.mod_after; 
-            this.mod_before = from.mod_before;
+    static public class LsFilterProps extends FilterProps {
+        public LsFilterProps( FilterProps from ) {
+            super.file_mask = from.file_mask;
+            super.dirs = from.dirs;
+            super.files = from.files;
+            super.include_matched = from.include_matched;
+            super.larger_than = from.larger_than;
+            super.smaller_than = from.smaller_than;
+            super.mod_after = from.mod_after;
+            super.mod_before = from.mod_before;
         }
         
         private boolean isItMatched( LsItem item ) {
@@ -228,8 +230,8 @@ public class LsItem {
             }
             if( Utils.str( file_mask ) ) {
                 if( cards == null )
-                    cards = Utils.prepareWildcard( file_mask );
-                if( !Utils.match( item_name, cards ) )
+                    cards = com.ghostsq.commander.Query.prepareWildcard( file_mask );
+                if( !com.ghostsq.commander.Query.match( item_name, cards ) )
                     return false;
             }
             long modified = item.date.getTime();

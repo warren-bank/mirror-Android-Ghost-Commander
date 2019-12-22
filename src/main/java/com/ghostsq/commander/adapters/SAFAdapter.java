@@ -1,9 +1,8 @@
 package com.ghostsq.commander.adapters;
 
+import java.io.Closeable;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -11,15 +10,11 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
-import java.util.regex.Pattern;
-import java.util.regex.PatternSyntaxException;
 
 import com.ghostsq.commander.Commander;
-import com.ghostsq.commander.FileProvider;
+import com.ghostsq.commander.SearchProps;
 import com.ghostsq.commander.adapters.Engines.IReciever;
 import com.ghostsq.commander.R;
-import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.Replacer;
 import com.ghostsq.commander.utils.Utils;
 
@@ -37,11 +32,9 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Message;
 import android.os.ParcelFileDescriptor;
-import android.os.PowerManager;
 import android.preference.PreferenceManager;
 import android.provider.DocumentsContract;
 import android.provider.DocumentsContract.Document;
-import android.provider.MediaStore;
 import android.system.Os;
 import android.util.Log;
 import android.util.SparseBooleanArray;
@@ -62,6 +55,12 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             Uri u = (Uri)origin;
             String path = SAFAdapter.this.getPath( u, this.dir );
             return new File( path );
+        }
+
+        public final Uri getUri() {
+            if( origin instanceof Uri )
+                return (Uri)origin;
+            return null;
         }
     }
     
@@ -89,6 +88,8 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         case SEND:
         case MULT_RENAME:
         case FILTER:
+        case RECEIVER:
+        case SEARCH:
             return true;
         default: return super.hasFeature( feature );
         }
@@ -297,7 +298,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
                 String document_id = DocumentsContract.getDocumentId( u );
                 Uri   children_uri = DocumentsContract.buildChildDocumentsUriUsingTree( u, document_id );
                 //Log.d( TAG, "Children URI:" + children_uri );
-                String[] projection = colIds(); 
+                String[] projection = colIds();
                 c = cr.query( children_uri, projection, null, null, null);
             } catch( SecurityException e ) {
                 Log.w( TAG, "Security error on " + u.toString(), e );
@@ -308,7 +309,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             if( c != null ) {
               boolean hide = ( mode & MODE_HIDDEN ) == HIDE_MODE;
               ArrayList<SAFItem>  tmp_list = new ArrayList<SAFItem>();
-              if( c.getCount() == 0 ) return tmp_list; 
+              if( c.getCount() == 0 ) return tmp_list;
               int[] ii = colInds( c );
               c.moveToFirst();
               do {
@@ -319,7 +320,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
                       if( "/".equals( fc ) && ".".equals( item.name.substring( 1, 2 ) ) )
                           continue;
                   }
-                  if( filter != null && !filter.isMatched( item ) ) continue; 
+                  if( filter != null && !filter.isMatched( item ) ) continue;
                   tmp_list.add( item );
               } while( c.moveToNext() );
               return tmp_list;
@@ -385,21 +386,10 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
                 Log.e( TAG, "No URI" );
                 return false;
             }
-            ArrayList<SAFItem> tmp_list = getChildren( uri );
-            if( tmp_list == null ) {
-                SAFAdapter.saveURI( ctx, null );
-                commander.showError( s( R.string.nothing_to_open ) );
-                commander.Navigate( Uri.parse( HomeAdapter.DEFAULT_LOC ), null, null );
-                return false;
-            }
-            items = new SAFItem[tmp_list.size()];
-            tmp_list.toArray( items );
-            reSort( items );
-            super.setCount( items.length );
             parentLink = isRootDoc( uri ) ? SLS : PLS;
-            startThumbnailCreation();
-            notifyDataSetChanged();
-            notify( pass_back_on_done );
+            search = SearchProps.parseSearchQueryParams( ctx, uri );
+            reader = new SAFEngines.ListEngine( this, search, readerHandler, pass_back_on_done );
+            reader.start();
             return true;
         } catch( Exception e ) {
             Log.e( TAG, "readSource() exception", e );
@@ -408,6 +398,23 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             notify( s( R.string.oom_err ), Commander.OPERATION_FAILED );
 		}
 		return false;
+    }
+
+    @Override
+    protected void onReadComplete() {
+        if( !(reader instanceof SAFEngines.ListEngine ) ) return;
+        SAFEngines.ListEngine le = (SAFEngines.ListEngine)reader;
+        items = le.getItems();
+        if( items == null ) {
+            SAFAdapter.saveURI( ctx, null );
+            commander.showError( s( R.string.nothing_to_open ) );
+            commander.Navigate( Uri.parse( HomeAdapter.DEFAULT_LOC ), null, null );
+            return;
+        }
+        reSort( items );
+        super.setCount( items.length );
+        notifyDataSetChanged();
+        startThumbnailCreation();
     }
 
     protected void startThumbnailCreation() {
@@ -452,6 +459,11 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     @Override
     public void openItem( int position ) {
         if( position == 0 ) {
+            if( search != null ) {
+                Uri u = uri.buildUpon().clearQuery().build();
+                commander.Navigate( u, null, null );
+                return;
+            }
             Uri uri_to_go = null;
             if( parentLink == SLS ) 
                 uri_to_go = Uri.parse( HomeAdapter.DEFAULT_LOC );
@@ -662,7 +674,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         }
         return null;
     }
-    
+
     @Override
     public OutputStream saveContent( Uri u ) {
         if( u != null ) {
@@ -675,7 +687,21 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         }
         return null;
     }
-    
+
+    @Override
+    public void createFolder( String new_name ) {
+        try {
+            Uri new_uri = DocumentsContract.createDocument( ctx.getContentResolver(), uri, Document.MIME_TYPE_DIR, new_name );
+            if( new_uri != null ) {
+                notifyRefr( new_name );
+                return;
+            }
+        } catch( Exception e ) {
+            Log.e( TAG, new_name, e );
+        }
+        notify( ctx.getString( R.string.cant_md, new_name ), Commander.OPERATION_FAILED );
+    }
+
 	@Override
 	public boolean createFile( String new_name ) {
 		try {
@@ -686,19 +712,6 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
 		}
 		return false;
 	}
-    @Override
-    public void createFolder( String new_name ) {
-        try {
-            Uri new_uri = DocumentsContract.createDocument( ctx.getContentResolver(), uri, Document.MIME_TYPE_DIR, new_name );
-            if( new_uri != null ) {
-                notifyRefr( new_name );
-                return;
-            }
-        } catch( Exception e ) {
-            Log.e( TAG, "createFolder", e );
-        }
-        notify( ctx.getString( R.string.cant_md, new_name ), Commander.OPERATION_FAILED );
-    }
 
     @Override
     public boolean deleteItems( SparseBooleanArray cis ) {
@@ -706,7 +719,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         	Item[] list = bitsToItems( cis );
         	if( list != null ) {
         		notify( Commander.OPERATION_STARTED );
-        		commander.startEngine( new DeleteEngine( list ) );
+        		commander.startEngine( new SAFEngines.DeleteEngine( this, list ) );
         		return true;
         	}
 		} catch( Exception e ) {
@@ -715,57 +728,8 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         return false;
     }
 
-    class DeleteEngine extends Engine {
-        private Item[] mList;
-        private Uri dirUri;
-        private ContentResolver cr;
-
-        DeleteEngine( Item[] list ) {
-            setName( ".DeleteEngine" );
-            mList = list;
-            dirUri = SAFAdapter.this.getUri();
-        }
-        @Override
-        public void run() {
-            try {
-                Init( null );
-                cr = ctx.getContentResolver();
-                int cnt = deleteFiles( dirUri, mList );
-                sendResult( Utils.getOpReport( ctx, cnt, R.string.deleted ) );
-            }
-            catch( Exception e ) {
-                sendProgress( e.getMessage(), Commander.OPERATION_FAILED_REFRESH_REQUIRED );
-            }
-        }
-        
-        private final int deleteFiles( Uri dir_uri, Item[] l ) throws Exception {
-            if( l == null ) return 0;
-            int cnt = 0;
-            int num = l.length;
-            double conv = 100./num;
-            for( int i = 0; i < num; i++ ) {
-                sleep( 1 );
-                if( isStopReq() )
-                    throw new Exception( s( R.string.canceled ) );
-                Item item = l[i];
-                sendProgress( ctx.getString( R.string.deleting, item.name ), (int)(cnt * conv) );
-                DocumentsContract.deleteDocument( cr, (Uri)item.origin );
-                cnt++;
-            }
-            return cnt;
-        }
-    }
-    
     @Override
     public boolean copyItems( SparseBooleanArray cis, CommanderAdapter to, boolean move ) {
-        if( to instanceof SAFAdapter ) {
-            notify( Commander.OPERATION_STARTED );
-            SAFItem[] to_copy = bitsToItems( cis );
-            if( to_copy == null ) return false;
-            CopyBetweenEngine cbe = new CopyBetweenEngine( to_copy, to.getUri(), move );
-            commander.startEngine( cbe );
-            return true;
-        }
         if( this.primary && !move ) {
             boolean ok = to.receiveItems( bitsToNames( cis ), move ? MODE_MOVE : MODE_COPY );
             if( !ok ) notify( Commander.OPERATION_FAILED );
@@ -775,20 +739,8 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         try {
             SAFItem[] to_copy = bitsToItems( cis );
             if( to_copy == null ) return false;
-            java.io.File dest = null;
-            Engines.IReciever recipient = null;
-            if( to instanceof FSAdapter ) {
-                String dest_fn = to.toString();
-                dest = new java.io.File( dest_fn );
-                if( !dest.exists() ) dest.mkdirs();
-                if( !dest.isDirectory() )
-                    throw new RuntimeException( ctx.getString( Utils.RR.file_exist.r(), dest_fn ) );
-            } else {
-                dest = new File( createTempDir() );
-                recipient = to.getReceiver();
-            }
             notify( Commander.OPERATION_STARTED );
-            CopyFromEngine mfe = new CopyFromEngine( to_copy, move, dest, recipient );
+            SAFEngines.CopyFromEngine mfe = new SAFEngines.CopyFromEngine( this, to_copy, move, to );
             commander.startEngine( mfe );
             return true;
         }
@@ -799,302 +751,9 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         return false;
     }
 
-    class CopyBetweenEngine extends Engine {  
-        private Uri     mDest;
-        private ContentResolver cr;
-        private int     counter = 0, delerr_counter = 0, depth = 0;
-        private long    totalBytes = 0;
-        private double  conv;
-        private SAFItem[] iList = null;
-        private boolean move;
-        private byte[]  buf;
-        private static final int BUFSZ = 524288;
-        private PowerManager.WakeLock wakeLock;
 
-        CopyBetweenEngine( SAFItem[] to_copy, Uri dest, boolean move ) {
-            setName( ".CopyBetweenEngine" );
-            iList = to_copy;
-            mDest = dest;
-            cr = SAFAdapter.this.ctx.getContentResolver();
-            this.move = move;
-            buf = new byte[BUFSZ];
-            PowerManager pm = (PowerManager)ctx.getSystemService( Context.POWER_SERVICE );
-            wakeLock = pm.newWakeLock( PowerManager.PARTIAL_WAKE_LOCK, TAG );
-        }
-        @Override
-        public void run() {
-            sendProgress( ctx.getString( R.string.preparing ), 0, 0 );
-            try {
-                int l = iList.length;
-                wakeLock.acquire();
-                int num = copyFiles( iList, mDest );
+    // --- Engines.IReciever ---
 
-                wakeLock.release();
-                String report = Utils.getOpReport( ctx, num, move ? R.string.moved : R.string.copied );
-                sendResult( report );
-            } catch( Exception e ) {
-                sendProgress( e.getMessage(), Commander.OPERATION_FAILED_REFRESH_REQUIRED );
-                return;
-            }
-        }
-        
-        private final int copyFiles( SAFItem[] list, Uri dest ) throws InterruptedException {
-            SAFItem item = null;
-            for( int i = 0; i < list.length; i++ ) {
-                InputStream  is = null;
-                OutputStream os = null;
-                item = list[i];
-                if( item == null ) {
-                    error( ctx.getString( R.string.unkn_err ) );
-                    break;
-                }
-                Uri dest_uri = null;
-                try {
-                    if( isStopReq() ) {
-                        error( ctx.getString( R.string.canceled ) );
-                        break;
-                    }
-                    String fn = item.name;
-                    if( !Utils.str( fn ) ) continue;
-                    if( fn.charAt( 0 ) == '/' ) fn = fn.substring( 1 );
-                    String to_append = "%2f" + Utils.escapePath( fn );
-                    dest_uri = dest.buildUpon().encodedPath( dest.getEncodedPath() + to_append ).build();
-                    String mime = SAFAdapter.getMime( SAFAdapter.this.ctx, dest_uri );
-                    Uri item_uri = (Uri)item.origin;
-                    if( item.dir ) {
-                        if( depth++ > 40 ) {
-                            error( ctx.getString( R.string.too_deep_hierarchy ) );
-                            break;
-                        }
-                        if( mime != null ) {
-                          if( !Document.MIME_TYPE_DIR.equals( mime ) ) {
-                            error( ctx.getString( R.string.cant_md ) );
-                            break;
-                          }
-                        } else {
-                            DocumentsContract.createDocument( cr, dest, Document.MIME_TYPE_DIR, fn );                            
-                        }
-                        ArrayList<SAFItem> tmp_list = getChildren( item_uri );
-                        SAFItem[] sub_items = new SAFItem[tmp_list.size()];
-                        tmp_list.toArray( sub_items );
-                        copyFiles( sub_items, dest_uri );
-                        if( errMsg != null )
-                            break;
-                        depth--;
-                        counter++;
-                    }
-                    else {
-                        if( mime != null ) {
-                            int res = askOnFileExist( ctx.getString( R.string.file_exist, fn ), commander );
-                            if( res == Commander.SKIP )  continue;
-                            if( res == Commander.ABORT ) break;
-                            if( res == Commander.REPLACE ) {
-                                if( item_uri.equals( dest_uri ) ) {
-                                    Log.w( TAG, "Not going to copy file to itself" );
-                                    continue;
-                                }
-                                Log.v( TAG, "Overwritting file " + fn );
-                                DocumentsContract.deleteDocument( cr, dest_uri );
-                            }
-                        } else
-                            mime = Utils.getMimeByExt( Utils.getFileExt( fn ) );
-                        dest_uri = DocumentsContract.createDocument( cr, dest, mime, fn );
-                        String dest_path = dest_uri.getPath();
-                        if( dest_path.indexOf( fn, dest_path.length() - fn.length() - 1 ) < 0 )  // SAF suxx
-                            dest_uri = DocumentsContract.renameDocument( cr, dest_uri, fn );
-                        is = cr.openInputStream( item_uri );
-                        os = cr.openOutputStream( dest_uri );
-                        long copied = 0, size = item.size;
-                        
-                        long start_time = 0;
-                        int  speed = 0;
-                        int  so_far = (int)(totalBytes * conv);
-                        
-                        String sz_s = Utils.getHumanSize( size );
-                        int fnl = fn.length();
-                        String rep_s = ctx.getString( R.string.copying, 
-                               fnl > CUT_LEN ? "\u2026" + fn.substring( fnl - CUT_LEN ) : fn );
-                        int  n  = 0; 
-                        long nn = 0;
-                        
-                        while( true ) {
-                            if( nn == 0 ) {
-                                start_time = System.currentTimeMillis();
-                                sendProgress( rep_s + sizeOfsize( copied, sz_s ), so_far, (int)(totalBytes * conv), speed );
-                            }
-                            n = is.read( buf );
-                            if( n < 0 ) {
-                                long time_delta = System.currentTimeMillis() - start_time;
-                                if( time_delta > 0 ) {
-                                    speed = (int)(MILLI * nn / time_delta );
-                                    sendProgress( rep_s + sizeOfsize( copied, sz_s ), so_far, (int)(totalBytes * conv), speed );
-                                }
-                                break;
-                            }
-                            os.write( buf, 0, n );
-                            nn += n;
-                            copied += n;
-                            totalBytes += n;
-                            if( isStopReq() ) {
-                                Log.d( TAG, "Interrupted!" );
-                                error( ctx.getString( R.string.canceled ) );
-                                return counter;
-                            }
-                            long time_delta = System.currentTimeMillis() - start_time;
-                            if( time_delta > DELAY ) {
-                                speed = (int)(MILLI * nn / time_delta);
-                                //Log.v( TAG, "bytes: " + nn + " time: " + time_delta + " speed: " + speed );
-                                nn = 0;
-                            }
-                        }
-                        is.close();
-                        os.close();
-                        is = null;
-                        os = null;
-                        if( i >= list.length-1 )
-                            sendProgress( ctx.getString( R.string.copied_f, fn ) + sizeOfsize( copied, sz_s ), (int)(totalBytes * conv) );
-                        counter++;
-                    }
-                    if( move ) {
-                        if( !DocumentsContract.deleteDocument( cr, item_uri ) ) {
-                            sendProgress( ctx.getString( R.string.cant_del, fn ), -1 );
-                            delerr_counter++;
-                        }
-                    }
-                }
-                catch( Exception e ) {
-                    Log.e( TAG, "", e );
-                    error( ctx.getString( R.string.rtexcept, item.name, e.getMessage() ) );
-                }
-                finally {
-                    try {
-                        if( is != null )
-                            is.close();
-                        if( os != null )
-                            os.close();
-                    }
-                    catch( IOException e ) {
-                        error( ctx.getString( R.string.acc_err, item.name, e.getMessage() ) );
-                    }
-                }
-            }
-            return counter;
-        }
-    }
-    
-    class CopyFromEngine extends Engine {  
-        private SAFItem[] mList;
-        private SAFAdapter owner;
-        private ContentResolver cr;
-        private File destFolder;
-        private byte[] buf = new byte[65536];
-        private boolean move;
-
-        CopyFromEngine( SAFItem[] list, boolean move, File dest, Engines.IReciever recipient_ ) {
-            super( recipient_ );
-            setName( ".CopyFromEngine" );
-            owner = SAFAdapter.this;
-            mList = list;
-            destFolder = dest;
-            this.move = move;
-        }
-        @Override
-        public void run() {
-            try {
-                Init( null );
-                cr = ctx.getContentResolver();
-                int cnt = copyFiles( mList, destFolder );
-                if( recipient != null ) {
-                      sendReceiveReq( destFolder, move );
-                      return;
-                }
-                sendResult( Utils.getOpReport( owner.ctx, cnt, move ? R.string.moved : R.string.copied ) );
-            }
-            catch( Exception e ) {
-                sendProgress( e.getMessage(), Commander.OPERATION_FAILED_REFRESH_REQUIRED );
-            }
-        }
-        
-        private final int copyFiles( Item[] l, File dest ) throws Exception {
-            if( l == null ) return 0;
-            int cnt = 0;
-            int num = l.length;
-            for( int i = 0; i < num; i++ ) {
-                sleep( 1 );
-                if( isStopReq() )
-                    throw new Exception( s( R.string.canceled ) );
-                Item item = l[i];
-                String fn = item.name;
-                sendProgress( ctx.getString( R.string.copying, fn ), 0 );
-                File dest_file = new File( dest, fn );
-                Uri u = (Uri)item.origin;
-                boolean ok = false;
-                if( item.dir ) {
-                    if( !dest_file.exists() )
-                        dest_file.mkdir();
-                    ArrayList<SAFItem> tmp_list = getChildren( u );
-                    SAFItem[] sub_items = new SAFItem[tmp_list.size()];
-                    tmp_list.toArray( sub_items );
-                    cnt += copyFiles( sub_items, dest_file );
-                    if( errMsg != null ) break;
-                    ok = true; 
-                } else {
-                    if( dest_file.exists()  ) {
-                        int res = askOnFileExist( owner.ctx.getString( R.string.file_exist, dest_file.getAbsolutePath() ), owner.commander );
-                        if( res == Commander.ABORT ) {
-                            error( owner.ctx.getString( R.string.interrupted ) );
-                            break;
-                        }
-                        if( res == Commander.SKIP )  continue;
-                        if( res == Commander.REPLACE ) {
-                            if( !dest_file.delete() ) {
-                                error( owner.ctx.getString( R.string.cant_del, dest_file.getAbsoluteFile() ) );
-                                break;
-                            }
-                        }
-                    }
-                    int fnl = fn.length();
-                    String rep_s = owner.ctx.getString( R.string.copying, 
-                           fnl > CUT_LEN ? "\u2026" + fn.substring( fnl - CUT_LEN ) : fn );
-
-                    long copied = 0, size = item.size;
-                    String sz_s = Utils.getHumanSize( size, false );
-                    double conv = 100./size;
-                    int n;
-                    OutputStream os = null;
-                    InputStream  is = null;
-                    try {
-                        os = new FileOutputStream( dest_file );
-                        is = cr.openInputStream( u );
-                        while( ( n = is.read( buf ) ) != -1 ) {
-                            os.write( buf, 0, n );
-                            copied += n;
-                            sendProgress( rep_s + sizeOfsize( copied, sz_s ), (int)(copied * conv) );
-                            Thread.sleep( 1 );
-                        }
-                        ok = true;
-                    } catch( Exception e ) {
-                        Log.e( TAG, "Can't copy to file: " + dest_file.getAbsolutePath(), e );
-                        String msg = e.getMessage();
-                        error( owner.ctx.getString( R.string.acc_err, dest_file.getAbsolutePath(), "" ) );
-                        break;
-                    }
-                    finally {
-                        if( is != null ) is.close();
-                        if( os != null ) os.close();
-                    }
-                    try {
-                        dest_file.setLastModified( item.date.getTime() );
-                    } catch( Exception e ) {}
-                }
-                if( move && ok )
-                    DocumentsContract.deleteDocument( cr, u );
-                cnt++;
-            }
-            return cnt;
-        }
-    }
-    
     @Override
     public boolean receiveItems( String[] uris, int move_mode ) {
         try {
@@ -1103,7 +762,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             File[] list = Utils.getListOfFiles( uris );
             if( list != null ) {
                 notify( Commander.OPERATION_STARTED );
-                commander.startEngine( new CopyToEngine( list, move_mode ) );
+                commander.startEngine( new SAFEngines.CopyToEngine( this, list, move_mode ) );
                 return true;
             }
         } catch( Exception e ) {
@@ -1112,211 +771,108 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         return false;
     }
 
-    class CopyToEngine extends Engine {
+
+    @Override
+    public IReceiver getReceiver( Uri dir )  {
+        return new Receiver( dir );
+    }
+
+    class Receiver implements IReceiver {
         private Uri     mDest;
         private ContentResolver cr;
-        private int     counter = 0, delerr_counter = 0, depth = 0;
-        private long    totalBytes = 0;
-        private double  conv;
-        private File[]  fList = null;
-        private boolean move, del_src_dir, report_copy;
-        private byte[]  buf;
-        private static final int BUFSZ = 524288;
-        private PowerManager.WakeLock wakeLock;
 
-        CopyToEngine( File[] list, int move_mode ) {
-            super( null );
-            setName( ".CopyToEngine" );
-            fList = list;
-            mDest = SAFAdapter.this.getUri();
+        Receiver( Uri dir ) {
+            mDest = dir;
             cr = SAFAdapter.this.ctx.getContentResolver();
-            move = ( move_mode & MODE_MOVE ) != 0;
-            del_src_dir = ( move_mode & MODE_DEL_SRC_DIR ) != 0;
-            report_copy = ( move_mode & MODE_REPORT_AS_MOVE ) == 0;
-            buf = new byte[BUFSZ];
-            PowerManager pm = (PowerManager)ctx.getSystemService( Context.POWER_SERVICE );
-            wakeLock = pm.newWakeLock( PowerManager.PARTIAL_WAKE_LOCK, TAG );
+        }
+
+        private final Uri buildItemUri( String name ) {
+            String escaped_name = Utils.escapePath( name );
+            return mDest.buildUpon().encodedPath( mDest.getEncodedPath() + "%2f" + escaped_name ).build();
+        }
+
+        @Override
+        public OutputStream receive( String fn ) {
+            try {
+                String escaped_name = Utils.escapePath( fn );
+                String mime = Utils.getMimeByExt( Utils.getFileExt( fn ) );
+                Uri dest_uri = DocumentsContract.createDocument( cr, mDest, mime, escaped_name );
+                if( dest_uri == null ) {
+                    Log.e( TAG, "Can't get URI for " + mDest + " / " + fn );
+                    return null;
+                }
+                return cr.openOutputStream( dest_uri );
+            } catch( FileNotFoundException e ) {
+                Log.e( TAG, fn, e );
+            }
+            return null;
         }
         @Override
-        public void run() {
-            sendProgress( ctx.getString( R.string.preparing ), 0, 0 );
+        public void closeStream( Closeable s ) {
             try {
-                int l = fList.length;
-                wakeLock.acquire();
-                int num = copyFiles( fList, mDest );
-                wakeLock.release();
-                // XXX: assume (move && !del_src_dir)==true when copy from app: to the FS
-                if( delerr_counter == counter ) move = false;  // report as copy
-                String report = Utils.getOpReport( ctx, num, move && !report_copy ? R.string.moved : R.string.copied );
-                sendResult( report );
-            } catch( Exception e ) {
-                sendProgress( e.getMessage(), Commander.OPERATION_FAILED_REFRESH_REQUIRED );
-                return;
-            } finally {
-                if( del_src_dir )
-                    deleteDir( fList[0].getParentFile() );
-                
+                if( s != null )
+                    s.close();
+            } catch( IOException e ) {
+                Log.e( TAG, "", e );
             }
-            
         }
-        
-        private final int copyFiles( File[] list, Uri dest ) throws InterruptedException {
-            File file = null;
-            for( int i = 0; i < list.length; i++ ) {
-                InputStream  is = null;
-                OutputStream os = null;
-                file = list[i];
-                if( file == null ) {
-                    error( ctx.getString( R.string.unkn_err ) );
-                    break;
-                }
-                Uri dest_uri = null;
-                try {
-                    if( isStopReq() ) {
-                        error( ctx.getString( R.string.canceled ) );
-                        break;
-                    }
-                    String fn = file.getName();
-                    String escaped_name = Utils.escapePath( fn );
-                    dest_uri = dest.buildUpon().encodedPath( dest.getEncodedPath() + "%2f" + escaped_name ).build();
-                    String mime = SAFAdapter.getMime( SAFAdapter.this.ctx, dest_uri );
-                    if( file.isDirectory() ) {
-                        if( depth++ > 40 ) {
-                            error( ctx.getString( R.string.too_deep_hierarchy ) );
-                            break;
-                        }
-                        if( mime != null ) {
-                          if( !Document.MIME_TYPE_DIR.equals( mime ) ) {
-                            error( ctx.getString( R.string.cant_md ) );
-                            break;
-                          }
-                        } else {
-                            DocumentsContract.createDocument( cr, dest, Document.MIME_TYPE_DIR, escaped_name );                            
-                        }
-                        copyFiles( file.listFiles(), dest_uri );
-                        if( errMsg != null )
-                            break;
-                        depth--;
-                        counter++;
-                    }
-                    else {
-                        if( mime != null ) {
-                            int res = askOnFileExist( ctx.getString( R.string.file_exist, fn ), commander );
-                            if( res == Commander.SKIP )  continue;
-                            if( res == Commander.ABORT ) break;
-                            if( res == Commander.REPLACE ) {
-                                File dest_file = new File( getPath( dest_uri, false ) );
-                                if( dest_file.equals( file ) ) {
-                                    Log.w( TAG, "Not going to copy file to itself" );
-                                    continue;
-                                }
-                                Log.v( TAG, "Overwritting file " + fn );
-                                DocumentsContract.deleteDocument( cr, dest_uri );
-                            }
-                        } else
-                            mime = Utils.getMimeByExt( Utils.getFileExt( fn ) );
-                        dest_uri = DocumentsContract.createDocument( cr, dest, mime, escaped_name );
-                        if( dest_uri == null ) {
-                            error( ctx.getString( R.string.cant_create, fn, "" ) );
-                            break;
-                        }
-                        String dest_path = dest_uri.getPath();
-                        if( dest_path.indexOf( fn ) < 0 )  // SAF suxx
-                            dest_uri = DocumentsContract.renameDocument( cr, dest_uri, fn );
-                        
-                        is = new FileInputStream( file );
-                        os = cr.openOutputStream( dest_uri );
-                        long copied = 0, size  = file.length();
-                        
-                        long start_time = 0;
-                        int  speed = 0;
-                        int  so_far = (int)(totalBytes * conv);
-                        
-                        String sz_s = Utils.getHumanSize( size );
-                        int fnl = fn.length();
-                        String rep_s = ctx.getString( R.string.copying, 
-                               fnl > CUT_LEN ? "\u2026" + fn.substring( fnl - CUT_LEN ) : fn );
-                        int  n  = 0; 
-                        long nn = 0;
-                        
-                        while( true ) {
-                            if( nn == 0 ) {
-                                start_time = System.currentTimeMillis();
-                                sendProgress( rep_s + sizeOfsize( copied, sz_s ), so_far, (int)(totalBytes * conv), speed );
-                            }
-                            n = is.read( buf );
-                            if( n < 0 ) {
-                                long time_delta = System.currentTimeMillis() - start_time;
-                                if( time_delta > 0 ) {
-                                    speed = (int)(MILLI * nn / time_delta );
-                                    sendProgress( rep_s + sizeOfsize( copied, sz_s ), so_far, (int)(totalBytes * conv), speed );
-                                }
-                                break;
-                            }
-                            os.write( buf, 0, n );
-                            nn += n;
-                            copied += n;
-                            totalBytes += n;
-                            if( isStopReq() ) {
-                                Log.d( TAG, "Interrupted!" );
-                                error( ctx.getString( R.string.canceled ) );
-                                return counter;
-                            }
-                            long time_delta = System.currentTimeMillis() - start_time;
-                            if( time_delta > DELAY ) {
-                                speed = (int)(MILLI * nn / time_delta);
-                                //Log.v( TAG, "bytes: " + nn + " time: " + time_delta + " speed: " + speed );
-                                nn = 0;
-                            }
-                        }
-                        is.close();
-                        os.close();
-                        is = null;
-                        os = null;
-                        /*
-                        ContentValues cv = new ContentValues();
-                        cv.put( Document.COLUMN_LAST_MODIFIED, file.lastModified() );
-                        cr.update( dest_uri, cv, null, null ); //throws..
-                        */
-                        if( i >= list.length-1 )
-                            sendProgress( ctx.getString( R.string.copied_f, fn ) + sizeOfsize( copied, sz_s ), (int)(totalBytes * conv) );
-                        counter++;
-                    }
-                    if( move ) {
-                        if( !file.delete() ) {
-                            sendProgress( ctx.getString( R.string.cant_del, fn ), -1 );
-                            delerr_counter++;
-                        }
-                    }
-                }
-                catch( Exception e ) {
-                    Log.e( TAG, "", e );
-                    error( ctx.getString( R.string.rtexcept, file.getAbsolutePath(), e.getMessage() ) );
-                }
-                finally {
-                    try {
-                        if( is != null )
-                            is.close();
-                        if( os != null )
-                            os.close();
-                    }
-                    catch( IOException e ) {
-                        error( ctx.getString( R.string.acc_err, file.getAbsolutePath(), e.getMessage() ) );
-                    }
-                }
+
+        @Override
+        public Uri getItemURI( String name, boolean dir ) {
+            Uri item_uri = buildItemUri( name );
+            return SAFAdapter.getMime( SAFAdapter.this.ctx, item_uri ) != null ? item_uri : null;
+        }
+
+        @Override
+        public boolean isDirectory( Uri item_uri ) {
+            return Document.MIME_TYPE_DIR.equals( SAFAdapter.getMime( SAFAdapter.this.ctx, item_uri ) );
+        }
+
+        @Override
+        public Uri makeDirectory( String new_dir_name ) {
+            try {
+                return DocumentsContract.createDocument( cr, mDest, Document.MIME_TYPE_DIR, new_dir_name );
+            } catch( FileNotFoundException e ) {
+                Log.e( TAG, mDest + " / " + new_dir_name, e );
             }
-            return counter;
+            return null;
+        }
+
+        @Override
+        public boolean delete( Uri item_uri ) {
+            try {
+                return DocumentsContract.deleteDocument( cr, item_uri );
+            } catch( Exception e ) {
+                Log.e( TAG, item_uri.toString(), e );
+            }
+            return false;
+        }
+
+        @Override
+        public boolean setDate( Uri item_uri, Date timestamp ) {
+            try {
+                ContentValues cv = new ContentValues();
+                cv.put( Document.COLUMN_LAST_MODIFIED, timestamp.getTime() );
+                cr.update( item_uri, cv, null, null ); //throws..
+            } catch( Exception e ) {
+                Log.e( TAG, item_uri.toString(), e );
+            }
+            return false;
+        }
+
+        @Override
+        public boolean done() {
+            cr = null;
+            return true;
         }
     }
-    
-    
+
     @Override
 	public void prepareToDestroy() {
         super.prepareToDestroy();
         if( tht != null )
             tht.interrupt();
 	}
-
 
     @Override
     protected int getPredictedAttributesLength() {
@@ -1387,6 +943,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         Arrays.sort( items_, comp );
     }
     @Override
+    @Deprecated
     public IReciever getReceiver() {
         return this;
     }
