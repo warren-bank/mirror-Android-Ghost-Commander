@@ -8,11 +8,13 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.UnknownHostException;
 import java.nio.charset.Charset;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.R;
+import com.ghostsq.commander.SearchProps;
 import com.ghostsq.commander.adapters.FTPAdapter.FTPCredentials;
 import com.ghostsq.commander.utils.LsItem;
 import com.ghostsq.commander.utils.FTP;
@@ -35,6 +37,7 @@ public final class FTPEngines {
         protected FTPCredentials crd;
         protected FTP            ftp;
         protected Uri            uri;
+
         FTPEngine( Context ctx_, FTPCredentials crd_, Uri uri_, FTP ftp_ ) {    // borrows FTP object
             if( crd_ == null )
                 crd_ = new FTPCredentials( uri_.getUserInfo() ); 
@@ -56,15 +59,18 @@ public final class FTPEngines {
         private boolean needReconnect;
         private LsItem[] items_tmp;
         private String path;
+        private SearchProps sq;
+        private int depth = 0;
         public  String pass_back_on_done;
 
-        ListEngine( FTPAdapter a, Handler h, FTP ftp_, boolean need_reconnect_, String pass_back_on_done_ ) {
+        ListEngine( FTPAdapter a, Handler h, FTP ftp_, boolean need_reconnect_, SearchProps sq, String pass_back_on_done_ ) {
             super( a.ctx, (FTPCredentials)a.getCredentials(), a.getUri(), ftp_ );
             setHandler( h );
             needReconnect = need_reconnect_;
             pass_back_on_done = pass_back_on_done_;
             this.mode = a.getMode();
             this.ascending = ( this.mode & CommanderAdapter.MODE_SORT_DIR ) == CommanderAdapter.SORT_ASC;
+            this.sq = sq;
         }
 
         public LsItem[] getItems() {
@@ -73,7 +79,6 @@ public final class FTPEngines {
         public String getActualPath() {
             return path;
         }
-
 
         @Override
         public void run() {
@@ -102,6 +107,19 @@ public final class FTPEngines {
 
                 if( ftp.isLoggedIn() ) {
                     //Log.v( TAG, "ftp is logged in" );
+                    if( sq != null ) {
+                        try {
+                            ArrayList<LsItem> result = new ArrayList<>();
+                            path = ftp.getCurrentDir();
+                            searchInDirectory( path, result );
+                            items_tmp = new LsItem[result.size()];
+                            result.toArray( items_tmp );
+                        } catch( Exception e ) {
+                            Log.e( TAG, uri.toString(), e );
+                        }
+                        sendProgress( null, Commander.OPERATION_COMPLETED, pass_back_on_done );
+                        return;
+                    }
                     items_tmp = ftp.getDirList( null, ( mode & CommanderAdapter.MODE_HIDDEN ) == CommanderAdapter.SHOW_MODE );
                     path = ftp.getCurrentDir();
                     boolean need_restore_wd = false;
@@ -125,11 +143,9 @@ public final class FTPEngines {
                     if( items_tmp != null  ) {
                         //Log.v( TAG, "Got the items list" );
                         if( items_tmp.length > 0 ) {
-                            LsItem.LsItemPropComparator comp = 
-                                items_tmp[0].new LsItemPropComparator( mode & CommanderAdapter.MODE_SORTING, (mode & CommanderAdapter.MODE_CASE) != 0, ascending );
+                            ItemComparator comp = new ItemComparator( mode & CommanderAdapter.MODE_SORTING, (mode & CommanderAdapter.MODE_CASE) != 0, ascending );
                             Arrays.sort( items_tmp, comp );
                         }
-                        
                         //Log.v( TAG, "items list sorted" );
                         sendProgress( tooLong( 8 ) ? ftp.getLog() : null, Commander.OPERATION_COMPLETED, pass_back_on_done );
                         return;
@@ -157,9 +173,44 @@ public final class FTPEngines {
             ftp.disconnect( true );
             sendProgress( ftp.getLog(), Commander.OPERATION_FAILED, pass_back_on_done );
         }
+
+        private final int searchInDirectory( String in_path, ArrayList<LsItem> result ) throws Exception {
+            long cur_time = System.currentTimeMillis();
+            if( cur_time - progress_last_sent > 500 ) {
+                progress_last_sent = cur_time;
+                sendProgress( uri.getPath(), progress = 0 );
+            }
+            LsItem[] subitems = ftp.getDirList( in_path, ( mode & CommanderAdapter.MODE_HIDDEN ) == CommanderAdapter.SHOW_MODE );
+            if( subitems == null ) return 0;
+            final double conv = 100. / subitems.length;
+            int i = 0;
+            for( LsItem item : subitems ) {
+                i++;
+                yield();
+                if( isStopReq() ) return 0;
+                int np = (int)(i * conv);
+                if( np - conv + 1 > progress ) {
+                    cur_time = System.currentTimeMillis();
+                    if( cur_time - progress_last_sent > 1000 ) {
+                        progress_last_sent = cur_time;
+                        sendProgress( in_path, progress = np );
+                    }
+                }
+                if( isMatched( item, sq ) ) {
+                    result.add( item );
+                }
+                if( !sq.olo && item.isDirectory() ) {
+                    if( depth++ > 30 )
+                        error( ctx.getString( R.string.too_deep_hierarchy ) );
+                    else
+                        searchInDirectory( in_path + File.separator + item.getName(), result );
+                    depth--;
+                }
+            }
+            return i;
+        }
     }
-        
-    
+
     private static abstract class CopyEngine extends FTPEngine implements FTP.ProgressSink 
     {
         private   long      startTime;
@@ -271,7 +322,7 @@ public final class FTPEngines {
                         String name = f.getName();
                         String pathName = path + f.getName();
                         if( f.isDirectory() ) {
-                            Uri dest_subdir_uri = handleDirOnReceiver( commander, receiver, name );
+                            Uri dest_subdir_uri = super.handleDirOnReceiver( commander, receiver, name );
                             if( dest_subdir_uri == null )
                                 break;
                             LsItem[] subItems = ftp.getDirList( pathName, true );

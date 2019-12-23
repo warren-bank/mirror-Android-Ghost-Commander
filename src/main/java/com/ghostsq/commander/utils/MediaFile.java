@@ -36,7 +36,6 @@ import android.util.Log;
  *
  * Your application must declare the permission "android.permission.WRITE_EXTERNAL_STORAGE".
  */
-@TargetApi(Build.VERSION_CODES.HONEYCOMB)
 public class MediaFile {
     private static final String TAG = "MediaFile";
     private static final String NO_MEDIA = ".nomedia";

@@ -38,7 +38,7 @@ public final class FSEngines {
     private   final static String TAG = "FSEngines";
 
     public interface IFileItem {
-        public File f();
+        File f();
     }
     
     public static class ListEngine extends Engine {
@@ -183,122 +183,7 @@ public final class FSEngines {
             return false;
         }
     }
-    
-	public static class CalcSizesEngine extends Engine {
-		private   IFileItem[] mList;
-        protected CommanderAdapterBase cab;
-        protected int  num = 0, dirs = 0, depth = 0;
 
-        CalcSizesEngine( CommanderAdapterBase cab, IFileItem[] list ) {
-            this.cab = cab;
-            mList = list;
-            setName( ".CalcSizesEngine" );
-        }
-        @Override
-        public void run() {
-        	try {
-        	    cab.Init( null );
-        	    Context c = cab.ctx;
-                StringBuffer result = new StringBuffer( );
-        	    if( mList != null && mList.length > 0 ) {
-        	        sendProgress();
-    				long sum = getSizes( mList );
-    				if( sum < 0 ) {
-    				    sendProgress( "Interrupted", Commander.OPERATION_FAILED );
-    				    return;
-    				}
-    				if( ( cab.mode & CommanderAdapter.MODE_SORTING) == CommanderAdapter.SORT_SIZE )
-      				    cab.reSort();
-                    if( mList.length == 1 ) {
-                        Item item = (Item)mList[0];
-                        if( item.dir ) {
-                            result.append( c.getString( R.string.sz_folder, item.name, num ) );
-                            if( dirs > 0 )
-                                result.append( c.getString( R.string.sz_dirnum, dirs, ( dirs > 1 ? c.getString( R.string.sz_dirsfx_p ) : c.getString( R.string.sz_dirsfx_s ) ) ) );
-                        }
-                        else
-                            result.append( c.getString( R.string.sz_file, item.name ) );
-                    } else
-                        result.append( c.getString( R.string.sz_files, num ) );
-                    if( sum > 0 )
-                        result.append( c.getString( R.string.sz_Nbytes, Formatter.formatFileSize( c, sum ).trim() ) );
-                    if( sum > 1024 )
-                        result.append( c.getString( R.string.sz_bytes, sum ) );
-                    if( mList.length == 1 ) {
-                        Item item = (Item)mList[0];
-                        result.append( c.getString( R.string.sz_lastmod ) );
-                        result.append( "&#xA0;" );
-                        String date_s = Utils.formatDate( item.date, c );
-                        result.append( date_s );
-                        File f = mList[0].f(); 
-                        if( f.isFile() ) {
-                            String ext  = Utils.getFileExt( item.name );
-                            String mime = Utils.getMimeByExt( ext );
-                            result.append( "\n" );
-                            if( mime != null && !"*/*".equals( mime ) )
-                                result.append( "\n<b>MIME:</b>\n&#xA0;<small>" + mime + "</small>" );
-                            String[] hashes = Utils.getHash( f, new String[] { "MD5", "SHA-1" } );
-                            if( hashes != null ) {
-                                result.append( "\n<b>MD5:</b>\n&#xA0;<small>"   + hashes[0] + "</small>" );
-                                result.append( "\n<b>SHA-1:</b>\n&#xA0;<small>" + hashes[1] + "</small>" );
-                            }
-                            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.ECLAIR &&
-                                Utils.getCategoryByExt( Utils.getFileExt( item.name ) ) == Utils.C_IMAGE ) { 
-                                    result.append( "\n\n<hr/>" );
-                                    result.append( ImageInfo.getImageFileInfoHTML( f.getAbsolutePath() ) );
-                            }
-                        }
-                    }
-        	    }
-                try {
-                    if( cab instanceof FSAdapter ) {
-                        result.append( "\n\n<hr/>" );
-                        StatFs stat = new StatFs( cab.toString() );
-                        long block_size = stat.getBlockSize();
-                        result.append( c.getString( R.string.sz_total, Formatter.formatFileSize( cab.ctx, stat.getBlockCount() * block_size ), 
-                                                                       Formatter.formatFileSize( cab.ctx, stat.getAvailableBlocks() * block_size ) ) );
-                    }
-                } catch( Exception e ) {
-                }
-                String str = result.toString();
-				sendReport( str );
-			} catch( Exception e ) {
-			    Log.e( TAG, "", e );
-				sendProgress( e.getMessage(), Commander.OPERATION_FAILED );
-			}
-        }
-    	protected final long getSizes( IFileItem[] list ) throws Exception {
-    	    long count = 0;
-    		for( int i = 0; i < list.length; i++ ) {
-                if( isStopReq() ) return -1;
-    			IFileItem f = list[i];
-    			Item item = (Item)f;
-    			if( item.dir ) {
-    				dirs++;
-    				if( depth++ > 20 )
-    					throw new Exception( cab.s( R.string.too_deep_hierarchy ) );
-    				File[] subfiles = f.f().listFiles();
-    				if( subfiles != null ) {
-        				int l = subfiles.length;
-        				FileItem[] subfiles_ex = new FileItem[l];
-        				for( int j = 0; j < l; j++ )
-        				    subfiles_ex[j] = new FileItem( subfiles[j] );
-        				long sz = getSizes( subfiles_ex );
-        				if( sz < 0 ) return -1;
-        				item.size = sz;
-        				count += item.size;
-    				}
-    				depth--;
-    			}
-    			else {
-    				num++;
-    				count += item.size;
-    			}
-    		}
-    		return count;
-    	}
-    }
-	
 	public static class AskEngine extends Engine {
 	    private FSAdapter fsa;
         private String msg;
@@ -318,10 +203,8 @@ public final class FSEngines {
                 if( ( resolution & Commander.REPLACE ) != 0 ) {
                     if( to.delete() && from.renameTo( to ) ) {
                         sendResult( "ok" );
-                        if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB ) {
-                            String[] to_scan = new String[] { from.getAbsolutePath(), to.getAbsolutePath() };
-                            MediaScanEngine.scanMedia( fsa.ctx, to_scan );
-                        }
+                        String[] to_scan = new String[] { from.getAbsolutePath(), to.getAbsolutePath() };
+                        MediaScanEngine.scanMedia( fsa.ctx, to_scan );
                     }
                 }
             } catch( InterruptedException e ) {
@@ -422,9 +305,7 @@ public final class FSEngines {
                         
             PowerManager pm = (PowerManager)cab.ctx.getSystemService( Context.POWER_SERVICE );
             wakeLock = pm.newWakeLock( PowerManager.PARTIAL_WAKE_LOCK, TAG );
-            
-            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB )
-                to_scan = new ArrayList<String>(); 
+            to_scan = new ArrayList<String>();
         }
         @Override
         public void run() {

@@ -1,5 +1,6 @@
 package com.ghostsq.commander.utils;
 
+import java.io.File;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -15,7 +16,7 @@ import com.ghostsq.commander.adapters.CommanderAdapter;
 
 import android.util.Log;
 
-public class LsItem {
+public class LsItem extends CommanderAdapter.Item {
     private static final String TAG = "LsItem";
  // Debian FTP site      
 //  -rw-r--r--    1 1176     1176         1062 Sep 04 18:54 README      
@@ -38,11 +39,8 @@ public class LsItem {
     private static SimpleDateFormat format_full_date  = new SimpleDateFormat( "yyyy-MM-dd HH:mm",   Locale.ENGLISH );
     private static SimpleDateFormat format_msdos_date = new SimpleDateFormat( "MM-dd-yy  HH:mmaa",  Locale.ENGLISH );
     
-    private String  name, link_target_name = null, attr = null;
-    private boolean directory = false;
+    private String  link_target_name = null;
     private boolean link = false;
-    private long    size = 0;
-    private Date    date;
     public static final String LINK_PTR = " -> ";
     public LsItem( String ls_string ) {
         Matcher m = unix.matcher( ls_string );
@@ -50,7 +48,7 @@ public class LsItem {
             try {
                 name = m.group( 4 );
                 if( ls_string.charAt( 0 ) == 'd' )
-                    directory = true;
+                    dir = true;
                 if( ls_string.charAt( 0 ) == 'l' ) {
                     link = true;
                     int arr_pos = name.indexOf( LINK_PTR );
@@ -84,7 +82,7 @@ public class LsItem {
         if( m.matches() ) {
             try {
                 if( ls_string.charAt( 0 ) == 'd' )
-                    directory = true;
+                    dir = true;
                 name = m.group( 4 );
                 if( ls_string.charAt( 0 ) == 'l' ) {    // link
                     link = true;
@@ -111,7 +109,7 @@ public class LsItem {
             try {
                 name = m.group( 3 );
                 if( m.group( 2 ).equals( "<DIR>" ) )
-                    directory = true;
+                    dir = true;
                 else
                     size = Long.parseLong( m.group( 2 ) );
                 
@@ -132,13 +130,15 @@ public class LsItem {
         s.append( name );
         if( link_target_name != null ) s.append( " " + LINK_PTR + " " + link_target_name );
         if( attr != null ) s.append( " (" + attr + ")" );
-        if( directory ) s.append( " DIR" );
+        if( dir ) s.append( " DIR" );
         if( link ) s.append( " LINK" );
         s.append( " " + size );
         s.append( " " + date );
         return s.toString();
     }
-    
+    public       String getDispName() {
+        return dir ? File.separator + name : name;
+    }
     public final String getName() {
         return name;
     }
@@ -152,10 +152,10 @@ public class LsItem {
         return name != null;
     }
     public final boolean isDirectory() {
-        return directory;
+        return dir;
     }
     public final void setDirectory() {
-        directory = true;
+        dir = true;
     }
     public final String getLinkTarget() {
         return link ? link_target_name : null;
@@ -166,10 +166,11 @@ public class LsItem {
     public final int compareTo( LsItem o ) {
         return getName().compareTo( o.getName() );
     }
-    public class LsItemPropComparator implements Comparator<LsItem> {
+
+    public class _LsItemPropComparator implements Comparator<LsItem> {
         int type;
         boolean case_ignore, ascending;
-        public LsItemPropComparator( int type_, boolean case_ignore_, boolean ascending_ ) {
+        public _LsItemPropComparator( int type_, boolean case_ignore_, boolean ascending_ ) {
             type = type_;
             case_ignore = case_ignore_ && ( type_ == CommanderAdapter.SORT_EXT || 
                                             type_ == CommanderAdapter.SORT_NAME );
@@ -200,9 +201,6 @@ public class LsItem {
             return ascending ? ext_cmp : -ext_cmp;
         }
     }
-    public static LsItem[] createArray( int n ) {
-        return new LsItem[n];
-    }
 
     static public class LsFilterProps extends FilterProps {
         public LsFilterProps( FilterProps from ) {
@@ -218,7 +216,7 @@ public class LsItem {
         
         private boolean isItMatched( LsItem item ) {
             String item_name = item.name;
-            if( item.directory ) {
+            if( item.dir ) {
                 if( !dirs )
                     return false;
                 item_name = item.name.replace( "/", "" );

@@ -180,7 +180,7 @@ public final class SAFEngines {
                 sendProgress( owner.ctx.getString( R.string.copying, name ), 0 );
                 if( name.charAt( 0 ) == '/' )
                     name = name.substring( 1 );
-                Uri u = (Uri)item.origin;
+                Uri u = item.uri;
                 boolean ok = false;
 
                 if( item.dir ) {
@@ -442,7 +442,7 @@ public final class SAFEngines {
                     throw new Exception( owner.s( R.string.canceled ) );
                 CommanderAdapter.Item item = l[i];
                 sendProgress( owner.ctx.getString( R.string.deleting, item.name ), (int)(cnt * conv) );
-                DocumentsContract.deleteDocument( cr, (Uri)item.origin );
+                DocumentsContract.deleteDocument( cr, item.uri );
                 cnt++;
             }
             return cnt;

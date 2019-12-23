@@ -227,12 +227,9 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                                 LinearLayout.LayoutParams.WRAP_CONTENT );
                         Button b = null;
                         if( !ck.isButtonsDefault() ) { 
-                            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB )
-                                b = new Button( c, null, fingerFriendly ? android.R.style.Widget_Holo_Button :
-                                                                          android.R.style.Widget_Button_Small );
-                            else
-                                b = new Button( c, null );
-                            int c_length = caption.length();
+                            b = new Button( c, null, fingerFriendly ? android.R.style.Widget_Holo_Button :
+                                                                            android.R.style.Widget_Button_Small );
+                              int c_length = caption.length();
                             int hp = c_length < 6   ? (int)( ( 12 - c_length ) * density) : 6;
                             int vp = fingerFriendly ? (int)(10 * density) : 6;
                             b.setPadding( hp, vp, hp, vp );
@@ -318,10 +315,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     }
 
     private final GradientDrawable getShading( int color ) {
-        float drop;
-        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.GINGERBREAD ) drop = 0.6f; else
-        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.HONEYCOMB )   drop = ck.isButtonsDefault() ? 0.8f : 0.6f;
-        else drop = ck.isButtonsDefault() ? 1.0f : 0.8f;
+        float drop = ck.isButtonsDefault() ? 1.0f : 0.8f;
         return Utils.getShadingEx( color, drop );
     }
 

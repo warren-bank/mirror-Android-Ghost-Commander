@@ -97,14 +97,7 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
 
             ListPreference l = (ListPreference)findPreference( "color_themes" );
             if( l != null ) {
-                if( android.os.Build.VERSION.SDK_INT < Build.VERSION_CODES.HONEYCOMB ) {
-                    Preference color_pref = findPreference( "colors" );
-                    if( color_pref instanceof PreferenceGroup ) {
-                        PreferenceGroup colors_grp = (PreferenceGroup)color_pref;
-                        colors_grp.removePreference( l );
-                    }
-                } else
-                    l.setOnPreferenceChangeListener( this );
+                l.setOnPreferenceChangeListener( this );
             }
             
             Preference tool_buttons_pref = (Preference)findPreference( TOOLBUTTONS );
@@ -115,14 +108,6 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
             if( sel_zone_pref != null )
                 sel_zone_pref.setOnPreferenceClickListener( this );
             
-            Preference show_actionbar = findPreference( "show_actionbar" );
-            if( show_actionbar != null ) {
-                if( android.os.Build.VERSION.SDK_INT < Build.VERSION_CODES.HONEYCOMB ) {
-                    PreferenceCategory cat_inps = (PreferenceCategory)findPreference("input_settings");
-                    cat_inps.removePreference( show_actionbar );
-                }
-            }
-
             Preference text_font_size = findPreference( "text_font_size" );
             if( text_font_size != null ) {
                 text_font_size.setTitle( getString( R.string.textvw_label ) + "/" + getString( R.string.editor_label ) );

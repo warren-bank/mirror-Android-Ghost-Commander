@@ -244,9 +244,7 @@ public class HomeAdapter extends CommanderAdapterBase {
             if( root ) {
                 ia.add( makeItem( ROOT, "root" ) );
                 ia.add( makeItem( MOUNT, "mount" ) );
-                if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB ) {
-                    ia.add( makeItem( MEDIA, MSAdapter.SCHEME ) );
-                }
+                ia.add( makeItem( MEDIA, MSAdapter.SCHEME ) );
             }
             ia.add( makeItem( APPS, "apps" ) );
             ia.add( makeItem( EXIT, "exit" ) );
@@ -378,8 +376,7 @@ public class HomeAdapter extends CommanderAdapterBase {
         if( item == null  ) return;
         String schema = item.origin instanceof String ? (String)item.origin : null;
         if( !Utils.str( schema ) ) return;
-        if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB &&
-                schema.startsWith( MSAdapter.SCHEME ) ) {
+        if( schema.startsWith( MSAdapter.SCHEME ) ) {
                  MSAdapter.populateHomeContextMenu( ctx, menu );
             ContentAdapter.populateHomeContextMenu( ctx, menu );
             return;
@@ -428,8 +425,7 @@ public class HomeAdapter extends CommanderAdapterBase {
             if( item == null  ) return;
             String schema = item.origin instanceof String ? (String)item.origin : null;
             if( !Utils.str( schema ) ) return;
-            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB && 
-                    schema.startsWith( MSAdapter.SCHEME ) ) {
+            if( schema.startsWith( MSAdapter.SCHEME ) ) {
                 String fragment = MSAdapter.getFragment( command_id );
                 if( fragment != null ) {
                     commander.Navigate( Uri.parse( schema + "#" + fragment ), null, null );

@@ -168,11 +168,11 @@ public class ServerForm extends Activity
             SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
             SharedPreferences.Editor editor = prefs.edit();
 
-            Set<String> hist_set = ForwardCompat.getStringSet( prefs, schema + "_SERV_HIST" );
+            Set<String> hist_set = Utils.getStringSet( prefs, schema + "_SERV_HIST" );
             if( hist_set == null )
                 hist_set = new HashSet<String>();
             hist_set.add( server_edit.getText().toString() );
-            ForwardCompat.putStringSet( editor, schema + "_SERV_HIST", hist_set );
+            Utils.putStringSet( editor, schema + "_SERV_HIST", hist_set );
             editor.commit();
         }
         catch( Exception e ) {

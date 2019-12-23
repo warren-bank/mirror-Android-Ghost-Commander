@@ -56,8 +56,6 @@ public class LocationBar extends BaseAdapter implements Filterable, OnKeyListene
 	            textView.setAdapter( this );
 	            textView.setOnKeyListener( this );
 	            textView.addTextChangedListener( this );
-	            if( android.os.Build.VERSION.SDK_INT < Build.VERSION_CODES.HONEYCOMB )
-	                textView.setBackgroundResource( android.R.drawable.editbox_background );
             }
             Button go = (Button)goPanel.findViewById( R.id.go_button );
             if( go != null ) {
@@ -130,10 +128,7 @@ public class LocationBar extends BaseAdapter implements Filterable, OnKeyListene
             tv.setPadding( 6, vp, 6, vp );
             String screened = favorites.get( position ).getUriString( true );
             tv.setText( screened == null ? "" : screened );
-            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB )
-                tv.setTextAppearance( c, android.R.attr.textAppearanceInverse );
-            else
-                tv.setTextColor( c.getResources().getColor( android.R.color.primary_text_light_nodisable ) );
+            tv.setTextAppearance( c, android.R.attr.textAppearanceInverse );
             return tv;
         } catch( Exception e ) {
             Log.e( TAG, "", e );

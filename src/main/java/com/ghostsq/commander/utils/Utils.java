@@ -2,8 +2,6 @@ package com.ghostsq.commander.utils;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
@@ -13,6 +11,7 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.Map;
 import java.io.OutputStream;
+import java.util.Set;
 
 import com.ghostsq.commander.R;
 
@@ -24,14 +23,12 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.net.UrlQuerySanitizer;
 import android.os.Build;
 import android.os.Environment;
 import android.preference.PreferenceManager;
-import android.provider.MediaStore;
 import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.view.Window;
@@ -852,7 +849,6 @@ public final class Utils {
          */
         boolean ab = false;
         try {
-            if( android.os.Build.VERSION.SDK_INT < Build.VERSION_CODES.HONEYCOMB ) return false;
             final int size_class = ( a.getResources().getConfiguration().screenLayout & Configuration.SCREENLAYOUT_SIZE_MASK );
             SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( a );
             String show_actionbar = shared_pref.getString( "show_actionbar", "a" );
@@ -876,14 +872,30 @@ public final class Utils {
             if( ab ) {
                 ab = a.getWindow().requestFeature( Window.FEATURE_ACTION_BAR );
                 if( no_title_on_small )
-                    ForwardCompat.setupActionBar( a );
+                    setupActionBar( a );
             }
         } catch( Exception e ) {
             e.printStackTrace();
         }
         return ab;
     }    
-    
+
+    private static void setupActionBar( Activity a ) {
+        ActionBar ab = a.getActionBar();
+        if( ab == null ) return;
+        final int size_class = ( a.getResources().getConfiguration().screenLayout & Configuration.SCREENLAYOUT_SIZE_MASK );
+        if( size_class <= Configuration.SCREENLAYOUT_SIZE_LARGE )
+            ab.setDisplayShowTitleEnabled( false );
+    }
+
+    public static void putStringSet( SharedPreferences.Editor ed, String key, Set<String> vs ) {
+        ed.putStringSet( key, vs );
+    }
+
+    public static Set<String> getStringSet( SharedPreferences sp, String key ) {
+        return sp.getStringSet( key, null );
+    }
+
     public enum RR {
         busy(R.string.busy), 
         copy_err(R.string.copy_err), 

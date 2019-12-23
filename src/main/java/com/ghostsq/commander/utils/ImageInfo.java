@@ -69,8 +69,7 @@ public class ImageInfo {
         if( wi > 0 ) sb.append( "<br/><b>Width:</b> " ).append( wi );
         int li = exif.getAttributeInt( ExifInterface.TAG_IMAGE_LENGTH, INV );
         if( li > 0 ) sb.append( "<br/><b>Height:</b> " ).append( li );
-        if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB )
-            ForwardCompat.getImageFileExtraInfo( exif, sb );
+        getImageFileExtraInfo( exif, sb );
         int fe = exif.getAttributeInt( ExifInterface.TAG_FLASH, INV );
         if( fe > 0 ) {
             sb.append( "<br/><b>Flash:</b> " ).append( fe );
@@ -89,6 +88,17 @@ public class ImageInfo {
         String dt = exif.getAttribute( ExifInterface.TAG_DATETIME );
         if( dt != null ) sb.append( "<br/><b>Date:</b> " ).append( dt );
         return sb.toString();
+    }
+
+    public static void getImageFileExtraInfo( ExifInterface exif, StringBuilder sb ) {
+        String ap = exif.getAttribute( ExifInterface.TAG_APERTURE );
+        if( ap != null ) sb.append( "<br/><b>Aperture:</b> f" ).append( ap );
+        String ex = exif.getAttribute( ExifInterface.TAG_EXPOSURE_TIME );
+        if( ex != null ) sb.append( "<br/><b>Exposure:</b> " ).append( ex ).append( "s" );
+        String fl = exif.getAttribute( ExifInterface.TAG_FOCAL_LENGTH );
+        if( fl != null ) sb.append( "<br/><b>Focal length:</b> " ).append( fl );
+        String is = exif.getAttribute( ExifInterface.TAG_ISO );
+        if( is != null ) sb.append( "<br/><b>ISO level:</b> " ).append( is );
     }
 
     public static Bitmap createVideoThumbnail( String path ) {

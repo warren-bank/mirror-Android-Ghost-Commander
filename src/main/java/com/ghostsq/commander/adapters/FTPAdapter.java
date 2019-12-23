@@ -14,8 +14,8 @@ import java.util.TimerTask;
 
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.FilterProps;
-import com.ghostsq.commander.Query;
 import com.ghostsq.commander.R;
+import com.ghostsq.commander.SearchProps;
 import com.ghostsq.commander.adapters.Engines.IReciever;
 import com.ghostsq.commander.adapters.FTPEngines.CalcSizesEngine;
 import com.ghostsq.commander.adapters.FTPEngines.CopyFromEngine;
@@ -23,7 +23,6 @@ import com.ghostsq.commander.adapters.FTPEngines.ListEngine;
 import com.ghostsq.commander.adapters.FTPEngines.RenEngine;
 import com.ghostsq.commander.favorites.Favorite;
 import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.utils.LsItem.LsItemPropComparator;
 import com.ghostsq.commander.utils.FTP;
 import com.ghostsq.commander.utils.LsItem;
 import com.ghostsq.commander.utils.Utils;
@@ -67,6 +66,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
         case MULT_RENAME:
         case FILTER:
         case RECEIVER:
+        case SEARCH:
             return true;
         default: return super.hasFeature( feature );
         }
@@ -149,7 +149,8 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
                 numItems = 1;
             notify( Commander.OPERATION_STARTED );
             Log.v( TAG, "Creating and starting the reader..." );
-            reader = new ListEngine( this, readerHandler, ftp, need_reconnect, pass_back_on_done );
+            search = SearchProps.parseSearchQueryParams( ctx, uri );
+            reader = new ListEngine( this, readerHandler, ftp, need_reconnect, search, pass_back_on_done );
             reader.start();
             
             if( heartBeat == null ) {
@@ -403,6 +404,11 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     @Override
     public void openItem( int position ) {
         if( position == 0 ) { // ..
+            if( search != null ) {
+                Uri u = uri.buildUpon().clearQuery().build();
+                commander.Navigate( u, null, null );
+                return;
+            }
             if( uri != null && parentLink != SLS ) {
             	String path = uri.getPath();
                 int len_ = path.length()-1;
@@ -530,6 +536,8 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
             else {
                 if( items != null && position > 0 && position <= items.length ) {
                     LsItem ls_item = items[position - 1];
+                    return ls_item;
+                    /*
                     item.dir = ls_item.isDirectory();
                     item.name = item.dir ? SLS + ls_item.getName() : ls_item.getName();
                     
@@ -541,6 +549,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
                     item.size = !item.dir || ls_item.length() > 0 ? ls_item.length() : -1;
                     item.date = ls_item.getDate();
                     item.attr = ls_item.getAttr();
+                    */
                 }
             }
         }
@@ -604,11 +613,11 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     @Override
     protected void reSort() {
         if( items == null || items.length < 1 ) return;
-        LsItemPropComparator comp = items[0].new LsItemPropComparator( mode & MODE_SORTING, (mode & MODE_CASE) != 0, ascending );
+//        LsItemPropComparator comp = items[0].new LsItemPropComparator( mode & MODE_SORTING, (mode & MODE_CASE) != 0, ascending );
+        ItemComparator comp = new ItemComparator( mode & MODE_SORTING, (mode & MODE_CASE) != 0, ascending );
         Arrays.sort( items, comp );
     }
 
-    
     @Override
     public Item getItem( Uri u ) {
         try {

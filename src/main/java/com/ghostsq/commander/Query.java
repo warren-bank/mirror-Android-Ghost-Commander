@@ -4,11 +4,14 @@ import java.util.Date;
 
 import android.content.Context;
 import android.text.format.DateFormat;
+import android.util.Log;
 
+import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.adapters.CommanderAdapter.Item;
 import com.ghostsq.commander.utils.Utils;
 
 public class Query {
+    protected final String TAG = getClass().getSimpleName();
     public String  file_mask;
     public boolean dirs, files;
     public long    larger_than, smaller_than = Long.MAX_VALUE; 
@@ -105,4 +108,31 @@ public class Query {
         } else
             return true; // any string matches
     }
+
+    public final boolean match( CommanderAdapter.Item item ) {
+        if( item == null ) return false;
+        try {
+            boolean dir = item.dir;
+            if( dir ) {
+                if( !dirs  ) return false;
+            } else {
+                if( !files ) return false;
+            }
+            if( item.date != null ) {
+                long modified = item.date.getTime();
+                if( mod_after  != null && modified < mod_after.getTime()  ) return false;
+                if( mod_before != null && modified > mod_before.getTime() ) return false;
+            }
+            if( item.size < larger_than || item.size > smaller_than )
+                return false;
+            if( !match( item.name ) )
+                return false;
+            return true;
+        }
+        catch( Exception e ) {
+            Log.e( TAG, item.name, e );
+        }
+        return false;
+    }
+
 }

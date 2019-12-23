@@ -6,9 +6,6 @@ import java.util.Date;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 
 public class FileItem extends CommanderAdapter.Item implements FSEngines.IFileItem {
-    public FileItem( String name ) {
-        this( new File( name ) );
-    }
     public FileItem( File f ) {
         origin = f;
         
