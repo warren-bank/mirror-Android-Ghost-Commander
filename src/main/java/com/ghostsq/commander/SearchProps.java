@@ -71,6 +71,17 @@ public class SearchProps extends Query
         return u;
     }
 
+    public static boolean searchQueryParamsPresent( Uri uri ) {
+        if( uri == null || uri.getEncodedQuery() == null ) return false;
+        if( null != uri.getQueryParameter( QUERY ) ) return true;
+        if( null != uri.getQueryParameter( LARGER ) ) return true;
+        if( null != uri.getQueryParameter( SMALLER ) ) return true;
+        if( null != uri.getQueryParameter( CONTENT ) ) return true;
+        if( null != uri.getQueryParameter( AFTER_DATE ) ) return true;
+        if( null != uri.getQueryParameter( BEFORE_DATE ) ) return true;
+        return false;
+    }
+
     public static SearchProps parseSearchQueryParams( Context ctx, Uri uri ) {
         try {
             String query = uri.getQueryParameter( QUERY );

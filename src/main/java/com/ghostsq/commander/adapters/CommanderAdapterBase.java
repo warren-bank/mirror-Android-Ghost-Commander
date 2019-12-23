@@ -562,7 +562,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                     if( !Utils.str( item.attr ) ) nw += attrWidth; 
                     nameView.setWidth( nw );
                 }
-                nameView.setText( name != null ? name : "???" );
+                nameView.setText( item.getDispName() );
                 nameView.setTextColor( fg_color_m );
 //nameView.setBackgroundColor( 0xFFFF00FF );  // DEBUG!!!!!!
             }

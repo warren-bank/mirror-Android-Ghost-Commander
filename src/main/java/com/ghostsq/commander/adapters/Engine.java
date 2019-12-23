@@ -348,30 +348,9 @@ public class Engine extends Thread {
         return true;
     }
 
-    protected final boolean isMatched( CommanderAdapter.Item item, SearchProps sq ) {
-        if( item == null ) return false;
-        try {
-            boolean dir = item.dir;
-            if( dir ) {
-                if( !sq.dirs  ) return false;
-            } else {
-                if( !sq.files ) return false;
-            }
-            if( item.date != null ) {
-                long modified = item.date.getTime();
-                if( sq.mod_after  != null && modified < sq.mod_after.getTime()  ) return false;
-                if( sq.mod_before != null && modified > sq.mod_before.getTime() ) return false;
-            }
-            if( item.size < sq.larger_than || item.size > sq.smaller_than )
-                return false;
-            if( !sq.match( item.name ) )
-                return false;
-            return true;
-        }
-        catch( Exception e ) {
-            Log.e( TAG, item.name, e );
-        }
-        return false;
+    protected final boolean isMatched( CommanderAdapter.Item item, SearchProps sp ) {
+        if( sp == null ) return false;
+        return sp.match( item );
     }
 
     // This method does not close the input stream!

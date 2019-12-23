@@ -532,13 +532,11 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
                     sendResult( ctx.getString( R.string.failed ) );
                     return;
                 }
-                sendResult( ctx.getString( R.string.unpacked, zipFile.getName() ) );
-                if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB ) {
-                    SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( ctx );
-                    MediaScanEngine mse = new MediaScanEngine( ctx, destFolder, sp.getBoolean( "scan_all", true ), true );
-                    mse.setHandler( thread_handler );
-                    mse.run();
-                }
+                sendResult( ctx.getString( R.string.unpacked ) + " " + zipFile.getName() );
+                SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( ctx );
+                MediaScanEngine mse = new MediaScanEngine( ctx, destFolder, sp.getBoolean( "scan_all", true ), true );
+                mse.setHandler( thread_handler );
+                mse.run();
             } catch( ZipException e ) {
                 Log.e( TAG, "Can't extract " + zipFile.getAbsolutePath() );
             }
@@ -593,8 +591,7 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
                 if( base_pfx == null )
                     base_pfx = "";
                 base_len = base_pfx.length();
-                if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB )
-                    to_scan = new ArrayList<String>(); 
+                to_scan = new ArrayList<String>();
             } catch( NullPointerException e ) {
                 Log.e( TAG, "", e );
             }
@@ -722,7 +719,7 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
         } catch( IOException e ) {
             Log.e( TAG, "Can't create " + name, e );
         }
-        notify( ctx.getString( R.string.cant_create, name ), Commander.OPERATION_FAILED );
+        notify( ctx.getString( R.string.cant_create, name, "" ), Commander.OPERATION_FAILED );
         return false;
     }
 

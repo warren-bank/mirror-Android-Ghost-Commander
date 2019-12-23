@@ -699,22 +699,13 @@ public class FTP {
     	    Log.e( TAG, "Not logged in" );
     		return null;
     	}
-    	String cur_dir = null;
-    	if( path != null && path.length() > 0 ) {
-        	// some servers do not understand the LIST's parameter and always return the list of the current directory
-    		cur_dir = getCurrentDir();
-        	if( cur_dir == null ) {
-        	    Log.e( TAG, "Can't find out the current dir" );
-        		return null;
-        	}
-        	setCurrentDir( path );
-    	}
     	executeCommand( "TYPE A" );
     	ArrayList<LsItem> array = null;
     	Socket data_socket = null;
         try {
             String cmd = "LIST";
             if( force_hidden ) cmd += " -a";
+            if( path != null ) cmd += " " + path;
             data_socket = executeDataCommand( cmd );
             if( data_socket == null ) return null;
             InputStream in_data_stream = data_socket.getInputStream();
@@ -743,9 +734,6 @@ public class FTP {
         	in_data_stream.close();
         	
         	waitForPositiveResponse();
-        	
-        	if( cur_dir != null )
-        		setCurrentDir( cur_dir );
         }
         catch( Exception e ) {
         	debugPrint( e.getLocalizedMessage() );

@@ -104,20 +104,20 @@ public class MultRename extends Activity implements View.OnClickListener, TextWa
             SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
             SharedPreferences.Editor editor = prefs.edit();
 
-            Set<String> hist_set = ForwardCompat.getStringSet( prefs, "PATTERN_HIST" );
+            Set<String> hist_set = Utils.getStringSet( prefs, "PATTERN_HIST" );
             if( hist_set == null )
                 hist_set = new HashSet<String>();
             String pattern_s = pattern.getText().toString();
             hist_set.add( pattern_s );
             editor.putString( "PATTERN", pattern_s );
-            ForwardCompat.putStringSet( editor, "PATTERN_HIST", hist_set );
-            hist_set = ForwardCompat.getStringSet( prefs, "REPLACE_HIST" );
+            editor.putStringSet( "PATTERN_HIST", hist_set );
+            hist_set = Utils.getStringSet( prefs, "REPLACE_HIST" );
             if( hist_set == null )
                 hist_set = new HashSet<String>();
             String replace_s = replace.getText().toString();
             hist_set.add( replace_s );
             editor.putString( "REPLACE", replace_s );
-            ForwardCompat.putStringSet( editor, "REPLACE_HIST", hist_set );
+            Utils.putStringSet( editor, "REPLACE_HIST", hist_set );
             editor.commit();
         }
         catch( Exception e ) {

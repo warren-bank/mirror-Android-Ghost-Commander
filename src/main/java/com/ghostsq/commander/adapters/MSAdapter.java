@@ -36,7 +36,6 @@ import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
 import android.widget.AdapterView;
 
-@TargetApi(Build.VERSION_CODES.HONEYCOMB)
 public class MSAdapter extends CommanderAdapterBase implements Engines.IReciever {
     private final static String TAG    = "MSAdapter";    // MediaStore
     public  final static String SCHEME = "ms:";

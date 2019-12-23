@@ -49,18 +49,12 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     public  static boolean picking_generic = false;
     private boolean primary = false;
 
-    class SAFItem extends CommanderAdapter.Item  implements FSEngines.IFileItem {
+    class SAFItem extends CommanderAdapter.Item implements FSEngines.IFileItem
+    {
         @Override
         public File f() {
-            Uri u = (Uri)origin;
-            String path = SAFAdapter.this.getPath( u, this.dir );
+            String path = SAFAdapter.this.getPath( uri, this.dir );
             return new File( path );
-        }
-
-        public final Uri getUri() {
-            if( origin instanceof Uri )
-                return (Uri)origin;
-            return null;
         }
     }
     
@@ -363,7 +357,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
 
       SAFItem item = new SAFItem();
       String id = c.getString( ici );
-      item.origin = DocumentsContract.buildDocumentUriUsingTree( u, id );
+      item.uri = DocumentsContract.buildDocumentUriUsingTree( u, id );
       item.mime = c.getString( mci );
       item.dir = Document.MIME_TYPE_DIR.equals( item.mime );
       item.attr = item.dir ? "" : item.mime;
@@ -482,7 +476,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         else {
             Item item = items[position - 1];
             if( item.dir )
-                commander.Navigate( (Uri)item.origin, null, null );
+                commander.Navigate( item.uri, null, null );
             else {
                 SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( ctx );
                 boolean try_as_file = !shared_pref.getBoolean( "open_content", android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M ); 
@@ -526,7 +520,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
                     return ub.build();
                 }
             }
-            Uri u = (Uri)item.origin;
+            Uri u = item.uri;
             if( u == null ) return null;
             return u;
         } catch( Exception e ) {
@@ -538,7 +532,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     @Override
     public Uri getItemUri( int position ) {
         try {
-            return (Uri)items[position - 1].origin;
+            return items[position - 1].uri;
         } catch( Exception e ) {
             Log.e( TAG, "No item in the position " + position );
         }
@@ -551,8 +545,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             return null;
         SAFItem item = items[position - 1];
         if( full ) {
-            Uri item_uri = (Uri)item.origin;
-            return getPath( item_uri, item.dir );
+            return getPath( item.uri, item.dir );
         } else
             return item.name != null ? item.name.replace( "/", "" ) : null;
     }
@@ -563,7 +556,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             SAFItem[] list = bitsToItems( cis );
             if( list != null ) {
                 notify( Commander.OPERATION_STARTED );
-                commander.startEngine( new FSEngines.CalcSizesEngine( this, list ) );
+                commander.startEngine( new CalcSizesEngine( this, list ) );
             }
 		}
         catch(Exception e) {
@@ -572,9 +565,9 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
 
     private final boolean renameItem( Item item, ContentResolver cr, String new_name ) {
         try {
-            Uri new_uri = DocumentsContract.renameDocument( cr, (Uri)item.origin, new_name );
+            Uri new_uri = DocumentsContract.renameDocument( cr, item.uri, new_name );
             if( new_uri == null ) return false;
-            item.origin = new_uri;
+            item.uri = new_uri;
             return true;
         } catch( Exception e ) {
             Log.e( TAG, "Item: " + item.name, e );

@@ -42,6 +42,7 @@ public interface CommanderAdapter {
         public  long      size = -1;
         public  boolean   dir = false, sel = false;
         public  String    attr = "", mime;
+        public  Uri       uri = null;
         public  Object    origin = null;
         public  int       icon_id = -1;
         private Drawable  thumbnail;
@@ -50,6 +51,8 @@ public interface CommanderAdapter {
         public  boolean   need_thumb = false, no_thumb = false, thumb_is_icon = false, thumb_pending = false;
         public  Item() {}
         public  Item( String name_ )    { name = name_; }
+        public        Uri      getUri()                   { return uri; }
+        public        String   getDispName()              { return name; }
         public  final boolean  isThumbNail()              { return thumbnail != null; }
         public  final Drawable getThumbNail()             { thumbnailUsed = System.currentTimeMillis(); return thumbnail; }
         public  final void     setThumbNail( Drawable t ) { thumbnailUsed = System.currentTimeMillis(); thumbnail = t; thumb_pending = false; }

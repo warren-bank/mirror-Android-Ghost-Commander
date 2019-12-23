@@ -47,28 +47,6 @@ public class ForwardCompat
         file.setReadable( true, false );
     }
 
-    @TargetApi(Build.VERSION_CODES.HONEYCOMB)
-    public static void putStringSet( SharedPreferences.Editor ed, String key, Set<String> vs ) {
-        ed.putStringSet( key, vs );
-    }
-    
-    @TargetApi(Build.VERSION_CODES.HONEYCOMB)
-    public static Set<String> getStringSet( SharedPreferences sp, String key ) {
-        return sp.getStringSet( key, null );
-    }
-
-    @TargetApi(Build.VERSION_CODES.HONEYCOMB)
-    public static void getImageFileExtraInfo( ExifInterface exif, StringBuilder sb ) { 
-        String ap = exif.getAttribute( ExifInterface.TAG_APERTURE );
-        if( ap != null ) sb.append( "<br/><b>Aperture:</b> f" ).append( ap );
-        String ex = exif.getAttribute( ExifInterface.TAG_EXPOSURE_TIME );
-        if( ex != null ) sb.append( "<br/><b>Exposure:</b> " ).append( ex ).append( "s" );
-        String fl = exif.getAttribute( ExifInterface.TAG_FOCAL_LENGTH );
-        if( fl != null ) sb.append( "<br/><b>Focal length:</b> " ).append( fl );
-        String is = exif.getAttribute( ExifInterface.TAG_ISO );
-        if( is != null ) sb.append( "<br/><b>ISO level:</b> " ).append( is );
-    }
-
     @TargetApi(Build.VERSION_CODES.N)
     public static ExifInterface getExifInterfaceFromStream( InputStream is ) {
         try {
@@ -77,15 +55,6 @@ public class ForwardCompat
             Log.e( "getExifI.F.S.()", "", e );
         }
         return null;
-    }
-   
-    @TargetApi(Build.VERSION_CODES.HONEYCOMB)
-    public static void setupActionBar( Activity a ) {
-        ActionBar ab = a.getActionBar();
-        if( ab == null ) return;
-        final int size_class = ( a.getResources().getConfiguration().screenLayout & Configuration.SCREENLAYOUT_SIZE_MASK );
-        if( size_class <= Configuration.SCREENLAYOUT_SIZE_LARGE )
-            ab.setDisplayShowTitleEnabled( false );
     }
 
     @TargetApi(Build.VERSION_CODES.ICE_CREAM_SANDWICH)

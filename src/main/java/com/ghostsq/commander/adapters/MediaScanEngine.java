@@ -18,7 +18,6 @@ import android.os.Build;
 import android.provider.MediaStore;
 import android.util.Log;
 
-@TargetApi(Build.VERSION_CODES.HONEYCOMB)
 public class MediaScanEngine extends Engine implements MediaScannerConnection.MediaScannerConnectionClient {
     private static final String TAG = "MediaScanEngine";
     private MediaScannerConnection msc;

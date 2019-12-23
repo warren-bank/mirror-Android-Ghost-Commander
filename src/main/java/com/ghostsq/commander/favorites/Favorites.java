@@ -180,16 +180,7 @@ public class Favorites extends ArrayList<Favorite>
             get( i ).store( c, ed );
             ids.add( get( i ).getID() );
         }
-        if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB )
-             ForwardCompat.putStringSet( ed, "IDS", ids );
-         else {
-            StringBuffer buf = new StringBuffer( 256 );
-            for( String id : ids ) {
-                if( buf.length() > 0 ) buf.append( "," );
-                buf.append( id );
-            }
-            ed.putString( "IDScsv", buf.toString() );
-        }
+        Utils.putStringSet( ed, "IDS", ids );
         for( String id : this.idsToRemove )
             Favorite.erasePrefs( id, ed );
         this.idsToRemove.clear();
@@ -201,18 +192,10 @@ public class Favorites extends ArrayList<Favorite>
             clear();
             SharedPreferences sp = c.getSharedPreferences( "Favorites", Context.MODE_PRIVATE | Context.MODE_MULTI_PROCESS );
             if( sp == null ) return;
-            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB ) {
-                Set<String> ids = ForwardCompat.getStringSet( sp, "IDS" );
-                if( ids == null ) return;
-                for( String id : ids )
-                    restoreFav( id, sp );
-            } else {
-                String idcs = sp.getString( "IDScsv", null );
-                if( idcs == null ) return;
-                String[] ida = idcs.split( "," );
-                for( String id : ida )
-                    restoreFav( id, sp );
-            }
+            Set<String> ids = Utils.getStringSet( sp, "IDS" );
+            if( ids == null ) return;
+            for( String id : ids )
+                restoreFav( id, sp );
         } catch( Exception e ) {
             Log.e( TAG, "", e );
         }

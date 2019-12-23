@@ -96,7 +96,6 @@ class ThumbnailsThread extends Thread {
         cr = owner.ctx.getContentResolver();
     }
 
-    @TargetApi(Build.VERSION_CODES.HONEYCOMB_MR1)
     @Override
     public void run() {
         try {
@@ -147,67 +146,70 @@ class ThumbnailsThread extends Thread {
                         sleep( 10 );
                     }
 
-                    Item f = list[n];
-                    //Log.v( TAG,  " " + f.name );
-                    f.need_thumb = false;
-                    if( f.dir ) {
-                        f.no_thumb = true;
+                    Item item = list[n];
+                    //Log.v( TAG,  " " + item.name );
+                    item.need_thumb = false;
+                    if( item.dir ) {
+                        item.no_thumb = true;
                         continue;
                     }
-                    if( f.isThumbNail() )
+                    if( item.isThumbNail() )
                         continue; // already exist
-                    String fn;
-                    if( f.name.indexOf( '/' ) >= 0 )
-                        fn = f.name;
+                    String fn = null;
+                    if( item.name.indexOf( '/' ) >= 0 )
+                        fn = item.name;
                     else {
                         if( Utils.str( base_path ) )
-                            fn = Utils.mbAddSl( base_path ) + f.name;
+                            fn = Utils.mbAddSl( base_path ) + item.name;
                         else {
-                            if( f.origin instanceof File )
-                                fn = ((File)f.origin).getAbsolutePath();
-                            else
-                                continue;
+                            if( item instanceof FSEngines.IFileItem ) {
+                                File f = ((FSEngines.IFileItem)item).f();
+                                if( f != null )
+                                    fn = f.getAbsolutePath();
+                            }
                         }
                     }
-                    
+                    if( fn == null )
+                        continue;
+
                     if( !( new File( fn ).exists() ) ) continue;
                     
-                    int fn_h = ( fn + " " + f.size ).hashCode();
+                    int fn_h = ( fn + " " + item.size ).hashCode();
                     Thumbnail cached = null;
                     synchronized( thumbnailCache ) {
                         cached = thumbnailCache.get( fn_h );
                     }
                     if( cached != null ) {
-                        f.setThumbNail( cached.getDrawable() );
-                        f.attr = cached.getResInfo();
+                        item.setThumbNail( cached.getDrawable() );
+                        item.attr = cached.getResInfo();
                     }
 
                     String ext = Utils.getFileExt( fn );
                     if( ext == null )
                         continue;
                     if( ext.equals( ".apk" ) )
-                        f.thumb_is_icon = true;
-                    if( !f.isThumbNail() ) {
+                        item.thumb_is_icon = true;
+                    if( !item.isThumbNail() ) {
                         Thumbnail t = null;
                         if( ext.equals( ".apk" ) ) {
                             t = getApkIcon( fn );
                         } else {
                             String type_cat = Utils.getCategoryByExt( ext );
                             if( Utils.C_IMAGE.equals( type_cat ) ) 
-                                t = createImageThumbnail( fn, f );
+                                t = createImageThumbnail( fn, item );
                             else
                             if( Utils.C_VIDEO.equals( type_cat ) ) { 
-                                t = createVideoThumbnail( fn, f );
-                                if( t == null ) f.no_thumb = true;
+                                t = createVideoThumbnail( fn, item );
+                                if( t == null ) item.no_thumb = true;
                             } else {
-                                f.no_thumb = true;
-                                f.setThumbNail( null );
+                                item.no_thumb = true;
+                                item.setThumbNail( null );
                                 continue;
                             }
                         }
                         if( t != null ) {
-                            f.setThumbNail( t.srd.get() );
-                            f.attr = t.getResInfo();
+                            item.setThumbNail( t.srd.get() );
+                            item.attr = t.getResInfo();
                             synchronized( thumbnailCache ) {
                                 thumbnailCache.put( fn_h, t );
                             }
@@ -220,7 +222,7 @@ class ThumbnailsThread extends Thread {
                         }
                     }
                     need_update = true;
-                    if( f.isThumbNail() && ( processed++ > 3 || ( proc_visible && proc_invisible ) ) ) {
+                    if( item.isThumbNail() && ( processed++ > 3 || ( proc_visible && proc_invisible ) ) ) {
                         // Log.v( TAG, "Time to refresh!" );
                         Message msg = thread_handler.obtainMessage( NOTIFY_THUMBNAIL_CHANGED );
                         msg.sendToTarget();
@@ -242,7 +244,7 @@ class ThumbnailsThread extends Thread {
         }
     }
 
-    private final Thumbnail createImageThumbnail( String fn, Item f ) {
+    private final Thumbnail createImageThumbnail( String fn, Item item ) {
         final String func_name = "createImageThubnail()";
         int img_w = 0, img_h = 0;
         FileInputStream fis = null;
@@ -256,9 +258,9 @@ class ThumbnailsThread extends Thread {
                         Images.Thumbnails.WIDTH,   // 1
                         Images.Thumbnails.HEIGHT   // 2
                 };
-                if( f.origin instanceof Uri ) {
+                Uri u = item.getUri();
+                if( u != null ) {
                     try {
-                        Uri u = (Uri)f.origin;
                         if( !SAFAdapter.isExternalStorageDocument( u ) )
                             orig_id = ContentUris.parseId( u );
                     } catch( Exception e ) {
@@ -289,10 +291,10 @@ class ThumbnailsThread extends Thread {
                         cursor = null;
                     }
                     if( cursor == null ) {
-                        //Log.d( TAG, "Micro failed for " + f.name );
+                        //Log.d( TAG, "Micro failed for " + item.name );
                         cursor = Images.Thumbnails.queryMiniThumbnail( cr, orig_id, Images.Thumbnails.MINI_KIND, th_proj );
                         //if( cursor == null || cursor.getCount() == 0 )
-                        //    Log.d( TAG, "Mini failed for " + f.name );
+                        //    Log.d( TAG, "Mini failed for " + item.name );
                     }
                 }
                 if( cursor != null ) {
@@ -328,7 +330,7 @@ class ThumbnailsThread extends Thread {
                                 }
                                 BitmapDrawable drawable = new BitmapDrawable( res, bitmap );
                                 Thumbnail thb = new Thumbnail( drawable, img_w, img_h );
-                                f.setThumbNail( drawable );
+                                item.setThumbNail( drawable );
                                 in.close();
                                 // Log.v( TAG, "a thumbnail was stolen from " + tcu );
                                 return thb;
@@ -373,7 +375,7 @@ class ThumbnailsThread extends Thread {
                     }
                     BitmapDrawable drawable = new BitmapDrawable( res, bitmap );
                     Thumbnail thb = new Thumbnail( drawable, img_w, img_h );
-                    f.setThumbNail( drawable );
+                    item.setThumbNail( drawable );
                     return thb;
                 }
             } else
@@ -399,14 +401,14 @@ class ThumbnailsThread extends Thread {
         return null;
     }
 
-    private final Thumbnail createVideoThumbnail( String fn, Item f ) {
+    private final Thumbnail createVideoThumbnail( String fn, Item item ) {
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.ECLAIR ) return null;
         Cursor cursor = null;
         try {
             long orig_id = -1;
-            if( f.origin instanceof Uri ) {
+            Uri u = item.getUri();
+            if( u != null ) {
                 try {
-                    Uri u = (Uri)f.origin;
                     if( !SAFAdapter.isExternalStorageDocument( u ) )
                         orig_id = ContentUris.parseId( u );
                 } catch( Exception e ) {
@@ -429,7 +431,7 @@ class ThumbnailsThread extends Thread {
                 Bitmap vtb = ImageInfo.getVideoThumbnail( this.cr, orig_id, ss );
                 BitmapDrawable drawable = new BitmapDrawable( res, vtb );
                 Thumbnail thb = new Thumbnail( drawable, 0, 0 );
-                f.setThumbNail( drawable );
+                item.setThumbNail( drawable );
                 return thb;
             }
         } catch( Exception e ) {
@@ -447,7 +449,7 @@ class ThumbnailsThread extends Thread {
                 vtb = scaleBitmap( vtb, 1f/scale );
             BitmapDrawable drawable = new BitmapDrawable( res, vtb );
             Thumbnail thb = new Thumbnail( drawable, 0, 0 );
-            f.setThumbNail( drawable );
+            item.setThumbNail( drawable );
             return thb;
         } catch( Exception e ) {
             Log.e( TAG, "", e );

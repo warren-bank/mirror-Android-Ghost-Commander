@@ -67,7 +67,7 @@ public class ListHelper {
     }
 
     public final void mbNavigate( Uri uri, Credentials crd, String posTo, boolean was_current_ ) {
-        if( "find".equals( uri.getScheme() ) ) {
+        if( SearchProps.searchQueryParamsPresent( uri ) ) {
             // closure
             final Uri         _uri = uri; 
             final Credentials _crd = crd;

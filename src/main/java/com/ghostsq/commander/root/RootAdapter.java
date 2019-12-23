@@ -39,17 +39,15 @@ import android.widget.EditText;
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.TextViewer;
-import com.ghostsq.commander.adapters.CA;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.adapters.CommanderAdapterBase;
 import com.ghostsq.commander.adapters.Engines;
 import com.ghostsq.commander.adapters.Engines.IReciever;
 import com.ghostsq.commander.adapters.FSAdapter;
+import com.ghostsq.commander.adapters.ItemComparator;
 import com.ghostsq.commander.utils.LsItem;
 import com.ghostsq.commander.utils.Permissions;
 import com.ghostsq.commander.utils.Utils;
-import com.ghostsq.commander.utils.LsItem.LsItemPropComparator;
-import com.ghostsq.commander.root.MountsListEngine;
 import com.ghostsq.commander.root.MountsListEngine.MountItem;
 
 public class RootAdapter extends CommanderAdapterBase implements IReciever {
@@ -144,8 +142,12 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
                 items_tmp = new LsItem[sz];
                 if( sz > 0 ) {
                     array.toArray( items_tmp );
-                    LsItem.LsItemPropComparator comp = 
+/*
+                    LsItem.LsItemPropComparator comp =
                         items_tmp[0].new LsItemPropComparator( mode & MODE_SORTING, (mode & MODE_CASE) != 0, ascending );
+*/
+                    ItemComparator comp = new ItemComparator( mode & MODE_SORTING, (mode & MODE_CASE) != 0, ascending );
+
                     Arrays.sort( items_tmp, comp );
                 }
                                 
@@ -947,7 +949,8 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
     @Override
     protected void reSort() {
         if( items == null || items.length < 1 ) return;
-        LsItemPropComparator comp = items[0].new LsItemPropComparator( mode & MODE_SORTING, (mode & MODE_CASE) != 0, ascending );
+//        LsItemPropComparator comp = items[0].new LsItemPropComparator( mode & MODE_SORTING, (mode & MODE_CASE) != 0, ascending );
+        ItemComparator comp = new ItemComparator( mode & MODE_SORTING, (mode & MODE_CASE) != 0, ascending );
         Arrays.sort( items, comp );
     }
     

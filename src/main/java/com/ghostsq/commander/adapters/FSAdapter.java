@@ -13,7 +13,7 @@ import java.util.Arrays;
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.adapters.Engines.IReciever;
 import com.ghostsq.commander.adapters.FSEngines.AskEngine;
-import com.ghostsq.commander.adapters.FSEngines.CalcSizesEngine;
+import com.ghostsq.commander.adapters.CalcSizesEngine;
 import com.ghostsq.commander.adapters.FSEngines.CopyEngine;
 import com.ghostsq.commander.adapters.FSEngines.DeleteEngine;
 import com.ghostsq.commander.adapters.FSEngines.ListEngine;
@@ -195,8 +195,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
                         if( SAFAdapter.getTreeUri( ctx, ((FileItem)item).f().getAbsolutePath() ) != null )
                             menu.add( 0, R.id.open_via_SAF, 0, R.string.saf );
                     }
-                    if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB )
-                        menu.add( 0, R.id.rescan_dir, 0, R.string.rescan );
+                    menu.add( 0, R.id.rescan_dir, 0, R.string.rescan );
                 }
             }
             super.populateContextMenu( menu, acmi, num );
@@ -340,15 +339,13 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
                 ok = f.renameTo( new_file );
             if( ok ) {
                 notifyRefr( newName );
-                if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB ) {
-                    if( new_file.isDirectory() ) {
-                        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( ctx );
-                        MediaScanEngine mse = new MediaScanEngine( ctx, new_file, sp.getBoolean( "scan_all", true ), true );
-                        mse.start();
-                    } else {
-                        String[] to_scan = new String[] { f.getAbsolutePath(), new_file.getAbsolutePath() };
-                        MediaScanEngine.scanMedia( ctx, to_scan );
-                    }
+                if( new_file.isDirectory() ) {
+                    SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( ctx );
+                    MediaScanEngine mse = new MediaScanEngine( ctx, new_file, sp.getBoolean( "scan_all", true ), true );
+                    mse.start();
+                } else {
+                    String[] to_scan = new String[] { f.getAbsolutePath(), new_file.getAbsolutePath() };
+                    MediaScanEngine.scanMedia( ctx, to_scan );
                 }
             } else
                 notify( s( R.string.error ), Commander.OPERATION_FAILED );

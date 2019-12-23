@@ -29,7 +29,6 @@ import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
 
-@TargetApi(Build.VERSION_CODES.HONEYCOMB)
 public class ContentAdapter extends CommanderAdapterBase implements Engines.IReciever {
     private final static String TAG    = "ContentAdapter";    // MediaStore
     public  final static String SCHEME = "content:";
