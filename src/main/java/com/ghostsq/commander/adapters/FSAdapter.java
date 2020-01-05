@@ -109,8 +109,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             }
             search = SearchProps.parseSearchQueryParams( ctx, uri );
             reader = new ListEngine( this, search, readerHandler, pass_back_on_done );
-            reader.start();
-            return true;
+            return commander.startEngine( reader );
         } catch( Exception e ) {
             Log.e( TAG, "readSource() excception", e );
         } catch( OutOfMemoryError err ) {

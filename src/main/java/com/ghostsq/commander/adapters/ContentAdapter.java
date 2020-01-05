@@ -63,7 +63,6 @@ public class ContentAdapter extends CommanderAdapterBase implements Engines.IRec
         case F8:
             return true;
         case SEND:
-        case FS:
         case F2:
         case F6:
             return false;
@@ -553,7 +552,7 @@ public class ContentAdapter extends CommanderAdapterBase implements Engines.IRec
                 }
             return res;
         } catch( Exception e ) {
-            Log.e( TAG, "bitsToFiles()", e );
+            Log.e( TAG, "bitsToItems()", e );
         }
         return null;
     }

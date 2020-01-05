@@ -106,7 +106,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
     }
 
     // Virtual method - to override!
-    // derived adapter classes need to override this to take the obtained items
+    // derived adapter classes need to override this to take the obtained entries
     // array and notify the dataset change
     protected void onReadComplete() {
     }
@@ -779,11 +779,9 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                 menu.add( 0, R.id.F6t, 0, R.string.move_title );
             if( hasFeature( Feature.F8 ) )
                 menu.add( 0, R.id.F8t, 0, R.string.delete_title );
-            if( hasFeature( Feature.LOCAL ) ) {
-                if( file && num <= 1 )
+            if( hasFeature( Feature.LOCAL ) && file && num <= 1 )
                     menu.add( 0, Commander.OPEN_WITH, 0, R.string.open_with );
-                menu.add( 0, R.id.new_zip, 0, R.string.new_zip );
-            }
+            menu.add( 0, R.id.new_zip, 0, R.string.new_zip );
             if( num <= 1 ) {
                 menu.add( 0, Commander.COPY_NAME, 0, R.string.copy_name );
                 if( hasFeature( Feature.LOCAL ) )

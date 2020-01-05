@@ -75,7 +75,6 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     @Override
     public boolean hasFeature( Feature feature ) {
         switch( feature ) {
-        case FS:
         case LOCAL:
         case REAL:
         case SF4:
@@ -383,8 +382,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             parentLink = isRootDoc( uri ) ? SLS : PLS;
             search = SearchProps.parseSearchQueryParams( ctx, uri );
             reader = new SAFEngines.ListEngine( this, search, readerHandler, pass_back_on_done );
-            reader.start();
-            return true;
+            return commander.startEngine( reader );
         } catch( Exception e ) {
             Log.e( TAG, "readSource() exception", e );
         } catch( OutOfMemoryError err ) {
@@ -918,7 +916,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
                 }
             return res;
         } catch( Exception e ) {
-            Log.e( TAG, "bitsToFiles()", e );
+            Log.e( TAG, "bitsToItems()", e );
         }
         return null;
     }

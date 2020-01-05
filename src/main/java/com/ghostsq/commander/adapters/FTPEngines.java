@@ -141,17 +141,17 @@ public final class FTPEngines {
                             uri = uri.buildUpon().encodedPath( path ).build();
                         }
                     if( items_tmp != null  ) {
-                        //Log.v( TAG, "Got the items list" );
+                        //Log.v( TAG, "Got the entries list" );
                         if( items_tmp.length > 0 ) {
                             ItemComparator comp = new ItemComparator( mode & CommanderAdapter.MODE_SORTING, (mode & CommanderAdapter.MODE_CASE) != 0, ascending );
                             Arrays.sort( items_tmp, comp );
                         }
-                        //Log.v( TAG, "items list sorted" );
+                        //Log.v( TAG, "entries list sorted" );
                         sendProgress( tooLong( 8 ) ? ftp.getLog() : null, Commander.OPERATION_COMPLETED, pass_back_on_done );
                         return;
                     }
                     else
-                        Log.e( TAG, "Can't get the items list" );
+                        Log.e( TAG, "Can't get the entries list" );
                 }
                 else
                     Log.e( TAG, "Did not log in." );

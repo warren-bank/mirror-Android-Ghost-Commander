@@ -27,6 +27,10 @@ public class Query {
             cs = !file_mask.equals( file_mask.toLowerCase() );
     }
 
+    public boolean isValid() {
+        return Utils.str( this.file_mask ) || larger_than > 0 || smaller_than < Long.MAX_VALUE || mod_after != null || mod_before != null;
+    }
+
     public final static String[] prepareWildcard( String wc ) {
         if( !Utils.str(wc) ) wc = "*";
         return ( "\02" + wc.toLowerCase() + "\03" ).split( "\\*" );
@@ -134,5 +138,4 @@ public class Query {
         }
         return false;
     }
-
 }

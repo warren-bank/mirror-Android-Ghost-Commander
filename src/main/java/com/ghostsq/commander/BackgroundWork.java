@@ -33,7 +33,6 @@ public class BackgroundWork extends Service implements IBackgroundWork {
         super.onCreate();
         engines = new Engines();
         workerHandler = new WorkerHandler();
-
     }
 
     @Override

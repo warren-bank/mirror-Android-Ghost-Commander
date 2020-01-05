@@ -26,7 +26,12 @@ public class SearchProps extends Query
         this.file_mask = file_mask;
     }
 
-    public Uri updateUri( Context ctx, Uri u ) {
+    @Override
+    public boolean isValid() {
+        return super.isValid() || Utils.str( this.content );
+    }
+
+    public final Uri updateUri( Context ctx, Uri u ) {
         try {
             if( u == null ) return null;
             Set<String> qpns = u.getQueryParameterNames();
@@ -56,19 +61,48 @@ public class SearchProps extends Query
                 pp.put( BEFORE_DATE, df.format( mod_before ) );
             } else
                 pp.remove( BEFORE_DATE );
-
-            StringBuilder sb = new StringBuilder();
-            for( Map.Entry<String,String> pe : pp.entrySet() ) {
-                sb.append( pe.getKey() );
-                sb.append( "=" );
-                sb.append( Uri.encode( pe.getValue() ) );
-                sb.append( "&" );
-            }
-            return u.buildUpon().encodedQuery( sb.toString() ).build();
+            return u.buildUpon().encodedQuery( toParamsString( pp ) ).build();
         } catch( Exception e ) {
             Log.e( TAG, u.toString(), e );
         }
         return u;
+    }
+
+    public static Uri removeQueryParams( Uri u ) {
+        try {
+            if( u == null ) return null;
+            Set<String> qpns = u.getQueryParameterNames();
+            Hashtable<String, String> pp = new Hashtable<>( qpns.size() );
+            for( String qpn : qpns ) {
+                if( QUERY.equals( qpn ) ) continue;
+                if( CONTENT.equals( qpn ) ) continue;
+                if( FILES.equals( qpn ) ) continue;
+                if( DIRS.equals( qpn ) ) continue;
+                if( OLO.equals( qpn ) ) continue;
+                if( LARGER.equals( qpn ) ) continue;
+                if( SMALLER.equals( qpn ) ) continue;
+                if( AFTER_DATE.equals( qpn ) ) continue;
+                if( BEFORE_DATE.equals( qpn ) ) continue;
+                String qpv = u.getQueryParameter( qpn );
+                pp.put( qpn, qpv );
+            }
+            return u.buildUpon().encodedQuery( toParamsString( pp ) ).build();
+        } catch( Exception e ) {
+            Log.e( TAG, u.toString(), e );
+        }
+        return u;
+    }
+
+    private static String toParamsString( Map<String, String> pp ) {
+        if( pp == null ) return null;
+        StringBuilder sb = new StringBuilder();
+        for( Map.Entry<String,String> pe : pp.entrySet() ) {
+            sb.append( pe.getKey() );
+            sb.append( "=" );
+            sb.append( Uri.encode( pe.getValue() ) );
+            sb.append( "&" );
+        }
+        return sb.toString();
     }
 
     public static boolean searchQueryParamsPresent( Uri uri ) {
@@ -84,19 +118,9 @@ public class SearchProps extends Query
 
     public static SearchProps parseSearchQueryParams( Context ctx, Uri uri ) {
         try {
+            SearchProps sp = null;
             String query = uri.getQueryParameter( QUERY );
-            if( !Utils.str(query) ) return null;
-            SearchProps sp = new SearchProps( query );
-
-            String  dirs_s  = uri.getQueryParameter( DIRS );
-            String  files_s = uri.getQueryParameter( FILES );
-            boolean dirs  = "1".equals(  dirs_s );
-            boolean files = "1".equals( files_s );
-            if( dirs != files )
-                sp.setTypes( files );
-            String olo_s = uri.getQueryParameter( OLO );
-            sp.olo = olo_s != null && "1".equals( olo_s );
-
+            sp = new SearchProps( query );
             sp.content = uri.getQueryParameter( CONTENT );
             sp.larger_than = Utils.parseHumanSize( uri.getQueryParameter( LARGER ) );
             long st = Utils.parseHumanSize( uri.getQueryParameter( SMALLER ) );
@@ -109,7 +133,16 @@ public class SearchProps extends Query
             try {
                 sp.mod_before = df.parse( uri.getQueryParameter( BEFORE_DATE ) );
             } catch( Exception e ) {}
-            return sp;
+
+            String  dirs_s  = uri.getQueryParameter( DIRS );
+            String  files_s = uri.getQueryParameter( FILES );
+            boolean dirs  = "1".equals(  dirs_s );
+            boolean files = "1".equals( files_s );
+            if( dirs != files )
+                sp.setTypes( files );
+            String olo_s = uri.getQueryParameter( OLO );
+            sp.olo = olo_s != null && "1".equals( olo_s );
+            return sp.isValid() ? sp : null;
         } catch( Exception e ) {
             Log.e( TAG, uri.toString(), e );
         }

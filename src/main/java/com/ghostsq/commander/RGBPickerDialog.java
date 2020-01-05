@@ -7,8 +7,8 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.util.Log;
-import android.view.KeyEvent;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.CheckBox;
@@ -21,7 +21,7 @@ public class RGBPickerDialog extends AlertDialog
     implements DialogInterface.OnClickListener,
                OnCheckedChangeListener, 
                SeekBar.OnSeekBarChangeListener,
-               android.view.View.OnKeyListener {
+               TextWatcher {
 
     public interface ResultSink {
         void colorChanged(int color);
@@ -75,7 +75,7 @@ public class RGBPickerDialog extends AlertDialog
             b_seek.setOnSeekBarChangeListener( this );
             b_seek.setProgress( Color.blue( curColor ) );
         }
-        edit_rgb.setOnKeyListener( this );
+        edit_rgb.addTextChangedListener( this );
         
         setEditorValue();
         preview = findViewById(R.id.preview);
@@ -145,21 +145,6 @@ public class RGBPickerDialog extends AlertDialog
         dismiss();
     }
 
-    // --- android.view.View.OnKeyListener ---
-    
-    @Override
-    public boolean onKey( View v, int keyCode, KeyEvent event ) {
-        if( edit_rgb == null ) return false;
-        String s = edit_rgb.getText().toString();
-        try {
-            curColor = Color.parseColor( s );
-            setSeekBars();
-            preview.setBackgroundColor( curColor );
-        } catch( IllegalArgumentException e ) {
-        }
-        return false;
-    }
-
     void setSeekBars() {
         r_seek.setProgress( Color.red( curColor ) );
         g_seek.setProgress( Color.green( curColor ) );
@@ -170,4 +155,28 @@ public class RGBPickerDialog extends AlertDialog
         edit_rgb.setText( "#" + String.format( "%02X%02X%02X", Color.red( curColor ), Color.green( curColor ), Color.blue( curColor ) ) );
     }
 
+    // --- TextWatcher ---
+
+    @Override
+    public void beforeTextChanged( CharSequence s, int start, int count, int after ) {
+
+    }
+
+    @Override
+    public void onTextChanged( CharSequence s, int start, int before, int count ) {
+    }
+
+    @Override
+    public void afterTextChanged( Editable ee ) {
+        if( preview == null ) return;
+        try {
+            curColor = Color.parseColor( ee.toString() );
+            setSeekBars();
+            preview.setBackgroundColor( curColor );
+            edit_rgb.setError( null );
+            return;
+        } catch( Exception e ) {
+        }
+        edit_rgb.setError( getContext().getString( R.string.error ) );
+    }
 }

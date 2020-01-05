@@ -1345,22 +1345,20 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     public final void createZip( String new_zip_name, boolean touch, String pw, String enc ) {
         if( new_zip_name == null || new_zip_name.length() == 0 ) return;
         CommanderAdapter ca = getListAdapter( true );
-        if( ca instanceof FSAdapter ) {
-            SparseBooleanArray cis = getMultiple( touch );
-            if( cis == null || cis.size() == 0 ) {
-                c.showError( c.getString( R.string.op_not_alwd ) );
-                return;
-            }
-            FSAdapter fsa = (FSAdapter)ca;
-            ZipAdapter z = new ZipAdapter( c );
-            z.Init( c );
-            destAdapter = z;
-            File[] files = fsa.bitsToFiles( cis );
-            String full_name = new_zip_name.charAt( 0 ) == '/' ? new_zip_name : 
-                                Utils.mbAddSl( ca.toString() ) + new_zip_name; 
-            z.createZip( files, full_name, pw, enc );
-        } else
-            c.showError( c.getString( R.string.not_supported ) );
+        if( !new_zip_name.startsWith( "/" ) ) {
+            c.showError( c.getString( R.string.on_fs_only ) );
+            return;
+        }
+        Log.d( TAG, "new ZIP path: " + new_zip_name );
+        SparseBooleanArray cis = getMultiple( touch );
+        if( cis == null || cis.size() == 0 ) {
+            c.showError( c.getString( R.string.op_not_alwd ) );
+            return;
+        }
+        ZipAdapter za = new ZipAdapter( c );
+        za.Init( c );
+        za.prepNewZip( new_zip_name, pw, enc );
+        ca.copyItems( cis, za, false );
     }
 
     public final void unpackZip() {
