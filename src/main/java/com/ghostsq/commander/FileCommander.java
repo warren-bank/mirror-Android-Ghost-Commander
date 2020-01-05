@@ -78,7 +78,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     private ProgressDialog waitPopup;
     public  Panels panels;
     private boolean on = false, exit = false, dont_restore = false, sxs_auto = true, show_confirm = true, back_exits = false,
-            ab = false;
+            ab = false, start_failed = false;
     private String lang = ""; // just need to issue a warning on change
     private int file_exist_resolution = Commander.UNKNOWN;
     private IBackgroundWork background_work;
@@ -225,6 +225,11 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     }
 
     private void doStart() {
+        if( background_work == null ) {
+            start_failed = true;
+            return;
+        }
+
         on = true;
 
         if( dont_restore )
@@ -1598,6 +1603,8 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     @Override
     public void onServiceConnected( ComponentName name, IBinder service ) {
         background_work = ( (IBackgroundWork.IBackgroundWorkBinder)service ).init( this );
+        if( start_failed )
+            doStart();
     }
 
     @Override

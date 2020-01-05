@@ -745,7 +745,7 @@ public class FTP {
             LsItem[] result = new LsItem[array.size()]; 
 	        return array.toArray( result );
         }
-        Log.e( TAG, "Can't get items of dir " + path );
+        Log.e( TAG, "Can't get entries of dir " + path );
         return null;
     }
 }

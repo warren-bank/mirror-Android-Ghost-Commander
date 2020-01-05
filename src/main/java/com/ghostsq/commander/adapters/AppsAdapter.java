@@ -225,7 +225,7 @@ public class AppsAdapter extends CommanderAdapterBase {
                 shortcuts_item.dir = true;
                 ial.add( shortcuts_item );
 
-                // all items were created
+                // all entries were created
 
                 compItems = new Item[ial.size()];
                 ial.toArray( compItems );

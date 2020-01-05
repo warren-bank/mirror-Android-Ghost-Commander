@@ -123,13 +123,13 @@ public interface CommanderAdapter {
 
 	/**
      * To set the desired adapter mode or pass some extra data.
-     * <p>The mode is about how the adapter outputs the items
+     * <p>The mode is about how the adapter outputs the entries
      * @param mask - could be one of the following  
      *  <p>     {@code MODE_WIDTH}    wide when there are enough space, narrow to output the data in two line to save the space
      *  <p>     {@code MODE_DETAILS}  to output the item details besides just the name
      *  <p>     {@code MODE_FINGERF}  to enlarge the item view 
      *  <p>     {@code MODE_HIDDEN}   to show hidden files
-     *  <p>     {@code MODE_SORTING}  rules how the items are sorted  
+     *  <p>     {@code MODE_SORTING}  rules how the entries are sorted
      *  <p>     {@code MODE_SORT_DIR} direction of the sorting  
      *  <p>     {@code MODE_CASE}     to honor the case in the sorting     
      *  <p>     {@code MODE_ATTR}     to show additional attributes  
@@ -281,7 +281,7 @@ public interface CommanderAdapter {
     public boolean renameItem( int position, String newName, boolean copy );
     
     /**
-     * @param cis   items to rename
+     * @param cis   entries to rename
      * @param pattern regular expression pattern
      * @param replace_to mask of new names
      * @return true if success
@@ -289,7 +289,7 @@ public interface CommanderAdapter {
     public boolean renameItems( SparseBooleanArray cis, String pattern, String replace_to );
 	
 	/**
-	 * @param cis	items to copy
+	 * @param cis	entries to copy
 	 * @param to    an adapter, which method receiveItems() to be called
 	 * @param move  move instead of copy
 	 * @return      true if succeeded
@@ -326,8 +326,8 @@ public interface CommanderAdapter {
 	public Engines.IReciever getReceiver();
 
     /**
-     * Create a new IReceiver object which able to receive items to the specific directory
-     * @param dir - Uri of the the directory to receive the items
+     * Create a new IReceiver object which able to receive entries to the specific directory
+     * @param dir - Uri of the the directory to receive the entries
      * @return IReceiver object
      */
 	public IReceiver getReceiver( Uri dir );
@@ -383,7 +383,7 @@ public interface CommanderAdapter {
     
     /**
      * @param command_id - command id to execute
-     * @param cis - selected or checked items to work with
+     * @param cis - selected or checked entries to work with
      */
     public void doIt( int command_id, SparseBooleanArray cis );
 
@@ -399,7 +399,7 @@ public interface CommanderAdapter {
 	public void prepareToDestroy();
 	
 	/*
-	 * If an adapter supports items filtering (Feature.FILTER), 
+	 * If an adapter supports entries filtering (Feature.FILTER),
 	 * the filter could be controlled through the following methods
 	 */
     public FilterProps getFilter();

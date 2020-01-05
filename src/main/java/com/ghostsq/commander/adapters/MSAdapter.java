@@ -62,7 +62,6 @@ public class MSAdapter extends CommanderAdapterBase implements Engines.IReciever
     @Override
     public boolean hasFeature( Feature feature ) {
         switch( feature ) {
-        case FS:
         case LOCAL:
         case REAL:
         case SEND:

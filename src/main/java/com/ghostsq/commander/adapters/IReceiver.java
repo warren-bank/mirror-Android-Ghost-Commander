@@ -11,7 +11,7 @@ import java.io.OutputStream;
 import java.util.Date;
 
 /**
- * A Receiver object holds the context of a current destination directory to receive items into
+ * A Receiver object holds the context of a current destination directory to receive entries into
  * The methods which parameter is an URI assume the item to operate with does exist.
  */
 public interface IReceiver {

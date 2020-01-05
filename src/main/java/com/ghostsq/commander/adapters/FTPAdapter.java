@@ -151,13 +151,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
             Log.v( TAG, "Creating and starting the reader..." );
             search = SearchProps.parseSearchQueryParams( ctx, uri );
             reader = new ListEngine( this, readerHandler, ftp, need_reconnect, search, pass_back_on_done );
-            reader.start();
-            
-            if( heartBeat == null ) {
-                heartBeat = new Timer( "FTP Heartbeat", true );
-                heartBeat.schedule( new Noop(), 120000, 40000 );
-            }
-            return true;
+            return commander.startEngine( reader );
         }
         catch( Exception e ) {
             commander.showError( e.getLocalizedMessage() );
@@ -169,7 +163,11 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
  
     @Override
     protected void onReadComplete() {
-        Log.v( TAG, "UI thread finishes the items obtaining. reader=" + reader );
+        Log.v( TAG, "UI thread finishes the entries obtaining. reader=" + reader );
+        if( heartBeat == null ) {
+            heartBeat = new Timer( "FTP Heartbeat", true );
+            heartBeat.schedule( new Noop(), 120000, 40000 );
+        }
         if( !(reader instanceof ListEngine) )
             return;
         ListEngine list_engine = (ListEngine)reader;
@@ -613,7 +611,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     @Override
     protected void reSort() {
         if( items == null || items.length < 1 ) return;
-//        LsItemPropComparator comp = items[0].new LsItemPropComparator( mode & MODE_SORTING, (mode & MODE_CASE) != 0, ascending );
+//        LsItemPropComparator comp = entries[0].new LsItemPropComparator( mode & MODE_SORTING, (mode & MODE_CASE) != 0, ascending );
         ItemComparator comp = new ItemComparator( mode & MODE_SORTING, (mode & MODE_CASE) != 0, ascending );
         Arrays.sort( items, comp );
     }
@@ -637,7 +635,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
                 }
                 LsItem[] subItems = ftp.getDirList( prt_path, true );
                 if( subItems == null ) {
-                    Log.e( TAG, "No items in the directory " + prt_path );
+                    Log.e( TAG, "No entries in the directory " + prt_path );
                 } else {
                     String fn = segs.get( segs.size() - 1 );
                     for( int i = 0; i < subItems.length; i++ ) {

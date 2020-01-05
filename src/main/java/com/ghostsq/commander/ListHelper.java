@@ -84,7 +84,8 @@ public class ListHelper {
                     })
                 .setNegativeButton( R.string.dialog_cancel, new DialogInterface.OnClickListener() {
                         public void onClick(DialogInterface dialog,int id) {
-                            Navigate( Uri.parse( "home:" ), null, null, _was_current_ );
+                            Uri u = SearchProps.removeQueryParams( _uri );
+                            Navigate( u == null ? Uri.parse( "home:" ) : u, null, null, _was_current_ );
                         }
                     } )
                 .show();

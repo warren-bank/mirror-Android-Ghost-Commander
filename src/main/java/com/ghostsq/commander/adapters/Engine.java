@@ -54,6 +54,10 @@ public class Engine extends Thread {
         setName( name == null ? getClass().getName() : name );
     }
     public void setHandler( Handler h ) {
+        if( thread_handler != null ) {
+            Log.w( TAG, "Handler was already set" );
+            return;
+        }
         thread_handler = h;
     }
 	

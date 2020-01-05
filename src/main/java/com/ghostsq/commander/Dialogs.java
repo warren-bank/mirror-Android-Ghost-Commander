@@ -396,8 +396,19 @@ public class Dialogs implements DialogInterface.OnClickListener {
                 }
                 if( edit != null ) {
                     edit.setWidth( owner.getWidth() - 70 );
+                    String path = null;
                     CommanderAdapter oth_ca = owner.panels.getListAdapter( false );
-                    String path = owner.panels.getFolderUriWithAuth( !oth_ca.hasFeature( Feature.FS ) ) + ".zip";
+                    if( oth_ca.hasFeature( Feature.FS ) )
+                        path = oth_ca.getUri().getPath();
+                    else {
+                        oth_ca = null;
+                        CommanderAdapter act_ca = owner.panels.getListAdapter( true );
+                        if( act_ca.hasFeature( Feature.FS ) )
+                            path = act_ca.getUri().getPath();
+                    }
+                    if( path == null )
+                        path = Utils.getTempDir( owner ).getAbsolutePath();
+                    path += "/.zip";
                     edit.setText( path );
                     edit.setSelection( path.length() - 4 );
                 }

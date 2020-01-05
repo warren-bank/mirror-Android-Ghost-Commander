@@ -631,7 +631,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
     class CopyToEngine extends ExecEngine {
         private String[] src_full_names;
         private String   dest;
-        private boolean move = false, report_as_copy = false;
+        private boolean move = false, del_src_dir = false, report_as_copy = false;
         private boolean quiet;
         private boolean ignChownErrs = false;
         private boolean permByDest = false;
@@ -639,6 +639,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
         
         CopyToEngine( Context ctx, String[] list, String dest_, int move_mode ) {
             this( ctx, list, ( move_mode & MODE_MOVE ) != 0, dest_, false );
+            del_src_dir = ( move_mode & CommanderAdapter.MODE_DEL_SRC_DIR ) != 0;
             report_as_copy = ( move_mode & (MODE_MOVE_DEL_SRC_DIR | MODE_REPORT_AS_MOVE) ) == MODE_MOVE_DEL_SRC_DIR;
         }
         CopyToEngine( Context ctx, String[] list, boolean move_, String dest_, boolean quiet_ ) {
@@ -664,6 +665,13 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
             getIgnoreChownError();
             if( !execute() )
                 counter = 0;
+            if( del_src_dir && src_full_names.length > 0 ) {
+                File src_dir = (new File( src_full_names[0] )).getParentFile();
+                if( src_dir != null ) {
+                    Utils.deleteDirContent( src_dir );
+                    src_dir.delete();
+                }
+            }
             if( quiet ) {
                 if( noErrors() ) {
                     File df = new File( dest );
@@ -949,7 +957,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
     @Override
     protected void reSort() {
         if( items == null || items.length < 1 ) return;
-//        LsItemPropComparator comp = items[0].new LsItemPropComparator( mode & MODE_SORTING, (mode & MODE_CASE) != 0, ascending );
+//        LsItemPropComparator comp = entries[0].new LsItemPropComparator( mode & MODE_SORTING, (mode & MODE_CASE) != 0, ascending );
         ItemComparator comp = new ItemComparator( mode & MODE_SORTING, (mode & MODE_CASE) != 0, ascending );
         Arrays.sort( items, comp );
     }
