@@ -218,7 +218,7 @@
   <string name="report_1">一個項目</string>
   <string name="report_m">%1$d個項目</string>
   <string name="sz_folder"><![CDATA[文件夾： \"%1$s\"\n%2$d 個文件，]]></string>
-  <string name="sz_dirnum"><![CDATA[共 %1$d 個子目錄]]></string>
+  <string name="sz_dirnum"><![CDATA[共 %1$d 個子目錄 %2$s]]></string>
   <string name="sz_dirsfx_s"> </string>
   <string name="sz_dirsfx_p"> </string>
   <string name="sz_file"><![CDATA[文件： \"%s\"]]></string>
