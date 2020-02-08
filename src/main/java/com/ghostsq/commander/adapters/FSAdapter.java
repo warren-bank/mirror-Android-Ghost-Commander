@@ -13,7 +13,6 @@ import java.util.Arrays;
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.adapters.Engines.IReciever;
 import com.ghostsq.commander.adapters.FSEngines.AskEngine;
-import com.ghostsq.commander.adapters.CalcSizesEngine;
 import com.ghostsq.commander.adapters.FSEngines.CopyEngine;
 import com.ghostsq.commander.adapters.FSEngines.DeleteEngine;
 import com.ghostsq.commander.adapters.FSEngines.ListEngine;
@@ -169,7 +168,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             FileItem f_item = new FileItem( f );
             if( filter != null && !filter.isMatched( f_item ) ) continue; 
             if( fn != null ) {
-                f_item.name = ( f_item.dir ? File.separator : "" ) + fn;
+                f_item.name = fn;
                 f_item.icon_id = R.drawable.link;
             }
             al.add( f_item );
@@ -493,7 +492,6 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
     }
 
     @Override
-    @Deprecated
     public boolean receiveItems( String[] uris, int move_mode ) {
     	try {
             if( uris == null || uris.length == 0 )

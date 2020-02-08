@@ -137,7 +137,7 @@ public class LsItem extends CommanderAdapter.Item {
         return s.toString();
     }
     public       String getDispName() {
-        return dir ? File.separator + name : name;
+        return name;
     }
     public final String getName() {
         return name;
@@ -149,7 +149,7 @@ public class LsItem extends CommanderAdapter.Item {
         return size;
     }
     public final boolean isValid() {
-        return name != null;
+        return name != null && name.length() > 0;
     }
     public final boolean isDirectory() {
         return dir;

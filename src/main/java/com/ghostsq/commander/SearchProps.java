@@ -16,7 +16,7 @@ public class SearchProps extends Query
     private   final static String TAG = "SearchProps";
     private   final static String QUERY = "q", CONTENT = "c", FILES = "f", DIRS = "d", OLO = "o", LARGER = "l", SMALLER = "s", AFTER_DATE = "ad", BEFORE_DATE = "bd";
     public  String  content;
-    public  boolean olo = true;    // one level only
+    public  Boolean olo = null;
 
     public SearchProps( String file_mask ) {
         super( file_mask );
@@ -28,7 +28,7 @@ public class SearchProps extends Query
 
     @Override
     public boolean isValid() {
-        return super.isValid() || Utils.str( this.content );
+        return olo != null || super.isValid() || Utils.str( this.content );
     }
 
     public final Uri updateUri( Context ctx, Uri u ) {
@@ -47,7 +47,7 @@ public class SearchProps extends Query
             if( !dirs  )            pp.put( DIRS,  "0" ); else pp.remove( DIRS );
             if( dirs != files )
                 pp.put( dirs ? DIRS : FILES, "1" );
-            if( olo )             pp.put( OLO, "1"     ); else pp.remove( OLO );
+            if( olo != null ) pp.put( OLO, olo ? "1" : "0" ); else pp.remove( OLO );
             if( larger_than > 0 ) pp.put( LARGER, String.valueOf( larger_than ) ); else pp.remove( LARGER );
             if( smaller_than != Long.MAX_VALUE ) pp.put( SMALLER, String.valueOf( smaller_than ) ); else pp.remove( SMALLER );
             java.text.DateFormat df = null;
@@ -141,7 +141,8 @@ public class SearchProps extends Query
             if( dirs != files )
                 sp.setTypes( files );
             String olo_s = uri.getQueryParameter( OLO );
-            sp.olo = olo_s != null && "1".equals( olo_s );
+            if( olo_s != null )
+                sp.olo = "1".equals( olo_s );
             return sp.isValid() ? sp : null;
         } catch( Exception e ) {
             Log.e( TAG, uri.toString(), e );

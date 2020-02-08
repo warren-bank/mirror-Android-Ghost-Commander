@@ -315,7 +315,6 @@ public interface CommanderAdapter {
 	 * @param move_mode move mode
 	 * @return          true if succeeded
 	 */
-	@Deprecated
 	public boolean receiveItems( String[] fileURIs, int move_mode );
 
 	/**

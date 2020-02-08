@@ -703,7 +703,10 @@ public class Dialogs implements DialogInterface.OnClickListener {
                     EditText edit = (EditText)dialogObj.findViewById( R.id.edit_field );
                     if( edit != null ) {
                         String file_name = edit.getText().toString();
-                        if( !Utils.str( file_name ) ) return;
+                        if( !Utils.str( file_name ) ) {
+                            if( dialogId != R.id.find )
+                                return;
+                        }
                         switch( dialogId ) {
                         case R.id.F2:
                         case R.id.F2t:
@@ -777,37 +780,36 @@ public class Dialogs implements DialogInterface.OnClickListener {
                                 Log.e( TAG, file_name, e );
                             }
                             break;
-                        case R.id.find: 
-                            if( file_name.length() > 0 ) {
+                        case R.id.find:
+                            try {
                                 SearchProps sp = new SearchProps( file_name );
-                                try {
-                                    sp.dirs  = ((CheckBox)dialogObj.findViewById( R.id.for_dirs  )).isChecked();
-                                    sp.files = ((CheckBox)dialogObj.findViewById( R.id.for_files )).isChecked();
-                                    sp.olo   =!((CheckBox)dialogObj.findViewById( R.id.in_subf )).isChecked();
-                                    String cs = ((EditText)dialogObj.findViewById( R.id.edit_content )).getText().toString();
-                                    if( Utils.str( cs ) )
-                                        sp.content = cs;
-                                    String bts = ((EditText)dialogObj.findViewById( R.id.edit_bigger  )).getText().toString();
-                                    if( bts.length() > 0 )
-                                        sp.larger_than = Long.parseLong( bts );
-                                    String sts = ((EditText)dialogObj.findViewById( R.id.edit_smaller )).getText().toString();
-                                    if( sts.length() > 0 )
-                                        sp.smaller_than = Long.parseLong( sts );
-                                    java.text.DateFormat df = DateFormat.getDateFormat( owner.getContext() );
-                                    if( ((CheckBox)dialogObj.findViewById( R.id.mod_after )).isChecked() ) {
-                                        CharSequence macs = ((Button)dialogObj.findViewById( R.id.mod_after_date )).getText();
-                                        if( macs.length() > 0 )
-                                            sp.mod_after = df.parse( macs.toString() );
-                                    }
-                                    if( ((CheckBox)dialogObj.findViewById( R.id.mod_before )).isChecked() ) {
-                                        CharSequence mbcs = ((Button)dialogObj.findViewById( R.id.mod_before_date )).getText();
-                                        if( mbcs.length() > 0 )
-                                            sp.mod_before = df.parse( mbcs.toString() );
-                                    }
-                                } catch( Exception e ) {
-                                    Log.e( TAG, file_name, e );
+                                sp.dirs  = ((CheckBox)dialogObj.findViewById( R.id.for_dirs  )).isChecked();
+                                sp.files = ((CheckBox)dialogObj.findViewById( R.id.for_files )).isChecked();
+                                sp.olo   =!((CheckBox)dialogObj.findViewById( R.id.in_subf )).isChecked();
+                                String cs = ((EditText)dialogObj.findViewById( R.id.edit_content )).getText().toString();
+                                if( Utils.str( cs ) )
+                                    sp.content = cs;
+                                String bts = ((EditText)dialogObj.findViewById( R.id.edit_bigger  )).getText().toString();
+                                if( bts.length() > 0 )
+                                    sp.larger_than = Long.parseLong( bts );
+                                String sts = ((EditText)dialogObj.findViewById( R.id.edit_smaller )).getText().toString();
+                                if( sts.length() > 0 )
+                                    sp.smaller_than = Long.parseLong( sts );
+                                java.text.DateFormat df = DateFormat.getDateFormat( owner.getContext() );
+                                if( ((CheckBox)dialogObj.findViewById( R.id.mod_after )).isChecked() ) {
+                                    CharSequence macs = ((Button)dialogObj.findViewById( R.id.mod_after_date )).getText();
+                                    if( macs.length() > 0 )
+                                        sp.mod_after = df.parse( macs.toString() );
                                 }
-                                owner.Search( sp );
+                                if( ((CheckBox)dialogObj.findViewById( R.id.mod_before )).isChecked() ) {
+                                    CharSequence mbcs = ((Button)dialogObj.findViewById( R.id.mod_before_date )).getText();
+                                    if( mbcs.length() > 0 )
+                                        sp.mod_before = df.parse( mbcs.toString() );
+                                }
+                                if( sp.isValid() )
+                                    owner.Search( sp );
+                            } catch( Exception e ) {
+                                Log.e( TAG, file_name, e );
                             }
                             break;
                         case UNSELECT_DIALOG:

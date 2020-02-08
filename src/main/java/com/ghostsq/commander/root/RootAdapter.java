@@ -12,6 +12,7 @@ import java.io.OutputStreamWriter;
 import java.util.ArrayList;
 import java.util.Arrays;
 
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
@@ -38,6 +39,7 @@ import android.widget.EditText;
 
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.R;
+import com.ghostsq.commander.SearchProps;
 import com.ghostsq.commander.TextViewer;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.adapters.CommanderAdapterBase;
@@ -52,7 +54,7 @@ import com.ghostsq.commander.root.MountsListEngine.MountItem;
 
 public class RootAdapter extends CommanderAdapterBase implements IReciever {
     private final static String TAG = "RootAdapter";
-    public static final String DEFAULT_LOC = "root:";
+    public  final static String DEFAULT_LOC = "root:";
     private final static int CHMOD_CMD = 36793, CMD_CMD = 39716, REBOOT = 43599, RECOVERY = 43394;
     private Uri uri = null;
     private LsItem[] items = null;
@@ -62,6 +64,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
     private final static String SYSTEM_PATH = "/system";
     private ContentEngine contentEngine;
     private File tmp_f, dst_f;
+    private boolean useSU = true;
 
     public RootAdapter( Context ctx_ ) {
         super( ctx_, SHOW_ATTR | NARROW_MODE );
@@ -84,6 +87,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
         case SZ:
         case MOUNT:
         case REMOUNT:
+        case SEARCH:
             return true;
         default: return super.hasFeature( feature );
         }
@@ -93,13 +97,17 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
         private LsItem[] items_tmp;
         private String pass_back_on_done;
         private Uri src;
+        private String path;
+        private SearchProps sq;
         private ArrayList<LsItem>  array;
         private final static String EOL = "_EOL_";
+
         
-        ListEngine( Context ctx, Handler h, Uri src_, String pass_back_on_done_ ) {
+        ListEngine( Context ctx, Handler h, Uri src_, SearchProps sq, String pass_back_on_done_ ) {
         	super( ctx );
         	setHandler( h );
             src = src_;
+            this.sq = sq;
         	pass_back_on_done = pass_back_on_done_;
         }
         public LsItem[] getItems() {
@@ -111,11 +119,12 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
         @Override
         public void run() {
             String msg = null;
-            if(	!getList( true ) ) {
+            if(	!getList( useSU ) ) {
                 Log.w( TAG, "su failed. let's try just sh" );
                 errMsg = null;
+                useSU = false;
                 msg = commander.getContext().getString( R.string.no_root );
-                if( !getList( false ) )
+                if( !getList( useSU ) )
                     error( commander.getContext().getString( R.string.cant_cd, src.getPath() ) );
             }
             if( errMsg != null && errMsg.indexOf( ".android_secure" ) > 0 ) errMsg = null;
@@ -123,7 +132,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
         }
         private boolean getList( boolean su ) {
             if( !su ) sh = "sh";
-            String path = src.getPath();
+            path = src.getPath();
             if( path == null ) {
                 path = SLS;
                 src = src.buildUpon().encodedPath( path ).build();
@@ -132,9 +141,18 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
             parentLink = path == null || path.length() == 0 || path.equals( SLS ) ? SLS : "..";
             array = new ArrayList<LsItem>();
             // the option -s is not supported on some releases (1.6)
-            String to_execute = "ls " + ( ( mode & MODE_HIDDEN ) != HIDE_MODE ? "-a ":"" ) + "-l " + ExecEngine.prepFileName( path ) + " ; echo " + EOL;
-            
-            if( !execute( to_execute, false, su ? 5000 : 500 ) ) // 'busybox ls -l' always outs UID/GID as numbers, not names!  
+            String to_execute = null;
+            int wait_time = 500;
+            if( sq == null )
+                to_execute = "ls " + ( ( mode & MODE_HIDDEN ) != HIDE_MODE ? "-a ":"" ) + "-l " + ExecEngine.prepFileName( path ) + " ; echo " + EOL;
+            else {
+                final String stderr_target = "&1"; // /dev/null
+                to_execute = "find " + ExecEngine.prepFileName( path ) + getFindOptions() + " -exec ls -ld '{}' \\; 2>" + stderr_target + " ; echo " + EOL;
+                if( !su || "sh".equals( sh ) )
+                    super.where = path;
+                wait_time = 10000;
+            }
+            if( !execute( to_execute, false, su ? 5000 : 500 ) ) // 'busybox ls -l' always outs UID/GID as numbers, not names!
                 return false;   
 
             if( !isStopReq() ) {
@@ -157,12 +175,26 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
         }
         @Override
         protected boolean procInput( BufferedReader br ) throws IOException, Exception {
-            while( br.ready() ) {
+            while( true ) {
+                if( !br.ready() ) {
+                    Log.d( TAG, "reader is not ready! ");
+                    if( !waitInput() )
+                        break;
+                }
+
                 if( isStopReq() ) break; 
                 String ln = br.readLine();
-                if( ln == null || ln.startsWith( EOL ) ) break;
+                Log.d( TAG, "in: " + ln );
+                if( /*ln == null ||*/ ln.startsWith( EOL ) ) {
+                    Log.d( TAG, "EOL found ");
+                    break;
+                }
                 LsItem item = new LsItem( ln );
                 if( item.isValid() && !"..".equals( item.getName() ) && !".".equals( item.getName() ) ) {
+                    if( sq != null ) {
+                        if( item.name.startsWith( path ) )
+                            item.name = item.name.substring( path.length() );
+                    }
                     String link_target = item.getLinkTarget();
                     if( Utils.str( link_target ) ) {
                         try {
@@ -174,52 +206,47 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
                     }
                     array.add( item ); // a problem - if the item is a symlink - how to know is it a dir or a file???
                 }
+                Thread.sleep( 10 );
             }
             return array.size() > 0;
        }
-    }
-    @Override
-    protected void onReadComplete() {
-        try {
-            attempts = 0;
-            if( reader instanceof ListEngine ) {
-                ListEngine list_engine = (ListEngine)reader;
-                items = list_engine.getItems();
-                uri = list_engine.getUri();
-                numItems = items != null ? items.length + 1 : 1;
-                notifyDataSetChanged();
-                
-                String path = uri.getPath();
-                if( path != null && path.startsWith( SYSTEM_PATH ) ) {
-                    // know the /system mount state
-                    systemMountReader = new MountsListEngine( commander.getContext(), readerHandler, false );
-                    systemMountReader.start();
-                }
-            } else
-            if( systemMountReader != null ) {
-                MountItem[] mounts = systemMountReader.getItems();
-                if( mounts != null ) {
-                    boolean remount = systemMountReader.toRemount();
-                    systemMountReader = null;
-                    for( MountItem m : mounts ) {
-                        String mp = m.getMountPoint();
-                        if( SYSTEM_PATH.equals( mp ) ) {
-                            if( remount ) {
-                                RemountEngine re = new RemountEngine( commander.getContext(), simpleHandler, m );
-                                re.start();
-                            }
-                            else
-                                systemMountMode = m.getMode();
-                            break;
-                        }
-                    }
-                }
-            }
-        } catch( Exception e ) {
-            e.printStackTrace();
+
+        private final String getFindOptions() {
+            StringBuilder sb = new StringBuilder();
+            if( sq.olo )
+                sb.append( " -maxdepth 1" );
+            if( sq.dirs && !sq.files )
+                sb.append( " -type d" );
+            if( sq.files && !sq.dirs )
+                sb.append( " -type f" );
+            if( Utils.str(sq.file_mask) && !"*".equals( sq.file_mask ) )
+                sb.append( " -name '" ).append( sq.file_mask ).append( "'" );
+            if( sq.larger_than > 0 )
+                sb.append( " -size '+" ).append( fileSize( sq.larger_than ) ).append( "'" );
+            if( sq.smaller_than < Long.MAX_VALUE )
+                sb.append( " -size '-" ).append( fileSize( sq.smaller_than ) ).append( "'" );
+            if( sq.mod_after != null )
+                sb.append( " -mtime '-" ).append( daysBack( sq.mod_after ) ).append( "'" );
+            if( sq.mod_before != null )
+                sb.append( " -mtime '+" ).append( daysBack( sq.mod_before ) ).append( "'" );
+            if( Utils.str( sq.content ) )
+                sb.append( " -exec grep -q -e '" ).append( sq.content ).append( "' '{}' \\;" );
+            return sb.toString();
+        }
+
+        private String fileSize( long sz ) {
+            if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q )
+                return sz + "c";
+            else
+                return String.valueOf( sz / 512 );  // find throws an error 'Not an integer'
+        }
+
+        private long daysBack( java.util.Date dt ) {
+            long   d_ms = System.currentTimeMillis() - dt.getTime();
+            return d_ms / 1000 / 60 / 60 / 24;
         }
     }
-    
+
     @Override
     public String toString() {
         if( uri != null ) {
@@ -271,7 +298,8 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
             }
             
             notify( Commander.OPERATION_STARTED );
-            reader = new ListEngine( commander.getContext(), readerHandler, tmp_uri, pass_back_on_done );
+            search = SearchProps.parseSearchQueryParams( ctx, uri );
+            reader = new ListEngine( commander.getContext(), readerHandler, tmp_uri, search, pass_back_on_done );
             reader.start();
             return true;
         }
@@ -282,7 +310,48 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
         notify( "Fail", Commander.OPERATION_FAILED );
         return false;
     }
-    
+    @Override
+    protected void onReadComplete() {
+        try {
+            attempts = 0;
+            if( reader instanceof ListEngine ) {
+                ListEngine list_engine = (ListEngine)reader;
+                items = list_engine.getItems();
+                uri = list_engine.getUri();
+                numItems = items != null ? items.length + 1 : 1;
+                notifyDataSetChanged();
+
+                String path = uri.getPath();
+                if( path != null && path.startsWith( SYSTEM_PATH ) ) {
+                    // know the /system mount state
+                    systemMountReader = new MountsListEngine( commander.getContext(), readerHandler, false );
+                    systemMountReader.start();
+                }
+            } else
+            if( systemMountReader != null ) {
+                MountItem[] mounts = systemMountReader.getItems();
+                if( mounts != null ) {
+                    boolean remount = systemMountReader.toRemount();
+                    systemMountReader = null;
+                    for( MountItem m : mounts ) {
+                        String mp = m.getMountPoint();
+                        if( SYSTEM_PATH.equals( mp ) ) {
+                            if( remount ) {
+                                RemountEngine re = new RemountEngine( commander.getContext(), simpleHandler, m );
+                                re.start();
+                            }
+                            else
+                                systemMountMode = m.getMode();
+                            break;
+                        }
+                    }
+                }
+            }
+        } catch( Exception e ) {
+            e.printStackTrace();
+        }
+    }
+
     private void detectBusyBox() {
         SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences( ctx );
         String bbp = sharedPref.getString( "busybox_path", "busybox" );
@@ -579,6 +648,11 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
     @Override
     public void openItem( int position ) {
         if( position == 0 ) { // ..
+            if( search != null ) {
+                Uri u = uri.buildUpon().clearQuery().build();
+                commander.Navigate( u, null, null );
+                return;
+            }
             if( uri != null && parentLink != SLS ) {
             	String path = uri.getPath();
                 int len_ = path.length()-1;
@@ -776,7 +850,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
                     LsItem curItem;
                     curItem = items[position - 1];
                     item.dir = curItem.isDirectory();
-                    item.name = item.dir ? SLS + curItem.getName() : curItem.getName();
+                    item.name = curItem.getName();
                     String lnk = curItem.getLinkTarget();
                     if( lnk != null ) { 
                         item.name += LsItem.LINK_PTR + lnk;

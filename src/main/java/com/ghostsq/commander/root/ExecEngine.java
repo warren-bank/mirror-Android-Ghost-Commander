@@ -16,8 +16,8 @@ import com.ghostsq.commander.adapters.Engine;;
 public class ExecEngine extends Engine {
     protected String sh;
     protected Context context;
-    private   String bb = "";
-    private   String  where, command;
+    protected String bb = "";
+    protected String  where, command;
     private   boolean use_busybox = false;
     private   int wait_timeout = 500;
     private   StringBuilder result;
@@ -97,7 +97,7 @@ public class ExecEngine extends Engine {
             is = new BufferedReader( new InputStreamReader( p.getInputStream() ) );
             es = new BufferedReader( new InputStreamReader( p.getErrorStream() ) );
             if( where != null )
-                outCmd( false, "cd '" + where + "'", os );
+                onlyOutCmd( false, "cd " + prepFileName( where ), os );
             boolean ok = cmdDialog( os, is, es );
             os.write( "exit\n" );
             os.flush();
@@ -127,26 +127,39 @@ public class ExecEngine extends Engine {
         return false;
     }
  
-    protected void outCmd( boolean use_bb, String cmd, OutputStreamWriter os ) 
-              throws IOException, InterruptedException { 
+    protected void outCmd( boolean use_bb, String cmd, OutputStreamWriter os )
+              throws IOException, InterruptedException {
+        onlyOutCmd( use_bb, cmd, os );
+        waitInput();
+    }
+
+    protected void onlyOutCmd( boolean use_bb, String cmd, OutputStreamWriter os )
+              throws IOException {
         String to_exec = ( use_bb ? bb : "" ) + cmd + "\n";
         Log.v( TAG, "executing: " + to_exec );
         os.write( to_exec ); // execute the command
         os.flush();
+    }
+
+    protected boolean waitInput()
+              throws IOException, InterruptedException {
         boolean ready = false;
         final int swait = 10;
-        final int tries = wait_timeout / swait; 
+        final int tries = wait_timeout / swait;
+        Log.d( TAG, "waiting for the response...");
         for( int i = 0; i < tries; i++ ) {
             if( is.ready() ) {
+                Log.d( TAG, "A response given");
                 ready = true;
                 break;
             }
             Thread.sleep( swait );
         }
         if( ready )
-            Log.d( TAG, "After cmd execution the input stream is ready" );
+            Log.d( TAG, "The input stream is ready" );
         else
-            Log.w( TAG, "After " + wait_timeout + "ms the input stream is NOT yet ready!" );            
+            Log.w( TAG, "After " + wait_timeout + "ms the input stream is NOT yet ready!" );
+        return true;
      }    
 
     // to override by a derived class which wants something more complex
