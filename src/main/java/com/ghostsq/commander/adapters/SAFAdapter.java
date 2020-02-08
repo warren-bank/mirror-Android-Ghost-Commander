@@ -360,7 +360,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
       item.mime = c.getString( mci );
       item.dir = Document.MIME_TYPE_DIR.equals( item.mime );
       item.attr = item.dir ? "" : item.mime;
-      item.name = ( item.dir ? "/" : "" ) + c.getString( nci );
+      item.name = c.getString( nci );
       item.size = c.getLong( sci );
       item.date = new Date( c.getLong( dci ) );
       if( item.dir ) item.size = -1;
