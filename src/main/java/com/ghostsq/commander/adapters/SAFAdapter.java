@@ -235,6 +235,14 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         return null;
     }
 
+    public final Uri createDocument( Uri dir_uri, String mime, String name ) {
+		try {
+            return DocumentsContract.createDocument( ctx.getContentResolver(), dir_uri, mime, name );
+        } catch( Throwable e ) {
+            return getFileUri( dir_uri, name );
+        }
+    }
+
     public static Uri getParent( Uri u ) {
         if( u == null ) return null;
         final List<String> paths = u.getPathSegments();
@@ -283,21 +291,51 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         }
     }
 
-    public final ArrayList<SAFItem> getChildren( Uri u ) {
+    public final Uri getFileUri( Uri dir_uri, String filename ) {
+        if( filename == null )
+            return null;
+        Cursor cursor = null;
+        try {
+            ContentResolver cr = ctx.getContentResolver();
+            String document_id = DocumentsContract.getDocumentId( dir_uri );
+            Uri children_uri = DocumentsContract.buildChildDocumentsUriUsingTree( dir_uri, document_id );
+            String[] selectionArgs = new String[1];
+            selectionArgs[0] = filename;
+            cursor = cr.query( children_uri, new String[] {
+                            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                            DocumentsContract.Document.COLUMN_DISPLAY_NAME },
+                    DocumentsContract.Document.COLUMN_DISPLAY_NAME + " = '?'", selectionArgs, null );
+            if( cursor.moveToFirst() ) {
+                do {
+                    String child_name = cursor.getString( 1 );
+                    if( filename.equals( child_name ) )
+                        return DocumentsContract.buildDocumentUriUsingTree( dir_uri, cursor.getString( 0 ) );
+                } while( cursor.moveToNext() );
+            }
+        } catch( Throwable e ) {
+            Log.e( TAG, filename, e );
+        } finally {
+            if( cursor != null )
+                cursor.close();
+        }
+        return null;
+    }
+
+    public final ArrayList<SAFItem> getChildren( Uri dir_uri ) {
         Cursor c = null;
         try {
             try {
                 ContentResolver cr = ctx.getContentResolver();
-                String document_id = DocumentsContract.getDocumentId( u );
-                Uri   children_uri = DocumentsContract.buildChildDocumentsUriUsingTree( u, document_id );
+                String document_id = DocumentsContract.getDocumentId( dir_uri );
+                Uri   children_uri = DocumentsContract.buildChildDocumentsUriUsingTree( dir_uri, document_id );
                 //Log.d( TAG, "Children URI:" + children_uri );
                 String[] projection = colIds();
                 c = cr.query( children_uri, projection, null, null, null);
             } catch( SecurityException e ) {
-                Log.w( TAG, "Security error on " + u.toString(), e );
+                Log.w( TAG, "Security error on " + dir_uri.toString(), e );
                 return null;
             } catch( Exception e ) {
-                Log.e( TAG, u.toString(), e);
+                Log.e( TAG, dir_uri.toString(), e);
             }
             if( c != null ) {
               boolean hide = ( mode & MODE_HIDDEN ) == HIDE_MODE;
@@ -306,7 +344,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
               int[] ii = colInds( c );
               c.moveToFirst();
               do {
-                  SAFItem item = rowToItem( c, u, ii );
+                  SAFItem item = rowToItem( c, dir_uri, ii );
                   if( hide ) {
                       String fc = item.name.substring( 0, 1 );
                       if( ".".equals( fc ) ) continue;
@@ -319,12 +357,97 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
               return tmp_list;
             }
         } catch(Exception e) {
-            Log.e( TAG, "Failed cursor processing for " + u.toString(), e );
+            Log.e( TAG, "Failed cursor processing for " + dir_uri.toString(), e );
         } finally {
             if( c != null ) c.close();
         }
         return null;
     }
+
+/* DOES NOT WORK!
+    public final ArrayList<SAFItem> searchChildren( Uri dir_uri, SearchProps sq ) {
+        if( sq == null )
+            return getChildren( dir_uri );
+        Cursor c = null;
+        try {
+            try {
+                if( !sq.dirs && !sq.files )
+                    return new ArrayList<SAFItem>();
+                StringBuilder sb = new StringBuilder();
+                ArrayList<String>  sa = new ArrayList<String>();
+                if( !(sq.dirs && sq.files) ) {
+                    if( sq.dirs ) {
+                        sb.append( Document.COLUMN_MIME_TYPE ).append( "=?" );
+                        sa.add( Document.MIME_TYPE_DIR );
+                    } else
+                    if( sq.files ) {
+                        sb.append( Document.COLUMN_MIME_TYPE ).append( "<>?" );
+                        sa.add( Document.MIME_TYPE_DIR );
+                    }
+                }
+                if( Utils.str(sq.file_mask) && !"*".equals( sq.file_mask ) ) {
+                    if( sb.length() > 0 )
+                        sb.append( " and " );
+                    if( sq.file_mask.indexOf( '*' ) >= 0 ) {
+                        sb.append( Document.COLUMN_DISPLAY_NAME ).append( " like ?" );
+                        sa.add( sq.file_mask.replace( '*', '%' ) );
+                    } else {
+                        sb.append( Document.COLUMN_DISPLAY_NAME ).append( "=?" );
+                        sa.add( sq.file_mask );
+                    }
+                }
+
+                if( sq.larger_than > 0 )
+                    sb.append( " -size '+" ).append( fileSize( sq.larger_than ) ).append( "'" );
+                if( sq.smaller_than < Long.MAX_VALUE )
+                    sb.append( " -size '-" ).append( fileSize( sq.smaller_than ) ).append( "'" );
+                if( sq.mod_after != null )
+                    sb.append( " -mtime '-" ).append( daysBack( sq.mod_after ) ).append( "'" );
+                if( sq.mod_before != null )
+                    sb.append( " -mtime '+" ).append( daysBack( sq.mod_before ) ).append( "'" );
+
+
+                ContentResolver cr = ctx.getContentResolver();
+                String document_id = DocumentsContract.getDocumentId( dir_uri );
+                Uri   children_uri = DocumentsContract.buildChildDocumentsUriUsingTree( dir_uri, document_id );
+                String[] projection = colIds();
+                String[] selectionArgs = new String[sa.size()];
+                sa.toArray( selectionArgs );
+                c = cr.query( children_uri, projection, sb.toString(), selectionArgs, null);
+            } catch( SecurityException e ) {
+                Log.w( TAG, "Security error on " + dir_uri.toString(), e );
+                return null;
+            } catch( Exception e ) {
+                Log.e( TAG, dir_uri.toString(), e);
+            }
+            if( c != null ) {
+              boolean hide = ( mode & MODE_HIDDEN ) == HIDE_MODE;
+              ArrayList<SAFItem>  tmp_list = new ArrayList<SAFItem>();
+              if( c.getCount() == 0 ) return tmp_list;
+              int[] ii = colInds( c );
+              c.moveToFirst();
+              do {
+                  SAFItem item = rowToItem( c, dir_uri, ii );
+                  if( hide ) {
+                      String fc = item.name.substring( 0, 1 );
+                      if( ".".equals( fc ) ) continue;
+                      if( "/".equals( fc ) && ".".equals( item.name.substring( 1, 2 ) ) )
+                          continue;
+                  }
+                  if( filter != null && !filter.isMatched( item ) ) continue;
+                  tmp_list.add( item );
+              } while( c.moveToNext() );
+              return tmp_list;
+            }
+        } catch(Exception e) {
+            Log.e( TAG, "Failed cursor processing for " + dir_uri.toString(), e );
+        } finally {
+            if( c != null ) c.close();
+        }
+        return null;
+    }
+
+ */
 
     private final String[] colIds() {
       final String[] projection = {
@@ -682,7 +805,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     @Override
     public void createFolder( String new_name ) {
         try {
-            Uri new_uri = DocumentsContract.createDocument( ctx.getContentResolver(), uri, Document.MIME_TYPE_DIR, new_name );
+            Uri new_uri = createDocument( uri, Document.MIME_TYPE_DIR, new_name );
             if( new_uri != null ) {
                 notifyRefr( new_name );
                 return;
@@ -696,7 +819,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
 	@Override
 	public boolean createFile( String new_name ) {
 		try {
-		    Uri new_doc_uri = DocumentsContract.createDocument( ctx.getContentResolver(), uri, "text/plain", new_name );
+		    Uri new_doc_uri = createDocument( uri, "text/plain", new_name );
 			return new_doc_uri != null;     
 		} catch( Exception e ) {
 		    commander.showError( ctx.getString( R.string.cant_create, new_name, e.getMessage() ) );
@@ -721,11 +844,6 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
 
     @Override
     public boolean copyItems( SparseBooleanArray cis, CommanderAdapter to, boolean move ) {
-        if( this.primary && !move ) {
-            boolean ok = to.receiveItems( bitsToNames( cis ), move ? MODE_MOVE : MODE_COPY );
-            if( !ok ) notify( Commander.OPERATION_FAILED );
-            return ok;
-        }
         String err_msg = null;
         try {
             SAFItem[] to_copy = bitsToItems( cis );
@@ -741,8 +859,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         notify( err_msg, Commander.OPERATION_FAILED );
         return false;
     }
-
-
+    
     // --- Engines.IReciever ---
 
     @Override
@@ -787,7 +904,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             try {
                 String escaped_name = Utils.escapePath( fn );
                 String mime = Utils.getMimeByExt( Utils.getFileExt( fn ) );
-                Uri dest_uri = DocumentsContract.createDocument( cr, mDest, mime, escaped_name );
+                Uri dest_uri = createDocument( mDest, mime, escaped_name );
                 if( dest_uri == null ) {
                     Log.e( TAG, "Can't get URI for " + mDest + " / " + fn );
                     return null;
@@ -822,8 +939,8 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         @Override
         public Uri makeDirectory( String new_dir_name ) {
             try {
-                return DocumentsContract.createDocument( cr, mDest, Document.MIME_TYPE_DIR, new_dir_name );
-            } catch( FileNotFoundException e ) {
+                return createDocument( mDest, Document.MIME_TYPE_DIR, new_dir_name );
+            } catch( Exception e ) {
                 Log.e( TAG, mDest + " / " + new_dir_name, e );
             }
             return null;

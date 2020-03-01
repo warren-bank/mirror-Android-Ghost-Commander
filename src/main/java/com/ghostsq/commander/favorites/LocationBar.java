@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import com.ghostsq.commander.FileCommander;
 import com.ghostsq.commander.Panels;
 import com.ghostsq.commander.R;
+import com.ghostsq.commander.adapters.SAFAdapter;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.Utils;
 
@@ -237,14 +238,22 @@ public class LocationBar extends BaseAdapter implements Filterable, OnKeyListene
                 Uri u = Uri.parse( uri_s );
 	            favorites.removeFromFavorites( u );
 				if( star_cb.isChecked() ) {
+				    String comment;
+				    String schema = u.getScheme();
+				    if( !Utils.str( schema ) || "fs".equals( schema ) )
+				        comment = u.getLastPathSegment();
+				    else if( "content".equals( schema ) && uri_s.indexOf( "tree" ) > 0 )
+				        comment = SAFAdapter.getPath( c.getContext(), u, true );
+				    else
+				        comment = schema.toUpperCase() + " " + u.getLastPathSegment();
                     if( Favorite.isPwdScreened( u ) ) {
                         Credentials crd = p.getCredentials( true ); 
                         if( crd == null )
                             crd = favorites.searchForPassword( u );
-                        favorites.add( new Favorite( u, crd ) );
+                        favorites.add( new Favorite( u, crd, comment ) );
                     }
                     else
-                        favorites.add( new Favorite( u ) );
+                        favorites.add( new Favorite( u, null, comment ) );
 				}
 				notifyDataSetChanged();
 				star_cb.setChecked( favorites.findIgnoreAuth( u ) >= 0 );

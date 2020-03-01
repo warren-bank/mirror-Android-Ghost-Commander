@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.PowerManager;
 import android.provider.DocumentsContract;
@@ -92,7 +93,7 @@ public final class SAFEngines {
                         sendProgress( uri.getPath(), progress = np );
                     }
                 }
-                if( isMatched( item ) ) {
+                if( true || isMatched( item ) ) {
                     result.add( item );
                 }
                 if( !sq.olo && item.dir  ) {
@@ -131,7 +132,7 @@ public final class SAFEngines {
         private SAFAdapter owner;
         private ContentResolver cr;
         private CommanderAdapter rcp;
-        private boolean move;
+        private boolean move, dest_is_SAF;
 
         CopyFromEngine( SAFAdapter owner, SAFAdapter.SAFItem[] list, boolean move, CommanderAdapter rcp ) {
             setName( ".CopyFromEngine" );
@@ -139,6 +140,7 @@ public final class SAFEngines {
             mList = list;
             this.move = move;
             this.rcp = rcp;
+            dest_is_SAF = DocumentsContract.isDocumentUri( owner.ctx, rcp.getUri() );
         }
         @Override
         public void run() {
@@ -183,6 +185,23 @@ public final class SAFEngines {
                 Uri u = item.uri;
                 boolean ok = false;
 
+
+                if( dest_is_SAF && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N ) {
+                    try {
+                        Uri new_uri;
+                        if( move ) {
+                            new_uri = DocumentsContract.moveDocument( cr, u, owner.getParent( u ), dest_dir_uri );
+                        } else {
+                            new_uri = DocumentsContract.copyDocument( cr, u, dest_dir_uri );
+                        }
+                        if( new_uri != null) {
+                            cnt++;
+                            continue;
+                        }
+                    } catch( Exception e ) {
+                        Log.w( TAG, item.name + " " + u + " " + e.getMessage() );
+                    }
+                }
                 if( item.dir ) {
                     Uri dest_subdir_uri = handleDirOnReceiver( owner.commander, receiver, name );
                     if( dest_subdir_uri == null )
@@ -197,7 +216,7 @@ public final class SAFEngines {
                     Uri dest_item_uri = receiver.getItemURI( name, false );    // null if does not exist
                     int res = super.handleItemOnReceiver( owner.commander, receiver, dest_item_uri, name );
                     if( res == Commander.ABORT ) break;
-                    if( res == Commander.SKIP )  continue;
+                    if( res == Commander.SKIP ) continue;
                     ok = super.copyItemBytes( owner.ctx, receiver, cr.openInputStream( u ), name, item.size, new Date( item.date.getTime() ) );
                 }
                 if( move && ok )
@@ -289,7 +308,7 @@ public final class SAFEngines {
                             break;
                           }
                         } else {
-                            DocumentsContract.createDocument( cr, dest, DocumentsContract.Document.MIME_TYPE_DIR, escaped_name );
+                            owner.createDocument( dest, DocumentsContract.Document.MIME_TYPE_DIR, escaped_name );
                         }
                         copyFiles( file.listFiles(), dest_uri );
                         if( errMsg != null )
@@ -313,13 +332,13 @@ public final class SAFEngines {
                             }
                         } else
                             mime = Utils.getMimeByExt( Utils.getFileExt( fn ) );
-                        dest_uri = DocumentsContract.createDocument( cr, dest, mime, escaped_name );
+                        dest_uri = owner.createDocument( dest, mime, escaped_name );
                         if( dest_uri == null ) {
                             error( owner.ctx.getString( R.string.cant_create, fn, "" ) );
                             break;
                         }
                         String dest_path = dest_uri.getPath();
-                        if( dest_path.indexOf( fn ) < 0 )  // SAF suxx
+                        if( dest_path.indexOf( fn ) < 0 )  // ???
                             dest_uri = DocumentsContract.renameDocument( cr, dest_uri, fn );
 
                         is = new FileInputStream( file );

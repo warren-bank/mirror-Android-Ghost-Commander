@@ -1,5 +1,6 @@
 package com.ghostsq.commander.favorites;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.NoSuchElementException;
@@ -9,14 +10,13 @@ import com.ghostsq.commander.Panels;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.adapters.HomeAdapter;
 import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.Utils;
 
-import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.util.Log;
 
 public class Favorites extends ArrayList<Favorite> 
@@ -24,11 +24,11 @@ public class Favorites extends ArrayList<Favorite>
     private static final long serialVersionUID = 1L;
     private final static String old_sep = ",", sep = ";";
     private final String TAG = getClass().getSimpleName();
-    private final Context c;
+    private final Context ctx;
     private ArrayList<String> idsToRemove = new ArrayList<String>(); 
 
-    public Favorites( Context c_ ) {
-        c = c_;
+    public Favorites( Context ctx ) {
+        this.ctx = ctx;
     }
     
     public final void addToFavorites( Uri u, Credentials crd, String comment ) {
@@ -133,15 +133,25 @@ public class Favorites extends ArrayList<Favorite>
 
     public final void setDefaults() {
         try {
-            add( new Favorite( HomeAdapter.DEFAULT_LOC, c.getString( R.string.home ) ) );
-            add( new Favorite( Panels.DEFAULT_LOC, c.getString( R.string.default_uri_cmnt ) ) );
-            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.FROYO ) {
-                add( new Favorite( Utils.getPath( Utils.PubPathType.DOWNLOADS ),c.getString( R.string.df_dnl ) ) );
-                add( new Favorite( Utils.getPath( Utils.PubPathType.DCIM ),     c.getString( R.string.df_cam ) ) );
-                add( new Favorite( Utils.getPath( Utils.PubPathType.PICTURES ), c.getString( R.string.df_pic ) ) );
-                add( new Favorite( Utils.getPath( Utils.PubPathType.MUSIC ),    c.getString( R.string.df_mus ) ) );
-                add( new Favorite( Utils.getPath( Utils.PubPathType.MOVIES ),   c.getString( R.string.df_mov ) ) );
+            add( new Favorite( HomeAdapter.DEFAULT_LOC, ctx.getString( R.string.home ) ) );
+            File dir_file = Environment.getExternalStorageDirectory();
+            if( dir_file.canRead() )
+                add( new Favorite( Panels.DEFAULT_LOC, ctx.getString( R.string.default_uri_cmnt ) ) );
+            if( android.os.Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q ) {
+                String path;
+                path = Utils.getPath( Utils.PubPathType.DOWNLOADS );
+                if( path != null ) add( new Favorite( path, ctx.getString( R.string.df_dnl ) ) );
+                path = Utils.getPath( Utils.PubPathType.DCIM );
+                if( path != null ) add( new Favorite( path, ctx.getString( R.string.df_cam ) ) );
+                path = Utils.getPath( Utils.PubPathType.PICTURES );
+                if( path != null ) add( new Favorite( path, ctx.getString( R.string.df_pic ) ) );
+                path = Utils.getPath( Utils.PubPathType.MUSIC );
+                if( path != null ) add( new Favorite( path, ctx.getString( R.string.df_mus ) ) );
+                path = Utils.getPath( Utils.PubPathType.MOVIES );
+                if( path != null ) add( new Favorite( path, ctx.getString( R.string.df_mov ) ) );
             }
+            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP )
+                add( new Favorite( Utils.getTempDir( ctx ).getAbsolutePath(), ctx.getString( R.string.temp ) ) );
         } catch( Throwable e ) {
             Log.e( TAG, null, e );
         }
@@ -156,13 +166,13 @@ public class Favorites extends ArrayList<Favorite>
             for( int i = 0; i < favs.length; i++ ) {
                 String stored_fav = unescape( favs[i] );
                 //Log.v( TAG, "fav: " + stored_fav );
-                add( Favorite.fromString( stored_fav, c ) );
+                add( Favorite.fromString( stored_fav, ctx ) );
             }
         } catch( NoSuchElementException e ) {
             Log.e( TAG, null, e );
         }
         if( isEmpty() )
-            add( new Favorite( HomeAdapter.DEFAULT_LOC, c.getString( R.string.home ) ) );
+            add( new Favorite( HomeAdapter.DEFAULT_LOC, ctx.getString( R.string.home ) ) );
     }
 
     private final String unescape( String s ) {
@@ -173,11 +183,11 @@ public class Favorites extends ArrayList<Favorite>
     }
 
     public final void store() {
-        SharedPreferences sp = c.getSharedPreferences( "Favorites", Context.MODE_PRIVATE | Context.MODE_MULTI_PROCESS );
+        SharedPreferences sp = ctx.getSharedPreferences( "Favorites", Context.MODE_PRIVATE | Context.MODE_MULTI_PROCESS );
         SharedPreferences.Editor ed = sp.edit();
         HashSet<String> ids = new HashSet<String>(); 
         for( int i = 0; i < size(); i++ ) {
-            get( i ).store( c, ed );
+            get( i ).store( ctx, ed );
             ids.add( get( i ).getID() );
         }
         Utils.putStringSet( ed, "IDS", ids );
@@ -190,7 +200,7 @@ public class Favorites extends ArrayList<Favorite>
     public final void restore() {
         try {
             clear();
-            SharedPreferences sp = c.getSharedPreferences( "Favorites", Context.MODE_PRIVATE | Context.MODE_MULTI_PROCESS );
+            SharedPreferences sp = ctx.getSharedPreferences( "Favorites", Context.MODE_PRIVATE | Context.MODE_MULTI_PROCESS );
             if( sp == null ) return;
             Set<String> ids = Utils.getStringSet( sp, "IDS" );
             if( ids == null ) return;
@@ -202,7 +212,7 @@ public class Favorites extends ArrayList<Favorite>
     }
 
     private final void restoreFav( String id, SharedPreferences sp ) {
-        Favorite fav = Favorite.restore( c, id, sp );
+        Favorite fav = Favorite.restore( ctx, id, sp );
         if( fav != null )
             add( fav );
     }

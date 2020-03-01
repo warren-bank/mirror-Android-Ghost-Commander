@@ -257,7 +257,6 @@ public class FavsAdapter extends CommanderAdapterBase {
                     item.attr = f.getComment();
                     Uri uri = f.getUri();
                     item.icon_id = CA.getDrawableIconId( uri != null ? uri.getScheme() : "" ); 
-                    
                 }
             }
         }

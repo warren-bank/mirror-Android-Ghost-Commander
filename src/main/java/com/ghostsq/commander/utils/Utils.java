@@ -283,8 +283,8 @@ public final class Utils {
         case MUSIC:     pps =  Environment.DIRECTORY_MUSIC; break;
         case MOVIES:    pps =  Environment.DIRECTORY_MOVIES;
         }
-        
-        return Environment.getExternalStoragePublicDirectory( pps ).getAbsolutePath();
+        File dir_file = Environment.getExternalStoragePublicDirectory( pps );
+        return dir_file.canRead() ? dir_file.getAbsolutePath() : null;
     }
 
     public static void setFullPermissions( File file ) {

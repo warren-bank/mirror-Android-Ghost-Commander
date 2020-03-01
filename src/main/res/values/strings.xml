@@ -46,6 +46,7 @@
 <string name="df_mus">Music</string>
 <string name="df_mov">Movies</string>
 <string name="local">Local storage</string>
+<string name="temp">Temporary storage</string>
 <string name="external">External card</string>
 <string name="media">Media Store</string>
 <string name="saf">Storage Access Framework</string>
@@ -61,9 +62,10 @@
 <string name="forget">Forget (app exits)</string>
 <string name="favs_descr">View and manage your list of favorite folders and sites</string>
 <string name="local_descr">Browse, organize and modify the contents of the primary file system</string>
+<string name="temp_descr">Direct access to a temporary directory</string>
 <string name="external_descr">Access files on the physically inserted SD card. It may be read-only on some devices. Use the SAF mode in such a case.</string>
 <string name="media_descr">Browse your media files as the system sees them.</string>
-<string name="saf_descr">Modify the external SD card or USB-OTG via the Storage Access Framework (SAF) interface</string>
+<string name="saf_descr">Gives a modification-enabled access to the files where the native access is forbidden</string>
 <string name="saf_pick">Please pick the corresponding SAF root folder.</string>
 <string name="saf_picked">The SAF root folder has been picked and ready to use.</string>
 <string name="ftp_descr">Connect to an FTP server</string>

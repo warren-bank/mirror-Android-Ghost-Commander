@@ -1,15 +1,17 @@
 apply plugin: 'com.android.application'
 
 android {
+//    buildToolsVersion "29.0.2"
+
     signingConfigs {
     }
     compileSdkVersion 29
     defaultConfig {
         applicationId "com.ghostsq.commander"
-        minSdkVersion 14
-        targetSdkVersion 28
-        versionCode 395
-        versionName "1.60a1"
+        minSdkVersion 19
+        targetSdkVersion 29
+        versionCode 396
+        versionName "1.60b1"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
     lintOptions {
@@ -33,7 +35,6 @@ android {
             dimension "version"
             applicationIdSuffix ".donate"
             versionNameSuffix " (donate)"
-
         }
     }
     dexOptions {
