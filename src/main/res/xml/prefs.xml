@@ -77,7 +77,7 @@
                 android:key="two_lines"
                 android:title="@string/two_lines"
                 android:summary="@string/summary_two_lines"
-                android:defaultValue="false"/>
+                android:defaultValue="true"/>
         <ListPreference
                 android:key="finger_friendly_a"
                 android:title="@string/finger_friendly"

@@ -143,7 +143,8 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
             // the option -s is not supported on some releases (1.6)
             String to_execute = null;
             int wait_time = 500;
-            if( sq == null )
+            boolean search_mode = sq != null && sq.isValid();
+            if( !search_mode )
                 to_execute = "ls " + ( ( mode & MODE_HIDDEN ) != HIDE_MODE ? "-a ":"" ) + "-l " + ExecEngine.prepFileName( path ) + " ; echo " + EOL;
             else {
                 final String stderr_target = "&1"; // /dev/null
@@ -152,7 +153,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
                     super.where = path;
                 wait_time = 10000;
             }
-            if( !execute( to_execute, false, su ? 5000 : 500 ) ) // 'busybox ls -l' always outs UID/GID as numbers, not names!
+            if( !execute( to_execute, search_mode, su ? 5000 : 500 ) ) // 'busybox ls -l' always outs UID/GID as numbers, not names!
                 return false;   
 
             if( !isStopReq() ) {
@@ -213,7 +214,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
 
         private final String getFindOptions() {
             StringBuilder sb = new StringBuilder();
-            if( sq.olo )
+            if( sq.olo != null && sq.olo )
                 sb.append( " -maxdepth 1" );
             if( sq.dirs && !sq.files )
                 sb.append( " -type d" );

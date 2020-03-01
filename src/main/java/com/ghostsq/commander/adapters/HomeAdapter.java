@@ -45,7 +45,8 @@ public class HomeAdapter extends CommanderAdapterBase {
     private boolean root = false;
     private final int[] FAVS     = { R.string.favs,    R.string.favs_descr,    R.drawable.favs    };
     private final int[] LOCAL    = { R.string.local,   R.string.local_descr,   R.drawable.fs      }; 
-    private final int[] EXTERNAL = { R.string.external,R.string.external_descr,R.drawable.usd     }; 
+    private final int[] TEMP     = { R.string.temp,    R.string.temp_descr,    R.drawable.fs      };
+    private final int[] EXTERNAL = { R.string.external,R.string.external_descr,R.drawable.usd     };
     private final int[] MEDIA    = { R.string.media,   R.string.media_descr,   R.drawable.ms      }; 
     private final int[] SAF      = { R.string.saf  ,   R.string.saf_descr,     R.drawable.saf     }; 
     private final int[] FTP      = { R.string.ftp,     R.string.ftp_descr,     R.drawable.ftp     };
@@ -124,14 +125,18 @@ public class HomeAdapter extends CommanderAdapterBase {
     @Override
     public boolean readSource( Uri tmp_uri, String pbod ) {
         try {
+            String[] dirs = null;
             items = null;
             ArrayList<Item> ia = new ArrayList<Item>();
             Utils.changeLanguage( ctx );
 
             ia.add( makeItem( FAVS, "favs" ) );
-            ia.add( makeItem( LOCAL,"fs" ) );
-
-            String[] dirs = null;
+            if( Environment.getExternalStorageDirectory().canRead() )
+                ia.add( makeItem( LOCAL, "fs" ) );
+            else {
+                File temp_dir = Utils.getTempDir( ctx );
+                ia.add( makeItem( TEMP, temp_dir.getAbsolutePath(), null ) );
+            }
             if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT ) {
                 String fs = Environment.getExternalStorageDirectory().getAbsolutePath();
                 fs = Utils.mbAddSl( fs );
@@ -140,32 +145,35 @@ public class HomeAdapter extends CommanderAdapterBase {
                     for( int i = 0; i < dirs.length; i++ ) {
                         String path = dirs[i];
                         if( !Utils.str( path ) || fs.equals( path ) ) continue;
+                        File dir_file = new File( path );
+                        if( !dir_file.canRead() ) continue;
                         Item item = makeItem( EXTERNAL, path, path );
-                        ia.add( item ); 
+                        ia.add( item );
                     }
                 }
             } else {
                 String sec_st = Utils.getSecondaryStorage();
                 if( Utils.str( sec_st ) )
                     ia.add( makeItem( EXTERNAL, sec_st ) );
-                
+
             }
             if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
                 Item item = makeItem( SAF, SAFAdapter.ORG_SCHEME );
                 item.dir = true;
                 ia.add( item );
-
-                String fs = Environment.getExternalStorageDirectory().getAbsolutePath();
-                fs = Utils.mbAddSl( fs );
-                if( dirs != null ) {
-                    for( int i = 0; i < dirs.length; i++ ) {
-                        String path = dirs[i];
-                        if( !Utils.str( path ) || fs.equals( path ) ) continue;
-                        String simple_uri = SAFAdapter.ORG_SCHEME + ":" + path;
-                        item = makeItem( SAF, simple_uri, path );
-                        item.dir = true;
-                        item.attr = s( SAFAdapter.loadURI( ctx, simple_uri ) == null ? R.string.saf_pick : R.string.saf_picked );
-                        ia.add( item );
+                if( android.os.Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q ) {
+                    String fs = Environment.getExternalStorageDirectory().getAbsolutePath();
+                    fs = Utils.mbAddSl( fs );
+                    if( dirs != null ) {
+                        for( int i = 0; i < dirs.length; i++ ) {
+                            String path = dirs[i];
+                            if( !Utils.str( path ) || fs.equals( path ) ) continue;
+                            String simple_uri = SAFAdapter.ORG_SCHEME + ":" + path;
+                            item = makeItem( SAF, simple_uri, path );
+                            item.dir = true;
+                            item.attr = s( SAFAdapter.loadURI( ctx, simple_uri ) == null ? R.string.saf_pick : R.string.saf_picked );
+                            ia.add( item );
+                        }
                     }
                 }
             }

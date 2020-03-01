@@ -490,7 +490,7 @@ mapper. Yderligere arkivtyper understøttes ikke.
 <p>
 For manelt at åbne en placering (og se en rullelist over dine
 favoriter), langttryk på panelets overskrift for at åbne placeringsvælgeren.\n
-Du kan angive ressource-URI'er i placeringsvælgeren manuelt som
+Du kan angive ressource-URI\'er i placeringsvælgeren manuelt som
 følger:
 </p><p>
 <b>ftp://</b><i>host.com</i><b>/</b><i>folder</i><br/>
@@ -537,7 +537,7 @@ Skylagerpladstjenester: Box, Dropbox og Google Drive.
 <b>7</b> - Opret en ny mappe<br/>
 <b>8</b> - Slet valgte emne(-r)<br/>
 <b>9</b> - Åbn præferencer/indstillinger<br/>
-<b>0</b> - Luk app'en<br/>
+<b>0</b> - Luk app\'en<br/>
 <b>[A-z]</b> - Hurtig-søgning<br/>
 </p>
 <p>
