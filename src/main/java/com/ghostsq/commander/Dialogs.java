@@ -47,7 +47,7 @@ public class Dialogs implements DialogInterface.OnClickListener {
     
     private final static int numDialogTypes = 7;
     protected String toShowInAlertDialog = null, cookie = null, activeFileName, toAppend = null;
-    public  Object data;
+    private Object data;
     private int dialogId; 
     private long  taskId = 0;
     public  Dialog dialogObj;
@@ -68,6 +68,19 @@ public class Dialogs implements DialogInterface.OnClickListener {
         dialogObj = null;
         dialogId = id;
     }
+
+    public final void setData( Object data ) {
+        this.data = data;
+    }
+    public final void setCookie( String cookie_ ) {
+        cookie = cookie_;
+    }
+    public final void setCredentials( Credentials crd_, int which_panel_, boolean pw_only ) {
+        this.crd = crd_;
+        this.which_panel = which_panel_;
+        this.pw_only = pw_only;
+    }
+
     public final int getId() {
         return dialogId;
     }
@@ -669,14 +682,6 @@ public class Dialogs implements DialogInterface.OnClickListener {
     public void setMessageToBeShown( String string, String cookie_ ) {
         toShowInAlertDialog = string;
         cookie = cookie_;
-    }
-    public void setCookie( String cookie_ ) {
-        cookie = cookie_;
-    }
-    public void setCredentials( Credentials crd_, int which_panel_, boolean pw_only ) {
-        this.crd = crd_;
-        this.which_panel = which_panel_;
-        this.pw_only = pw_only; 
     }
     @Override
     public void onClick( DialogInterface idialog, int whichButton ) {

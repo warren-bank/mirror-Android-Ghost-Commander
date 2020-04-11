@@ -96,7 +96,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
         if( Utils.str( schm ) && !"file".equals( schm ) ) return;
         uri = uri_;
     }
-    
+
     @Override
     public boolean readSource( Uri uri_, String pass_back_on_done ) {
     	try {

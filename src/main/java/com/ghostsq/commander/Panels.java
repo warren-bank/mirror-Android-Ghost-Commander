@@ -657,7 +657,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         @Override
         public void onClick( DialogInterface idialog, int whichButton ) {
             if( whichButton == DialogInterface.BUTTON_POSITIVE ) {
-                warnOnRoot = false;
+                warnOnRoot = android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.P;
                 if( rootOnRoot )
                     uri = uri.buildUpon().scheme( "root" ).build();
                 NavigateInternal( which, uri, null, posTo );
@@ -674,7 +674,13 @@ public class Panels implements AdapterView.OnItemSelectedListener,
 
     protected final boolean isSafeLocation( String path ) {
         if( rootOnRoot ) return path.length() > 1;
-        return path.startsWith( DEFAULT_LOC ) || path.startsWith( "/sdcard" ) || path.startsWith( "/mnt/" );
+        if( android.os.Build.VERSION.SDK_INT <= Build.VERSION_CODES.P )
+            return path.startsWith( DEFAULT_LOC ) || path.startsWith( "/sdcard" ) || path.startsWith( "/mnt/" );
+        else {
+            File fp = new File( path );
+            if( !fp.canRead() ) return false;
+            return fp.listFiles() != null;
+        }
     }
 
     public final void Navigate( int which, Uri uri, Credentials crd, String posTo ) {

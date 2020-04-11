@@ -17,7 +17,7 @@
 <string name="F8">Del</string>
 <string name="F9">Prefs</string>
 <string name="F10">Exit</string>
-<string name="oth_sh_this">Show same dir</string>
+<string name="oth_sh_this">Show same folder</string>
 <string name="oth_sh_dir">Open \"%s\" in other panel</string>
 <string name="eq">Same</string>
 <string name="change">Toggle</string>
@@ -62,7 +62,7 @@
 <string name="forget">Forget (app exits)</string>
 <string name="favs_descr">View and manage your list of favorite folders and sites</string>
 <string name="local_descr">Browse, organize and modify the contents of the primary file system</string>
-<string name="temp_descr">Direct access to a temporary directory</string>
+<string name="temp_descr">Direct access to a temporary folder</string>
 <string name="external_descr">Access files on the physically inserted SD card. It may be read-only on some devices. Use the SAF mode in such a case.</string>
 <string name="media_descr">Browse your media files as the system sees them.</string>
 <string name="saf_descr">Gives a modification-enabled access to the files where the native access is forbidden</string>
@@ -146,7 +146,7 @@
 <string name="filemask">File mask:</string>
 <string name="for_files">Files</string>
 <string name="for_dirs">Folders</string>
-<string name="in_subf">Subdirs</string>
+<string name="in_subf">Subfolders</string>
 <string name="content">Content:</string>
 <string name="bigger_than">Bigger\nthan:</string>
 <string name="smaller_than">Smaller\nthan:</string>
@@ -438,8 +438,7 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="cant_view_empt">File \"%1$s\" is empty</string>
 <string name="cant_open">Cannot open the file</string>
 <string name="cant_save">Cannot save the file</string>
-<string name="nav_warn">You\'re opening a system folder - tampering with it may cause damage. Continue?</string>
-<string name="nav_warn_cmt">Tap "Cancel" to go safely to the /sdcard folder, or tap "Exit" to close the app.</string>
+<string name="nav_warn">You\'re opening a system folder which may not be accessible. Continue?</string>
 <string name="no_such_folder">Folder \"%1$s\" is not available.</string>
 <string name="fav_added">\"%1$s\" was added to your favorites</string>
 <string name="no_root">Not root?</string>

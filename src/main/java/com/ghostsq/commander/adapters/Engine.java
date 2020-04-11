@@ -325,14 +325,19 @@ public class Engine extends Thread {
         OutputStream os = null;
         try {
             os = receiver.receive( name );
-            if( this.buf == null )
-                this.buf = new byte[65536];
-            while( ( n = is.read( buf ) ) != -1 ) {
-                os.write( buf, 0, n );
-                copied += n;
-                sendProgress( rep_s + sizeOfsize( copied, sz_s ), (int)( copied * conv ) );
-                Thread.sleep( 1 );
-            }
+            if( os != null ) {
+                if( this.buf == null )
+                    this.buf = new byte[65536];
+                while( ( n = is.read( buf ) ) != -1 ) {
+                    os.write( buf, 0, n );
+                    copied += n;
+                    sendProgress( rep_s + sizeOfsize( copied, sz_s ), (int)( copied * conv ) );
+                    Thread.sleep( 1 );
+                    if( stop )
+                        break;
+                }
+            } else
+                Log.e( TAG, "No output stream, file: " + name );
         } catch( Exception e ) {
             Log.e( TAG, name, e );
             String msg = e.getMessage();
@@ -347,9 +352,17 @@ public class Engine extends Thread {
             if( os != null ) receiver.closeStream( os );
         }
         Uri dest_item_uri = receiver.getItemURI( name, false );
-        if( dest_item_uri != null )
-            receiver.setDate( dest_item_uri, ts );
-        return true;
+        if( dest_item_uri != null ) {
+            if( stop ) {
+                if( !receiver.delete( dest_item_uri ) )
+                    error( ctx.getString( R.string.cant_del ) );
+                return false;
+            } else {
+                receiver.setDate( dest_item_uri, ts );
+                return true;
+            }
+        }
+        return false;
     }
 
     protected final boolean isMatched( CommanderAdapter.Item item, SearchProps sp ) {

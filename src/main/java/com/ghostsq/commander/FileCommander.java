@@ -212,7 +212,10 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             doStart();
             return;
         }
-        String[] perms = new String[] { Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE };
+        String[] perms = new String[] {
+                Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                "android.permission.MANAGE_EXTERNAL_STORAGE" };
         if( ForwardCompat.requestPermission( this, perms, 111 ) )
             doStart();
         if( BuildConfig.DEBUG ) Log.d( TAG, "Start's done\n" );
@@ -855,7 +858,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         CommanderAdapter ca = panels.getListAdapter( true );
         if( ca != null && ca.hasFeature( CommanderAdapter.Feature.SEARCH ) ) {
             Dialogs dh = obtainDialogsInstance( R.id.find );
-            dh.data = ca.getSearch();
+            dh.setData( ca.getSearch() );
             showDialog( R.id.find );
             return;
         } else
@@ -1280,6 +1283,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         return false;
     }
 
+    @Override
     public boolean stopEngine( long task_id ) {
         if( background_work == null )
             return false;

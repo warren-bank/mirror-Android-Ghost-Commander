@@ -119,7 +119,14 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                     onReadComplete();
                     reader = null;
                 }
-                commander.notifyMe( msg );
+                if( commander.notifyMe( msg ) ) {
+                    Bundle b = msg.getData();
+                    if( b != null ) {
+                        long task_id = b.getLong( Commander.NOTIFY_TASK );
+                        if( task_id != 0 )
+                            commander.stopEngine( task_id );
+                    }
+                }
             } catch( Exception e ) {
                 e.printStackTrace();
             }

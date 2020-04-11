@@ -56,7 +56,7 @@ public class BackgroundWork extends Service implements IBackgroundWork {
         @Override
         public void handleMessage( Message msg ) {
             Bundle b = msg.getData();
-            long id = b.getLong( Commander.NOTIFY_TASK );
+            long id = b != null ? b.getLong( Commander.NOTIFY_TASK ) : 0;
             try {
                 String[] items = b.getStringArray( Engines.IReciever.NOTIFY_ITEMS_TO_RECEIVE );
                 if( items != null ) {
@@ -72,11 +72,10 @@ public class BackgroundWork extends Service implements IBackgroundWork {
                     }
                 }
             } catch( Exception e ) {
-                e.printStackTrace();
+                Log.e( TAG, "Task id:" + id, e );
             }
-             
-            if( commander == null || commander.notifyMe( msg ) ) {
-                engines.remove( id );
+            if( BackgroundWork.this.commander == null || BackgroundWork.this.commander.notifyMe( msg ) ) {
+                BackgroundWork.this.engines.remove( id );
             }
         }
     };

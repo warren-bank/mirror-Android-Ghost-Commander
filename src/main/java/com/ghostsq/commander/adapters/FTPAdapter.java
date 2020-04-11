@@ -37,6 +37,8 @@ import android.widget.AdapterView;
 
 public class FTPAdapter extends CommanderAdapterBase implements Engines.IReciever {
     private final static String TAG = "FTPAdapter";
+    public  final static String QP_ACTIVE = "a";
+    public  final static String QP_ENCODE = "e";
     private FTP      ftp;
     private Uri      uri = null;
     private LsItem[] items = null;
@@ -223,12 +225,12 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     }
 
     private final void  setFTPMode( Uri uri_ ) {
-        String active_s = uri_.getQueryParameter( "a" );
+        String active_s = uri_.getQueryParameter( QP_ACTIVE );
         boolean a_set = Utils.str( active_s );
         if( ( mode & MODE_CLONE ) == NORMAL_MODE || a_set )
             ftp.setActiveMode( a_set && ( "1".equals( active_s ) || "true".equals( active_s ) || "yes".equals( active_s ) ) );
 
-        String charset_s = uri_.getQueryParameter( "e" );
+        String charset_s = uri_.getQueryParameter( QP_ENCODE );
         boolean e_set = Utils.str( charset_s );
         if( ( mode & MODE_CLONE ) == NORMAL_MODE || e_set ) {
             Charset charset = null;
@@ -334,32 +336,9 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     @Override
     public void createFolder( String name ) {
         notify( Commander.OPERATION_STARTED );
-        commander.startEngine( new MkDirEngine( name ) );
+        commander.startEngine( new FTPEngines.MkDirEngine( name, ctx, ftp, theUserPass ) );
     }
 
-    class MkDirEngine extends Engine {
-        private String name;
-        
-        MkDirEngine( String name_ ) {
-            name = name_;
-        }
-        @Override
-        public void run() {
-            ftp.clearLog();
-            try {
-                ftp.makeDir( name );
-                sendResult( "" );
-                return;
-            } catch( Exception e ) {
-            }
-            error( ctx.getString( R.string.ftp_mkdir_failed, name, ftp.getLog() ) );            
-            if( !noErrors() )
-                sendResult( "" );
-            else
-                sendRefrReq( name );
-        }
-    }    
-    
     @Override
     public boolean deleteItems( SparseBooleanArray cis ) {
         try {

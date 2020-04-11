@@ -1,17 +1,15 @@
 package com.ghostsq.commander;
 
+import com.ghostsq.commander.adapters.FTPAdapter;
 import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.Utils;
 
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
-import android.util.ArraySet;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
@@ -239,13 +237,13 @@ public class ServerForm extends Activity
                     .path( path_edit.getText().toString().trim() );
                 if( type == Type.FTP ) {
                     if( active_ftp_cb.isChecked() )
-                        uri_b.appendQueryParameter( "a", "true" );
+                        uri_b.appendQueryParameter( FTPAdapter.QP_ACTIVE, "true" );
                     Object esio = encoding_spin.getSelectedItem();
                     if( esio instanceof String ) {
                         String enc_s = (String)esio; 
                         if( Utils.str( enc_s ) && !"Default".equals( enc_s ) ) {
                             enc_s = enc_s.substring( 0, enc_s.indexOf( "\n" ) );
-                            uri_b.appendQueryParameter( "e", enc_s );
+                            uri_b.appendQueryParameter( FTPAdapter.QP_ENCODE, enc_s );
                         }
                     }
                 }                

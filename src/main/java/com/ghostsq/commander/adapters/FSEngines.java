@@ -594,7 +594,7 @@ public final class FSEngines {
                 if( item_uri == null ) return false;
                 File file = new File( item_uri.getPath() );
                 if( !file.exists() ) return false;
-                file.delete();
+                return file.delete();
             } catch( Exception e ) {
                 Log.e( TAG, item_uri.getPath(), e );
             }

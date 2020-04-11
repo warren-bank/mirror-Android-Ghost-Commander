@@ -93,7 +93,7 @@ public final class SAFEngines {
                         sendProgress( uri.getPath(), progress = np );
                     }
                 }
-                if( true || isMatched( item ) ) {
+                if( isMatched( item ) ) {
                     result.add( item );
                 }
                 if( !sq.olo && item.dir  ) {
@@ -219,9 +219,11 @@ public final class SAFEngines {
                     if( res == Commander.SKIP ) continue;
                     ok = super.copyItemBytes( owner.ctx, receiver, cr.openInputStream( u ), name, item.size, new Date( item.date.getTime() ) );
                 }
-                if( move && ok )
-                    DocumentsContract.deleteDocument( cr, u );
-                cnt++;
+                if( ok ) {
+                    if( move )
+                        DocumentsContract.deleteDocument( cr, u );
+                    cnt++;
+                }
             }
             return cnt;
         }

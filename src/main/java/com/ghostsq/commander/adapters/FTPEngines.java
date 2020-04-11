@@ -5,6 +5,7 @@ import java.io.Closeable;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.UnknownHostException;
 import java.nio.charset.Charset;
@@ -54,6 +55,7 @@ public final class FTPEngines {
     }    
 
     public static class ListEngine extends FTPEngine {
+        private FTPAdapter owner;
         private int mode = 0;
         private boolean ascending;
         private boolean needReconnect;
@@ -63,8 +65,10 @@ public final class FTPEngines {
         private int depth = 0;
         public  String pass_back_on_done;
 
+
         ListEngine( FTPAdapter a, Handler h, FTP ftp_, boolean need_reconnect_, SearchProps sq, String pass_back_on_done_ ) {
             super( a.ctx, (FTPCredentials)a.getCredentials(), a.getUri(), ftp_ );
+            owner = a;
             setHandler( h );
             needReconnect = need_reconnect_;
             pass_back_on_done = pass_back_on_done_;
@@ -180,6 +184,10 @@ public final class FTPEngines {
                 progress_last_sent = cur_time;
                 sendProgress( uri.getPath(), progress = 0 );
             }
+
+            String active = uri.getQueryParameter( FTPAdapter.QP_ACTIVE );
+            String encode = uri.getQueryParameter( FTPAdapter.QP_ENCODE );
+
             LsItem[] subitems = ftp.getDirList( in_path, ( mode & CommanderAdapter.MODE_HIDDEN ) == CommanderAdapter.SHOW_MODE );
             if( subitems == null ) return 0;
             final double conv = 100. / subitems.length;
@@ -196,7 +204,13 @@ public final class FTPEngines {
                         sendProgress( in_path, progress = np );
                     }
                 }
-                if( isMatched( item, sq ) ) {
+                if( item.uri == null ) {
+                    Uri.Builder ub = uri.buildUpon().path( in_path ).appendPath( item.name ).clearQuery();
+                    if( Utils.str( active ) ) ub.appendQueryParameter( FTPAdapter.QP_ACTIVE, active );
+                    if( Utils.str( encode ) ) ub.appendQueryParameter( FTPAdapter.QP_ENCODE, encode );
+                    item.uri = ub.build();
+                }
+                if( isMatched( item ) ) {
                     result.add( item );
                 }
                 if( !sq.olo && item.isDirectory() ) {
@@ -208,6 +222,25 @@ public final class FTPEngines {
                 }
             }
             return i;
+        }
+
+        private final boolean isMatched( LsItem item ) {
+            if( !super.isMatched( item, sq ) )
+                return false;
+            if( sq.content == null || item.dir )
+                return true;
+            InputStream is = null;
+            try {
+                Uri item_uri = item.getUri();
+                is = owner.getContent( item_uri, 0 );
+                if( searchInContent( is, item.size, item.name, sq.content ) )
+                    return true;
+            } catch( Exception e ) {
+                Log.e( TAG, item.name, e );
+            } finally {
+                owner.closeStream( is );
+            }
+            return false;
         }
     }
 
@@ -764,6 +797,28 @@ public final class FTPEngines {
                 sendResult( "" );
             else
                 sendRefrReq( newFileName );
+        }
+    }
+
+    public static class MkDirEngine extends FTPEngine {
+        private String name;
+
+        MkDirEngine( String name_, Context ctx_, FTP ftp_, FTPCredentials crd_ ) {
+            super( ctx_, crd_, null, ftp_ );
+            name = name_;
+        }
+        @Override
+        public void run() {
+            ftp.clearLog();
+            try {
+                if( ftp.makeDir( name ) ) {
+                    sendRefrReq( name );
+                    return;
+                }
+            } catch( Exception e ) {
+            }
+            error( ctx.getString( R.string.ftp_mkdir_failed, name, ftp.getLog() ) );
+            sendResult( "" );
         }
     }
 
