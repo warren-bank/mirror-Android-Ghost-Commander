@@ -17,6 +17,7 @@ import java.net.UnknownHostException;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -236,7 +237,18 @@ public class FTP {
             outputStream = null;
              inputStream = null;
               cmndSocket = null;
-             dataSockets = null;
+            Iterator it = dataSockets.entrySet().iterator();
+            while( it.hasNext() ) {
+                Map.Entry entry = (Map.Entry)it.next();
+                try {
+                    Socket s = (Socket)entry.getValue();
+                    if( s != null && !s.isClosed() )
+                        s.close();
+                } catch( IOException e ) {
+                    Log.e( TAG, "", e );
+                }
+                it.remove();
+            }
         }
     }
 
@@ -496,10 +508,15 @@ public class FTP {
      */
     
     public final void doneWithData( int ds_hash ) {
-        Integer key = Integer.valueOf( ds_hash );
-        Socket dataSocket = dataSockets.remove( key );
-        if( dataSocket == null ) return;
-        cleanUpDataCommand( dataSocket, true );
+        try {
+            Integer key = Integer.valueOf( ds_hash );
+            Socket dataSocket = dataSockets.remove( key );
+            if( dataSocket == null ) return;
+            cleanUpDataCommand( dataSocket, true );
+            waitForPositiveResponse();
+        } catch( Exception e ) {
+            Log.e( TAG, "", e );
+        }
     }
     
     public final synchronized void clearLog() {

@@ -181,7 +181,12 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         try {
             String fd_path = null;
             ContentResolver cr = ctx.getContentResolver();
-            ParcelFileDescriptor pfd = cr.openFileDescriptor( u, "r" );
+            ParcelFileDescriptor pfd = null;
+            try {
+                pfd = cr.openFileDescriptor( u, "r" );
+            } catch( Exception e ) {
+                Log.e( TAG, "Can't get the file descriptor of " + u, e );
+            }
             if( pfd != null ) {
                 fd_path = getFdPath( pfd );
                 Log.d( TAG, "Got path: " + fd_path );
@@ -522,7 +527,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         items = le.getItems();
         if( items == null ) {
             SAFAdapter.saveURI( ctx, null );
-            commander.showError( s( R.string.nothing_to_open ) );
+            commander.showError( ctx.getString( R.string.cant_cd, uri ) );
             commander.Navigate( Uri.parse( HomeAdapter.DEFAULT_LOC ), null, null );
             return;
         }

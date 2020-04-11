@@ -362,8 +362,7 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
             } else {
                 File cur_f = new File( cur );
                 String parent_dir = cur_f.getParent();
-                commander
-                        .Navigate( uri.buildUpon().fragment( parent_dir != null ? parent_dir : "" ).build(), null, cur_f.getName() );
+                commander.Navigate( uri.buildUpon().fragment( parent_dir != null ? parent_dir : "" ).build(), null, cur_f.getName() );
             }
             return;
         }

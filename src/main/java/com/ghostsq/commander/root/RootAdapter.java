@@ -301,8 +301,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
             notify( Commander.OPERATION_STARTED );
             search = SearchProps.parseSearchQueryParams( ctx, uri );
             reader = new ListEngine( commander.getContext(), readerHandler, tmp_uri, search, pass_back_on_done );
-            reader.start();
-            return true;
+            return commander.startEngine( reader );
         }
         catch( Exception e ) {
             commander.showError( "Exception: " + e );

@@ -946,5 +946,9 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
             e.start();
             return true;
         }
+        @Override
+        public boolean stopEngine( long task_id ) {
+            return false;
+        }
     }
 }

@@ -127,4 +127,5 @@ public interface Commander {
     public boolean notifyMe( Message m );
     
     public boolean startEngine( Engine e );
+    public boolean stopEngine( long task_id );
 }

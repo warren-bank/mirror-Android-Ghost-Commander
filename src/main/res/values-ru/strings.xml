@@ -428,7 +428,7 @@ $1 - группа символов в оригинальном имени фай
   <string name="cant_view_empt">Файл «%1$s» пуст</string>
   <string name="cant_open">Не могу прочитать файл.</string>
   <string name="cant_save">Не могу сохранить файл.</string>
-  <string name="nav_warn">Каталог в который вы хотите перейти - системный. Необдуманные действия в нём могут привести к поломке устройства. Продолжить?</string>
+  <string name="nav_warn">Каталог в который вы хотите перейти может быть недоступен. Продолжить?</string>
   <string name="nav_warn_cmt">(Это предупреждение может быть отключено в настройках)</string>
   <string name="no_such_folder">Папка «%1$s» не доступна.</string>
   <string name="fav_added">«%1$s» было добавлено в закладки</string>
