@@ -187,6 +187,7 @@ public final class FTPEngines {
 
             String active = uri.getQueryParameter( FTPAdapter.QP_ACTIVE );
             String encode = uri.getQueryParameter( FTPAdapter.QP_ENCODE );
+            String subpath = in_path == path ? "" : Utils.mbAddSl( in_path.substring( path.length() + 1 ) );
 
             LsItem[] subitems = ftp.getDirList( in_path, ( mode & CommanderAdapter.MODE_HIDDEN ) == CommanderAdapter.SHOW_MODE );
             if( subitems == null ) return 0;
@@ -197,7 +198,7 @@ public final class FTPEngines {
                 yield();
                 if( isStopReq() ) return 0;
                 int np = (int)(i * conv);
-                if( np - conv + 1 > progress ) {
+                if( np - conv + 1 >= progress ) {
                     cur_time = System.currentTimeMillis();
                     if( cur_time - progress_last_sent > 1000 ) {
                         progress_last_sent = cur_time;
@@ -211,6 +212,7 @@ public final class FTPEngines {
                     item.uri = ub.build();
                 }
                 if( isMatched( item ) ) {
+                    item.name = subpath + item.name;
                     result.add( item );
                 }
                 if( !sq.olo && item.isDirectory() ) {
