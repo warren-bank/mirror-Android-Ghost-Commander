@@ -379,6 +379,7 @@ public class Engine extends Thread {
             final  double conv = 100. / sz;
             BufferedInputStream bis = new BufferedInputStream( is, Math.min( (int)sz, 1048576 ) );
             int    cnt = 0, p = 0;
+            sendProgress( name, progress, 0 );
             while( true ) {
                 int ch = bis.read();
                 if( ch == -1 )
@@ -398,9 +399,9 @@ public class Engine extends Thread {
                     }
                 }
                 int np = (int)(cnt++ * conv);
-                if( np - 10 > p ) {
+                if( np - 10 >= p ) {
                     final long cur_time = System.currentTimeMillis();
-                    if( cur_time - progress_last_sent > 1000 ) {
+                    if( ( np > 45 && np < 55 ) || cur_time - progress_last_sent > 500 ) {
                         progress_last_sent = cur_time;
                         sendProgress( name, progress, p = np );
                     }
@@ -411,7 +412,8 @@ public class Engine extends Thread {
         catch( Exception e ) {
             Log.e( TAG, "File: " + name + ", str=" + search_for, e );
         } finally {
-            Log.d( TAG, "Elapsed time: " + (System.currentTimeMillis() - start_time ) + "ms" );
+            //Log.d( TAG, "Elapsed time: " + (System.currentTimeMillis() - start_time ) + "ms" );
+            sendProgress( name, progress, 100 );
         }
         return false;
     }

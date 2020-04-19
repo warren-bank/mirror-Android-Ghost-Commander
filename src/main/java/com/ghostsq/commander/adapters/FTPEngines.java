@@ -200,7 +200,7 @@ public final class FTPEngines {
                 int np = (int)(i * conv);
                 if( np - conv + 1 >= progress ) {
                     cur_time = System.currentTimeMillis();
-                    if( cur_time - progress_last_sent > 1000 ) {
+                    if( sq.content != null || cur_time - progress_last_sent > 500 ) {
                         progress_last_sent = cur_time;
                         sendProgress( in_path, progress = np );
                     }
@@ -211,7 +211,7 @@ public final class FTPEngines {
                     if( Utils.str( encode ) ) ub.appendQueryParameter( FTPAdapter.QP_ENCODE, encode );
                     item.uri = ub.build();
                 }
-                if( isMatched( item ) ) {
+                if( isMatched( in_path, item ) ) {
                     item.name = subpath + item.name;
                     result.add( item );
                 }
@@ -223,10 +223,11 @@ public final class FTPEngines {
                     depth--;
                 }
             }
+            sendProgress( in_path, 100 );
             return i;
         }
 
-        private final boolean isMatched( LsItem item ) {
+        private final boolean isMatched( String in_path, LsItem item ) {
             if( !super.isMatched( item, sq ) )
                 return false;
             if( sq.content == null || item.dir )
@@ -235,7 +236,7 @@ public final class FTPEngines {
             try {
                 Uri item_uri = item.getUri();
                 is = owner.getContent( item_uri, 0 );
-                if( searchInContent( is, item.size, item.name, sq.content ) )
+                if( is != null && searchInContent( is, item.size, in_path + File.separator + item.getName(), sq.content ) )
                     return true;
             } catch( Exception e ) {
                 Log.e( TAG, item.name, e );
@@ -354,8 +355,11 @@ public final class FTPEngines {
                     }
                     LsItem f = list[i];
                     if( f != null ) {
-                        String name = f.getName();
                         String pathName = path + f.getName();
+                        String name = f.getName();
+                        int lsp = name.lastIndexOf( '/' );
+                        if( lsp >= 0 )
+                            name = name.substring( lsp + 1 );
                         if( f.isDirectory() ) {
                             Uri dest_subdir_uri = super.handleDirOnReceiver( commander, receiver, name );
                             if( dest_subdir_uri == null )
@@ -382,6 +386,7 @@ public final class FTPEngines {
                                     pnl > CUT_LEN ? "\u2026" + pathName.substring( pnl - CUT_LEN ) : pathName ); 
                             sendProgress( progressMessage, 0 );
                             setCurFileLength( f.length() );
+
                             OutputStream out = receiver.receive( name );
                             ftp.clearLog();
                             if( !ftp.retrieve( pathName, out, this ) ) {

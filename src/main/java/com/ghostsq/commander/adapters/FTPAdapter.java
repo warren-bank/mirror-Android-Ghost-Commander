@@ -668,11 +668,12 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     public void closeStream( Closeable s ) {
         try {
             noHeartBeats = false;
-            if( s != null )
+            if( s != null ) {
                 s.close();
-            ftp.doneWithData( s.hashCode() );
-        } catch( IOException e ) {
-            e.printStackTrace();
+                ftp.doneWithData( s.hashCode() );
+            }
+        } catch( Exception e ) {
+            Log.e( TAG, "", e );
         }
     }
     @Override

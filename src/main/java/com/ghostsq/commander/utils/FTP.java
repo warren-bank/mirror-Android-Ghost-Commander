@@ -513,7 +513,6 @@ public class FTP {
             Socket dataSocket = dataSockets.remove( key );
             if( dataSocket == null ) return;
             cleanUpDataCommand( dataSocket, true );
-            waitForPositiveResponse();
         } catch( Exception e ) {
             Log.e( TAG, "", e );
         }
