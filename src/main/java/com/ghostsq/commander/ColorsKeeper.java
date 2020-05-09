@@ -7,6 +7,7 @@ import com.ghostsq.commander.utils.Utils;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
 import android.preference.PreferenceManager;
@@ -25,6 +26,7 @@ public final class ColorsKeeper {
     private  Context ctx;
     private  SharedPreferences   colorPref = null;
     public   int ttlColor, bgrColor, fgrColor, selColor, sfgColor, curColor, btnColor;
+    private  static String theme;
     
     public class FileTypeColor {
         private static final String   TYPES_pref = "types";
@@ -103,14 +105,30 @@ public final class ColorsKeeper {
         }
         public int getDefColor( Context ctx, int i ) {
             Resources r = ctx.getResources();
+            if( ColorsKeeper.theme == null )
+                ColorsKeeper.getTheme( ctx );
+            if( "l".equals( ColorsKeeper.theme ) ) {
+                switch( i ) {
+                case 1: return r.getColor( R.color.fg1_lgt );
+                case 2: return r.getColor( R.color.fg2_lgt );
+                case 3: return r.getColor( R.color.fg3_lgt );
+                case 4: return r.getColor( R.color.fg4_lgt );
+                case 5: return r.getColor( R.color.fg5_lgt );
+                case 6: return r.getColor( R.color.fg6_lgt );
+                default:return r.getColor( R.color.fgr_lgt );
+                }
+            }
             switch( i ) {
-            case 1: return r.getColor( R.color.fg1_def );
-            case 2: return r.getColor( R.color.fg2_def );
-            case 3: return r.getColor( R.color.fg3_def );
-            case 4: return r.getColor( R.color.fg4_def );
-            case 5: return r.getColor( R.color.fg5_def );
-            case 6: return r.getColor( R.color.fg6_def );
-            default:return r.getColor( R.color.fgr_def );
+            case 1: return r.getColor( R.color.fg1_drk );
+            case 2: return r.getColor( R.color.fg2_drk );
+            case 3: return r.getColor( R.color.fg3_drk );
+            case 4: return r.getColor( R.color.fg4_drk );
+            case 5: return r.getColor( R.color.fg5_drk );
+            case 6: return r.getColor( R.color.fg6_drk );
+            default:
+                    return "n".equals( ColorsKeeper.theme ) ?
+                           r.getColor( R.color.fgr_nrt ) :
+                           r.getColor( R.color.fgr_drk );
             }
         }
     }
@@ -119,58 +137,74 @@ public final class ColorsKeeper {
     
     public ColorsKeeper( Context ctx_ ) {
         ctx = ctx_;
+        setColorsByTheme( getTheme( ctx ) );
+    }
+
+    public final static String getTheme( Context ctx ) {
         Resources  r = ctx.getResources();
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( ctx );
-        sp.getString( "color_themes", "d" );
-        ttlColor = r.getColor( R.color.ttl_def );
-        bgrColor = r.getColor( R.color.bgr_def );
-        fgrColor = r.getColor( R.color.fgr_def );
-        selColor = r.getColor( R.color.sel_def );
-        sfgColor = r.getColor( R.color.fgr_def );
-        btnColor = getDefaultColor( ctx, BTN_COLORS, false );
-        curColor = 0;
+        theme = sp.getString( "color_themes", "a" );
+        if( theme == null || "a".equals( theme ) ) {
+            Configuration conf = r.getConfiguration();
+            theme = (conf.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_NO ? "l" : "d";
+        }
+        return theme;
     }
 
-    public static int getDefaultColor( Context ctx, String key, boolean alt ) {
+    public static int getDefaultColor( Context ctx, String key ) {
         Resources r = ctx.getResources();
-        if( key.equals( ColorsKeeper.CUR_COLORS ) ) return alt ? r.getColor( R.color.cur_def ) : 0;
-        if( key.equals( ColorsKeeper.BTN_COLORS ) ) {
-            final int GINGERBREAD = 9;
-            if( android.os.Build.VERSION.SDK_INT >= GINGERBREAD )
-                return r.getColor( R.color.btn_def );
-            else
-                return alt ? r.getColor( R.color.btn_odf ) : 0;
-        }
-        if( alt ) return 0;
-        if( key.equals( ColorsKeeper.BGR_COLORS ) ) return r.getColor( R.color.bgr_def );
-        if( key.equals( ColorsKeeper.SEL_COLORS ) ) return r.getColor( R.color.sel_def );
-        if( key.equals( ColorsKeeper.SFG_COLORS ) ) return r.getColor( R.color.fgr_def );
-        if( key.equals( ColorsKeeper.TTL_COLORS ) ) return r.getColor( R.color.ttl_def );
-        if( key.equals( ColorsKeeper.FGR_COLORS ) ) return r.getColor( R.color.fgr_def );
         return 0;
     }
-    
-    public boolean isButtonsDefault() {
-        return btnColor == 0x00000000;
+
+    /**
+     * @param ctx   context
+     * @param key   color in question
+     * @return  color to be used instead of "system default"
+     */
+    public static int getUndefaultColor( Context ctx, String key ) {
+        if( theme == null )
+            theme = getTheme( ctx );
+        Resources r = ctx.getResources();
+        if( "d".equals( theme ) ) {
+            if( key.equals( ColorsKeeper.CUR_COLORS ) ) return r.getColor( R.color.cur_drk );
+            if( key.equals( ColorsKeeper.BTN_COLORS ) ) return r.getColor( R.color.btn_drk );
+        }
+        if( "n".equals( theme ) ) {
+            if( key.equals( ColorsKeeper.CUR_COLORS ) ) return r.getColor( R.color.cur_nrt );
+            if( key.equals( ColorsKeeper.BTN_COLORS ) ) return r.getColor( R.color.btn_nrt );
+        }
+        if( "l".equals( theme ) ) {
+            if( key.equals( ColorsKeeper.CUR_COLORS ) ) return r.getColor( R.color.cur_lgt );
+            if( key.equals( ColorsKeeper.BTN_COLORS ) ) return r.getColor( R.color.btn_lgt );
+        }
+        return 0;
     }
 
-    public void setTheme( String t ) {
+    public static boolean canBeDefault( String key ) {
+        if( key == null ) return false;
+        return key.equals( ColorsKeeper.CUR_COLORS ) ||
+               key.equals( ColorsKeeper.BTN_COLORS );
+    }
+
+    public final boolean isButtonsDefault() {
+        return btnColor == 0;
+    }
+
+    public final boolean isFocusDefault() {
+        return curColor == 0;
+    }
+
+    public final void setColorsByTheme( String t ) {
+        theme = t;
         Resources  r = ctx.getResources();
         if( "d".equals( t ) ) {
-            ttlColor = r.getColor( R.color.ttl_def ); 
-            bgrColor = r.getColor( R.color.bgr_def );
-            fgrColor = r.getColor( R.color.fgr_def );
-            curColor = r.getColor( R.color.cur_def );
-            selColor = r.getColor( R.color.sel_def );
-            sfgColor = r.getColor( R.color.sfg_def );
-            btnColor = r.getColor( R.color.btn_def );
-            if( ftColors == null ) restoreTypeColors();
-            int n = Math.min( ftColors.size(), 6 );
-            for( int i = 0; i < n; i++ ) {
-                FileTypeColor ftc = ftColors.get( i );
-                ftc.setColor( ftc.getDefColor( ctx, i+1 ) );
-            }
-            return;
+            ttlColor = r.getColor( R.color.ttl_drk );
+            bgrColor = r.getColor( R.color.bgr_drk );
+            fgrColor = r.getColor( R.color.fgr_drk );
+            curColor = 0;//r.getColor( R.color.cur_drk );
+            selColor = r.getColor( R.color.sel_drk );
+            sfgColor = r.getColor( R.color.sfg_drk );
+            btnColor = r.getColor( R.color.btn_drk );
         }
         if( "n".equals( t ) ) {
             ttlColor = r.getColor( R.color.ttl_nrt ); 
@@ -180,39 +214,25 @@ public final class ColorsKeeper {
             selColor = r.getColor( R.color.sel_nrt );
             sfgColor = r.getColor( R.color.sfg_nrt );
             btnColor = r.getColor( R.color.btn_nrt );
-            if( ftColors == null ) restoreTypeColors();
-            int n = Math.min( ftColors.size(), 6 );
-            for( int i = 0; i < n; i++ ) {
-                FileTypeColor ftc = ftColors.get( i );
-                ftc.setColor( ftc.getDefColor( ctx, i+1 ) );
-            }
-            return;
         }
         if( "l".equals( t ) ) {
             ttlColor = r.getColor( R.color.ttl_lgt ); 
             bgrColor = r.getColor( R.color.bgr_lgt );
             fgrColor = r.getColor( R.color.fgr_lgt );
-            curColor = r.getColor( R.color.cur_lgt );
+            curColor = 0;//r.getColor( R.color.cur_lgt );
             selColor = r.getColor( R.color.sel_lgt );
             sfgColor = r.getColor( R.color.sfg_lgt );
             btnColor = r.getColor( R.color.btn_lgt );
-            if( ftColors == null ) restoreTypeColors();
-            int n = Math.min( ftColors.size(), 6 );
-            for( int i = 0; i < n; i++ ) {
-                FileTypeColor ftc = ftColors.get( i );
-                int c = ftc.getDefColor( ctx, i+1 );
-               float[] hsv = new float[3];
-                Color.colorToHSV( c, hsv );
-                hsv[2] = 0.4f;
-                hsv[1] = 1f;
-                c = Color.HSVToColor( hsv );
-                ftc.setColor( c );
-            }
-            return;
+        }
+        if( ftColors == null ) restoreTypeColors();
+        int n = Math.min( ftColors.size(), 6 );
+        for( int i = 0; i < n; i++ ) {
+            FileTypeColor ftc = ftColors.get( i );
+            ftc.setColor( ftc.getDefColor( ctx, i+1 ) );
         }
     }
     
-    public int getColor( String key ) {
+    public final int getColor( String key ) {
         if( BGR_COLORS.equals( key ) ) return bgrColor;
         if( FGR_COLORS.equals( key ) ) return fgrColor;
         if( SEL_COLORS.equals( key ) ) return selColor;
@@ -223,7 +243,7 @@ public final class ColorsKeeper {
         return 0;
     }
 
-    public void setColor( String key, int c ) {
+    public final void setColor( String key, int c ) {
         if( BGR_COLORS.equals( key ) ) bgrColor = c;
         if( FGR_COLORS.equals( key ) ) fgrColor = c;
         if( SEL_COLORS.equals( key ) ) selColor = c;

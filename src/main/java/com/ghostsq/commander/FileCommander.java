@@ -86,6 +86,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     private ArrayList<NotificationId> bg_ids = new ArrayList<NotificationId>();
     private final static String PARCEL = "parcel", TASK_ID = "task_id";
     private Intent starting_intent;
+    private String curTheme;
 
     private class NotificationId {
         public long id;
@@ -146,7 +147,8 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     public void onCreate( Bundle savedInstanceState ) {
         if( BuildConfig.DEBUG ) Log.d( TAG, "Creating...\n" );
         SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( this );
-        Utils.setTheme( this, shared_pref.getString( "color_themes", "d" ) );
+        curTheme = ColorsKeeper.getTheme( this );
+        Utils.setTheme( this, curTheme );
         super.onCreate( savedInstanceState );
 
         // a hack to let the file path be exposed on newer systems
@@ -447,31 +449,36 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         Log.d( TAG, "onActivityResult( " + requestCode + ", " + data + " )" );
         switch( requestCode ) {
         case REQUEST_CODE_PREFERENCES:
-        // if( resultCode == RESULT_OK ) // FIXME How to know there were changes made in the prefs? 
-        {
-            SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences( this );
-            if( sharedPref == null )
-                return;
-            back_exits = sharedPref.getBoolean( "exit_on_back", false );
-            String lang_ = sharedPref.getString( "language", "" );
-            if( !lang.equalsIgnoreCase( lang_ ) ) {
-                lang = lang_;
-                Utils.changeLanguage( this );
-                showMessage( getString( R.string.restart_to_apply_lang ) );
-                exit = true;
+        // if( resultCode == RESULT_OK ) // FIXME How to know there were changes actually made in the prefs?
+            {
+                SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences( this );
+                if( sharedPref == null )
+                    return;
+                String pref_theme = sharedPref.getString( "color_themes", "a" );
+                if( pref_theme != null && !pref_theme.equals( "a" ) && !pref_theme.equals( curTheme ) ) {
+                    recreate();
+                    return;
+                }
+                back_exits = sharedPref.getBoolean( "exit_on_back", false );
+                String lang_ = sharedPref.getString( "language", "" );
+                if( !lang.equalsIgnoreCase( lang_ ) ) {
+                    lang = lang_;
+                    Utils.changeLanguage( this );
+                    showMessage( getString( R.string.restart_to_apply_lang ) );
+                    exit = true;
+                }
+                panels.applySettings( sharedPref, false );
+                String panels_mode = sharedPref.getString( "panels_sxs_mode", "a" );
+                sxs_auto = panels_mode.equals( "a" );
+                boolean sxs = sxs_auto ? getRotMode() : panels_mode.equals( "y" );
+                panels.setLayoutMode( sxs );
+                panels.showToolbar( sharedPref.getBoolean( "show_toolbar", true ) );
+                setConfirmMode( sharedPref );
+                if( data != null && PREF_RESTORE_ACTION.equals( data.getAction() ) ) {
+                    SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE | MODE_MULTI_PROCESS );
+                    panels.restoreFaves();
+                }
             }
-            panels.applySettings( sharedPref, false );
-            String panels_mode = sharedPref.getString( "panels_sxs_mode", "a" );
-            sxs_auto = panels_mode.equals( "a" );
-            boolean sxs = sxs_auto ? getRotMode() : panels_mode.equals( "y" );
-            panels.setLayoutMode( sxs );
-            panels.showToolbar( sharedPref.getBoolean( "show_toolbar", true ) );
-            setConfirmMode( sharedPref );
-            if( data != null && PREF_RESTORE_ACTION.equals( data.getAction() ) ) {
-                SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE | MODE_MULTI_PROCESS );
-                panels.restoreFaves();
-            }
-        }
             break;
         case REQUEST_CODE_SRV_FORM: {
             if( resultCode == RESULT_OK ) {

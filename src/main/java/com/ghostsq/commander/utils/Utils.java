@@ -496,14 +496,14 @@ public final class Utils {
             e.printStackTrace();
         }
     }
+    
+    public static int getThemeId( String code ) {
+        return "l".equals( code ) ? R.style.GCLight : R.style.GCDark;
+    }
 
     @SuppressLint("InlinedApi")
     public static void setTheme( Context ctx, String code ) {
         ctx.setTheme( getThemeId( code ) );
-    }
-
-    public static int getThemeId( String code ) {
-        return "l".equals( code ) ? R.style.GCLight : R.style.GCDark;
     }
 
     public static void setDialogTheme( Context ctx, String code ) {

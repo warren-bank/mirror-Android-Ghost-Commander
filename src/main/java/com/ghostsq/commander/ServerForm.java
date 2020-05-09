@@ -63,7 +63,8 @@ public class ServerForm extends Activity
     public void onCreate( Bundle savedInstanceState ) {
         try {
             SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( this );
-            Utils.setDialogTheme( this, shared_pref.getString( "color_themes", "d" ) );
+            Utils.setDialogTheme( this, ColorsKeeper.getTheme( this ) );
+            ColorsKeeper.getTheme( this );
             super.onCreate( savedInstanceState );
             
             schema = getIntent().getStringExtra( "schema" );

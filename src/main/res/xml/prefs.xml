@@ -100,6 +100,7 @@
             android:key="thumbnails_size" 
             android:title="@string/thumbnails_size" 
             android:summary="@string/summary_thumbnails_size"
+            android:dependency="show_thumbnails"
             android:defaultValue="200"/>
         <ListPreference
                 android:key="font_size"
@@ -127,7 +128,7 @@
                     android:entries="@array/color_themes"
                     android:entryValues="@array/color_themes_vals"
                     android:dialogTitle="@string/color_themes"
-                    android:defaultValue="d" 
+                    android:defaultValue="a"
                     />
            <PreferenceCategory
                android:title="@string/colors">

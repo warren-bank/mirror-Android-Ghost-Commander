@@ -53,7 +53,7 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
     protected void onCreate( Bundle savedInstanceState ) {
         try {
             SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( this );
-            Utils.setTheme( this, sp.getString( "color_themes", "d" ) );
+            Utils.setTheme( this, ColorsKeeper.getTheme( this ) );
             Utils.changeLanguage( this );
             boolean ab = Utils.setActionBar( this, false );
             super.onCreate( savedInstanceState );
@@ -124,6 +124,7 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
         super.onStart();
         ck.restore();        
     }
+
     @Override
     protected void onPause() {
         try {
@@ -138,8 +139,9 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
     public boolean onPreferenceChange( Preference p, Object v ) {
         if( !"color_themes".equals( p.getKey() ) ) return true;
         if( !(v instanceof String) ) return false;
-        ck.setTheme( (String)v );
+        ck.setColorsByTheme( (String)v );
         Utils.setTheme( this, (String)v );
+        recreate();
         return true;
     }
     
@@ -168,13 +170,17 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
             else {
                 String title = preference.getTitle().toString();
                 new RGBPickerDialog( this, this, ck.getColor( pref_key ), 
-                                             getDefaultColor( pref_key, true ), title ).show();
+                                             getDefaultColor( pref_key ), title ).show();
             }
             return true;
         } catch( Exception e ) {
             e.printStackTrace();
         }
         return false;
+    }
+
+    public int getDefaultColor( String key ) {
+        return ColorsKeeper.canBeDefault( key ) ? ColorsKeeper.getUndefaultColor( this, key ) : 0;
     }
 
     @Override
@@ -191,10 +197,6 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
             ck.setColor( pref_key, color );
             pref_key = null;
         }
-    }
-    
-    public int getDefaultColor( String key, boolean alt ) {
-        return ColorsKeeper.getDefaultColor( this, key, alt );
     }
 
     @Override

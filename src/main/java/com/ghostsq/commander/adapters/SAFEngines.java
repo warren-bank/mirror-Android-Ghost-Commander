@@ -33,6 +33,7 @@ public final class SAFEngines {
         private SearchProps sq;
         private SAFAdapter.SAFItem[] items;
         private int         depth = 0;
+        private String      path = null;
 
         ListEngine( SAFAdapter owner, SearchProps sq, Handler h, String pass_back_on_done_ ) {
             setName( ".ListEngine" );
@@ -53,7 +54,9 @@ public final class SAFEngines {
                 ArrayList<SAFAdapter.SAFItem> items_list = new ArrayList<>();
                 if( sq != null ) {
                     try {
-                        searchInFolder( owner.getUri(), items_list );
+                        Uri base_uri = owner.getUri();
+                        path = owner.getPath( base_uri, true );
+                        searchInFolder( base_uri, items_list );
                     } catch( Exception e ) {
                         Log.e( TAG, owner.getUri().toString() + " " + sq.getString( owner.ctx ), e );
                     }
@@ -76,6 +79,10 @@ public final class SAFEngines {
                 progress_last_sent = cur_time;
                 sendProgress( uri.getPath(), progress = 0 );
             }
+
+            String in_path = owner.getPath( uri, true );
+            String subpath = path == null || path.equals( in_path ) ? "" : Utils.mbAddSl( in_path.substring( path.length() + 1 ) );
+
             ArrayList<SAFAdapter.SAFItem> children = owner.getChildren( uri );
             if( children == null ) return 0;
             final double conv = 100. / children.size();
@@ -94,6 +101,7 @@ public final class SAFEngines {
                     }
                 }
                 if( isMatched( item ) ) {
+                    item.setPrefix( subpath );
                     result.add( item );
                 }
                 if( !sq.olo && item.dir  ) {

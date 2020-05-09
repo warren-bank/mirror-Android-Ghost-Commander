@@ -212,7 +212,7 @@ public final class FTPEngines {
                     item.uri = ub.build();
                 }
                 if( isMatched( in_path, item ) ) {
-                    item.name = subpath + item.name;
+                    item.setPrefix( subpath );
                     result.add( item );
                 }
                 if( !sq.olo && item.isDirectory() ) {
@@ -354,61 +354,60 @@ public final class FTPEngines {
                         break;
                     }
                     LsItem f = list[i];
-                    if( f != null ) {
-                        String pathName = path + f.getName();
-                        String name = f.getName();
-                        int lsp = name.lastIndexOf( '/' );
-                        if( lsp >= 0 )
-                            name = name.substring( lsp + 1 );
-                        if( f.isDirectory() ) {
-                            Uri dest_subdir_uri = super.handleDirOnReceiver( commander, receiver, name );
-                            if( dest_subdir_uri == null )
-                                break;
-                            LsItem[] subItems = ftp.getDirList( pathName, true );
-                            if( subItems == null ) {
-                                error( "Failed to get the file list of the subfolder '" + pathName + "'.\n FTP log:\n\n" + ftp.getLog(), true );
-                                break;
-                            }
-                            counter += copyFiles( subItems, pathName + File.separator, dest_subdir_uri );
-                            if( errMsg != null ) break;
-                            if( move && !ftp.removeDir( pathName ) ) {
-                                error( "Failed to remove folder '" + pathName + "'.\n FTP log:\n\n" + ftp.getLog(), true );
-                                break;
-                            }
+                    if( f == null ) continue;
+                    String pathName = path + f.getPath();
+                    String name = f.getName();
+                    int lsp = name.lastIndexOf( '/' );
+                    if( lsp >= 0 )
+                        name = name.substring( lsp + 1 );
+                    if( f.isDirectory() ) {
+                        Uri dest_subdir_uri = super.handleDirOnReceiver( commander, receiver, name );
+                        if( dest_subdir_uri == null )
+                            break;
+                        LsItem[] subItems = ftp.getDirList( pathName, true );
+                        if( subItems == null ) {
+                            error( "Failed to get the file list of the subfolder '" + pathName + "'.\n FTP log:\n\n" + ftp.getLog(), true );
+                            break;
                         }
-                        else {
-                            Uri dest_item_uri = receiver.getItemURI( name, false );
-                            int res = handleItemOnReceiver( commander, receiver, dest_item_uri, name );
-                            if( res == Commander.ABORT ) break;
-                            if( res == Commander.SKIP )  continue;
-                            int pnl = pathName.length();
-                            progressMessage = ctx.getString( R.string.retrieving, 
-                                    pnl > CUT_LEN ? "\u2026" + pathName.substring( pnl - CUT_LEN ) : pathName ); 
-                            sendProgress( progressMessage, 0 );
-                            setCurFileLength( f.length() );
+                        counter += copyFiles( subItems, pathName + File.separator, dest_subdir_uri );
+                        if( errMsg != null ) break;
+                        if( move && !ftp.removeDir( pathName ) ) {
+                            error( "Failed to remove folder '" + pathName + "'.\n FTP log:\n\n" + ftp.getLog(), true );
+                            break;
+                        }
+                    }
+                    else {
+                        Uri dest_item_uri = receiver.getItemURI( name, false );
+                        int res = handleItemOnReceiver( commander, receiver, dest_item_uri, name );
+                        if( res == Commander.ABORT ) break;
+                        if( res == Commander.SKIP )  continue;
+                        int pnl = pathName.length();
+                        progressMessage = ctx.getString( R.string.retrieving,
+                                pnl > CUT_LEN ? "\u2026" + pathName.substring( pnl - CUT_LEN ) : pathName );
+                        sendProgress( progressMessage, 0 );
+                        setCurFileLength( f.length() );
 
-                            OutputStream out = receiver.receive( name );
-                            ftp.clearLog();
-                            if( !ftp.retrieve( pathName, out, this ) ) {
-                                error( "Can't download file '" + pathName + "'.\n FTP log:\n\n" + ftp.getLog() );
-                                receiver.closeStream( out );
-                                dest_item_uri = receiver.getItemURI( name, false );
-                                receiver.delete( dest_item_uri );
-                                break;
-                            }
+                        OutputStream out = receiver.receive( name );
+                        ftp.clearLog();
+                        if( !ftp.retrieve( pathName, out, this ) ) {
+                            error( "Can't download file '" + pathName + "'.\n FTP log:\n\n" + ftp.getLog() );
                             receiver.closeStream( out );
                             dest_item_uri = receiver.getItemURI( name, false );
-                            receiver.setDate( dest_item_uri, f.getDate() );
-                            if( move ) {
-                                if( !ftp.delete( pathName ) ) {
-                                    error( "Can't delete file '" + pathName + "'.\n FTP log:\n\n" + ftp.getLog() );
-                                    break;
-                                }
-                            }
-                            progressMessage = "";
+                            receiver.delete( dest_item_uri );
+                            break;
                         }
-                        counter++;
+                        receiver.closeStream( out );
+                        dest_item_uri = receiver.getItemURI( name, false );
+                        receiver.setDate( dest_item_uri, f.getDate() );
+                        if( move ) {
+                            if( !ftp.delete( pathName ) ) {
+                                error( "Can't delete file '" + pathName + "'.\n FTP log:\n\n" + ftp.getLog() );
+                                break;
+                            }
+                        }
+                        progressMessage = "";
                     }
+                    counter++;
                 }
             }
             catch( RuntimeException e ) {
@@ -612,7 +611,7 @@ public final class FTPEngines {
                     boolean dest_is_dir = newName.indexOf( '/' ) >= 0;
                     for( int i = 0; i < origList.length; i++ ) {
                         String old_name = origList[i].getName();
-                        String old_path = base_path + old_name;
+                        String old_path = base_path + origList[i].getPath();
                         if( !ftp.rename( old_path, dest_is_dir ? newName + old_name : newName ) )
                             error( ctx.getString( R.string.failed ) + ftp.getLog() );
                     }

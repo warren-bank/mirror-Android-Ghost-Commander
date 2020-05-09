@@ -193,8 +193,14 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
                 LsItem item = new LsItem( ln );
                 if( item.isValid() && !"..".equals( item.getName() ) && !".".equals( item.getName() ) ) {
                     if( sq != null ) {
-                        if( item.name.startsWith( path ) )
-                            item.name = item.name.substring( path.length() );
+                        if( item.name.startsWith( path ) ) {
+                            int lsp = item.name.lastIndexOf( '/' );
+                            if( lsp >= 0 ) {
+                                String pfx = item.name.substring( path.length(), lsp + 1 );
+                                item.setPrefix( pfx );
+                                item.name = item.name.substring( lsp + 1 );
+                            }
+                        }
                     }
                     String link_target = item.getLinkTarget();
                     if( Utils.str( link_target ) ) {
@@ -847,6 +853,8 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
             }
             else {
                 if( items != null && position > 0 && position <= items.length ) {
+                    item = items[position - 1];
+                    /*
                     LsItem curItem;
                     curItem = items[position - 1];
                     item.dir = curItem.isDirectory();
@@ -859,7 +867,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
                     item.size = curItem.isDirectory() ? -1 : curItem.length();
                     item.date = curItem.getDate();
                     item.attr = curItem.getAttr();
-
+                    */
                     if( ".apk".equals( Utils.getFileExt( item.name ) ) ) {
                         try {
                             PackageManager pm = ctx.getPackageManager();

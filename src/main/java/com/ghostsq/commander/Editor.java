@@ -92,7 +92,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
             boolean ct_enabled = false, ab;
             ab = Utils.needActionBar( this );
             SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( this );
-            Utils.setTheme( this, shared_pref.getString( "color_themes", "d" ) );
+            Utils.setTheme( this, ColorsKeeper.getTheme( this ) );
             ck = new ColorsKeeper( this );
             ck.restore();
             if( ab ) {

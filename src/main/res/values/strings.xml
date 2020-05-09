@@ -397,7 +397,7 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="pick_color">Set color</string>
 <string name="color">Color</string>
 <string name="color_themes">Themes</string>
-<string name="summary_color_themes">Set all app colors to one chosen theme</string>
+<string name="summary_color_themes">Override all custom colors to one chosen theme</string>
 <string name="language">Language</string>
 <string name="summary_language">Override the system language</string>
 <string name="restart_to_apply_lang">Restart the app to apply the new language</string>

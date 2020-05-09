@@ -84,7 +84,7 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
     @Override
     public void onCreate( Bundle savedInstanceState ) {
         SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences( this );
-        Utils.setTheme( this, sharedPref.getString( "color_themes", "d" ) );
+        Utils.setTheme( this, ColorsKeeper.getTheme( this ) );
         super.onCreate( savedInstanceState );
         try {
           boolean ab = Utils.setActionBar( this, true );
