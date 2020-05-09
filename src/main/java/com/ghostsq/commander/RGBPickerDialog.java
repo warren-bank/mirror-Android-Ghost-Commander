@@ -29,7 +29,7 @@ public class RGBPickerDialog extends AlertDialog
 
     private final static String TAG = "RGB";
     private ResultSink colorChangeSink;
-    private int curColor, defColor;
+    private int curColor, unDefColor;
     private CheckBox dccb;
     private View     sliders;
     private SeekBar  r_seek;
@@ -38,11 +38,11 @@ public class RGBPickerDialog extends AlertDialog
     private EditText edit_rgb;
     private View preview;
 
-    RGBPickerDialog( Context context, ResultSink sink, int color, int def_color, String title ) {
+    RGBPickerDialog( Context context, ResultSink sink, int color, int undef_color, String title ) {
         super(context);
         colorChangeSink = sink;
         curColor = color;
-        defColor = def_color;
+        unDefColor = undef_color;
         Context c = getContext();
         String dlg_title = c.getString( R.string.pick_color ); 
         if( Utils.str( title ) ) 
@@ -82,7 +82,7 @@ public class RGBPickerDialog extends AlertDialog
         if( preview != null )
             preview.setBackgroundColor( curColor );
 
-        if( defColor != 0 ) {
+        if( unDefColor != 0 ) {
             View dcv = findViewById( R.id.default_color );
             if( dcv != null ) {
                 dcv.setVisibility( View.VISIBLE );
@@ -100,7 +100,7 @@ public class RGBPickerDialog extends AlertDialog
             sliders.setVisibility( View.GONE );
         } else {
             if( curColor == 0 ) {
-                curColor = defColor;
+                curColor = unDefColor;
                 setSeekBars();
             }
             preview.setBackgroundColor( curColor );

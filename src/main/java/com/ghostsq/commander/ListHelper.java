@@ -153,7 +153,7 @@ public class ListHelper {
         if( flv == null ) return;
         flv.setBackgroundColor( ck.bgrColor );
         flv.setCacheColorHint( ck.bgrColor );
-        if( ck.curColor != 0 ) {
+        if( !ck.isFocusDefault() ) {
             Drawable selector_drawable = Utils.getShadingEx( ck.curColor, 0.9f );
             if( selector_drawable == null )
                 selector_drawable = new ColorDrawable( ck.curColor );
@@ -361,7 +361,7 @@ public class ListHelper {
         }
     }
     
-    public final String getActiveItemsSummary( boolean touched ) {
+    public final String getFilterSearchSummary() {
         CommanderAdapter adapter = (CommanderAdapter)flv.getAdapter();
         StringBuilder filter_info = new StringBuilder();
         Query search = adapter.getSearch();
@@ -378,6 +378,11 @@ public class ListHelper {
             filter_info.append( filter.getString( p.c ) );
             filter_info.append( "  /  " );
         }
+        return filter_info.length() > 0 ? filter_info.toString() : null;
+    }
+
+    public final String getActiveItemsSummary( boolean touched ) {
+        CommanderAdapter adapter = (CommanderAdapter)flv.getAdapter();
         SparseBooleanArray cis = getMultiple( touched );
         int counter = Utils.getCount( cis );
         long total_size = 0;
@@ -389,7 +394,7 @@ public class ListHelper {
                     if( !Utils.str( item_name ) )
                         item_name = adapter.getItemName( pos, true );   // when that works?
                     if( item_name == null ) item_name = "";
-                    return filter_info.toString() + item_name;
+                    return item_name;
                 }
                 if( adapter instanceof FSAdapter ) {
                     Item item = adapter.getItem( adapter.getItemUri( pos ) );
@@ -406,7 +411,7 @@ public class ListHelper {
         String res = "" + counter + " " + items;
         if( total_size > 0 )
             res += " (" + Utils.getHumanSize( total_size ) + "b)";
-        return filter_info.toString() + res;
+        return res;
     }
 
     /**
@@ -557,8 +562,10 @@ public class ListHelper {
     }
     public void updateStatus() {
         if( status != null ) {
+            String fss = getFilterSearchSummary();
             String ais = getActiveItemsSummary( false );
-            status.setText( ais == null ? "" : ais );
+            String stt = ( fss != null ? fss + " " : "" ) + ( ais == null ? "" : ais );
+            status.setText( stt );
         }
     }
 }

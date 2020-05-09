@@ -28,7 +28,7 @@ public class FileTypes extends Activity implements OnClickListener,
     public void onCreate( Bundle bundle ) {
         try {
             SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences( this );
-            Utils.setTheme( this, sharedPref.getString( "color_themes", "d" ) );
+            Utils.setTheme( this, ColorsKeeper.getTheme( this ) );
             super.onCreate( bundle );
             ck = new ColorsKeeper( this );
             ck.restore();

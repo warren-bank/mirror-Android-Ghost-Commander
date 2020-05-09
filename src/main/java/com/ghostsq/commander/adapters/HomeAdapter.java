@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
+import com.ghostsq.commander.ColorsKeeper;
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.FileCommander;
 import com.ghostsq.commander.R;
@@ -421,7 +422,7 @@ public class HomeAdapter extends CommanderAdapterBase {
         Intent intent = new Intent();
         intent.setComponent( new ComponentName( package_n, class_n ) );
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( ctx );
-        intent.putExtra( "theme", sp.getString( "color_themes", "d" ) );
+        intent.putExtra( "theme", ColorsKeeper.getTheme( ctx ) );
         intent.putExtra( "language", sp.getString( "language", "" ) );
         return intent;
     }        

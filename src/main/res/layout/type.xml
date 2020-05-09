@@ -18,8 +18,8 @@
         android:layout_alignParentTop="true"
         android:paddingLeft="10dip"
         android:paddingRight="10dip"
-        android:background="@color/bgr_def"
-        android:text="@string/color_sample" />
+        android:text="@string/color_sample"
+        /> <!-- android:background="@color/bgr_def" -->
     <Button
         android:id="@+id/b"
         android:layout_below="@id/t"

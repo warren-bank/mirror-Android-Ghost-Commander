@@ -10,6 +10,7 @@ import com.ghostsq.commander.FilterProps;
 import com.ghostsq.commander.Query;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.SearchProps;
+import com.ghostsq.commander.utils.Utils;
 
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
@@ -44,6 +45,7 @@ public interface CommanderAdapter {
         public  String    attr = "", mime;
         public  Uri       uri = null;
         public  Object    origin = null;
+        private String    prefix = null;
         public  int       icon_id = -1;
         private Drawable  thumbnail;
         private long      thumbnailUsed;
@@ -52,7 +54,9 @@ public interface CommanderAdapter {
         public  Item() {}
         public  Item( String name_ )    { name = name_; }
         public        Uri      getUri()                   { return uri; }
-        public        String   getDispName()              { return name; }
+        public        String   getDispName()              { return getPath(); }
+        public        void     setPrefix( String pfx )    { prefix = Utils.str( pfx ) ? Utils.mbAddSl( pfx ) : pfx; }
+        public        String   getPath()                  { return prefix == null ? name : prefix + name; }
         public  final boolean  isThumbNail()              { return thumbnail != null; }
         public  final Drawable getThumbNail()             { thumbnailUsed = System.currentTimeMillis(); return thumbnail; }
         public  final void     setThumbNail( Drawable t ) { thumbnailUsed = System.currentTimeMillis(); thumbnail = t; thumb_pending = false; }

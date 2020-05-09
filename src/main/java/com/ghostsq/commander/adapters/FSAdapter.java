@@ -153,6 +153,11 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
         int num = num_files;
         boolean hide = ( mode & MODE_HIDDEN ) == HIDE_MODE;
         ArrayList<FileItem> al = new ArrayList<FileItem>( num_files );
+        int path_length = 0;
+        if( search != null ) {
+            String path =  Utils.mbAddSl( uri.getPath() );
+            path_length = path.length();
+        }
         for( int i = 0; i < num_files; i++ ) {
             File f = files_[i];
             if( hide && f.isHidden() ) continue;
@@ -166,7 +171,13 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
                 }
             }
             FileItem f_item = new FileItem( f );
-            if( filter != null && !filter.isMatched( f_item ) ) continue; 
+            if( path_length > 0 ) {
+                String file_path = f.getAbsolutePath();
+                int end_pos = file_path.length() - f.getName().length();
+                f_item.setPrefix( file_path.substring( path_length, end_pos ) );
+            }
+            if( filter != null && !filter.isMatched( f_item ) ) continue;
+
             if( fn != null ) {
                 f_item.name = fn;
                 f_item.icon_id = R.drawable.link;

@@ -67,7 +67,7 @@
         <item>繁體中文</item>
         <item>日本語</item>
         </string-array>
-    <string-array name="language_vals">
+    <string-array name="language_vals" translatable="false">
         <item translatable="false"></item>
         <item translatable="false">cs_CZ</item>
         <item translatable="false">da</item>
@@ -113,7 +113,7 @@
         <item>GB18030\n\t  Chinese 国家标准</item>
         <item>HZ-GB-2312\n\t  Chinese 汉字</item>
         </string-array>
-    <string-array name="encoding_vals">
+    <string-array name="encoding_vals" translatable="false">
         <item translatable="false"></item>
         <item translatable="false">Cp1250</item>
         <item translatable="false">Cp1251</item>
@@ -139,10 +139,12 @@
         <item>Dark</item>
         <item>Light</item>
         <item>Norton</item>
+        <item>Auto</item>
     </string-array>
-    <string-array name="color_themes_vals">
+    <string-array name="color_themes_vals" translatable="false">
         <item translatable="false">d</item>
         <item translatable="false">l</item>
         <item translatable="false">n</item>
+        <item translatable="false">a</item>
     </string-array>
 </resources>

@@ -1,5 +1,6 @@
 package com.ghostsq.commander.utils;
 
+import com.ghostsq.commander.ColorsKeeper;
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.adapters.CommanderAdapterBase;
@@ -30,7 +31,7 @@ public abstract class EditPermissions extends Activity implements View.OnClickLi
     @Override
     protected void onCreate( Bundle savedInstanceState ) {
         SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( this );
-        Utils.setDialogTheme( this, shared_pref.getString( "color_themes", "d" ) );
+        Utils.setDialogTheme( this, ColorsKeeper.getTheme( this ) );
         super.onCreate( savedInstanceState );
         
         requestWindowFeature( Window.FEATURE_LEFT_ICON );

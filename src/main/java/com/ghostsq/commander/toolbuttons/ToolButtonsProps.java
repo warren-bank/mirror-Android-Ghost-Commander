@@ -18,6 +18,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.commonsware.cwac.tlv.TouchListView;
+import com.ghostsq.commander.ColorsKeeper;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.utils.Utils;
 
@@ -94,7 +95,7 @@ public class ToolButtonsProps extends ListActivity
 	@Override
 	public void onCreate( Bundle bundle ) {
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( this );
-        Utils.setTheme( this, sp.getString( "color_themes", "d" ) );
+        Utils.setTheme( this, ColorsKeeper.getTheme( this ) );
 		super.onCreate( bundle );
 		setContentView( R.layout.tblist );
 

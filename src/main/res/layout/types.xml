@@ -28,8 +28,8 @@
                 android:layout_centerVertical="true"
                 android:paddingLeft="10dip"
                 android:paddingRight="10dip"
-                android:background="@color/bgr_def"
-                android:text="@string/color_sample" />
+                android:text="@string/color_sample"
+                />  <!-- android:background="@color/bgr_def" -->
         </RelativeLayout>
         <View
             android:layout_alignParentBottom="true" 

@@ -137,7 +137,10 @@ public class LsItem extends CommanderAdapter.Item {
         return s.toString();
     }
     public       String getDispName() {
-        return name;
+        String lnk = getLinkTarget();
+        if( lnk == null )
+            return super.getDispName();
+        return super.getDispName() + LsItem.LINK_PTR + lnk;
     }
     public final String getName() {
         return name;
@@ -164,7 +167,7 @@ public class LsItem extends CommanderAdapter.Item {
         return attr;
     }
     public final int compareTo( LsItem o ) {
-        return getName().compareTo( o.getName() );
+        return getPath().compareTo( o.getPath() );
     }
 
     public class _LsItemPropComparator implements Comparator<LsItem> {

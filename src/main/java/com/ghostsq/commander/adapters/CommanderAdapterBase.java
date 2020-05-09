@@ -32,6 +32,7 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Message;
 import android.text.format.DateFormat;
+import android.text.style.TypefaceSpan;
 import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.util.TypedValue;
@@ -479,6 +480,9 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
             }
             if( item.sel && ck != null )
                 row_view.setBackgroundColor( ck.selColor & 0xCFFFFFFF );
+
+            boolean up_item = SLS.equals( item.name ) || PLS.equals( item.name );
+
             int img_width = icoWidth;
             if( imgView != null ) {
                 if( icoWidth > 0 ) {
@@ -515,7 +519,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                             if( item.icon_id != -1 )
                                 ico_id = item.icon_id;
                             else {
-                                if( SLS.equals( item.name ) || PLS.equals( item.name ) )
+                                if( up_item )
                                     ico_id = R.drawable.up;
                                 else if( item.dir )
                                     ico_id = R.drawable.folder;
@@ -532,7 +536,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                 else
                     imgView.setVisibility( View.GONE );
             }
-            int fg_color = ck != null ? ( item.sel ? ck.sfgColor : ck.fgrColor ) : ctx.getResources().getColor( R.color.fgr_def );
+            int fg_color = ck != null ? ( item.sel ? ck.sfgColor : ck.fgrColor ) : 0;   // FIXME Is there a such case?
             int fg_color_m = fg_color;
             if( !item.sel ) {
                 if( name == null || item.colorCache != 0 )
@@ -569,7 +573,14 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                     if( !Utils.str( item.attr ) ) nw += attrWidth; 
                     nameView.setWidth( nw );
                 }
-                nameView.setText( item.getDispName() );
+                String item_name = item.getDispName();
+                if( icoWidth == 0 && item.dir && !up_item ) {
+                    nameView.setTypeface( null, Typeface.BOLD );
+                    if( item_name.charAt( item_name.length() - 1 ) != SLC )
+                        item_name = item_name + SLS;
+                } else
+                    nameView.setTypeface( null, Typeface.NORMAL );
+                nameView.setText( item_name );
                 nameView.setTextColor( fg_color_m );
 //nameView.setBackgroundColor( 0xFFFF00FF );  // DEBUG!!!!!!
             }
