@@ -3,10 +3,14 @@ package com.ghostsq.commander.utils;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 import com.ghostsq.commander.R;
+import com.ghostsq.commander.adapters.CommanderAdapter;
+import com.ghostsq.commander.adapters.HomeAdapter;
 
 import android.annotation.TargetApi;
 import android.app.ActionBar;
@@ -32,8 +36,11 @@ import android.graphics.drawable.Icon;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.VectorDrawable;
 import android.os.Build;
+import android.os.Environment;
 import android.os.ParcelFileDescriptor;
 import android.os.Parcelable;
+import android.os.storage.StorageManager;
+import android.os.storage.StorageVolume;
 import android.util.Log;
 import android.view.ViewConfiguration;
 import android.widget.Toast;
@@ -57,11 +64,6 @@ public class ForwardCompat
         return null;
     }
 
-    @TargetApi(Build.VERSION_CODES.ICE_CREAM_SANDWICH)
-    public static boolean hasPermanentMenuKey( Context ctx ) {
-        return ViewConfiguration.get( ctx ).hasPermanentMenuKey();
-    }
-    
     @TargetApi(Build.VERSION_CODES.JELLY_BEAN)
     public static Notification buildNotification( Context ctx, String title, String text, PendingIntent pi, String ch_id ) {
         Notification.Builder nb;
@@ -89,7 +91,7 @@ public class ForwardCompat
 
     @TargetApi(Build.VERSION_CODES.KITKAT)
     public static String[] getStorageDirs( Context ctx ) {
-        File[] ff = ctx.getExternalFilesDirs( null );
+        File[] ff = ctx.getExternalFilesDirs( "external" );
         if( ff == null ) return null;
         String [] res = new String[ff.length];
         for( int i = 0; i < ff.length; i++ ) {
@@ -120,6 +122,45 @@ public class ForwardCompat
     @TargetApi(Build.VERSION_CODES.KITKAT)
     public static ParcelFileDescriptor[] createReliablePipe() throws IOException {
         return ParcelFileDescriptor.createReliablePipe();
+    }
+
+    @TargetApi(Build.VERSION_CODES.N)
+    public static File getVolumeDirectory( StorageVolume volume ) {
+        try {
+            Field f = StorageVolume.class.getDeclaredField( "mPath" );
+            f.setAccessible( true );
+            return (File)f.get( volume );
+        } catch( Exception e ) {
+            // This shouldn't fail, as mPath has been there in every version
+            throw new RuntimeException( e );
+        }
+    }
+
+    @TargetApi(Build.VERSION_CODES.N)
+    public static void getVolumeItems( Context ctx, ArrayList<CommanderAdapter.Item> ia, ArrayList<String> ext_paths ) {
+        StorageManager sm = ctx.getSystemService( StorageManager.class );
+        List<StorageVolume> volumes = sm.getStorageVolumes();
+        for( StorageVolume volume : volumes ) {
+            String state = volume.getState();
+            if( !Environment.MEDIA_MOUNTED.equalsIgnoreCase( state ) )
+                continue;
+            File path_file = getVolumeDirectory( volume );
+            if( path_file == null )
+                continue;
+            String path = path_file.getAbsolutePath();
+            String ext = null;
+            int[] proto = null;
+            if( volume.isRemovable() ) {
+                proto = HomeAdapter.EXTERNAL;
+                ext = path;
+                ext_paths.add( path );
+            } else {
+                proto = HomeAdapter.LOCAL;
+            }
+            String title = Utils.isLanguageChanged() ? null : volume.getDescription( ctx );
+            CommanderAdapter.Item item = HomeAdapter.makeItem( ctx, proto, title, path, ext );
+            ia.add( item );
+        }
     }
 
     @TargetApi(Build.VERSION_CODES.M)

@@ -1,6 +1,5 @@
 package com.ghostsq.commander;
 
-import java.io.File;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
@@ -10,7 +9,6 @@ import com.ghostsq.commander.adapters.CA;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.favorites.Favorite;
 import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.Utils;
 
 import android.annotation.SuppressLint;
@@ -107,7 +105,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
             }
             setContentView( R.layout.editor );
             if( !ab && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 &&
-                    !ForwardCompat.hasPermanentMenuKey( this ) ) {
+                    !Utils.hasPermanentMenuKey( this ) ) {
                 ImageButton mb = (ImageButton) findViewById( R.id.menu );
                 if( mb != null ) {
                     mb.setVisibility( View.VISIBLE );

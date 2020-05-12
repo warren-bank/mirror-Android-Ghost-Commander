@@ -61,7 +61,6 @@ import com.ghostsq.commander.adapters.Engine;
 import com.ghostsq.commander.adapters.MSAdapter;
 import com.ghostsq.commander.adapters.SAFAdapter;
 import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.ImageInfo;
 import com.ghostsq.commander.utils.Utils;
 import com.ortiz.touch.TouchImageView;
@@ -105,7 +104,7 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
 
           try {
               if( !ab && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 &&
-                  !ForwardCompat.hasPermanentMenuKey( this ) ) {
+                  !Utils.hasPermanentMenuKey( this ) ) {
                     LayoutInflater li = (LayoutInflater)this.getSystemService( Context.LAYOUT_INFLATER_SERVICE );
                     View fbv = li.inflate( R.layout.fly_button, fl, true );
                     ImageButton mb = (ImageButton)fbv.findViewById( R.id.menu );

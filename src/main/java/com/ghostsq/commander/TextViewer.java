@@ -3,7 +3,6 @@ package com.ghostsq.commander;
 import com.ghostsq.commander.adapters.CA;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.Utils;
 
 import android.app.ActionBar;
@@ -72,7 +71,7 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
             super.setContentView( R.layout.textvw );
 
             if( !ab && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 &&
-              !ForwardCompat.hasPermanentMenuKey( this ) ) {
+              !Utils.hasPermanentMenuKey( this ) ) {
                 ImageButton mb = (ImageButton)findViewById( R.id.menu );
                 if( mb != null ) {
                     mb.setVisibility( View.VISIBLE );
@@ -376,11 +375,15 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
                 }
                 if( is == null ) return null;
 
-                int bytes = is.available();
-                if( bytes < 1024  )
+                int bytes, avail = is.available();
+                if( avail < 1024  )
                     bytes = 1024;
-                if( bytes > 32768 )
+                else
+                if( avail > 32768 )
                     bytes = 32768;
+                else
+                    bytes = avail;
+                Log.v( TAG, "Initially available " + avail );
                 char[] chars = new char[bytes];
                 InputStreamReader isr = null;
                 if( Utils.str( encoding ) ) {
@@ -393,9 +396,7 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
                 } else
                     isr = new InputStreamReader( is );
                 StringBuffer sb = new StringBuffer( bytes );
-                int n = -1, last_len = 0, avail = is.available();
-                Log.v( TAG, "Initially available " + avail );
-                boolean available_supported = avail > 0;
+                int n = -1, last_len = 0;
                 while( true ) {
                     Log.v( TAG, "Trying to read " + bytes + " chars" );
                     n = isr.read( chars, 0, bytes );
@@ -413,19 +414,11 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
                         Log.v( TAG, "Passing the current buffer of " + len + " chars" );
                         publishProgress( sb );
                     }
-                    if( available_supported ) {
-                        for( int i = 1; i < 5; i++ ) {
-                            avail = is.available();
-                            Log.v( TAG, "Available " + avail );
-                            if( avail > 0 )
-                                break;
-                            Log.v( TAG, "Waiting the rest " + i );
-                            Thread.sleep( 20 * i );
-                        }
-                        if( is.available() == 0 ) {
-                            Log.v( TAG, "No more data!" );
+                    for( int i = 1; i < 5; i++ ) {
+                        if( isr.ready() )
                             break;
-                        }
+                        Log.v( TAG, "Waiting for the rest " + i );
+                        Thread.sleep( 50 * i );
                     }
                 }
                 if( ca != null ) {

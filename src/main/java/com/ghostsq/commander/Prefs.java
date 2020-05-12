@@ -39,16 +39,16 @@ import android.widget.Toast;
 public class Prefs extends PreferenceActivity implements Preference.OnPreferenceClickListener,
                                                          RGBPickerDialog.ResultSink,
                                                          SelZoneDialog.ResultSink, 
-                                                         OnPreferenceChangeListener
-{
-    private static final String TAG = "GhostCommander.Prefs"; 
-    public  static final String COLORS_PREFS = "colors"; 
-    public  static final String TOOLBUTTONS = "toolbar_preference";
-    public  static final String SEL_ZONE = "selection_zone";
-//    private SharedPreferences color_pref = null;
-    private ColorsKeeper      ck;
+                                                         OnPreferenceChangeListener {
+    private static final String TAG = "GhostCommander.Prefs";
+    public static final String COLORS_PREFS = "colors";
+    public static final String TOOLBUTTONS = "toolbar_preference";
+    public static final String SEL_ZONE = "selection_zone";
+    //    private SharedPreferences color_pref = null;
+    private ColorsKeeper ck;
+    private static boolean doNotStore = false;
     private String pref_key = null;
-    
+
     @Override
     protected void onCreate( Bundle savedInstanceState ) {
         try {
@@ -63,13 +63,14 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
                 SharedPreferences.Editor ed = sp.edit();
                 ed.putBoolean( "open_content", android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M );
                 ed.putBoolean( PreferenceManager.KEY_HAS_SET_DEFAULT_VALUES, true );
+                ed.putString( "color_themes", android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ? "a" : "d" );
                 try {
                     ed.apply();
                 } catch( AbstractMethodError unused ) {
                     ed.commit();
                 }
-            }                
-                
+            }
+
             // Load the preferences from an XML resource
             addPreferencesFromResource( R.xml.prefs );
             Preference color_picker_pref;
@@ -99,7 +100,12 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
             if( l != null ) {
                 l.setOnPreferenceChangeListener( this );
             }
-            
+
+            l = (ListPreference)findPreference( "language" );
+            if( l != null ) {
+                l.setOnPreferenceChangeListener( this );
+            }
+
             Preference tool_buttons_pref = (Preference)findPreference( TOOLBUTTONS );
             if( tool_buttons_pref != null )
                 tool_buttons_pref.setOnPreferenceClickListener( this );
@@ -107,29 +113,28 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
             Preference sel_zone_pref = (Preference)findPreference( SEL_ZONE );
             if( sel_zone_pref != null )
                 sel_zone_pref.setOnPreferenceClickListener( this );
-            
+
             Preference text_font_size = findPreference( "text_font_size" );
             if( text_font_size != null ) {
                 text_font_size.setTitle( getString( R.string.textvw_label ) + "/" + getString( R.string.editor_label ) );
             }
-
-        }
-        catch( Exception e ) {
+        } catch( Exception e ) {
             Log.e( TAG, null, e );
         }
     }
-    
+
     @Override
     protected void onStart() {
         super.onStart();
-        ck.restore();        
+        ck.restore();
     }
 
     @Override
     protected void onPause() {
         try {
             super.onPause();
-            ck.store();
+            if( !doNotStore )
+                ck.store();
         } catch( Exception e ) {
             Log.e( TAG, null, e );
         }
@@ -137,14 +142,24 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
 
     @Override
     public boolean onPreferenceChange( Preference p, Object v ) {
-        if( !"color_themes".equals( p.getKey() ) ) return true;
-        if( !(v instanceof String) ) return false;
-        ck.setColorsByTheme( (String)v );
-        Utils.setTheme( this, (String)v );
-        recreate();
+        if( "language".equals( p.getKey() ) ) {
+            recreate();
+        } else
+        if( "color_themes".equals( p.getKey() ) ) {
+            if( !( v instanceof String ) ) return false;
+            String new_theme = (String)v;
+            doNotStore = "a".equals( new_theme );
+            if( doNotStore ) {
+                new_theme = ColorsKeeper.getSystemTheme( this );
+                ck.erase();
+            }
+            recreate();
+            ck.setColorsByTheme( new_theme );
+            Utils.setTheme( this, new_theme );
+        }
         return true;
     }
-    
+
     @Override
     public boolean onPreferenceClick( Preference preference ) {
         try {
@@ -153,24 +168,19 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
                 Intent intent = new Intent( Intent.ACTION_MAIN );
                 intent.setClass( this, ToolButtonsProps.class );
                 startActivity( intent );
-            }
-            else
-            if( SEL_ZONE.equals( pref_key ) ) {
+            } else if( SEL_ZONE.equals( pref_key ) ) {
                 SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( this );
-                new SelZoneDialog( this, this, sp.getBoolean( SEL_ZONE + "_right", true ), 
-                                               sp.getInt( SEL_ZONE + "_width", 50 ),
-                                               ck.selColor, ck.bgrColor ).show();
-            }
-            else
-            if( ColorsKeeper.FGR_COLORS.equals( pref_key ) ) {
+                new SelZoneDialog( this, this, sp.getBoolean( SEL_ZONE + "_right", true ),
+                        sp.getInt( SEL_ZONE + "_width", 50 ),
+                        ck.selColor, ck.bgrColor ).show();
+            } else if( ColorsKeeper.FGR_COLORS.equals( pref_key ) ) {
                 Intent intent = new Intent( Intent.ACTION_MAIN );
                 intent.setClass( this, FileTypes.class );
                 startActivity( intent );
-            }
-            else {
+            } else {
                 String title = preference.getTitle().toString();
-                new RGBPickerDialog( this, this, ck.getColor( pref_key ), 
-                                             getDefaultColor( pref_key ), title ).show();
+                new RGBPickerDialog( this, this, ck.getColor( pref_key ),
+                        getDefaultColor( pref_key ), title ).show();
             }
             return true;
         } catch( Exception e ) {
@@ -190,10 +200,11 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
         sp_edit.putInt( SEL_ZONE + "_width", width );
         sp_edit.commit();
     }
-    
+
     @Override
     public void colorChanged( int color ) {
         if( pref_key != null ) {
+            doNotStore = false;
             ck.setColor( pref_key, color );
             pref_key = null;
         }
@@ -212,58 +223,67 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
         }
         return false;
     }
-    
+
     @Override
     public boolean onMenuItemSelected( int featureId, MenuItem item ) {
         super.onMenuItemSelected( featureId, item );
         try {
             File save_dir = new File( Panels.DEFAULT_LOC, ".GhostCommander" );
-            PackageManager pm = getPackageManager();
-            ApplicationInfo ai = pm.getApplicationInfo( getPackageName(), 0 );
-            File sp_dir = new File( ai.dataDir, "shared_prefs" );
             File f = new File( save_dir, "gc_prefs.zip" );
+            File sp_dir = getPrefsDirFile( this );
             switch( item.getItemId() ) {
-            case R.id.save_prefs:
-                if( !save_dir.exists() ) save_dir.mkdirs();
-                savePrefs( sp_dir, f );
-                break;
-            case R.id.rest_prefs:
-                restPrefs( f, sp_dir );
-                ck.restore();
-                setResult( RESULT_OK, new Intent( FileCommander.PREF_RESTORE_ACTION ) );
-                finish();
-                break;
-            case R.id.save_log:
-                if( !save_dir.exists() ) save_dir.mkdirs();
-                final String f_save_dir = save_dir.getAbsolutePath();
-                final Context ctx = this; 
-                new Thread( new Runnable() {
-                    @Override
-                    public void run() {
-                        String fn = f_save_dir + "/logcat.txt";
-                        try {
-                            File f = new File( fn );
-                            if( f.exists() ) f.delete();
-                            Process prc = Runtime.getRuntime().exec( "logcat -d -v time -f " + fn + " *:v\n" );
-                            Toast.makeText( ctx, prc.waitFor() == 0 ? ctx.getString( R.string.saved, fn ) :
-                                ctx.getString( R.string.fail ), Toast.LENGTH_LONG ).show();
-                        } catch( Exception e ) {
-                            Log.e( TAG, fn, e );
+                case R.id.save_prefs:
+                    if( !save_dir.exists() ) save_dir.mkdirs();
+                    savePrefs( sp_dir, f );
+                    break;
+                case R.id.rest_prefs:
+                    restPrefs( f, sp_dir );
+                    ck.restore();
+                    setResult( RESULT_OK, new Intent( FileCommander.PREF_RESTORE_ACTION ) );
+                    finish();
+                    break;
+                case R.id.save_log:
+                    if( !save_dir.exists() ) save_dir.mkdirs();
+                    final String f_save_dir = save_dir.getAbsolutePath();
+                    final Context ctx = this;
+                    new Thread( new Runnable() {
+                        @Override
+                        public void run() {
+                            String fn = f_save_dir + "/logcat.txt";
+                            try {
+                                File f = new File( fn );
+                                if( f.exists() ) f.delete();
+                                Process prc = Runtime.getRuntime().exec( "logcat -d -v time -f " + fn + " *:v\n" );
+                                Toast.makeText( ctx, prc.waitFor() == 0 ? ctx.getString( R.string.saved, fn ) :
+                                        ctx.getString( R.string.fail ), Toast.LENGTH_LONG ).show();
+                            } catch( Exception e ) {
+                                Log.e( TAG, fn, e );
+                            }
                         }
-                    }
-                } ).run();
-                break;
+                    } ).run();
+                    break;
             }
         } catch( Exception e ) {
             e.printStackTrace();
         }
-        return true; 
+        return true;
     }
 
     public final void showMessage( String s ) {
-        Toast.makeText(this, s, Toast.LENGTH_LONG).show();
+        Toast.makeText( this, s, Toast.LENGTH_LONG ).show();
     }
-    
+
+    public static File getPrefsDirFile( Context ctx ) {
+        try {
+            PackageManager pm = ctx.getPackageManager();
+            ApplicationInfo ai = pm.getApplicationInfo( ctx.getPackageName(), 0 );
+            return new File( ai.dataDir, "shared_prefs" );
+        } catch( PackageManager.NameNotFoundException e ) {
+            Log.e( TAG, "", e );
+        }
+        return null;
+    }
+
     private final void savePrefs( File sp_dir, File f ) {
         try {
             if( f.exists() ) {
