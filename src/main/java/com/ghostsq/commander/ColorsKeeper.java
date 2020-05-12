@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
+import android.os.Build;
 import android.preference.PreferenceManager;
 import android.util.Log;
 
@@ -69,7 +70,7 @@ public final class ColorsKeeper {
                 editor.putString( pref_key, masks );
             }
         }
-        
+
         public final String getDefMasks( int i ) {
             String cat = null;
             switch( i ) {
@@ -143,12 +144,18 @@ public final class ColorsKeeper {
     public final static String getTheme( Context ctx ) {
         Resources  r = ctx.getResources();
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( ctx );
-        theme = sp.getString( "color_themes", "a" );
+        String def_theme = android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ? "a" : "d";
+        theme = sp.getString( "color_themes", def_theme );
         if( theme == null || "a".equals( theme ) ) {
-            Configuration conf = r.getConfiguration();
-            theme = (conf.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_NO ? "l" : "d";
+            theme = getSystemTheme( ctx );
         }
         return theme;
+    }
+
+    public final static String getSystemTheme( Context ctx ) {
+        Resources  r = ctx.getResources();
+        Configuration conf = r.getConfiguration();
+        return (conf.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_NO ? "l" : "d";
     }
 
     public static int getDefaultColor( Context ctx, String key ) {
@@ -231,7 +238,7 @@ public final class ColorsKeeper {
             ftc.setColor( ftc.getDefColor( ctx, i+1 ) );
         }
     }
-    
+
     public final int getColor( String key ) {
         if( BGR_COLORS.equals( key ) ) return bgrColor;
         if( FGR_COLORS.equals( key ) ) return fgrColor;
@@ -252,7 +259,14 @@ public final class ColorsKeeper {
         if( TTL_COLORS.equals( key ) ) ttlColor = c;
         if( BTN_COLORS.equals( key ) ) btnColor = c;
     }
-    
+
+    public final void erase() {
+        colorPref = ctx.getSharedPreferences( Prefs.COLORS_PREFS, Activity.MODE_PRIVATE );
+        SharedPreferences.Editor editor = colorPref.edit();
+        editor.clear();
+        editor.apply();
+    }
+
     public final void store() {
         colorPref = ctx.getSharedPreferences( Prefs.COLORS_PREFS, Activity.MODE_PRIVATE );
         SharedPreferences.Editor editor = colorPref.edit();
@@ -278,7 +292,7 @@ public final class ColorsKeeper {
         ttlColor = colorPref.getInt( TTL_COLORS, ttlColor );
         btnColor = colorPref.getInt( BTN_COLORS, btnColor );
     }
-    
+
     public final void storeTypeColors() {
         colorPref = ctx.getSharedPreferences( Prefs.COLORS_PREFS, Activity.MODE_PRIVATE );
         SharedPreferences.Editor editor = colorPref.edit();

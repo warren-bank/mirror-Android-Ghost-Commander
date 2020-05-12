@@ -16,6 +16,7 @@ import java.util.Set;
 import com.ghostsq.commander.R;
 
 import android.annotation.SuppressLint;
+import android.annotation.TargetApi;
 import android.app.ActionBar;
 import android.app.Activity;
 import android.content.Context;
@@ -31,6 +32,7 @@ import android.os.Environment;
 import android.preference.PreferenceManager;
 import android.util.Log;
 import android.util.SparseBooleanArray;
+import android.view.ViewConfiguration;
 import android.view.Window;
 import android.webkit.MimeTypeMap;
 import android.text.format.DateFormat;
@@ -266,6 +268,10 @@ public final class Utils {
         return null;
     }
 
+    public static boolean hasPermanentMenuKey( Context ctx ) {
+        return ViewConfiguration.get( ctx ).hasPermanentMenuKey();
+    }
+
     public enum PubPathType {
         DOWNLOADS,
         DCIM,
@@ -469,18 +475,24 @@ public final class Utils {
         return buf.toString();
     }
 
-    public final static void changeLanguage( Context c ) {
+    private static String systemLocaleLang = Locale.getDefault().getLanguage();
+
+    public static boolean isLanguageChanged() {
+        return systemLocaleLang == null || !systemLocaleLang.equalsIgnoreCase( Locale.getDefault().getLanguage() );
+    }
+
+    public static void changeLanguage( Context c ) {
         changeLanguage( c, c.getResources() );
     }
 
-    public final static void changeLanguage( Context c, Resources r ) {
+    public static void changeLanguage( Context c, Resources r ) {
         try {
             SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences( c );
             String lang = sharedPref.getString( "language", "" );
 
             Locale locale;
             if( lang == null || lang.length() == 0 ) {
-                locale = Locale.getDefault();
+                locale = new Locale( systemLocaleLang );
             } else {
                 String country = lang.length() > 3 ? lang.substring( 3 ) : null;
                 if( country != null )
@@ -855,7 +867,7 @@ public final class Utils {
             if( "a".equals( show_actionbar ) ) {
                 if( size_class >= Configuration.SCREENLAYOUT_SIZE_LARGE ||
                     ( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH &&
-                      !ForwardCompat.hasPermanentMenuKey( a ) ) )
+                      !hasPermanentMenuKey( a ) ) )
                     ab = true;
             } else
                 ab = "y".equals( show_actionbar );

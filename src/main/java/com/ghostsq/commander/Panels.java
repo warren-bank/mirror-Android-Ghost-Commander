@@ -228,9 +228,10 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                         Button b = null;
                         if( !ck.isButtonsDefault() ) { 
                             b = new Button( c, null, fingerFriendly ? android.R.style.Widget_Holo_Button :
-                                                                            android.R.style.Widget_Button_Small );
-                              int c_length = caption.length();
-                            int hp = c_length < 6   ? (int)( ( 12 - c_length ) * density) : 6;
+                                                                      android.R.style.Widget_Button_Small );
+                            int c_length = caption.length();
+                            int hp = c_length <= 8 ? (int)( ( 12 - c_length ) ) : 4;
+                            hp *= density;
                             int vp = fingerFriendly ? (int)(10 * density) : 6;
                             b.setPadding( hp, vp, hp, vp );
                             float bbb = Utils.getBrightness( ck.btnColor );

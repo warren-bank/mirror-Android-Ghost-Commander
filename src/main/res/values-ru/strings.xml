@@ -60,6 +60,8 @@
   <string name="external_descr">Файлы на внешней карте памяти. Может быть «только для чтения» на некоторых устройствах. В таком случае, используйте SAF режим.</string>
   <string name="media_descr">Медиа файлы зарегистрированые в системе.</string>
   <string name="saf_descr">Модифицировать файлы на внешнем носителе через Storage Access Framework SAF интерфейс</string>
+  <string name="saf_pick">Пожалуста, выберите SAF корневой каталог.</string>
+  <string name="saf_picked">SAF корневой каталог уже был выбран.</string>
   <string name="ftp_descr">Подключение к файл-серверу по протоколу FTP (протокол передачи файлов)</string>
   <string name="sftp_descr">Зашифрованое подключение к файл-серверу через SSH</string>
   <string name="smb_descr">Доступ к Windows компьютеру локальной сети</string>
@@ -94,7 +96,7 @@
   <string name="prefs_saved">Настройки сохранены.</string>
   <string name="prefs_restr">Настройки восстановлены.</string>
   <string name="about">О программе</string>
-  <string name="keys">Помощь</string>
+  <string name="keys">Краткая справка</string>
   <string name="new_file">Создать текстовый файл</string>
   <string name="new_folder">Создать новую папку</string>
   <string name="new_zip">Создать ZIP архив</string>

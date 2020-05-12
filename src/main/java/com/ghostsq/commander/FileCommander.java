@@ -79,7 +79,6 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     public  Panels panels;
     private boolean on = false, exit = false, dont_restore = false, sxs_auto = true, show_confirm = true, back_exits = false,
             ab = false, start_failed = false;
-    private String lang = ""; // just need to issue a warning on change
     private int file_exist_resolution = Commander.UNKNOWN;
     private IBackgroundWork background_work;
     private NotificationManager notMan = null;
@@ -146,11 +145,10 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     @Override
     public void onCreate( Bundle savedInstanceState ) {
         if( BuildConfig.DEBUG ) Log.d( TAG, "Creating...\n" );
-        SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( this );
         curTheme = ColorsKeeper.getTheme( this );
         Utils.setTheme( this, curTheme );
         super.onCreate( savedInstanceState );
-
+        SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( this );
         // a hack to let the file path be exposed on newer systems
         if( android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M &&
                ( !shared_pref.getBoolean( "open_content", true ) || 
@@ -167,7 +165,6 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
 
         dialogs = Dialogs.createDialogsArray();
         back_exits = shared_pref.getBoolean( "exit_on_back", false );
-        lang = shared_pref.getString( "language", "" );
         Utils.changeLanguage( this );
         String panels_mode = shared_pref.getString( "panels_sxs_mode", "a" );
         sxs_auto = "a".equals( panels_mode );
@@ -451,22 +448,20 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         case REQUEST_CODE_PREFERENCES:
         // if( resultCode == RESULT_OK ) // FIXME How to know there were changes actually made in the prefs?
             {
+                if( data != null && PREF_RESTORE_ACTION.equals( data.getAction() ) ) {
+                    SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE | MODE_MULTI_PROCESS );
+                    panels.restoreFaves();
+                }
                 SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences( this );
                 if( sharedPref == null )
                     return;
-                String pref_theme = sharedPref.getString( "color_themes", "a" );
-                if( pref_theme != null && !pref_theme.equals( "a" ) && !pref_theme.equals( curTheme ) ) {
+                String pref_theme = sharedPref.getString( "color_themes", "u" );
+                if( pref_theme != null && !pref_theme.equals( "u" ) && !pref_theme.equals( curTheme ) ) {
                     recreate();
                     return;
                 }
                 back_exits = sharedPref.getBoolean( "exit_on_back", false );
                 String lang_ = sharedPref.getString( "language", "" );
-                if( !lang.equalsIgnoreCase( lang_ ) ) {
-                    lang = lang_;
-                    Utils.changeLanguage( this );
-                    showMessage( getString( R.string.restart_to_apply_lang ) );
-                    exit = true;
-                }
                 panels.applySettings( sharedPref, false );
                 String panels_mode = sharedPref.getString( "panels_sxs_mode", "a" );
                 sxs_auto = panels_mode.equals( "a" );
@@ -474,10 +469,6 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 panels.setLayoutMode( sxs );
                 panels.showToolbar( sharedPref.getBoolean( "show_toolbar", true ) );
                 setConfirmMode( sharedPref );
-                if( data != null && PREF_RESTORE_ACTION.equals( data.getAction() ) ) {
-                    SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE | MODE_MULTI_PROCESS );
-                    panels.restoreFaves();
-                }
             }
             break;
         case REQUEST_CODE_SRV_FORM: {

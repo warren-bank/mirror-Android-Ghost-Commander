@@ -369,14 +369,14 @@ public class ListHelper {
             filter_info.append( p.c.getString( R.string.search_file ) );
             filter_info.append( ": " );
             filter_info.append( search.getString( p.c ) );
-            filter_info.append( "  /  " );
+            filter_info.append( " \u00B7 " );
         }
         Query filter = adapter.getFilter();
         if( filter != null ) {
             filter_info.append( p.c.getString( R.string.filter ) );
             filter_info.append( ": " );
             filter_info.append( filter.getString( p.c ) );
-            filter_info.append( "  /  " );
+            filter_info.append( " \u00B7 " );
         }
         return filter_info.length() > 0 ? filter_info.toString() : null;
     }

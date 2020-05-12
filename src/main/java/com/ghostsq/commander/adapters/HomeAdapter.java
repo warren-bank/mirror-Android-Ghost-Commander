@@ -10,14 +10,11 @@ import com.ghostsq.commander.ColorsKeeper;
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.FileCommander;
 import com.ghostsq.commander.R;
-import com.ghostsq.commander.adapters.CommanderAdapter;
-import com.ghostsq.commander.adapters.CommanderAdapterBase;
 import com.ghostsq.commander.root.RootAdapter;
 import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.Lollipop;
 import com.ghostsq.commander.utils.Utils;
 
-import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -44,30 +41,36 @@ public class HomeAdapter extends CommanderAdapterBase {
     public static final String DEFAULT_LOC = "home:";
     private final static int FORGET_CMD = 4945, PREFS_CMD = 4342, OPEN_SAF = 9036;
     private boolean root = false;
-    private final int[] FAVS     = { R.string.favs,    R.string.favs_descr,    R.drawable.favs    };
-    private final int[] LOCAL    = { R.string.local,   R.string.local_descr,   R.drawable.fs      }; 
-    private final int[] TEMP     = { R.string.temp,    R.string.temp_descr,    R.drawable.fs      };
-    private final int[] EXTERNAL = { R.string.external,R.string.external_descr,R.drawable.usd     };
-    private final int[] MEDIA    = { R.string.media,   R.string.media_descr,   R.drawable.ms      }; 
-    private final int[] SAF      = { R.string.saf  ,   R.string.saf_descr,     R.drawable.saf     }; 
-    private final int[] FTP      = { R.string.ftp,     R.string.ftp_descr,     R.drawable.ftp     };
-    private final int[] PLUGINS  = { R.string.plugins, R.string.plugins_descr, R.drawable.plugins };
-    private final int[] ROOT     = { R.string.root,    R.string.root_descr,    R.drawable.root    }; 
-    private final int[] MOUNT    = { R.string.mount,   R.string.mount_descr,   R.drawable.mount   };
-    private final int[] APPS     = { R.string.apps,    R.string.apps_descr,    R.drawable.android };
-    private final int[] EXIT     = { R.string.exit,    R.string.exit_descr,    R.drawable.exit    };
+    private static final int[] FAVS     = { R.string.favs,    R.string.favs_descr,    R.drawable.favs    };
+    public  static final int[] LOCAL    = { R.string.local,   R.string.local_descr,   R.drawable.fs      };
+    private static final int[] TEMP     = { R.string.temp,    R.string.temp_descr,    R.drawable.fs      };
+    public  static final int[] EXTERNAL = { R.string.external,R.string.external_descr,R.drawable.usd     };
+    private static final int[] MEDIA    = { R.string.media,   R.string.media_descr,   R.drawable.ms      };
+    private static final int[] SAF      = { R.string.saf  ,   R.string.saf_descr,     R.drawable.saf     };
+    private static final int[] FTP      = { R.string.ftp,     R.string.ftp_descr,     R.drawable.ftp     };
+    private static final int[] PLUGINS  = { R.string.plugins, R.string.plugins_descr, R.drawable.plugins };
+    private static final int[] ROOT     = { R.string.root,    R.string.root_descr,    R.drawable.root    };
+    private static final int[] MOUNT    = { R.string.mount,   R.string.mount_descr,   R.drawable.mount   };
+    private static final int[] APPS     = { R.string.apps,    R.string.apps_descr,    R.drawable.android };
+    private static final int[] EXIT     = { R.string.exit,    R.string.exit_descr,    R.drawable.exit    };
     
     private Item[] items = null;
 
     private Item makeItem( int[] mode, String scheme ) {
-        return makeItem(mode, scheme, null );
+        return HomeAdapter.makeItem( ctx, mode, null, scheme, null );
     }
 
-     private Item makeItem( int[] mode, String scheme, String ext ) {
+    private Item makeItem( int[] mode, String scheme, String ext ) {
+        return HomeAdapter.makeItem( ctx, mode, null, scheme, ext );
+    }
+
+    public static Item makeItem( Context ctx, int[] mode, String title, String scheme, String ext ) {
         Item item = new Item();
 //PP
-        item.name = s( mode[0] ) + ( Utils.str(ext) ? ": " + ext : "" );
-        item.attr = s( mode[1] );
+        item.name = Utils.str(title) ? title : ctx.getString( mode[0] );
+        if( Utils.str(ext) )
+            item.name += ": " + ext;
+        item.attr = ctx.getString( mode[1] );
         item.icon_id = mode[2];
         item.origin = scheme;
         return item;
@@ -132,13 +135,20 @@ public class HomeAdapter extends CommanderAdapterBase {
             Utils.changeLanguage( ctx );
 
             ia.add( makeItem( FAVS, "favs" ) );
-            if( Environment.getExternalStorageDirectory().canRead() )
-                ia.add( makeItem( LOCAL, "fs" ) );
-            else {
-                File temp_dir = Utils.getTempDir( ctx );
-                ia.add( makeItem( TEMP, temp_dir.getAbsolutePath(), null ) );
-            }
-            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT ) {
+            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N ) {
+                ArrayList<String> ext_paths = new ArrayList<String>();
+                ForwardCompat.getVolumeItems( ctx, ia, ext_paths );
+                if( ext_paths.size() > 0 ) {
+                    dirs = new String[ext_paths.size()];
+                    ext_paths.toArray( dirs );
+                }
+            } else {
+                if( Environment.getExternalStorageDirectory().canRead() )
+                    ia.add( makeItem( LOCAL, "fs" ) );
+                else {
+                    File temp_dir = Utils.getTempDir( ctx );
+                    ia.add( makeItem( TEMP, temp_dir.getAbsolutePath(), null ) );
+                }
                 String fs = Environment.getExternalStorageDirectory().getAbsolutePath();
                 fs = Utils.mbAddSl( fs );
                 dirs = ForwardCompat.getStorageDirs( ctx );
@@ -152,11 +162,6 @@ public class HomeAdapter extends CommanderAdapterBase {
                         ia.add( item );
                     }
                 }
-            } else {
-                String sec_st = Utils.getSecondaryStorage();
-                if( Utils.str( sec_st ) )
-                    ia.add( makeItem( EXTERNAL, sec_st ) );
-
             }
             if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
                 Item item = makeItem( SAF, SAFAdapter.ORG_SCHEME );

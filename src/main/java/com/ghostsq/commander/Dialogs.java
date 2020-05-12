@@ -587,6 +587,7 @@ public class Dialogs implements DialogInterface.OnClickListener {
                     //if( id == R.id.about ) tv.setAutoLinkMask( Linkify.EMAIL_ADDRESSES );
                     tv.setMovementMethod( LinkMovementMethod.getInstance() );
                     tv.setText( Html.fromHtml( txt + ( toAppend != null ? toAppend : "" ) ) );
+                    toAppend = null;
                     break;
                 }
             case INFO_DIALOG:
