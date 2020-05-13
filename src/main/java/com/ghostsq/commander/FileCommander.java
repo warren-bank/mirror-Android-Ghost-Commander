@@ -213,8 +213,8 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         }
         String[] perms = new String[] {
                 Manifest.permission.READ_EXTERNAL_STORAGE,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                "android.permission.MANAGE_EXTERNAL_STORAGE" };
+                Manifest.permission.WRITE_EXTERNAL_STORAGE /*,  // android R crap
+                "android.permission.MANAGE_EXTERNAL_STORAGE"*/ };
         if( ForwardCompat.requestPermission( this, perms, 111 ) )
             doStart();
         if( BuildConfig.DEBUG ) Log.d( TAG, "Start's done\n" );

@@ -63,7 +63,7 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
                 SharedPreferences.Editor ed = sp.edit();
                 ed.putBoolean( "open_content", android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M );
                 ed.putBoolean( PreferenceManager.KEY_HAS_SET_DEFAULT_VALUES, true );
-                ed.putString( "color_themes", android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ? "a" : "d" );
+                ed.putString( "color_themes", ColorsKeeper.systemSupportsThemeSwitching() ? "a" : "d" );
                 try {
                     ed.apply();
                 } catch( AbstractMethodError unused ) {
