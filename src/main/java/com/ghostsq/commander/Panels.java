@@ -756,8 +756,10 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     public final void Destroy() {
         Log.i( TAG, "Destroing adapters" );
         try {
-            getListAdapter( false ).prepareToDestroy();
-            getListAdapter( true ).prepareToDestroy();
+            CommanderAdapter passive = getListAdapter( false );
+            if( passive != null ) passive.prepareToDestroy();
+            CommanderAdapter active = getListAdapter( true );
+            if( active != null ) active.prepareToDestroy();
         } catch( Exception e ) {
             e.printStackTrace();
         }

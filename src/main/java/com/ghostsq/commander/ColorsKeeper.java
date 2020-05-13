@@ -144,12 +144,17 @@ public final class ColorsKeeper {
     public final static String getTheme( Context ctx ) {
         Resources  r = ctx.getResources();
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( ctx );
-        String def_theme = android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ? "a" : "d";
+        String def_theme = systemSupportsThemeSwitching() ? "a" : "d";
         theme = sp.getString( "color_themes", def_theme );
         if( theme == null || "a".equals( theme ) ) {
             theme = getSystemTheme( ctx );
         }
         return theme;
+    }
+
+    public final static boolean systemSupportsThemeSwitching() {
+        return android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ||
+             ( android.os.Build.HOST != null && android.os.Build.HOST.indexOf( "lineageos" ) >= 0 );
     }
 
     public final static String getSystemTheme( Context ctx ) {
