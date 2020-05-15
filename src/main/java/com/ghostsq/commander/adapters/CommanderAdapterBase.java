@@ -14,7 +14,6 @@ import java.util.regex.Pattern;
 
 import com.ghostsq.commander.ColorsKeeper;
 import com.ghostsq.commander.FilterProps;
-import com.ghostsq.commander.Query;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.root.RootAdapter;
@@ -27,6 +26,7 @@ import android.content.Intent;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
@@ -38,6 +38,8 @@ import android.util.SparseBooleanArray;
 import android.util.TypedValue;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.SubMenu;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -777,8 +779,15 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                 menu.add( 0, R.id.eq, 0, R.string.oth_sh_this );
                 return;
             }
-            if( hasFeature( Feature.SZ ) )
+            if( hasFeature( Feature.SZ ) ) {
                 menu.add( 0, R.id.szt, 0, R.string.show_size );
+                if( file && num == 1 ) {
+                    Menu cssm = android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1 ? menu.addSubMenu( R.string.checksum ) : menu;
+                    cssm.add( 0, R.id.sha1,   0, "SHA1" );
+                    cssm.add( 0, R.id.sha256, 0, "SHA256" );
+                    cssm.add( 0, R.id.md5,    0, "MD5" );
+                }
+            }
             if( num <= 1 ) {
                 if( hasFeature( Feature.F2 ) )
                     menu.add( 0, R.id.F2t, 0, R.string.rename_title );

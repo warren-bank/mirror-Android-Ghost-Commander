@@ -683,6 +683,11 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             case R.id.szt:
                 panels.showSizes( R.id.szt == id );
                 break;
+            case R.id.sha1:
+            case R.id.sha256:
+            case R.id.md5:
+                panels.showSums( id );
+                break;
             case R.id.action_back:
                 panels.goUp();
                 break;
@@ -814,14 +819,10 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 panels.toggleHidden();
                 break;
             case R.id.rescan:
-                if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.FROYO ) {
-                    SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( this );
-                    MediaScanEngine mse = new MediaScanEngine( this, new File( Panels.DEFAULT_LOC ), sp.getBoolean( "scan_all",
-                            false ), true );
-                    mse.setHandler( new SimpleHandler() );
-                    startEngine( mse );
-                } else
-                    sendBroadcast( new Intent( Intent.ACTION_MEDIA_MOUNTED, Uri.parse( "file://" + Panels.DEFAULT_LOC ) ) );
+                SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( this );
+                MediaScanEngine mse = new MediaScanEngine( this, new File( Panels.DEFAULT_LOC ), sp.getBoolean( "scan_all", false ), true );
+                mse.setHandler( new SimpleHandler() );
+                startEngine( mse );
                 break;
             case R.id.compare:
                 panels.compareItems();
