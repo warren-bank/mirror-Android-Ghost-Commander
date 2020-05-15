@@ -29,7 +29,7 @@
   <string name="filter">Фільтр</string>
   <string name="filter_canceled">Фільтр скасаваны</string>
   <string name="enter">Змяніць адрас</string>
-  <string name="home">У пачатак</string>
+  <string name="home">На хатнюю старонку</string>
   <string name="softkbd">Клавіятура</string>
   <string name="enter_b">Адрас</string>
   <string name="add_fav">Дадаць ва ўлюбеныя</string>
@@ -59,7 +59,7 @@
   <string name="forget">Забыцца і выйсці</string>
   <string name="favs_descr">Прагляд і кіраванне спісам вашых улюбёных каталогаў і сеціўных рэсурсаў</string>
   <string name="local_descr">Агляд, парадкаванне і змена змесціва вашай файлавай сістэмы</string>
-  <string name="external_descr">Доступ да файлаў на ўстаўленай картцы памяці. На некаторых прыладах можа быць картка можа быць \"Толькі для чытання\". У такім выпадку выкарыстоўвайце рэжым SAF.</string>
+  <string name="external_descr">Доступ да файлаў на ўстаўленай картцы памяці. На некаторых прыладах картка можа быць \"Толькі для чытання\". У такім выпадку выкарыстоўвайце рэжым SAF.</string>
   <string name="media_descr">Агляд медыяфайлаў, якія бачыць вашая сістэма.</string>
   <string name="saf_descr">Змена файлаў на вонкавай картцы памяці альбо па USB-OTG праз інтэрфейс Storage Access Framework (SAF)</string>
   <string name="saf_pick">Калі ласка, абярыце адпаведны каранёвы каталог SAF.</string>
@@ -238,7 +238,7 @@
   <string name="remounted">\"%1$s\" перамантавана ў \"%2$s\"</string>
   <string name="tried_to_exec">Спроба запуску \"%s\"</string>
   <string name="item">аб’ект</string>
-  <string name="items">аб’екты</string>
+  <string name="items">аб’ектаў</string>
   <string name="were">былі</string>
   <string name="was">быў</string>
   <string name="nothing">Ні адзін аб’ект</string>

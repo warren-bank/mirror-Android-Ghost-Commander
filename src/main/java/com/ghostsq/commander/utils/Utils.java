@@ -704,14 +704,21 @@ public final class Utils {
         return result.toString();
     }
 
-    public final static String getHash( File f, String algorithm ) {
-        String[] hashes = getHash( f, new String[] { algorithm } );
-        return hashes != null ? hashes[0] : null;
+    public final static String[] getHash( File f, String[] algorithms ) {
+        FileInputStream in = null;
+        try {
+            in = new FileInputStream( f );
+            String[] hashes = getHash( in, algorithms );
+            in.close();
+            return hashes;
+        } catch( Throwable e ) {
+            Log.e( "getHash", f != null ? f.getAbsolutePath() : "?", e );
+        }
+        return null;
     }
 
-    public final static String[] getHash( File f, String[] algorithms ) {
+    public final static String[] getHash( InputStream in, String[] algorithms ) {
         try {
-            FileInputStream in  = new FileInputStream( f );
             MessageDigest[] digesters = new MessageDigest[algorithms.length];
             for( int i = 0; i < algorithms.length; i++ )
                 digesters[i] = MessageDigest.getInstance( algorithms[i] );
@@ -721,7 +728,6 @@ public final class Utils {
                 for( int i = 0; i < digesters.length; i++ )
                     digesters[i].update( bytes, 0, byteCount );
             }
-            in.close();
             String[] hashes = new String[digesters.length];
             for( int i = 0; i < digesters.length; i++ ) {
                 byte[] digest = digesters[i].digest();

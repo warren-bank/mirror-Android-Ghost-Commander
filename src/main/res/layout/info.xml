@@ -15,7 +15,8 @@
           android:id="@+id/text_view" 
           android:layout_width="fill_parent"
           android:layout_height="fill_parent"
-          android:padding="10dip"
+          android:padding="8dip"
+          android:textIsSelectable="true"
           />
   </ScrollView>
   <include layout="@layout/fly_button"/>

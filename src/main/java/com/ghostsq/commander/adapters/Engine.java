@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
+import com.ghostsq.commander.BuildConfig;
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.SearchProps;
@@ -19,6 +20,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
+import android.util.Config;
 import android.util.Log;
 
 public class Engine extends Thread {
@@ -98,7 +100,8 @@ public class Engine extends Thread {
         thread_handler.sendMessage( msg );
     }
     protected final void sendProgress( String s, int p1, int p2, int speed ) {
-        //Log.v( TAG, "sendProgress: " + speed );
+        if( BuildConfig.DEBUG )
+            Log.v( TAG, "sendProgress p1=" + p1 +" speed=" + speed );
         if( thread_handler == null ) return;
         Message msg = null;
         

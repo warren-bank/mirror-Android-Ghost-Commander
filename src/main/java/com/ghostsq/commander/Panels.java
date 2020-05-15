@@ -1,3 +1,4 @@
+
 package com.ghostsq.commander;
 
 import java.io.File;
@@ -5,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.ghostsq.commander.adapters.CA;
+import com.ghostsq.commander.adapters.ChecksumEngine;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.adapters.CommanderAdapterBase;
 import com.ghostsq.commander.adapters.FSAdapter;
@@ -54,6 +56,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AbsListView;
+import android.widget.Adapter;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
 import android.widget.Button;
@@ -629,6 +632,25 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     public final void showSizes( boolean touched ) {
         storeChoosedItems();
         getListAdapter( true ).reqItemsSize( getMultiple( touched ) );
+    }
+
+    public final void showSums( int what ) {
+        try {
+            SparseBooleanArray cis = getMultiple( true );
+
+
+            int cur_item = getSingle( true );
+            if( cur_item <= 0 )
+                return;
+            CommanderAdapter ca = getListAdapter( true );
+            Uri item_uri = ca.getItemUri( cur_item );
+            if( item_uri == null )
+                return;
+            CommanderAdapter.Item item = (CommanderAdapter.Item)((Adapter)ca).getItem( cur_item );
+    		c.startEngine( new ChecksumEngine( c.getContext(), ca, item_uri, item, what ) );
+		}
+        catch(Exception e) {
+		}
     }
 
     public final void checkItems( boolean set, String mask, boolean dir, boolean file ) {

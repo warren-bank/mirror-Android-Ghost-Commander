@@ -37,6 +37,7 @@ import android.widget.AdapterView;
 import android.widget.CheckBox;
 import android.widget.EditText;
 
+import com.ghostsq.commander.BuildConfig;
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.SearchProps;
@@ -1077,9 +1078,10 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
                 osw.write( "cat " + ExecEngine.prepFileName( file_path ) + "\n" );
                 osw.flush();
                 for( int i = 0; i < 5; i++ ) {
-                    Thread.sleep( 100 );
+                    Thread.sleep( 10 );
                     if( is.available() > 0 ) break;
-                    //Log.v( TAG, "Waiting the stream starts " + i );
+                    if( BuildConfig.DEBUG )
+                        Log.v( TAG, "Waiting for the stream starts " + i );
                 }
                 boolean empty = is.available() <= 0; 
                 synchronized( this ) {
@@ -1098,16 +1100,6 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
                             //Log.v( TAG, "Reading finished, now may be closed" );
                             break;
                         }
-                        /*
-                        try {
-                            Log.v( TAG, "Checking is there any data " + i );
-                            if( is.available() > 0 ) // there still data
-                                i = 0;
-                        }
-                        catch( IOException e ) {
-                            Log.e( TAG, "waiting " + i, e );
-                        }
-                        */
                     }
                 }
                 osw.write( "exit\n" );

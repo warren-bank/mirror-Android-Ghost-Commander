@@ -66,15 +66,9 @@ public class CalcSizesEngine extends Engine {
                         result.append( "\n" );
                         if( mime != null && !"*/*".equals( mime ) )
                             result.append( "\n<b>MIME:</b>\n&#xA0;<small>" + mime + "</small>" );
-                        String[] hashes = Utils.getHash( f, new String[] { "MD5", "SHA-1" } );
-                        if( hashes != null ) {
-                            result.append( "\n<b>MD5:</b>\n&#xA0;<small>"   + hashes[0] + "</small>" );
-                            result.append( "\n<b>SHA-1:</b>\n&#xA0;<small>" + hashes[1] + "</small>" );
-                        }
-                        if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.ECLAIR &&
-                            Utils.getCategoryByExt( Utils.getFileExt( item.name ) ) == Utils.C_IMAGE ) {
-                                result.append( "\n\n<hr/>" );
-                                result.append( ImageInfo.getImageFileInfoHTML( f.getAbsolutePath() ) );
+                        if( Utils.getCategoryByExt( Utils.getFileExt( item.name ) ) == Utils.C_IMAGE ) {
+                            result.append( "\n\n<hr/>" );
+                            result.append( ImageInfo.getImageFileInfoHTML( f.getAbsolutePath() ) );
                         }
                     }
                 }

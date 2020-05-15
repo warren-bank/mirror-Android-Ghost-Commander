@@ -50,6 +50,9 @@
   <item type="id" name="top" />
   <item type="id" name="bot" />
   <item type="id" name="encoding" />
+  <item type="id" name="sha1" />
+  <item type="id" name="sha256" />
+  <item type="id" name="md5" />
 </resources>
 
 
