@@ -308,7 +308,7 @@ public class MSAdapter extends CommanderAdapterBase implements Engines.IReciever
                           }
                           item.dir = f.isDirectory();
                           item.origin = MediaStore.Files.getContentUri( "external", cursor.getLong( ici ) );
-                          item.name = ( item.dir ? "/" : "" ) + name;
+                          item.name = name;
                           item.size = cursor.getLong( sci );
                           item.date = new Date( cursor.getLong( dci ) * 1000 );
                           item.attr = cursor.getString( mci );

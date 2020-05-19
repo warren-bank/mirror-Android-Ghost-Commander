@@ -17,7 +17,7 @@ import com.ghostsq.commander.adapters.FSEngines.CopyEngine;
 import com.ghostsq.commander.adapters.FSEngines.DeleteEngine;
 import com.ghostsq.commander.adapters.FSEngines.ListEngine;
 import com.ghostsq.commander.R;
-import com.ghostsq.commander.utils.Lollipop;
+import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.Replacer;
 import com.ghostsq.commander.SearchProps;
 import com.ghostsq.commander.utils.Utils;
@@ -164,7 +164,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             
             String fn = null;
             if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
-                String link_target = Lollipop.readlink( f.getAbsolutePath() );
+                String link_target = ForwardCompat.readlink( f.getAbsolutePath() );
                 if( link_target != null ) {
                     fn = f.getName(); 
                     f = new File( link_target );

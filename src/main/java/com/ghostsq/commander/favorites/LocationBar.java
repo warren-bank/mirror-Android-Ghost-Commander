@@ -238,22 +238,13 @@ public class LocationBar extends BaseAdapter implements Filterable, OnKeyListene
                 Uri u = Uri.parse( uri_s );
 	            favorites.removeFromFavorites( u );
 				if( star_cb.isChecked() ) {
-				    String comment;
-				    String schema = u.getScheme();
-				    if( !Utils.str( schema ) || "fs".equals( schema ) )
-				        comment = u.getLastPathSegment();
-				    else if( "content".equals( schema ) && uri_s.indexOf( "tree" ) > 0 )
-				        comment = SAFAdapter.getPath( c.getContext(), u, true );
-				    else
-				        comment = schema.toUpperCase() + " " + u.getLastPathSegment();
+					Credentials crd = null;
                     if( Favorite.isPwdScreened( u ) ) {
-                        Credentials crd = p.getCredentials( true ); 
+                        crd = p.getCredentials( true );
                         if( crd == null )
                             crd = favorites.searchForPassword( u );
-                        favorites.add( new Favorite( u, crd, comment ) );
                     }
-                    else
-                        favorites.add( new Favorite( u, null, comment ) );
+                    favorites.addToFavorites( u, crd );
 				}
 				notifyDataSetChanged();
 				star_cb.setChecked( favorites.findIgnoreAuth( u ) >= 0 );

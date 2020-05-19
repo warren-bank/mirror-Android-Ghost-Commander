@@ -200,7 +200,7 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="find_on_fs_only">The search feature is not supported here.</string>
 <string name="on_fs_only">This feature only works on the local file system.</string>
 <string name="op_not_alwd">Operation \"%1$s\" is not allowed - select something first</string>
-<string name="oper_item_to">%1$s %2$s to:</string>
+<string name="oper_item_to">%1$s \"%2$s\" to:</string>
 <string name="login_title">Login</string>
 <string name="delete_title">Delete</string>
 <string name="delete_err">Nothing to delete</string>

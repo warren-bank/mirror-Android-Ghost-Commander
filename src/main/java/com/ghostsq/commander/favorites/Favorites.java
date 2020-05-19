@@ -9,6 +9,7 @@ import java.util.Set;
 import com.ghostsq.commander.Panels;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.adapters.HomeAdapter;
+import com.ghostsq.commander.adapters.SAFAdapter;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.Utils;
 
@@ -17,6 +18,7 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.provider.DocumentsContract;
 import android.util.Log;
 
 public class Favorites extends ArrayList<Favorite> 
@@ -31,6 +33,27 @@ public class Favorites extends ArrayList<Favorite>
         this.ctx = ctx;
     }
     
+    public final void addToFavorites( Uri u, Credentials crd ) {
+        String comment;
+        String schema = u.getScheme();
+        if( !Utils.str( schema ) || "fs".equals( schema ) )
+            comment = u.getLastPathSegment();
+        else if( "content".equals( schema ) && SAFAdapter.isTreeUri( u ) ) {
+            comment = "SAF";
+            String rel_path = SAFAdapter.getPathRelativeToRoot( u );
+            if( Utils.str( rel_path ) ) {
+                int sp = rel_path.lastIndexOf( '/' );
+                if( sp >= 0 )
+                    comment += " " + rel_path.substring( sp + 1 );
+            }
+        } else {
+            comment = schema.toUpperCase();
+            String lps = u.getLastPathSegment();
+            if( lps != null )
+                comment += " " + lps;
+        }
+        addToFavorites( u, crd, comment );
+    }
     public final void addToFavorites( Uri u, Credentials crd, String comment ) {
         removeFromFavorites( u );
         if( crd == null && Favorite.isPwdScreened( u ) )
@@ -40,6 +63,7 @@ public class Favorites extends ArrayList<Favorite>
         if( comment != null )
             f.setComment( comment ); 
     }
+
     public final void removeFromFavorites( Uri u ) {
         int pos = findIgnoreAuth( u );
         if( pos >= 0 )

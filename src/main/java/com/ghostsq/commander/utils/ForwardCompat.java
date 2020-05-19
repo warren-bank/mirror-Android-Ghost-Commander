@@ -41,6 +41,8 @@ import android.os.ParcelFileDescriptor;
 import android.os.Parcelable;
 import android.os.storage.StorageManager;
 import android.os.storage.StorageVolume;
+import android.system.ErrnoException;
+import android.system.Os;
 import android.util.Log;
 import android.view.ViewConfiguration;
 import android.widget.Toast;
@@ -54,6 +56,44 @@ public class ForwardCompat
         file.setReadable( true, false );
     }
 
+    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
+    public static String readlink( String path ) {
+        try {
+            return Os.readlink( path );
+        } catch( ErrnoException e ) {}
+        return null;
+    }
+
+    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
+    public static File getCodeCacheDir( Context ctx ) {
+        return ctx.getCodeCacheDir();
+    }
+
+    @TargetApi(Build.VERSION_CODES.M)
+    public static boolean requestPermission( Activity act, String[] perms, int rpc ) {
+        ArrayList<String> al = new ArrayList<String>( perms.length );
+        for( int i = 0; i < perms.length; i++ ) {
+            int cp = act.checkPermission( perms[i], android.os.Process.myPid(), android.os.Process.myUid() );
+            if( cp != PackageManager.PERMISSION_GRANTED )
+                al.add( perms[i] );
+        }
+        if( al.size() > 0 ) {
+            act.requestPermissions( al.toArray(perms), rpc );
+            return false;
+        }
+        return true;
+    }
+
+    @TargetApi(Build.VERSION_CODES.M)
+    public static Parcelable createIcon( Context ctx, int icon_res_id ) {
+        return Icon.createWithResource( ctx, icon_res_id );
+    }
+
+    @TargetApi(Build.VERSION_CODES.M)
+    public static Parcelable createIcon( Bitmap bmp ) {
+        return Icon.createWithBitmap( bmp );
+    }
+
     @TargetApi(Build.VERSION_CODES.N)
     public static ExifInterface getExifInterfaceFromStream( InputStream is ) {
         try {
@@ -62,66 +102,6 @@ public class ForwardCompat
             Log.e( "getExifI.F.S.()", "", e );
         }
         return null;
-    }
-
-    @TargetApi(Build.VERSION_CODES.JELLY_BEAN)
-    public static Notification buildNotification( Context ctx, String title, String text, PendingIntent pi, String ch_id ) {
-        Notification.Builder nb;
-        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.O )
-            nb = new Notification.Builder( ctx, ch_id );
-        else
-            nb = new Notification.Builder( ctx );
-        Bitmap large_icon = BitmapFactory.decodeResource( ctx.getResources(), R.drawable.icon );
-        return nb.setContentTitle( title )
-                 .setContentText( text )
-                 .setSmallIcon( Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ? R.drawable.not_icon : R.drawable.icon )
-                 .setLargeIcon( large_icon )
-                 .setContentIntent( pi )
-                 .build();
-    }
-
-    @TargetApi(Build.VERSION_CODES.O)
-    public  static void createNotificationChannel( NotificationManager n_m, String c_id, String ch_name, String  ch_descr, int ch_importance ) {
-        NotificationChannel channel = new NotificationChannel( c_id, ch_name, ch_importance );
-        channel.setDescription( ch_descr );
-        if( ch_importance > NotificationManager.IMPORTANCE_DEFAULT )
-            channel.setLockscreenVisibility( Notification.VISIBILITY_PUBLIC );
-        n_m.createNotificationChannel( channel );
-    }
-
-    @TargetApi(Build.VERSION_CODES.KITKAT)
-    public static String[] getStorageDirs( Context ctx ) {
-        File[] ff = ctx.getExternalFilesDirs( "external" );
-        if( ff == null ) return null;
-        String [] res = new String[ff.length];
-        for( int i = 0; i < ff.length; i++ ) {
-            if( ff[i] == null ) continue;
-            String path = ff[i].getAbsolutePath();
-            if( path == null ) continue;
-            Log.d( "getStorageDirs", path );
-            int pos = path.indexOf( "Android" );
-            if( pos < 0 ) {
-                Log.e( "getStorageDirs", "Unknown path " + path );
-                continue;
-            }
-            res[i] = path.substring( 0, pos );
-        }
-        return res;
-    }
-
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
-    public static File getCodeCacheDir( Context ctx ) {
-        return ctx.getCodeCacheDir();
-    }
-
-    @TargetApi(Build.VERSION_CODES.KITKAT)
-    public static int parseFileDescriptorMode( String mode ) {
-        return ParcelFileDescriptor.parseMode( mode );
-    }
-
-    @TargetApi(Build.VERSION_CODES.KITKAT)
-    public static ParcelFileDescriptor[] createReliablePipe() throws IOException {
-        return ParcelFileDescriptor.createReliablePipe();
     }
 
     @TargetApi(Build.VERSION_CODES.N)
@@ -163,29 +143,13 @@ public class ForwardCompat
         }
     }
 
-    @TargetApi(Build.VERSION_CODES.M)
-    public static boolean requestPermission( Activity act, String[] perms, int rpc ) {
-        ArrayList<String> al = new ArrayList<String>( perms.length ); 
-        for( int i = 0; i < perms.length; i++ ) {
-            int cp = act.checkPermission( perms[i], android.os.Process.myPid(), android.os.Process.myUid() );
-            if( cp != PackageManager.PERMISSION_GRANTED )
-                al.add( perms[i] );
-        }
-        if( al.size() > 0 ) {
-            act.requestPermissions( al.toArray(perms), rpc );
-            return false;
-        }
-        return true;
-    }
-
-    @TargetApi(Build.VERSION_CODES.M)
-    public static Parcelable createIcon( Context ctx, int icon_res_id ) {
-        return Icon.createWithResource( ctx, icon_res_id );
-    }
-    
-    @TargetApi(Build.VERSION_CODES.M)
-    public static Parcelable createIcon( Bitmap bmp ) {
-        return Icon.createWithBitmap( bmp );
+    @TargetApi(Build.VERSION_CODES.O)
+    public  static void createNotificationChannel( NotificationManager n_m, String c_id, String ch_name, String  ch_descr, int ch_importance ) {
+        NotificationChannel channel = new NotificationChannel( c_id, ch_name, ch_importance );
+        channel.setDescription( ch_descr );
+        if( ch_importance > NotificationManager.IMPORTANCE_DEFAULT )
+            channel.setLockscreenVisibility( Notification.VISIBILITY_PUBLIC );
+        n_m.createNotificationChannel( channel );
     }
 
     @TargetApi(Build.VERSION_CODES.O)

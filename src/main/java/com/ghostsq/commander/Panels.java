@@ -981,12 +981,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         if( pos < 0 ) return;
         Uri u = ca.getItemUri( pos );
         if( u == null ) return;
-        String descr = ca.getItemName( pos, false );
-        if( descr != null ) {
-            int sl_p = descr.indexOf( '/' );
-            if( sl_p >= 0 ) descr = descr.substring( sl_p + 1 );
-        }
-        favorites.addToFavorites( u, ca.getCredentials(), descr );
+        favorites.addToFavorites( u, ca.getCredentials() );
         c.showMessage( c.getString( R.string.fav_added, Favorite.screenPwd( u ) ) );
     }
 

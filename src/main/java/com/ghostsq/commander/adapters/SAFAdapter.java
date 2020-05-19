@@ -19,6 +19,7 @@ import com.ghostsq.commander.utils.Replacer;
 import com.ghostsq.commander.utils.Utils;
 
 import android.annotation.SuppressLint;
+import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -41,7 +42,7 @@ import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
 import android.widget.AdapterView;
 
-@SuppressLint("NewApi")
+@TargetApi(Build.VERSION_CODES.LOLLIPOP)
 public class SAFAdapter extends CommanderAdapterBase implements Engines.IReciever {
     private final static String TAG = "SAFAdapter";
     public  final static String ORG_SCHEME = "saf";
@@ -94,10 +95,16 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     }
 
     private static final String PATH_TREE = "tree";
-    
-    private static boolean isTreeUri( Uri uri ) {
+
+    public static Intent getDocTreeIntent() {
+        return new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+    }
+
+    public static boolean isTreeUri( Uri uri ) {
+        if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N )
+            return DocumentsContract.isTreeUri( uri );
         final List<String> paths = uri.getPathSegments();
-        return paths.size() == 2 && PATH_TREE.equals(paths.get(0));
+        return paths.size() >= 2 && PATH_TREE.equals(paths.get(0));
     }
     
     private static boolean isRootDoc( Uri uri ) {
@@ -115,7 +122,6 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         final List<String> paths = u.getPathSegments();
         if( paths.size() < 4 ) return false;
         String path_part = paths.get( 3 );
-        int col_pos = path_part.lastIndexOf( ':' );
         String volume = paths.get( 1 );
         return volume != null && volume.startsWith( "primary" );
     }
@@ -135,42 +141,14 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         }
         return null;
     }
-    
-    // see https://stackoverflow.com/questions/30546441/android-open-file-with-intent-chooser-from-uri-obtained-by-storage-access-frame/31283751#31283751
-    public static String getFdPath( ParcelFileDescriptor fd ) {
-        final String resolved;
 
-        try {
-            final File procfsFdFile = new File( "/proc/self/fd/" + fd.getFd() );
-
-            if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
-                // Returned name may be empty or "pipe:", "socket:", "(deleted)"
-                // etc.
-                resolved = Os.readlink( procfsFdFile.getAbsolutePath() );
-            } else {
-                // Returned name is usually valid or empty, but may start from
-                // funny prefix if the file does not have a name
-                resolved = procfsFdFile.getCanonicalPath();
-            }
-
-            if( !Utils.str( resolved ) || resolved.charAt( 0 ) != '/' || 
-                    resolved.startsWith( "/proc/" ) || resolved.startsWith( "/fd/" ) )
-                return null;
-        } catch( IOException ioe ) {
-            // This exception means, that given file DID have some name, but it is
-            // too long, some of symlinks in the path were broken or, most
-            // likely, one of it's directories is inaccessible for reading.
-            // Either way, it is almost certainly not a pipe.
-            return "";
-        } catch( Exception errnoe ) {
-            // Actually ErrnoException, but base type avoids VerifyError on old
-            // versions
-            // This exception should be VERY rare and means, that the descriptor
-            // was made unavailable by some Unix magic.
-            return null;
-        }
-
-        return resolved;
+    public static String getPathRelativeToRoot( Uri uri ) {
+        if( uri == null ) return null;
+        String lps = uri.getLastPathSegment();
+        if( lps == null ) return null;
+        int cp = lps.indexOf( ':' );
+        if( cp < 0 ) return null;
+        return lps.substring( cp + 1 );
     }
 
     public final String getPath( Uri u, boolean dir ) {
@@ -240,6 +218,43 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         return null;
     }
 
+    // see https://stackoverflow.com/questions/30546441/android-open-file-with-intent-chooser-from-uri-obtained-by-storage-access-frame/31283751#31283751
+    private static String getFdPath( ParcelFileDescriptor fd ) {
+        final String resolved;
+
+        try {
+            final File procfsFdFile = new File( "/proc/self/fd/" + fd.getFd() );
+
+            if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
+                // Returned name may be empty or "pipe:", "socket:", "(deleted)"
+                // etc.
+                resolved = Os.readlink( procfsFdFile.getAbsolutePath() );
+            } else {
+                // Returned name is usually valid or empty, but may start from
+                // funny prefix if the file does not have a name
+                resolved = procfsFdFile.getCanonicalPath();
+            }
+
+            if( !Utils.str( resolved ) || resolved.charAt( 0 ) != '/' ||
+                    resolved.startsWith( "/proc/" ) || resolved.startsWith( "/fd/" ) )
+                return null;
+        } catch( IOException ioe ) {
+            // This exception means, that given file DID have some name, but it is
+            // too long, some of symlinks in the path were broken or, most
+            // likely, one of it's directories is inaccessible for reading.
+            // Either way, it is almost certainly not a pipe.
+            return "";
+        } catch( Exception errnoe ) {
+            // Actually ErrnoException, but base type avoids VerifyError on old
+            // versions
+            // This exception should be VERY rare and means, that the descriptor
+            // was made unavailable by some Unix magic.
+            return null;
+        }
+
+        return resolved;
+    }
+
     public final Uri createDocument( Uri dir_uri, String mime, String name ) {
 		try {
             return DocumentsContract.createDocument( ctx.getContentResolver(), dir_uri, mime, name );
@@ -252,30 +267,28 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         if( u == null ) return null;
         final List<String> paths = u.getPathSegments();
         final int n = paths.size();
-        if( n < 4 ) return null;
-        StringBuffer sb = new StringBuffer();
-        for( int i = 0; i < n-1; i++ ) {
-            sb.append( "/" );
-            sb.append( paths.get( i ) );
-        }
-        if( n == 4 ) {
-            String last = paths.get( n-1 ); 
-            int col_pos = last.lastIndexOf( ':' );
-            if( !(col_pos <= 0 || col_pos == last.length()-1) ) {
-                sb.append( "/" );
-                sb.append( last.substring( 0, col_pos+1 ) );
-                String subpath = last.substring( col_pos+1 );
-                //subpath = Uri.decode( subpath );
-                int sl_pos = subpath.lastIndexOf( SLC );
-                if( sl_pos > 0 ) {
-                    subpath = subpath.substring( 0, sl_pos );
-                    sb.append( Uri.encode( subpath ) );
-                }
+        if( n != 4 ) return null;
+        String doc_segm = paths.get( 3 );
+        int doc_col_pos =  doc_segm.lastIndexOf( ':' );
+        if( doc_col_pos == doc_segm.length()-1 )
+            return null;    // already the top
+        String doc_subpath = doc_segm.substring( doc_col_pos+1 );
+
+        String tree_segm = paths.get( 1 );
+        int tree_col_pos = tree_segm.lastIndexOf( ':' );
+        if( tree_col_pos > 0 ) {
+            String tree_subpath = tree_segm.substring( tree_col_pos + 1 );
+            if( tree_subpath.equals( doc_subpath ) ) {  // will that work? modifying the tree path...
+                int sl_pos = tree_subpath.lastIndexOf( SLC );
+                tree_subpath = sl_pos > 0 ? tree_subpath.substring( 0, sl_pos ) : "";
+                tree_segm = tree_segm.substring( 0, tree_col_pos + 1 ) + tree_subpath;
             }
-            return u.buildUpon().encodedPath( sb.toString() ).build();
         }
-        return null;
-    }    
+        int sl_pos = doc_subpath.lastIndexOf( SLC );
+        doc_subpath = sl_pos > 0 ? doc_subpath.substring( 0, sl_pos ) : "";
+        doc_segm = doc_segm.substring( 0, doc_col_pos + 1 ) + doc_subpath;
+        return u.buildUpon().path( null ).appendPath( paths.get(0) ).appendPath( tree_segm ).appendPath( paths.get(2) ).appendPath( doc_segm ).build();
+    }
     
     @Override
     public Uri getUri() {
@@ -284,15 +297,17 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
 
     @Override
     public void setUri( Uri uri_ ) {
-        if( this.uri == null && isTreeUri( uri_ ) ) {
+        if( DocumentsContract.isDocumentUri( ctx, uri_ ) ) {
+            this.uri = uri_;
+            this.primary = isPrimary( uri_ );
+            return;
+        }
+        if( this.uri == null && isTreeUri( uri_ ) ) {   // initial
             if( isPermitted( ctx, uri_ ) ) {
                 this.uri = DocumentsContract.buildDocumentUriUsingTree( uri_,
                            DocumentsContract.getTreeDocumentId( uri_ ));
+                return;
             }
-        }
-        else {
-            this.uri = uri_;
-            this.primary = isPrimary( uri_ );
         }
     }
 
@@ -500,7 +515,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     	try {
     	    //if( worker != null ) worker.reqStop();
             if( tmp_uri != null ) {
-                //Log.d( TAG, "New URI: " + tmp_uri.toString() );
+                Log.d( TAG, "New URI: " + tmp_uri.toString() );
                 setUri( tmp_uri );
             }
             if( uri == null ) {

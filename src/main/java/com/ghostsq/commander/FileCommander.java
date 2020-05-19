@@ -27,6 +27,8 @@ import android.app.Notification;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.ProgressDialog;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -1480,14 +1482,8 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         if( n_id.last + 1000 > cur_time )
             return;
         n_id.last = cur_time;
-        Notification notification;
         String title = getString( R.string.inprogress );
-        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN ) {
-            notification = ForwardCompat.buildNotification( this, title, "", getPendingIntent( id, null ), ONGOING_CHANNEL );
-        } else {
-            notification = new Notification( R.drawable.icon, title, n_id.started );
-            notification.contentIntent = getPendingIntent( id, null );
-        }
+        Notification notification = buildNotification( this, title, "", getPendingIntent( id, null ), ONGOING_CHANNEL );
         notification.flags |= Notification.FLAG_ONGOING_EVENT;
         RemoteViews not_view = new RemoteViews( getPackageName(), R.layout.progress );
         not_view.setTextViewText( R.id.text, str);//.replace( "\n", " " ) );
@@ -1513,14 +1509,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             return;
         }
 
-        Notification notification = null;
-        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN ) {
-            notification = ForwardCompat.buildNotification( this, "", str, getPendingIntent( id, msg ), ATTENTION_CHANNEL );
-        } else {
-            notification = new Notification( R.drawable.icon, str, System.currentTimeMillis() );
-            //        notification.setLatestEventInfo( this, getString( R.string.app_name ), str, getPendingIntent( id, msg ) );
-            notification.flags |= Notification.FLAG_ONLY_ALERT_ONCE | Notification.FLAG_AUTO_CANCEL;
-        }
+        Notification notification = buildNotification( this, "", str, getPendingIntent( id, msg ), ATTENTION_CHANNEL );
         if( msg.what == OPERATION_SUSPENDED_FILE_EXIST ) {
             notification.flags |= Notification.FLAG_SHOW_LIGHTS;
             notification.defaults |= Notification.DEFAULT_VIBRATE;
@@ -1529,6 +1518,21 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             notification.ledOffMS = 1000;
         }
         notMan.notify( id, notification );
+    }
+
+    private static Notification buildNotification( Context ctx, String title, String text, PendingIntent pi, String ch_id ) {
+        Notification.Builder nb;
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.O )
+            nb = new Notification.Builder( ctx, ch_id );
+        else
+            nb = new Notification.Builder( ctx );
+        Bitmap large_icon = BitmapFactory.decodeResource( ctx.getResources(), R.drawable.icon );
+        return nb.setContentTitle( title )
+                 .setContentText( text )
+                 .setSmallIcon( Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ? R.drawable.not_icon : R.drawable.icon )
+                 .setLargeIcon( large_icon )
+                 .setContentIntent( pi )
+                 .build();
     }
 
     public void setResolution( int r ) {
