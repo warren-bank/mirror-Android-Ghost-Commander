@@ -47,26 +47,16 @@ public class FavDialog implements OnClickListener {
             ce.setText( f.getComment() );
             
             pe = (EditText)fdv.findViewById( R.id.path_edit );
-            String path = uri.getPath();
-            /*
-            String quer = uri.getQuery();
-            if( quer != null )
-                path += "?" + quer;
-            String frag = uri.getFragment();
-            if( frag != null )
-                path += "#" + frag;
-            */
-            pe.setText( path );            
-            
+
             String schm = uri.getScheme();
             View sb = fdv.findViewById( R.id.server_block );
             View db = fdv.findViewById( R.id.domainbrowse_block );
             View ib = fdv.findViewById( R.id.credentials_block );
             View fb = fdv.findViewById( R.id.ftp_block );
             
-            sftp = "sftp".equals( schm );
-             ftp =  "ftp".equals( schm );
-             smb =  "smb".equals( schm ); 
+            sftp ="sftp".equals( schm );
+             ftp = "ftp".equals( schm );
+             smb = "smb".equals( schm );
             if( ftp || smb || sftp ) {
                 se = (EditText)sb.findViewById( R.id.server_edit );
                 String host = uri.getHost();
@@ -76,6 +66,8 @@ public class FavDialog implements OnClickListener {
                         host += ":" + port;
                     se.setText( host );    
                 }
+                String path = uri.getPath();
+                pe.setText( path );
                 if( ftp || sftp ) {
                     db.setVisibility( View.GONE );
                 }
@@ -124,8 +116,8 @@ public class FavDialog implements OnClickListener {
                 db.setVisibility( View.GONE );
                 ib.setVisibility( View.GONE );
                 fb.setVisibility( View.GONE );
+                pe.setText( uri.toString() );
             }
-            
             new AlertDialog.Builder( c )
                 .setTitle( c.getString( R.string.fav_dialog ) )
                 .setView( fdv )
@@ -138,40 +130,40 @@ public class FavDialog implements OnClickListener {
     }
     @Override
     public void onClick( DialogInterface idialog, int whichButton ) {
-        if( whichButton == DialogInterface.BUTTON_POSITIVE ) {
-            try {
-                f.setComment( ce.getText().toString() );
-                String path = pe.getText().toString().trim();
-                if( se != null ) {
-                    Uri.Builder uri_b = uri.buildUpon();
-                    if( ftp ) {
-                        uri_b.encodedQuery( "" );
-                        Object esio = en.getSelectedItem();
-                        if( esio instanceof String ) {
-                            String enc_s = (String)esio; 
-                            if( Utils.str( enc_s ) && !"Default".equals( enc_s ) ) {
-                                enc_s = enc_s.substring( 0, enc_s.indexOf( "\n" ) );
-                                uri_b.appendQueryParameter( "e", enc_s );
-                            }
+        if( whichButton != DialogInterface.BUTTON_POSITIVE )
+            return;
+        try {
+            f.setComment( ce.getText().toString() );
+            String path = pe.getText().toString().trim();
+            if( se != null ) {
+                Uri.Builder uri_b = uri.buildUpon();
+                if( ftp ) {
+                    uri_b.encodedQuery( "" );
+                    Object esio = en.getSelectedItem();
+                    if( esio instanceof String ) {
+                        String enc_s = (String)esio;
+                        if( Utils.str( enc_s ) && !"Default".equals( enc_s ) ) {
+                            enc_s = enc_s.substring( 0, enc_s.indexOf( "\n" ) );
+                            uri_b.appendQueryParameter( "e", enc_s );
                         }
-                        if( active_ftp_cb.isChecked() ) uri_b.appendQueryParameter( "a", "true" ); 
-                    }                
-                    String serv = se.getText().toString().trim();
-                    f.setUri( uri_b.encodedAuthority( Utils.encodeToAuthority( serv ) ).
-                                         encodedPath( Utils.escapePath( path ) ).build() );
-                    Log.i( TAG, "Uri:" + f.getUri() );
-                    String domain = de != null ? de.getText().toString().trim() : "";
-                    String usernm = ue.getText().toString().trim();
-                    f.setCredentials( domain.length() > 0 ? domain + ";" + usernm : usernm, we.getText().toString().trim() );
+                    }
+                    if( active_ftp_cb.isChecked() ) uri_b.appendQueryParameter( "a", "true" );
                 }
-                else {
-                    f.setUri( uri.buildUpon().encodedPath( Utils.escapePath( path ) ).build() );
-                }
-                
-                owner.invalidate();
-            } catch( Exception e ) {
-                Log.e( TAG, null, e );
+                String serv = se.getText().toString().trim();
+                f.setUri( uri_b.encodedAuthority( Utils.encodeToAuthority( serv ) ).
+                                     encodedPath( Utils.escapePath( path ) ).build() );
+                Log.i( TAG, "Uri:" + f.getUri() );
+                String domain = de != null ? de.getText().toString().trim() : "";
+                String usernm = ue.getText().toString().trim();
+                f.setCredentials( domain.length() > 0 ? domain + ";" + usernm : usernm, we.getText().toString().trim() );
             }
+            else {
+                f.setUri( uri.buildUpon().encodedPath( Utils.escapePath( path ) ).build() );
+            }
+
+            owner.invalidate();
+        } catch( Exception e ) {
+            Log.e( TAG, null, e );
         }
     }
 }

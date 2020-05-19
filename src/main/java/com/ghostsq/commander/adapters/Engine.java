@@ -100,8 +100,7 @@ public class Engine extends Thread {
         thread_handler.sendMessage( msg );
     }
     protected final void sendProgress( String s, int p1, int p2, int speed ) {
-        if( BuildConfig.DEBUG )
-            Log.v( TAG, "sendProgress p1=" + p1 +" speed=" + speed );
+        //if( BuildConfig.DEBUG ) Log.v( TAG, "sendProgress p1=" + p1 +" speed=" + speed );
         if( thread_handler == null ) return;
         Message msg = null;
         
@@ -139,7 +138,6 @@ public class Engine extends Thread {
     }
     protected final void sendLoginReq( String s, Credentials crd, String cookie, boolean pw_only ) {
         if( thread_handler == null ) return;
-        
         Message msg = thread_handler.obtainMessage( Commander.OPERATION_FAILED_LOGIN_REQUIRED, -1, -1, wrap( s ) );
         Bundle b = msg.getData();
         b.putLong( Commander.NOTIFY_TASK, getId() );

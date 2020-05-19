@@ -12,7 +12,6 @@ import com.ghostsq.commander.FileCommander;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.root.RootAdapter;
 import com.ghostsq.commander.utils.ForwardCompat;
-import com.ghostsq.commander.utils.Lollipop;
 import com.ghostsq.commander.utils.Utils;
 
 import android.content.ComponentName;
@@ -151,7 +150,7 @@ public class HomeAdapter extends CommanderAdapterBase {
                 }
                 String fs = Environment.getExternalStorageDirectory().getAbsolutePath();
                 fs = Utils.mbAddSl( fs );
-                dirs = ForwardCompat.getStorageDirs( ctx );
+                dirs = getStorageDirs( ctx );
                 if( dirs != null ) {
                     for( int i = 0; i < dirs.length; i++ ) {
                         String path = dirs[i];
@@ -335,7 +334,7 @@ public class HomeAdapter extends CommanderAdapterBase {
             uri_s = SAFAdapter.loadURI( ctx, item.origin.toString() );
             if( uri_s == null ) {
                 SAFAdapter.picking_generic = SAFAdapter.ORG_SCHEME.equals( item.origin );
-                commander.issue( Lollipop.getDocTreeIntent(), Commander.REQUEST_OPEN_DOCUMENT_TREE );
+                commander.issue( SAFAdapter.getDocTreeIntent(), Commander.REQUEST_OPEN_DOCUMENT_TREE );
                 return;
             }
         } else if( "fs".equals( item.origin ) ) 
@@ -478,7 +477,7 @@ public class HomeAdapter extends CommanderAdapterBase {
                 ra.doIt( command_id, cis );
             }
             if( SAFAdapter.ORG_SCHEME.startsWith( schema ) && OPEN_SAF == command_id ) {
-                commander.issue( Lollipop.getDocTreeIntent(), Commander.REQUEST_OPEN_DOCUMENT_TREE );
+                commander.issue( SAFAdapter.getDocTreeIntent(), Commander.REQUEST_OPEN_DOCUMENT_TREE );
                 return;
             }
         } catch( Exception e ) {
@@ -495,5 +494,24 @@ public class HomeAdapter extends CommanderAdapterBase {
             Log.e( TAG, "", e );
         }
         return null;
+    }
+
+    private static String[] getStorageDirs( Context ctx ) {
+        File[] ff = ctx.getExternalFilesDirs( "external" );
+        if( ff == null ) return null;
+        String [] res = new String[ff.length];
+        for( int i = 0; i < ff.length; i++ ) {
+            if( ff[i] == null ) continue;
+            String path = ff[i].getAbsolutePath();
+            if( path == null ) continue;
+            Log.d( "getStorageDirs", path );
+            int pos = path.indexOf( "Android" );
+            if( pos < 0 ) {
+                Log.e( "getStorageDirs", "Unknown path " + path );
+                continue;
+            }
+            res[i] = path.substring( 0, pos );
+        }
+        return res;
     }
 }

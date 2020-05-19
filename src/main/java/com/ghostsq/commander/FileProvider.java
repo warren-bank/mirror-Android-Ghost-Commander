@@ -251,8 +251,7 @@ public class FileProvider extends ContentProvider {
             return openLocalFile( enclosed_uri, access_mode );
         try {
             Log.d( TAG, "Creating a pipe" );
-            ParcelFileDescriptor[] pipe = android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT ?
-                    ForwardCompat.createReliablePipe() : ParcelFileDescriptor.createPipe();
+            ParcelFileDescriptor[] pipe = ParcelFileDescriptor.createReliablePipe();
             if( "r".equals( access_mode ) ) {
                 OutputStream os = new AutoCloseOutputStream( pipe[1] );
                 new TransferThread( enclosed_uri, os ).start();
@@ -283,7 +282,7 @@ public class FileProvider extends ContentProvider {
             }
             int pfd_mode = 0;
             if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT )
-                pfd_mode = ForwardCompat.parseFileDescriptorMode( access_mode );
+                pfd_mode = ParcelFileDescriptor.parseMode( access_mode );
             ParcelFileDescriptor parcel = ParcelFileDescriptor.open( file, pfd_mode );
             return parcel;
         } catch( IOException e ) {

@@ -54,22 +54,30 @@ public class ChecksumEngine extends Engine {
                 return;
             }
             MessageDigest digester = MessageDigest.getInstance( algorithm );
-            int buf_size = Math.max( (int)Math.min( item.size / 10, (long)131072 ), 8192 );
+            int buf_size = Math.max( (int)Math.min( item.size / 10, (long)524288 ), 8192 );
             byte[] bytes = new byte[buf_size];
             double conv = 100. / ( item.size == 0 ? 100 : item.size );
             long start_time = System.currentTimeMillis();
             for( long loaded = 0; loaded < item.size; ) {
                 int n = in.read( bytes );
                 if( n <= 0 ) break;
-                if( isStopReq() )return;
+                if( isStopReq() ) {
+                    sendProgress( ctx.getString( R.string.canceled ), Commander.OPERATION_FAILED );
+                    return;
+                }
                 digester.update( bytes, 0, n );
                 loaded += n;
                 if( item.size == 0 && loaded > 0 )
                     conv = 100. / loaded;
-                long time_delta = System.currentTimeMillis() - start_time;
+                long cur_time = System.currentTimeMillis();
+                long time_delta = cur_time - start_time;
                 int speed = time_delta > 0 ? (int)(n * MILLI / time_delta ) : 0;
                 sendProgress( algorithm, (int)( loaded * conv ), -1, speed );
-                if( isStopReq() )return;
+                start_time = cur_time;
+                if( isStopReq() ) {
+                    sendProgress( ctx.getString( R.string.canceled ), Commander.OPERATION_FAILED );
+                    return;
+                }
             }
             byte[] digest = digester.digest();
             String report = ctx.getString( R.string.sz_file, item.name ) +
