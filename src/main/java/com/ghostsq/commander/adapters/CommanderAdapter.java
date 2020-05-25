@@ -90,7 +90,12 @@ public interface CommanderAdapter {
 	 * @return the scheme the adapter implements
 	 */
 	public String getScheme();
-	
+
+	/**
+	 * @return text describing the source
+	 */
+	public String getDescription( int flags );
+
     /**
      * Just passive set the current URI without an attempt to obtain the list or the similar
      * 

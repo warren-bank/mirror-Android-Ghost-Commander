@@ -173,7 +173,7 @@ public class HomeAdapter extends CommanderAdapterBase {
                         for( int i = 0; i < dirs.length; i++ ) {
                             String path = dirs[i];
                             if( !Utils.str( path ) || fs.equals( path ) ) continue;
-                            String simple_uri = SAFAdapter.ORG_SCHEME + ":" + path;
+                            String simple_uri = SAFAdapter.getUserFriendlyURI( path );
                             item = makeItem( SAF, simple_uri, path );
                             item.dir = true;
                             item.attr = s( SAFAdapter.loadURI( ctx, simple_uri ) == null ? R.string.saf_pick : R.string.saf_picked );
@@ -454,7 +454,7 @@ public class HomeAdapter extends CommanderAdapterBase {
                 if( FORGET_CMD == command_id ) {
                     if( SAFAdapter.ORG_SCHEME.equals( item.origin ) ) {
                         SAFAdapter.saveURI( ctx, null );
-                        commander.dispatchCommand( R.id.exit );
+                        //commander.dispatchCommand( R.id.exit );
                         return;
                     }
                     File plugin_prefs_f = getPluginPrefsFile( schema );

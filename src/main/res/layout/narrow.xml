@@ -8,16 +8,18 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:scaleType="fitStart"
-            android:paddingLeft="2dip" 
             android:padding="0px"
+            android:paddingLeft="2dip"
+            android:paddingTop="2dip"
             android:adjustViewBounds="true"/>
         <TextView  
             android:id="@+id/fld_name"
 	        android:layout_width="fill_parent"
 	        android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
 	        android:layout_toRightOf="@id/fld_icon"
-            android:paddingTop="1dip"
             android:paddingLeft="4dip"
+            android:paddingTop="0dp"
             android:textSize="10sp"/>
         <TextView 
             android:id="@+id/fld_date"

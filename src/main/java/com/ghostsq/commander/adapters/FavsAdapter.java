@@ -249,14 +249,17 @@ public class FavsAdapter extends CommanderAdapterBase {
             if( favs != null && position > 0 && position <= favs.size() ) {
                 Favorite f = favs.get( position - 1 );
                 if( f != null ) {
+                    String name = f.getComment();
+                    item.uri = f.getUri();
+                    String uri_s = !SAFAdapter.isTreeUri( item.uri ) ? f.getUriString( true ) :
+                                    SAFAdapter.getUserFriendlyURI( ctx, item.uri );
                     item.dir = false;
-                    item.name = f.getUriString( true );
+                    item.name = Utils.str( name ) ? name : uri_s;
                     item.size = -1;
                     item.sel = false;
                     item.date = null;
-                    item.attr = f.getComment();
-                    Uri uri = f.getUri();
-                    item.icon_id = CA.getDrawableIconId( uri != null ? uri.getScheme() : "" ); 
+                    item.attr = Utils.str( name ) ? uri_s : null;
+                    item.icon_id = CA.getDrawableIconId( item.uri != null ? item.uri.getScheme() : "" );
                 }
             }
         }

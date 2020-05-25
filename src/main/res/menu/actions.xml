@@ -7,6 +7,9 @@
         <item android:id="@+id/home"
               android:title="@string/home"
               android:icon="@drawable/ic_menu_home"/>
+        <item android:id="@+id/favs"
+              android:title="@string/favs"
+              android:icon="@drawable/ic_menu_star"/>
         <item android:id="@+id/action_back"
               android:title="@string/go_up"
               android:icon="@drawable/ic_menu_back"/>

@@ -24,12 +24,14 @@ import com.ghostsq.commander.adapters.FTPEngines.RenEngine;
 import com.ghostsq.commander.favorites.Favorite;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.FTP;
+import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.LsItem;
 import com.ghostsq.commander.utils.Utils;
 
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
@@ -222,6 +224,12 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     @Override
     public Uri getUri() {
         return Utils.updateUserInfo( uri, null );
+    }
+
+    @Override
+    public String getDescription( int flags ) {
+        if( uri == null ) return "";
+        return "FTP " + uri.getAuthority();
     }
 
     private final void  setFTPMode( Uri uri_ ) {

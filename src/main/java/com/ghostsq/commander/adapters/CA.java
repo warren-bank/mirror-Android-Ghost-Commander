@@ -162,14 +162,16 @@ final public class CA {
     public final static int getDrawableIconId( String scheme ) {
         if( !Utils.str( scheme ) ) return R.drawable.folder;
         final int scheme_h = scheme.hashCode();
-        if(  home_schema_h == scheme_h )  return R.drawable.icon;
-        if(   zip_schema_h == scheme_h )  return R.drawable.zip; 
-        if(   ftp_schema_h == scheme_h )  return R.drawable.ftp; 
-        if(  sftp_schema_h == scheme_h )  return R.drawable.sftp; 
-        if(   smb_schema_h == scheme_h )  return R.drawable.smb; 
-        if(  root_schema_h == scheme_h )  return R.drawable.root;
-        if(   mnt_schema_h == scheme_h )  return R.drawable.mount;
-        if(  apps_schema_h == scheme_h )  return R.drawable.android; 
+
+        if(content_schema_h == scheme_h )  return R.drawable.saf;
+        if(   home_schema_h == scheme_h )  return R.drawable.icon;
+        if(    zip_schema_h == scheme_h )  return R.drawable.zip;
+        if(    ftp_schema_h == scheme_h )  return R.drawable.ftp;
+        if(   sftp_schema_h == scheme_h )  return R.drawable.sftp;
+        if(    smb_schema_h == scheme_h )  return R.drawable.smb;
+        if(   root_schema_h == scheme_h )  return R.drawable.root;
+        if(    mnt_schema_h == scheme_h )  return R.drawable.mount;
+        if(   apps_schema_h == scheme_h )  return R.drawable.android;
         return R.drawable.folder;
     }
 }
