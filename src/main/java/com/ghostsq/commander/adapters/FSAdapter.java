@@ -49,7 +49,23 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
     public String getScheme() {
         return "";
     }
-    
+
+    @Override
+    public String getDescription( int flags ) {
+        if( uri == null ) return "";
+        String path = uri.getPath();
+        if( path == null )  return "";
+        if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N ) {
+            String vol_name = ForwardCompat.getVolumeName( ctx, path );
+            if( Utils.str( vol_name ) ) return vol_name;
+        }
+        if( path.startsWith( "/storage/" ) ) {
+            int nsp = path.indexOf( '/', 9 );
+            return nsp >= 0 ? path.substring( 9, nsp ) : path.substring( 9 );
+        }
+        return "";
+    }
+
     @Override
     public boolean hasFeature( Feature feature ) {
         switch( feature ) {
@@ -201,7 +217,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
                 }
                 if( item.dir && num == 1 ) {
                     if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
-                        if( SAFAdapter.getTreeUri( ctx, ((FileItem)item).f().getAbsolutePath() ) != null )
+                        if( SAFAdapter.makeUri( ctx, ((FileItem)item).f().getAbsolutePath() ) != null )
                             menu.add( 0, R.id.open_via_SAF, 0, R.string.saf );
                     }
                     menu.add( 0, R.id.rescan_dir, 0, R.string.rescan );
@@ -218,7 +234,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
         FileItem[] list = bitsToFilesEx( cis );
         if ( list == null || list.length == 0 ) return;
         if( R.id.open_via_SAF == command_id ) {
-            Uri saf_uri = SAFAdapter.getTreeUri( ctx, list[0].f().getAbsolutePath() );
+            Uri saf_uri = SAFAdapter.makeUri( ctx, list[0].f().getAbsolutePath() );
             commander.Navigate( saf_uri, null, null );
             return;
         }

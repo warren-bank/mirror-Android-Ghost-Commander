@@ -143,6 +143,13 @@ public class ForwardCompat
         }
     }
 
+    @TargetApi(Build.VERSION_CODES.N)
+    public static String getVolumeName( Context ctx, String path ) {
+        StorageManager sm = ctx.getSystemService( StorageManager.class );
+        StorageVolume volume = sm.getStorageVolume( new File( path ) );
+        return volume != null ? volume.getDescription( ctx ) : null;
+    }
+
     @TargetApi(Build.VERSION_CODES.O)
     public  static void createNotificationChannel( NotificationManager n_m, String c_id, String ch_name, String  ch_descr, int ch_importance ) {
         NotificationChannel channel = new NotificationChannel( c_id, ch_name, ch_importance );

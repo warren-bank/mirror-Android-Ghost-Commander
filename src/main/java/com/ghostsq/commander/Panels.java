@@ -68,13 +68,13 @@ import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.AbsListView.OnScrollListener;
 
-public class Panels implements AdapterView.OnItemSelectedListener, 
-                               AdapterView.OnItemClickListener, 
-                               ListView.OnScrollListener, 
-                               View.OnClickListener, 
-                               View.OnLongClickListener, 
-                               View.OnTouchListener, 
-                               View.OnFocusChangeListener, 
+public class Panels implements AdapterView.OnItemSelectedListener,
+                               AdapterView.OnItemClickListener,
+                               ListView.OnScrollListener,
+                               View.OnClickListener,
+                               View.OnLongClickListener,
+                               View.OnTouchListener,
+                               View.OnFocusChangeListener,
                                View.OnKeyListener {
     private final static String TAG = "Panels";
     public  static final String DEFAULT_LOC = Environment.getExternalStorageDirectory().getAbsolutePath();
@@ -156,7 +156,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         if( panelsView != null )
             panelsView.setMode( sxs_ );
     }
-  
+
     public final int getCurrent() {
         return current;
     }
@@ -225,11 +225,11 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                                 caption = ch + " ";
                         }
                         caption += tb.getCaption();
-                        
+
                         LinearLayout.LayoutParams lllp = new LinearLayout.LayoutParams( LinearLayout.LayoutParams.WRAP_CONTENT,
                                 LinearLayout.LayoutParams.WRAP_CONTENT );
                         Button b = null;
-                        if( !ck.isButtonsDefault() ) { 
+                        if( !ck.isButtonsDefault() ) {
                             b = new Button( c, null, fingerFriendly ? android.R.style.Widget_Holo_Button :
                                                                       android.R.style.Widget_Button_Small );
                             int c_length = caption.length();
@@ -246,8 +246,8 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                             else
                                 b.setBackgroundResource( R.drawable.tool_button );
                             lllp.rightMargin = 2;
-                        } else { // default 
-                            int style_id = fingerFriendly ? android.R.attr.buttonStyle : 
+                        } else { // default
+                            int style_id = fingerFriendly ? android.R.attr.buttonStyle :
                                                             android.R.attr.buttonStyleSmall;
                             b = new Button( c, null, style_id );
                             lllp.rightMargin = -2; // a button has invisible
@@ -311,6 +311,11 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                     title.setText( c.getString( R.string.fail ) );
                 } else {
                     title.setText( Utils.unEscape( Favorite.screenPwd( s ) ) );
+                    float f_sz = fnt_sz;
+                    if( s.length() > 24 ) {
+                        f_sz *= 1. / (s.length() - 24 + 3.) + 0.75;
+                    }
+                    title.setTextSize( f_sz );
                 }
             }
         } catch( Exception e ) {
@@ -327,16 +332,20 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         try {
             CommanderAdapter cur_ca = getListAdapter( true );
             CommanderAdapter opp_ca = getListAdapter( false );
-            if( cur_ca != null )
+            if( cur_ca != null ) {
                 setPanelTitle( cur_ca.toString(), current );
-            if( opp_ca != null )
+                list[current].updateLocation( cur_ca.getDescription( 0 ) );
+            }
+            if( opp_ca != null ) {
                 setPanelTitle( opp_ca.toString(), opposite() );
+                list[opposite()].updateLocation( opp_ca.getDescription( 0 ) );
+            }
             highlightCurrentTitle();
         } catch( Exception e ) {
             Log.e( TAG, "refreshPanelTitle()", e );
         }
     }
-   
+
     private final void highlightCurrentTitle() {
         if( mainView == null )
             return;
@@ -363,7 +372,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 int bg_color = ck.selColor;
                 String tt = title.getText().toString();
                 if( tt.startsWith( "root:" ) )
-                    bg_color = 0xFFFF0000;  
+                    bg_color = 0xFFFF0000;
                 Drawable d = getShading( bg_color );
                 if( d != null )
                     title.setBackgroundDrawable( d );
@@ -532,20 +541,20 @@ public class Panels implements AdapterView.OnItemSelectedListener,
 
     public final void compareItems() {
         CommanderAdapter ca_cur, ca_ops;
-        ca_cur = list[current].getListAdapter(); 
+        ca_cur = list[current].getListAdapter();
         ca_ops = list[opposite()].getListAdapter();
         if( !ca_cur.hasFeature( Feature.REAL ) ) return;
         if( !ca_ops.hasFeature( Feature.REAL ) ) return;
-        
+
         SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( c );
         boolean compare_content = shared_pref.getBoolean( "compare_content", false );
         boolean case_ignore     = shared_pref.getBoolean( "case_ignore", false );
-        
+
         FileComparer fc = new FileComparer( list[current].flv, list[opposite()].flv );
         fc.setOptions( compare_content, case_ignore );
         fc.execute( ca_cur, ca_ops );
     }
-    
+
     public final void redrawLists() {
         list[current].askRedrawList();
         if( sxs )
@@ -560,7 +569,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 TextView title = (TextView)c.findViewById( titlesIds[p] );
                 if( title != null ) {
                     title.setTextSize( font_size );
-                    int vm = 0, hm = (int)(8 * density);;
+                    int vm = 0, hm = (int)(8 * density);
                     if( finger_friendly )
                         vm = (int)(10 * density);
                     else
@@ -830,7 +839,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 File f = getCurrentFile();
                 if( f == null ) return;
                 fn = f.getName();
-                uri = use_content ? FileProvider.makeURI( f.getAbsolutePath() ) : 
+                uri = use_content ? FileProvider.makeURI( f.getAbsolutePath() ) :
                 Uri.parse( "file://" + Utils.escapePath( f.getAbsolutePath() ) );
             }
             if( uri == null ) {
@@ -857,7 +866,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             int pos = getSingle( true );
             if( pos < 0 ) return;
             u = safa.getItemOpenableUri( pos, !use_content );
-            intent.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION 
+            intent.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION
                            | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         } else {
             File f = getCurrentFile();
@@ -880,7 +889,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         } else {
             c.startActivity( Intent.createChooser( intent, c.getString( R.string.open_title ) ) );
         }
-        
+
     }
 
     public final void copyName() {
@@ -919,7 +928,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         if( ca == null ) return null;
         return ca.getCredentials();
     }
-    
+
     public final void createDesktopShortcut() {
         File f = getCurrentFile();
         if( f == null )
@@ -944,17 +953,17 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             dr_id = CommanderAdapterBase.getIconId( name );
         }
         shortcutIntent.setDataAndType( uri, mime );
-        
+
         if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ) {
             Parcelable ip = ForwardCompat.createIcon( c, dr_id );
             ForwardCompat.makeShortcut( c, shortcutIntent, name, ip );
             return;
-        } 
+        }
 
         Intent intent = new Intent();
         intent.putExtra( Intent.EXTRA_SHORTCUT_INTENT, shortcutIntent );
         intent.putExtra( Intent.EXTRA_SHORTCUT_NAME, name );
-        
+
         Parcelable iconResource = Intent.ShortcutIconResource.fromContext( c, dr_id );
         intent.putExtra( Intent.EXTRA_SHORTCUT_ICON_RESOURCE, iconResource );
         intent.setAction( "com.android.launcher.action.INSTALL_SHORTCUT" );
@@ -1130,8 +1139,8 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         i.putExtra( "position", pos );
         i.putExtra( "mode", ca.getMode() );
         return i;
-    }    
-    
+    }
+
     public final String getActiveItemsSummary( boolean touched ) {
         return list[current].getActiveItemsSummary( touched );
     }
@@ -1240,7 +1249,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             CommanderAdapter oth_adapter = getListAdapter( false );
             Uri oth_uri = null;
             boolean create_new_adapter = false;
-            if( oth_adapter == null ) 
+            if( oth_adapter == null )
                 create_new_adapter = true;
             else {
                 oth_uri = oth_adapter.getUri();
@@ -1333,17 +1342,17 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             ca.cancelFilter();
             list[current].refreshList( true, null );
             c.showInfo( c.getString( R.string.filter_canceled ) );
-            return true; 
+            return true;
         }
         return false;
     }
-    
+
     public void setFilter( FilterProps filter ) {
         CommanderAdapter ca = getListAdapter( true );
         ca.setFilter( filter );
         list[current].refreshList( true, null );
     }
-    
+
     public void createNewFile( String fileName ) {
         CommanderAdapter ca = getListAdapter( true );
         if( !ca.createFile( fileName ) ) return;
@@ -1356,7 +1365,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             String file_path;
             if( just_name ) {
                 String dirName = ca.toString();
-                file_path = Utils.mbAddSl( dirName ) + fileName;                
+                file_path = Utils.mbAddSl( dirName ) + fileName;
             } else
                 file_path = fileName;
             openForEdit( file_path, false );
@@ -1401,7 +1410,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             z.unpackZip( files[0] );
         }
     }
-    
+
     public final void deleteItems( boolean touch ) {
         SparseBooleanArray cis = getMultiple( touch );
         if( getListAdapter( true ).deleteItems( cis ) ) {
@@ -1470,7 +1479,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     public void openItem( int position ) {
         ListHelper l = list[current];
         l.setCurPos( position );
-        CommanderAdapter ca = l.getListAdapter(); 
+        CommanderAdapter ca = l.getListAdapter();
         // hack to let the PictureViewer (if being chosen to handle the intent) be able to traverse other pictures in the dir
         if( ca instanceof FSAdapter && !c.isPickMode()  ) {
             SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( c );
@@ -1486,7 +1495,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                     if( !Utils.str( uri.getScheme() ) )
                         uri = uri.buildUpon().scheme( "file" ).authority( "" ).build();
                     Intent i = createImageViewIntent( uri, mime, ca, position );
-                    i.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION | 
+                    i.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION |
                                 Intent.FLAG_GRANT_WRITE_URI_PERMISSION );
                     try {
                         c.startActivity( i );

@@ -43,6 +43,8 @@ public class LocationBar extends BaseAdapter implements Filterable, OnKeyListene
 	private View goPanel;
 	private Favorites favorites;
     private float density = 1;
+    private LayoutInflater inflater;
+    private int font_size;
 	
 	public LocationBar( FileCommander c_, Panels p_, Favorites shortcuts_list ) {
 		super();
@@ -50,15 +52,16 @@ public class LocationBar extends BaseAdapter implements Filterable, OnKeyListene
 		p = p_;
 		favorites = shortcuts_list;
 		goPanel = c.findViewById( R.id.uri_edit_panel );
+		inflater = (LayoutInflater)c.getContext().getSystemService( Context.LAYOUT_INFLATER_SERVICE );
 		
         try {
-            AutoCompleteTextView textView = (AutoCompleteTextView)goPanel.findViewById( R.id.uri_edit );
+            AutoCompleteTextView textView = goPanel.findViewById( R.id.uri_edit );
             if( textView != null ) {
 	            textView.setAdapter( this );
 	            textView.setOnKeyListener( this );
 	            textView.addTextChangedListener( this );
             }
-            Button go = (Button)goPanel.findViewById( R.id.go_button );
+            Button go = goPanel.findViewById( R.id.go_button );
             if( go != null ) {
             	go.setOnClickListener( this );
             }
@@ -72,6 +75,7 @@ public class LocationBar extends BaseAdapter implements Filterable, OnKeyListene
 	}
 
 	public void setFingerFriendly( boolean finger_friendly, int font_size, float density ) {
+		this.font_size = font_size;
         Button go = (Button)goPanel.findViewById( R.id.go_button );
         if( go != null ) {
             int pv = 0;//go.getPaddingTop();
@@ -124,13 +128,25 @@ public class LocationBar extends BaseAdapter implements Filterable, OnKeyListene
 	@Override
 	public View getView( int position, View convertView, ViewGroup parent ) {
 		try {
-            TextView tv = convertView != null ? (TextView)convertView : new TextView( c );
-            int vp = p.fingerFriendly ? (int)( 12 * density ) : 4;
-            tv.setPadding( 6, vp, 6, vp );
-            String screened = favorites.get( position ).getUriString( true );
-            tv.setText( screened == null ? "" : screened );
-            tv.setTextAppearance( c, android.R.attr.textAppearanceInverse );
-            return tv;
+			Favorite f = favorites.get( position );
+			if( f == null ) return null;
+            View v = convertView != null ? convertView : inflater.inflate( R.layout.favitem, parent, false );
+            TextView nv = v.findViewById( R.id.name );
+            TextView dv = v.findViewById( R.id.desc );
+            int vp = (int)( ( p.fingerFriendly ? 8 : 4 ) * density );
+            v.setPadding( 8, vp, 8, vp );
+            nv.setTextSize( font_size );
+            nv.setTextAppearance( c, android.R.attr.textAppearanceInverse );
+
+			String name = f.getComment();
+			Uri uri = f.getUri();
+			String uri_s = !SAFAdapter.isTreeUri( uri ) ? f.getUriString( true ) :
+							SAFAdapter.getUserFriendlyURI( c.getContext(), uri );
+            nv.setText( Utils.str( name ) ? name : uri_s );
+
+            dv.setTextSize( font_size * 0.75f );
+            dv.setText( Utils.str( name ) ? uri_s : "" );
+            return v;
         } catch( Exception e ) {
             Log.e( TAG, "", e );
         }

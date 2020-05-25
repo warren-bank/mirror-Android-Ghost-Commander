@@ -23,6 +23,7 @@ import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.view.Display;
+import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ListAdapter;
 import android.widget.ListView;
@@ -32,7 +33,7 @@ public class ListHelper {
     private final String TAG;
     public  final int  which, id;
     public  ListView   flv = null;
-    private TextView   status = null;
+    private TextView   status, location;
     private int        currentPosition = -1;
     public  int        adapterMode = 0;
     private String[]   listOfItemsChecked = null;
@@ -59,7 +60,8 @@ public class ListHelper {
             flv.setOnScrollListener( p );
             p.c.registerForContextMenu( flv );
         }
-        status = (TextView)p.c.findViewById( which == Panels.LEFT ? R.id.left_stat : R.id.right_stat );
+        status   = (TextView)p.c.findViewById( which == Panels.LEFT ? R.id.left_stat_text : R.id.right_stat_text );
+        location = (TextView)p.c.findViewById( which == Panels.LEFT ? R.id.left_location  : R.id.right_location );
     }
 
     public final CommanderAdapter getListAdapter() {
@@ -176,9 +178,11 @@ public class ListHelper {
             flv.setSelector( sld );
         }
         final float  pb = Utils.getBrightness( ck.bgrColor );
-        final float  sb = pb < 0.2 ? pb + 0.05f : pb - 0.05f;
-        status.setBackgroundColor( Utils.setBrightness( ck.bgrColor, sb ) );
+        final float  sb = pb < 0.2 ? pb + 0.08f : pb - 0.08f;
+        View status_parent = (View)status.getParent();
+        status_parent.setBackgroundColor( Utils.setBrightness( ck.bgrColor, sb ) );
         status.setTextColor( ck.fgrColor );
+        location.setTextColor( ck.fgrColor );
     }
 
     public final void applySettings( SharedPreferences sharedPref ) {
@@ -201,7 +205,8 @@ public class ListHelper {
                             : CommanderAdapter.WIDE_MODE );
             flv.getWidth();
             ca.setMode( CommanderAdapter.SET_FONT_SIZE, p.fnt_sz );
-            status.setTextSize( p.fnt_sz - 1 );
+              status.setTextSize( p.fnt_sz * 0.66f );
+            location.setTextSize( p.fnt_sz * 0.75f );
 
             String sfx = p.sxs ? "_SbS" : "_Ovr";
             boolean detail_mode = sharedPref.getBoolean( which == Panels.LEFT ? "left_detailed" + sfx : "right_detailed" + sfx, true );
@@ -561,11 +566,15 @@ public class ListHelper {
         }
     }
     public void updateStatus() {
-        if( status != null ) {
-            String fss = getFilterSearchSummary();
-            String ais = getActiveItemsSummary( false );
-            String stt = ( fss != null ? fss + " " : "" ) + ( ais == null ? "" : ais );
-            status.setText( stt );
-        }
+        if( status == null ) return;
+        String fss = getFilterSearchSummary();
+        String ais = getActiveItemsSummary( false );
+        String stt = ( fss != null ? fss + " " : "" ) + ( ais == null ? "" : ais );
+        status.setText( stt );
+    }
+    public void updateLocation( String s ) {
+        if( location == null ) return;
+//      location.setVisibility( Utils.str( s ) ? View.VISIBLE : View.GONE );
+        location.setText( s );
     }
 }

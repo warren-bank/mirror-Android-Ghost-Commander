@@ -261,8 +261,28 @@ class ThumbnailsThread extends Thread {
                 Uri u = item.getUri();
                 if( u != null ) {
                     try {
-                        if( !SAFAdapter.isExternalStorageDocument( u ) )
+                        if( SAFAdapter.isExternalStorageDocument( u ) ) {
+                            cursor = Images.Thumbnails.queryMiniThumbnails( cr, u, Images.Thumbnails.MICRO_KIND, th_proj );
+                            if( cursor != null && cursor.getCount() == 0 ) {
+                                cursor.close();
+                                cursor = null;
+                            }
+                            if( cursor == null ) {
+                                cursor = Images.Thumbnails.queryMiniThumbnails( cr, u, Images.Thumbnails.MINI_KIND, th_proj );
+                            }
+                        } else {
                             orig_id = ContentUris.parseId( u );
+                            if( orig_id >= 0 ) {
+                                cursor = Images.Thumbnails.queryMiniThumbnail( cr, orig_id, Images.Thumbnails.MICRO_KIND, th_proj );
+                                if( cursor != null && cursor.getCount() == 0 ) {
+                                    cursor.close();
+                                    cursor = null;
+                                }
+                                if( cursor == null ) {
+                                    cursor = Images.Thumbnails.queryMiniThumbnail( cr, orig_id, Images.Thumbnails.MINI_KIND, th_proj );
+                                }
+                            }
+                        }
                     } catch( Exception e ) {
                     }
                 } else {
@@ -283,19 +303,6 @@ class ThumbnailsThread extends Thread {
                         cursor.close();
                         cursor = null;
                     }                    
-                }
-                if( orig_id >= 0 ) {
-                    cursor = Images.Thumbnails.queryMiniThumbnail( cr, orig_id, Images.Thumbnails.MICRO_KIND, th_proj );
-                    if( cursor != null && cursor.getCount() == 0 ) {
-                        cursor.close();
-                        cursor = null;
-                    }
-                    if( cursor == null ) {
-                        //Log.d( TAG, "Micro failed for " + item.name );
-                        cursor = Images.Thumbnails.queryMiniThumbnail( cr, orig_id, Images.Thumbnails.MINI_KIND, th_proj );
-                        //if( cursor == null || cursor.getCount() == 0 )
-                        //    Log.d( TAG, "Mini failed for " + item.name );
-                    }
                 }
                 if( cursor != null ) {
                     if( cursor.getCount() > 0 ) {
@@ -364,14 +371,12 @@ class ThumbnailsThread extends Thread {
                 Bitmap bitmap = BitmapFactory.decodeFile( fn, options );
                 if( bitmap != null ) {
                     //Log.d( TAG, "Height: " + bitmap.getHeight() + " Width: " + bitmap.getWidth() );
-                    if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.ECLAIR ) {
-                        float degrees = ImageInfo.getImageFileOrientationDegree( fn );
-                        if( degrees > 0 ) {
-                            //Log.d( TAG, "Rotating " + degrees );
-                            Bitmap rbmp = PictureViewer.rotateBitmap( bitmap, degrees );
-                            if( rbmp != null )
-                                bitmap = rbmp;
-                        }
+                    float degrees = ImageInfo.getImageFileOrientationDegree( fn );
+                    if( degrees > 0 ) {
+                        //Log.d( TAG, "Rotating " + degrees );
+                        Bitmap rbmp = PictureViewer.rotateBitmap( bitmap, degrees );
+                        if( rbmp != null )
+                            bitmap = rbmp;
                     }
                     BitmapDrawable drawable = new BitmapDrawable( res, bitmap );
                     Thumbnail thb = new Thumbnail( drawable, img_w, img_h );

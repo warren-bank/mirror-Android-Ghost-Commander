@@ -884,12 +884,19 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
         return null;
     }
     
+    @Override
     public IReceiver getReceiver( Uri dir )  {
         return null;
     }
     
     protected void reSort() {
-        // to override by all the derives
+        // to override by all the derivers
+    }
+
+    @Override
+    public String getDescription( int flags ) {
+        String sch = getScheme();
+        return sch != null ? sch.toUpperCase() : "";
     }
 
     /*

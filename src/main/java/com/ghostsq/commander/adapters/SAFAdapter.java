@@ -11,10 +11,12 @@ import java.util.Date;
 import java.util.Arrays;
 import java.util.List;
 
+import com.ghostsq.commander.BuildConfig;
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.SearchProps;
 import com.ghostsq.commander.adapters.Engines.IReciever;
 import com.ghostsq.commander.R;
+import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.Replacer;
 import com.ghostsq.commander.utils.Utils;
 
@@ -46,7 +48,6 @@ import android.widget.AdapterView;
 public class SAFAdapter extends CommanderAdapterBase implements Engines.IReciever {
     private final static String TAG = "SAFAdapter";
     public  final static String ORG_SCHEME = "saf";
-    public  final static int    OPEN_SAF = 9036;
     public  static boolean picking_generic = false;
     private boolean primary = false;
 
@@ -91,16 +92,29 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     
     @Override
     public String toString() {
-        return "saf:" + getPath( uri, true );
+        return getUserFriendlyURI( ctx, uri );
+    }
+
+    public static String getUserFriendlyURI( Context ctx, Uri content_uri ) {
+        String real_path = getPath( ctx, content_uri, true );
+        return real_path != null ? getUserFriendlyURI( real_path ) : null;
+    }
+
+    public static String getUserFriendlyURI( String real_path ) {
+        return ORG_SCHEME + ":" + real_path;
     }
 
     private static final String PATH_TREE = "tree";
 
     public static Intent getDocTreeIntent() {
-        return new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        Intent in = new Intent( Intent.ACTION_OPEN_DOCUMENT_TREE );
+        in.setFlags( Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION );
+        return in;
     }
 
     public static boolean isTreeUri( Uri uri ) {
+        if( !isExternalStorageDocument( uri ) )
+            return false;
         if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N )
             return DocumentsContract.isTreeUri( uri );
         final List<String> paths = uri.getPathSegments();
@@ -142,6 +156,25 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         return null;
     }
 
+    @Override
+    public String getDescription( int flags ) {
+        StringBuilder sb = new StringBuilder();
+        sb.append( "SAF " );
+        if( uri == null ) return sb.toString();
+        String path = getPath( uri, true );
+        if( path == null )  return sb.toString();
+        if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N ) {
+            String vol_name = ForwardCompat.getVolumeName( ctx, path );
+            if( Utils.str( vol_name ) )
+                sb.append( vol_name );
+        }
+        else if( path.startsWith( "/storage/" ) ) {
+            int nsp = path.indexOf( '/', 9 );
+            sb.append( nsp >= 0 ? path.substring( 9, nsp ) : path.substring( 9 ) );
+        }
+        return sb.toString();
+    }
+
     public static String getPathRelativeToRoot( Uri uri ) {
         if( uri == null ) return null;
         String lps = uri.getLastPathSegment();
@@ -167,7 +200,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             }
             if( pfd != null ) {
                 fd_path = getFdPath( pfd );
-                Log.d( TAG, "Got path: " + fd_path );
+                if( BuildConfig.DEBUG ) Log.d( TAG, "Got path: " + fd_path );
                 if( Utils.str( fd_path ) && fd_path.indexOf( "media_rw" ) < 0 )
                     return fd_path;
             }
@@ -302,7 +335,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             this.primary = isPrimary( uri_ );
             return;
         }
-        if( this.uri == null && isTreeUri( uri_ ) ) {   // initial
+        if( isTreeUri( uri_ ) ) {   // initial
             if( isPermitted( ctx, uri_ ) ) {
                 this.uri = DocumentsContract.buildDocumentUriUsingTree( uri_,
                            DocumentsContract.getTreeDocumentId( uri_ ));
@@ -605,6 +638,12 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             else {
                 //0000-0000:folder%2Fsubfolder
                 uri_to_go = getParent( uri );
+                if( !isPermitted( ctx, uri_to_go ) ) {
+                    Log.w( TAG, "Not permitted: " + uri_to_go.toString() );
+                    SAFAdapter.saveURI( ctx, null );    // forget
+                    commander.issue( SAFAdapter.getDocTreeIntent(), Commander.REQUEST_OPEN_DOCUMENT_TREE );
+                    return;
+                }
                 if( uri_to_go == null )
                     uri_to_go = Uri.parse( HomeAdapter.DEFAULT_LOC );
             }
@@ -1075,6 +1114,23 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     public IReciever getReceiver() {
         return this;
     }
+
+    public static boolean isPermitted( Context ctx, Uri uri_ ) {
+        try {
+            if( DocumentsContract.isDocumentUri( ctx, uri_ ) ) {
+                List<String> segms = uri_.getPathSegments();
+                uri_ = uri_.buildUpon().path( null ).appendPath( segms.get(0) ).appendPath( segms.get(1) ).build();
+            }
+            ctx.getContentResolver().takePersistableUriPermission( uri_,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION |
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION );
+            return true;
+        } catch( Exception e ) {
+            Log.e( TAG, uri_.toString() );
+        }
+        return false;
+    }
+
     public static void saveURI( Context ctx, Uri uri ) {
         SharedPreferences saf_sp = ctx.getSharedPreferences( SAFAdapter.ORG_SCHEME, Activity.MODE_PRIVATE );
         SharedPreferences.Editor editor = saf_sp.edit();
@@ -1086,24 +1142,14 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         } else {
             List<String> segments = uri.getPathSegments();
             if( segments != null && segments.size() >= 2 && "tree".equals( segments.get( 0 ) ) ) {
-                String simple_uri = SAFAdapter.ORG_SCHEME + ":" + "/storage/" + segments.get( 1 ).replace( ":", "/" );
-                editor.putString( simple_uri, uri.toString() );
+                String user_uri = getUserFriendlyURI( ctx, uri );
+                if( user_uri != null ) {
+                    editor.putString( user_uri, uri.toString() );
+                }
             }
         }
         editor.commit();
     }
-
-    public static boolean isPermitted( Context ctx, Uri uri_ ) {
-        try {
-            ctx.getContentResolver().takePersistableUriPermission( uri_,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION |
-                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION );
-            return true;
-        } catch( Exception e ) {
-            Log.e( TAG, uri_.toString() );
-        }
-        return false;
-   }
 
     public static String loadURI( Context ctx, String simple_uri_s ) {
         if( simple_uri_s == null ) return null;
@@ -1125,7 +1171,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         return isPermitted( ctx, tree_uri ) ? tree_uri.toString() : null;
     }
 
-    public final static Uri getTreeUri( Context ctx, String path ) {
+    public final static Uri makeUri( Context ctx, String path ) {
         if( path == null )  return null;
         String[]  ps = path.split( "/" );
         if( ps == null || ps.length < 3 || !"storage".equals( ps[1] ) )
