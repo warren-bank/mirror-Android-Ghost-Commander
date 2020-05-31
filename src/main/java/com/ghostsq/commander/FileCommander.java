@@ -1159,76 +1159,83 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             }
             String action = intent.getAction();
             Uri uri = intent.getData();
-            if( uri != null && Intent.ACTION_VIEW.equals( action ) ) {
-                // || "org.openintents.action.VIEW_DIRECTORY".equals( action ) )
-                // { // DiskUsage support
-                Log.d( TAG, "New Intent URI: " + uri );
-                Credentials crd = null;
-                try {
-                    crd = (Credentials)intent.getParcelableExtra( Credentials.KEY );
-                } catch( Throwable e ) {
-                    Log.e( TAG, "on extracting credentials from an intent", e );
-                }
-
-                String file_name = null;
-                String type = intent.getType();
-                if( "application/x-zip-compressed".equals( type ) || "application/zip".equals( type ) ) {
-                    String scheme = uri.getScheme();
-                    if( !Utils.str( scheme ) || "file".equals( scheme ) )
-                        uri = uri.buildUpon().scheme( "zip" ).build();
-                    else if( ContentResolver.SCHEME_CONTENT.equals( scheme ) ) {
-                        uri = fileUriFromcontentUri( uri );
-                        if( uri == null )
-                            return;
-                    }
-                } else if( ContentResolver.SCHEME_CONTENT.equals( uri.getScheme() ) ) {
-                    // unknown content is being passed. Let's just save it
-                    try {
-                        InputStream is = getContentResolver().openInputStream( uri );
-                        if( is != null ) {
-                            File dwf = new File( Panels.DEFAULT_LOC, "download" );
-                            if( !dwf.exists() )
-                                dwf.mkdirs();
-
-                            String fn = uri.getLastPathSegment();
-                            File f = null;
-                            for( int i = 0; i < 99; i++ ) {
-                                file_name = i == 0 ? fn : fn + "_" + i;
-                                f = new File( dwf, file_name );
-                                if( f.exists() )
-                                    continue;
-                                if( f.createNewFile() )
-                                    break;
-                                f = null;
-                            }
-                            if( f != null ) {
-                                BufferedOutputStream bos = new BufferedOutputStream( new FileOutputStream( f ), 8192 );
-                                byte[] buf = new byte[4096];
-                                int n;
-                                while( ( n = is.read( buf ) ) != -1 )
-                                    bos.write( buf, 0, n );
-                                bos.close();
-                                is.close();
-                                uri = Uri.fromFile( dwf );
-                                showMessage( getString( R.string.copied_f, f.toString() ) );
-                            } else
-                                showError( getString( R.string.not_accs, fn ) );
-                        }
-                    } catch( Exception e ) {
-                        showError( getString( R.string.not_accs, "" ) ); // TODO more verbose
-                    }
-                }
-                panels.Navigate( panels.getCurrent(), uri, crd, file_name );
-                dont_restore = true;
-            } else
+            if( uri == null || !Intent.ACTION_VIEW.equals( action ) ) {
                 handleActivityResult( -1, -1, intent );
+                return;
+            }
+            Log.d( TAG, "New Intent URI: " + uri );
+            Credentials crd = null;
+            try {
+                crd = (Credentials)intent.getParcelableExtra( Credentials.KEY );
+            } catch( Throwable e ) {
+                Log.e( TAG, "on extracting credentials from an intent", e );
+            }
+            String file_name = null;
+            String type = intent.getType();
+            if( "application/x-zip-compressed".equals( type ) || "application/zip".equals( type ) ) {
+                String scheme = uri.getScheme();
+                if( !Utils.str( scheme ) || "file".equals( scheme ) )
+                    uri = uri.buildUpon().scheme( "zip" ).build();
+                else if( ContentResolver.SCHEME_CONTENT.equals( scheme ) ) {
+                    uri = getFileUriFromContentUri( uri, "zip" );
+                    if( uri == null )
+                        return;
+                }
+            } else if( ContentResolver.SCHEME_CONTENT.equals( uri.getScheme() ) ) {
+                // unknown content is being passed. Let's just save it
+                try {
+                    InputStream is = getContentResolver().openInputStream( uri );
+                    if( is != null ) {
+                        File dwf = new File( Panels.DEFAULT_LOC, "download" );
+                        if( !dwf.exists() )
+                            dwf.mkdirs();
+
+                        String fn = uri.getLastPathSegment();
+                        File f = null;
+                        for( int i = 0; i < 99; i++ ) {
+                            file_name = i == 0 ? fn : fn + "_" + i;
+                            f = new File( dwf, file_name );
+                            if( f.exists() )
+                                continue;
+                            if( f.createNewFile() )
+                                break;
+                            f = null;
+                        }
+                        if( f != null ) {
+                            BufferedOutputStream bos = new BufferedOutputStream( new FileOutputStream( f ), 8192 );
+                            byte[] buf = new byte[4096];
+                            int n;
+                            while( ( n = is.read( buf ) ) != -1 )
+                                bos.write( buf, 0, n );
+                            bos.close();
+                            is.close();
+                            uri = Uri.fromFile( dwf );
+                            showMessage( getString( R.string.copied_f, f.toString() ) );
+                        } else
+                            showError( getString( R.string.not_accs, fn ) );
+                    }
+                } catch( Exception e ) {
+                    showError( getString( R.string.not_accs, "" ) ); // TODO more verbose
+                }
+            }
+            panels.Navigate( panels.getCurrent(), uri, crd, file_name );
+            dont_restore = true;
         } catch( Exception e ) {
             Log.e( TAG, "Can't extract a parcel from intent", e );
         }
     }
 
-    private final Uri fileUriFromcontentUri( Uri uri ) {
+    private final Uri getFileUriFromContentUri( Uri uri, String dst_schema ) {
         try {
+            String path = SAFAdapter.getPath( getContext(), uri, false );
+            if( path != null ) {
+                File file = new File( path );
+                if( file.canWrite() ) {
+                    Uri.Builder b = new Uri.Builder();
+                    b.scheme( dst_schema ).path( path );
+                    return b.build();
+                }
+            }
             ContentResolver cr = getContentResolver();
             final String[] projection = { OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE };
             Cursor c = cr.query( uri, projection, null, null, null );

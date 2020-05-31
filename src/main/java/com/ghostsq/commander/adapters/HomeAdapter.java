@@ -1,10 +1,13 @@
 package com.ghostsq.commander.adapters;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import com.ghostsq.commander.ColorsKeeper;
 import com.ghostsq.commander.Commander;
@@ -24,6 +27,9 @@ import android.content.pm.PackageManager.NameNotFoundException;
 import android.content.pm.ResolveInfo;
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
+import android.hardware.usb.UsbConstants;
+import android.hardware.usb.UsbDevice;
+import android.hardware.usb.UsbManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -497,21 +503,38 @@ public class HomeAdapter extends CommanderAdapterBase {
     }
 
     private static String[] getStorageDirs( Context ctx ) {
+        List<String> sdal = new ArrayList<>();
         File[] ff = ctx.getExternalFilesDirs( "external" );
-        if( ff == null ) return null;
-        String [] res = new String[ff.length];
-        for( int i = 0; i < ff.length; i++ ) {
-            if( ff[i] == null ) continue;
-            String path = ff[i].getAbsolutePath();
-            if( path == null ) continue;
-            Log.d( "getStorageDirs", path );
-            int pos = path.indexOf( "Android" );
-            if( pos < 0 ) {
-                Log.e( "getStorageDirs", "Unknown path " + path );
-                continue;
+        if( ff != null ) {
+            for( int i = 0; i < ff.length; i++ ) {
+                if( ff[i] == null ) continue;
+                String path = ff[i].getAbsolutePath();
+                if( path == null ) continue;
+                Log.d( "getStorageDirs", path );
+                int pos = path.indexOf( "Android" );
+                if( pos < 0 ) {
+                    Log.e( "getStorageDirs", "Unknown path " + path );
+                    continue;
+                }
+                sdal.add( path.substring( 0, pos ) );
             }
-            res[i] = path.substring( 0, pos );
         }
+        File parent = new File( "/storage" );
+        try {
+            File[] subs = parent.listFiles();
+            for( File f : subs ) {
+                try {
+                    if( f.exists() && f.getName().toLowerCase().contains( "usb" ) && f.canExecute() )
+                        sdal.add( f.getAbsolutePath() );
+                } catch( Exception e ) {
+                    Log.e( TAG, f.getName(), e );
+                }
+            }
+        } catch( Exception e ) {
+            Log.e( TAG, "", e );
+        }
+        String[] res = new String[sdal.size()];
+        sdal.toArray( res );
         return res;
     }
 }
