@@ -14,6 +14,7 @@ import com.ghostsq.commander.utils.Utils;
 import android.content.Context;
 import android.content.res.Resources;
 import android.content.res.Resources.NotFoundException;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
 import android.text.Editable;
@@ -132,20 +133,25 @@ public class LocationBar extends BaseAdapter implements Filterable, OnKeyListene
 			if( f == null ) return null;
             View v = convertView != null ? convertView : inflater.inflate( R.layout.favitem, parent, false );
             TextView nv = v.findViewById( R.id.name );
-            TextView dv = v.findViewById( R.id.desc );
-            int vp = (int)( ( p.fingerFriendly ? 8 : 4 ) * density );
-            v.setPadding( 8, vp, 8, vp );
             nv.setTextSize( font_size );
             nv.setTextAppearance( c, android.R.attr.textAppearanceInverse );
+            TextView dv = v.findViewById( R.id.desc );
+            View d = v.findViewById( R.id.divider );
+            d.setVisibility( position == 0 ? View.GONE : View.VISIBLE );
+            int vp = (int)( ( p.fingerFriendly ? 8 : 1 ) * density );
+            nv.setPadding( 12, vp, 12, 0 );
+            dv.setPadding( 18, 0, 12, vp );
 
 			String name = f.getComment();
 			Uri uri = f.getUri();
 			String uri_s = !SAFAdapter.isTreeUri( uri ) ? f.getUriString( true ) :
 							SAFAdapter.getUserFriendlyURI( c.getContext(), uri );
-            nv.setText( Utils.str( name ) ? name : uri_s );
+			boolean name_exists = Utils.str( name );
+            nv.setText( name_exists ? name : uri_s );
+            nv.setTypeface( null, name_exists ? Typeface.BOLD : Typeface.NORMAL );
 
             dv.setTextSize( font_size * 0.75f );
-            dv.setText( Utils.str( name ) ? uri_s : "" );
+            dv.setText( name_exists ? uri_s : "" );
             return v;
         } catch( Exception e ) {
             Log.e( TAG, "", e );
