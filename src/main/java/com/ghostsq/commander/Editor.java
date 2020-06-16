@@ -78,13 +78,13 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
             SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
             if( prefs != null ) {
                 horScroll = prefs.getBoolean( SP_NOWRAP, true );
-                encoding = prefs.getString( SP_ENC, "" );
+                encoding = prefs.getString( SP_ENC, null );
                 try {
                     if( !Utils.str( encoding ) || !Charset.isSupported( encoding ) )
-                        encoding = "";
+                        encoding = null;
                 } catch( Exception e ) {
                     Log.e( TAG, encoding, e );
-                    encoding = "";
+                    encoding = null;
                 }
             }
             boolean ct_enabled = false, ab;
@@ -212,7 +212,10 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
     protected void onPause() {
         super.onPause();
         SharedPreferences.Editor editor = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE ).edit();
-        editor.putString( SP_ENC, encoding );
+        if( encoding != null )
+            editor.putString( SP_ENC, encoding );
+        else
+            editor.remove( SP_ENC );
         editor.putBoolean( SP_NOWRAP, horScroll );
         editor.putInt( SP_SS, te.getSelectionStart() );
         editor.putInt( SP_SE, te.getSelectionEnd() );
@@ -309,7 +312,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
                 replaceAll();
                 return true;
             case R.id.save:
-                new DataSaveTask( false ).execute( uri );
+                new DataSaveTask( te.getText(), false ).execute( uri );
                 return true;
             case R.id.save_as:
                 try {
@@ -331,7 +334,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
                                         String fn = edit.getText().toString();
                                         if( !Utils.str( fn ) ) return;
                                         uri = Editor.this.uri.buildUpon().path( uri.getPath().substring( 0, _alsp ) + fn ).build();
-                                        new DataSaveTask( false ).execute( uri );
+                                        new DataSaveTask( te.getText(), false ).execute( uri );
                                     }
                                 } ).setNegativeButton( R.string.dialog_cancel, null ).show();
                     }
@@ -344,7 +347,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
                 loader.execute();
                 return true;
             case R.id.encoding: {
-                String enc_num = getEncodingDescr( encoding, Utils.ENC_DESC_MODE_NUMB );
+                String enc_num = getEncodingDescr( Utils.ENC_DESC_MODE_NUMB );
                 if( enc_num == null ) enc_num = "0";
                 int cen = Integer.parseInt( enc_num );
                 new AlertDialog.Builder( this )
@@ -354,7 +357,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
                                 dialog.dismiss();
                                 Editor.this.encoding = getResources().getStringArray( R.array.encoding_vals )[i];
                                 Log.i( TAG, "Chosen encoding: " + Editor.this.encoding );
-                                Editor.this.showMessage( getString( R.string.encoding_set, getEncodingDescr( Editor.this.encoding, Utils.ENC_DESC_MODE_BRIEF ) ) );
+                                Editor.this.showMessage( getString( R.string.encoding_set, Editor.this.getEncodingDescr( Utils.ENC_DESC_MODE_BRIEF ) ) );
                             }
                         } ).show();
             }
@@ -379,7 +382,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
         return super.onMenuItemSelected( featureId, item );
     }
 
-    private final String getEncodingDescr( String enc_name, int mode ) {
+    private final String getEncodingDescr( int mode ) {
         String ed = Utils.getEncodingDescr( Editor.this, encoding, mode );
         if( ed != null ) return ed;
         if( mode == Utils.ENC_DESC_MODE_NUMB ) return "0";
@@ -390,7 +393,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
         DialogInterface.OnClickListener ocl = new DialogInterface.OnClickListener() {
             public void onClick( DialogInterface dialog, int which_button ) {
                 if( which_button == DialogInterface.BUTTON_POSITIVE ) {
-                    new DataSaveTask( true ).execute( uri );
+                    new DataSaveTask( te.getText(), true ).execute( uri );
                 } else if( which_button == DialogInterface.BUTTON_NEGATIVE ) {
                     //Log.d( TAG, "finishing" );
                     Editor.this.finish();
@@ -518,7 +521,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
                 final String scheme = uri.getScheme();
                 InputStream is = null;
                 if( Editor.this.ca == null ) {
-                    Editor.this.ca = CA.CreateAdapterInstance( uri, Editor.this.getApplicationContext() );
+                    Editor.this.ca = CA.CreateAdapterInstance( uri, Editor.this );
                 }
                 if( Editor.this.ca != null ) {
                     Credentials crd = null;
@@ -567,9 +570,11 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
     private class DataSaveTask extends AsyncTask<Uri, String, Boolean> {
         private ProgressDialog pd;
         private boolean close_on_finish;
+        Editable editable;
 
-        DataSaveTask( boolean close_on_finish_ ) {
-            close_on_finish = close_on_finish_;
+        DataSaveTask( Editable editable, boolean close_on_finish ) {
+            this.editable = editable;
+            this.close_on_finish = close_on_finish;
         }
 
         @Override
@@ -586,6 +591,10 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
             }
             if( save_uri == null ) {
                 Log.e( TAG, "No URI to save" );
+                return false;
+            }
+            if( this.editable == null ) {
+                Log.e( TAG, "No editable" );
                 return false;
             }
             //Log.d( TAG, "saving file to " + save_uri.toString() );
@@ -607,18 +616,16 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
                 OutputStreamWriter osw = Editor.this.encoding != null && Editor.this.encoding.length() != 0 ?
                         new OutputStreamWriter( os, Editor.this.encoding ) :
                         new OutputStreamWriter( os );
-
-                Editable e = Editor.this.te.getText();
-                int len = e.length();
+                int len = editable.length();
                 Log.d( TAG, "length (chars): " + len );
                 if( len < BUF_SIZE ) {
-                    osw.write( e.toString() );
+                    osw.write( editable.toString() );
                     osw.flush();
                 } else {
                     char[] chars = new char[BUF_SIZE];
                     int start = 0, end = BUF_SIZE, cnt = 0;
                     while( start < len - 1 ) {
-                        e.getChars( start, end, chars, 0 );
+                        editable.getChars( start, end, chars, 0 );
                         osw.write( chars, 0, end - start );
                         //Log.d( TAG, "end - start=" + (end - start) + " chars.length=" + chars.length );
                         start = end;

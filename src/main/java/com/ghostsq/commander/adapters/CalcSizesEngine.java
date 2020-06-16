@@ -98,7 +98,7 @@ public class CalcSizesEngine extends Engine {
             CommanderAdapter.Item item = (CommanderAdapter.Item)f;
             if( item.dir ) {
                 dirs++;
-                if( depth++ > 20 )
+                if( depth++ > 30 )
                     throw new Exception( cab.s( R.string.too_deep_hierarchy ) );
                 File[] subfiles = f.f().listFiles();
                 if( subfiles != null ) {

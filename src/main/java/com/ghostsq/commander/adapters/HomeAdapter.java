@@ -172,19 +172,17 @@ public class HomeAdapter extends CommanderAdapterBase {
                 Item item = makeItem( SAF, SAFAdapter.ORG_SCHEME );
                 item.dir = true;
                 ia.add( item );
-                if( android.os.Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q ) {
-                    String fs = Environment.getExternalStorageDirectory().getAbsolutePath();
-                    fs = Utils.mbAddSl( fs );
-                    if( dirs != null ) {
-                        for( int i = 0; i < dirs.length; i++ ) {
-                            String path = dirs[i];
-                            if( !Utils.str( path ) || fs.equals( path ) ) continue;
-                            String simple_uri = SAFAdapter.getUserFriendlyURI( path );
-                            item = makeItem( SAF, simple_uri, path );
-                            item.dir = true;
-                            item.attr = s( SAFAdapter.loadURI( ctx, simple_uri ) == null ? R.string.saf_pick : R.string.saf_picked );
-                            ia.add( item );
-                        }
+                String fs = Environment.getExternalStorageDirectory().getAbsolutePath();
+                fs = Utils.mbAddSl( fs );
+                if( dirs != null ) {
+                    for( int i = 0; i < dirs.length; i++ ) {
+                        String path = dirs[i];
+                        if( !Utils.str( path ) || fs.equals( path ) ) continue;
+                        String simple_uri = SAFAdapter.getUserFriendlyURI( path );
+                        item = makeItem( SAF, simple_uri, path );
+                        item.dir = true;
+                        item.attr = s( SAFAdapter.loadURI( ctx, simple_uri ) == null ? R.string.saf_pick : R.string.saf_picked );
+                        ia.add( item );
                     }
                 }
             }

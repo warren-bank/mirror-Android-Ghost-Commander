@@ -14,8 +14,10 @@ import java.util.ArrayList;
 import java.util.Date;
 
 import com.ghostsq.commander.Commander;
+import com.ghostsq.commander.FilterProps;
 import com.ghostsq.commander.adapters.CommanderAdapter.Item;
 import com.ghostsq.commander.R;
+import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.ImageInfo;
 import com.ghostsq.commander.SearchProps;
 import com.ghostsq.commander.utils.Utils;
@@ -34,6 +36,9 @@ import android.provider.MediaStore.Video;
 import android.text.format.Formatter;
 import android.util.Log;
 
+import static com.ghostsq.commander.adapters.CommanderAdapter.HIDE_MODE;
+import static com.ghostsq.commander.adapters.CommanderAdapter.MODE_HIDDEN;
+
 public final class FSEngines {
     private   final static String TAG = "FSEngines";
 
@@ -44,7 +49,7 @@ public final class FSEngines {
     public static class ListEngine extends Engine {
         private String      pass_back_on_done;
         private FSAdapter   a;
-        private File[]      files = null;
+        private FileItem[]  fileItems = null;
         private File        dir = null;
         private SearchProps sq;
         private Context     ctx;
@@ -60,8 +65,8 @@ public final class FSEngines {
         public File getDirFile() {
             return dir;
         }       
-        public File[] getFiles() {
-            return files;
+        public FileItem[] getFileItems() {
+            return fileItems;
         }       
         @Override
         public void run() {
@@ -69,11 +74,11 @@ public final class FSEngines {
             String dir_name = a.getDir();
             if( sq != null ) {
                 try {
-                    ArrayList<File> result = new ArrayList<File>();
+                    ArrayList<FileItem> result = new ArrayList<FileItem>();
                     dir = new File( dir_name );
                     searchInFolder( dir, result );
-                    files = new File[result.size()];
-                    result.toArray( files );
+                    fileItems = new FileItem[result.size()];
+                    result.toArray( fileItems );
                 } catch( Exception e ) {
                     Log.e( TAG, dir_name, e );
                 }
@@ -81,6 +86,7 @@ public final class FSEngines {
                 return;
             }
 
+            File[] files = null;
             while( true ) {
                 dir = new File( dir_name );
                 files = dir.listFiles();
@@ -94,13 +100,85 @@ public final class FSEngines {
                     return;
                 }
             }
+
+            fileItems = filesToItems( files );
+
             if( err_msg != null ) {
                sendReport( err_msg );
             }
             sendProgress( null, Commander.OPERATION_COMPLETED, pass_back_on_done );
         }
 
-        protected final void searchInFolder( File dir, ArrayList<File> result ) throws Exception {
+        protected FileItem[] filesToItems( File[] files_ ) {
+            if( files_ == null ) return null;
+            int num_files = files_.length;
+            int num = num_files;
+            boolean hide = ( a.getMode() & MODE_HIDDEN ) == HIDE_MODE;
+            ArrayList<FileItem> al = new ArrayList<FileItem>( num_files );
+            int path_length = 0;
+            if( a.getSearch() != null ) {
+                String path =  Utils.mbAddSl( a.getUri().getPath() );
+                path_length = path.length();
+            }
+            FilterProps filter = a.getFilter();
+            for( int i = 0; i < num_files; i++ ) {
+                File f = files_[i];
+                if( hide && f.isHidden() ) continue;
+
+                String fn = null;
+                if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
+                    String link_target = ForwardCompat.readlink( f.getAbsolutePath() );
+                    if( link_target != null ) {
+                        fn = f.getName();
+                        f = new File( link_target );
+                    }
+                }
+                FileItem f_item = new FileItem( f );
+                if( f.isDirectory() ) {
+                    try {
+                        f_item.size = getSizes( f );
+                    } catch( Exception e ) {
+                        Log.e( TAG, f.getName(), e );
+                    }
+                }
+                if( path_length > 0 ) {
+                    String file_path = f.getAbsolutePath();
+                    int end_pos = file_path.length() - f.getName().length();
+                    f_item.setPrefix( file_path.substring( path_length, end_pos ) );
+                }
+                if( filter != null && !filter.isMatched( f_item ) ) continue;
+
+                if( fn != null ) {
+                    f_item.name = fn;
+                    f_item.icon_id = R.drawable.link;
+                }
+                al.add( f_item );
+            }
+            FileItem[] items_ = new FileItem[al.size()];
+            al.toArray( items_ );
+            return items_;
+        }
+
+        protected final long getSizes( File dir ) throws Exception {
+            long count = 0;
+            File[] files = dir.listFiles();
+            for( int i = 0; i < files.length; i++ ) {
+                if( isStopReq() ) break;
+                File f = files[i];
+                if( f.isDirectory() ) {
+                    if( depth++ > 30 )
+                        throw new Exception( a.s( R.string.too_deep_hierarchy ) );
+                    count += getSizes( f );
+                    depth--;
+                }
+                else {
+                    count += f.length();
+                }
+            }
+            return count;
+        }
+
+        protected final void searchInFolder( File dir, ArrayList<FileItem> result ) throws Exception {
             try {
                 String dir_path = dir.getAbsolutePath();
                 long cur_time = System.currentTimeMillis();
@@ -130,7 +208,7 @@ public final class FSEngines {
                     }
                     //Log.v( TAG, "Looking at file " + f.getAbsolutePath() );
                     if( isMatched( f ) ) {
-                        result.add( f );
+                        result.add( new FileItem( f ) );
                     }
                     if( !sq.olo && f.isDirectory() ) {
                         if( depth++ > 30 )

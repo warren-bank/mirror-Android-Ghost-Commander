@@ -161,7 +161,6 @@ public class Favorites extends ArrayList<Favorite>
             File dir_file = Environment.getExternalStorageDirectory();
             if( dir_file.canRead() )
                 add( new Favorite( Panels.DEFAULT_LOC, ctx.getString( R.string.default_uri_cmnt ) ) );
-            if( android.os.Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q ) {
                 String path;
                 path = Utils.getPath( Utils.PubPathType.DOWNLOADS );
                 if( path != null ) add( new Favorite( path, ctx.getString( R.string.df_dnl ) ) );
@@ -173,7 +172,6 @@ public class Favorites extends ArrayList<Favorite>
                 if( path != null ) add( new Favorite( path, ctx.getString( R.string.df_mus ) ) );
                 path = Utils.getPath( Utils.PubPathType.MOVIES );
                 if( path != null ) add( new Favorite( path, ctx.getString( R.string.df_mov ) ) );
-            }
             if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP )
                 add( new Favorite( Utils.getTempDir( ctx ).getAbsolutePath(), ctx.getString( R.string.temp ) ) );
         } catch( Throwable e ) {
