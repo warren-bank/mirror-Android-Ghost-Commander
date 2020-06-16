@@ -417,7 +417,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         return null;
     }
 
-/* DOES NOT WORK!
+//* DOES NOT WORK!
     public final ArrayList<SAFItem> searchChildren( Uri dir_uri, SearchProps sq ) {
         if( sq == null )
             return getChildren( dir_uri );
@@ -449,7 +449,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
                         sa.add( sq.file_mask );
                     }
                 }
-
+/* TODO
                 if( sq.larger_than > 0 )
                     sb.append( " -size '+" ).append( fileSize( sq.larger_than ) ).append( "'" );
                 if( sq.smaller_than < Long.MAX_VALUE )
@@ -458,15 +458,15 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
                     sb.append( " -mtime '-" ).append( daysBack( sq.mod_after ) ).append( "'" );
                 if( sq.mod_before != null )
                     sb.append( " -mtime '+" ).append( daysBack( sq.mod_before ) ).append( "'" );
-
+*/
 
                 ContentResolver cr = ctx.getContentResolver();
                 String document_id = DocumentsContract.getDocumentId( dir_uri );
-                Uri   children_uri = DocumentsContract.buildChildDocumentsUriUsingTree( dir_uri, document_id );
+                Uri   search_uri = DocumentsContract.buildSearchDocumentsUri( dir_uri.getAuthority(), DocumentsContract.getRootId( dir_uri ), "" );
                 String[] projection = colIds();
                 String[] selectionArgs = new String[sa.size()];
                 sa.toArray( selectionArgs );
-                c = cr.query( children_uri, projection, sb.toString(), selectionArgs, null);
+                c = cr.query( search_uri, projection, sb.toString(), selectionArgs, null);
             } catch( SecurityException e ) {
                 Log.w( TAG, "Security error on " + dir_uri.toString(), e );
                 return null;
@@ -500,7 +500,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         return null;
     }
 
- */
+ //*/
 
     private final String[] colIds() {
       final String[] projection = {
@@ -532,6 +532,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
 
       SAFItem item = new SAFItem();
       String id = c.getString( ici );
+      item.origin = id;
       item.uri = DocumentsContract.buildDocumentUriUsingTree( u, id );
       item.mime = c.getString( mci );
       item.dir = Document.MIME_TYPE_DIR.equals( item.mime );
@@ -557,7 +558,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             }
             parentLink = isRootDoc( uri ) ? SLS : PLS;
             search = SearchProps.parseSearchQueryParams( ctx, uri );
-            reader = new SAFEngines.ListEngine( this, search, readerHandler, pass_back_on_done );
+            reader = new SAFEngines.ListEngine( this, uri, search, readerHandler, pass_back_on_done );
             return commander.startEngine( reader );
         } catch( Exception e ) {
             Log.e( TAG, "readSource() exception", e );

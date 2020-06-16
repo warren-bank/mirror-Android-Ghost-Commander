@@ -3,11 +3,13 @@ package com.ghostsq.commander.adapters;
 import android.annotation.SuppressLint;
 import android.content.ContentResolver;
 import android.content.Context;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.PowerManager;
 import android.provider.DocumentsContract;
+import android.provider.DocumentsContract.Document;
 import android.util.Log;
 
 import com.ghostsq.commander.Commander;
@@ -27,18 +29,20 @@ import java.util.Date;
 public final class SAFEngines {
 
     public static class ListEngine extends Engine {
-        private SAFAdapter owner;
+        private SAFAdapter  owner;
         private ContentResolver cr;
         private String      pass_back_on_done;
+        private Uri uri;
         private SearchProps sq;
         private SAFAdapter.SAFItem[] items;
         private int         depth = 0;
         private String      path = null;
 
-        ListEngine( SAFAdapter owner, SearchProps sq, Handler h, String pass_back_on_done_ ) {
+        ListEngine( SAFAdapter owner, Uri uri, SearchProps sq, Handler h, String pass_back_on_done_ ) {
             setName( ".ListEngine" );
             setHandler( h );
             this.owner = owner;
+            this.uri = uri;
             this.sq = sq;
             pass_back_on_done = pass_back_on_done_;
         }
@@ -54,14 +58,22 @@ public final class SAFEngines {
                 ArrayList<SAFAdapter.SAFItem> items_list = new ArrayList<>();
                 if( sq != null ) {
                     try {
-                        Uri base_uri = owner.getUri();
-                        path = owner.getPath( base_uri, true );
-                        searchInFolder( base_uri, items_list );
+                        path = owner.getPath( uri, true );
+                        searchInFolder( uri, items_list );
                     } catch( Exception e ) {
                         Log.e( TAG, owner.getUri().toString() + " " + sq.getString( owner.ctx ), e );
                     }
                 } else {
-                    items_list = owner.getChildren( owner.getUri() );
+                    items_list = owner.getChildren( uri );
+                    for( SAFAdapter.SAFItem item : items_list ) {
+                        if( item.dir && item.origin instanceof String ) {
+                            try {
+                                item.size = getSizes( uri, (String)item.origin );
+                            } catch( Exception e ) {
+                                Log.e( TAG, uri.toString(), e );
+                            }
+                        }
+                    }
                 }
                 items = new SAFAdapter.SAFItem[items_list.size()];
                 items_list.toArray( items );
@@ -69,8 +81,39 @@ public final class SAFEngines {
                 return;
             }
             catch( Exception e ) {
+                Log.e( TAG, uri.toString(), e );
                 sendProgress( e.getMessage(), Commander.OPERATION_FAILED_REFRESH_REQUIRED );
             }
+        }
+
+      final String[] projection = {
+         Document.COLUMN_DOCUMENT_ID,   // 0
+         Document.COLUMN_MIME_TYPE,     // 1
+         Document.COLUMN_SIZE           // 2
+      };
+
+        protected final long getSizes( Uri tree_uri, String dir_doc_id ) throws Exception {
+            if( tree_uri == null || dir_doc_id == null )
+                return 0;
+            long count = 0;
+            Uri   children_uri = DocumentsContract.buildChildDocumentsUriUsingTree( tree_uri, dir_doc_id );
+            Cursor c = cr.query( children_uri, projection, null, null, null);
+            if( c == null || c.getCount() <= 0 )
+                return 0;
+            c.moveToFirst();
+            do {
+                if( Document.MIME_TYPE_DIR.equals( c.getString( 1 ) ) ) {
+                    if( depth++ > 30 )
+                        throw new Exception( owner.s( R.string.too_deep_hierarchy ) );
+                    count += getSizes( tree_uri, c.getString( 0 ) );
+                    depth--;
+                }
+                else {
+                    count += c.getLong( 2 );
+                }
+            } while( c.moveToNext() );
+            c.close();
+            return count;
         }
 
         private final int searchInFolder( Uri uri, ArrayList<SAFAdapter.SAFItem> result ) throws Exception {
@@ -90,7 +133,7 @@ public final class SAFEngines {
             for( SAFAdapter.SAFItem item : children ) {
                 i++;
                 yield();
-                if( stop || isInterrupted() )
+                if( isStopReq() )
                     throw new Exception( owner.ctx.getString( R.string.interrupted ) );
                 int np = (int)(i * conv);
                 if( np - conv + 1 > progress ) {

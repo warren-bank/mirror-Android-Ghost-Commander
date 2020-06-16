@@ -144,7 +144,9 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
         if( !Utils.mbAddSl( uri.getPath() ).equals( Utils.mbAddSl( act_path ) ) ) {
             setUri( uri.buildUpon().path( act_path ).build() );
         }
-        items = filesToItems( le.getFiles() );
+        items = le.getFileItems();
+        reSort( items );
+
         parentLink = act_dir.getParent() == null ? SLS : PLS;
         notifyDataSetChanged();
         startThumbnailCreation();
@@ -162,50 +164,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             tht.start();
         }
     }
-    
-    protected FileItem[] filesToItems( File[] files_ ) {
-        if( files_ == null ) return null;
-        int num_files = files_.length;
-        int num = num_files;
-        boolean hide = ( mode & MODE_HIDDEN ) == HIDE_MODE;
-        ArrayList<FileItem> al = new ArrayList<FileItem>( num_files );
-        int path_length = 0;
-        if( search != null ) {
-            String path =  Utils.mbAddSl( uri.getPath() );
-            path_length = path.length();
-        }
-        for( int i = 0; i < num_files; i++ ) {
-            File f = files_[i];
-            if( hide && f.isHidden() ) continue;
-            
-            String fn = null;
-            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
-                String link_target = ForwardCompat.readlink( f.getAbsolutePath() );
-                if( link_target != null ) {
-                    fn = f.getName(); 
-                    f = new File( link_target );
-                }
-            }
-            FileItem f_item = new FileItem( f );
-            if( path_length > 0 ) {
-                String file_path = f.getAbsolutePath();
-                int end_pos = file_path.length() - f.getName().length();
-                f_item.setPrefix( file_path.substring( path_length, end_pos ) );
-            }
-            if( filter != null && !filter.isMatched( f_item ) ) continue;
 
-            if( fn != null ) {
-                f_item.name = fn;
-                f_item.icon_id = R.drawable.link;
-            }
-            al.add( f_item );
-        }
-        FileItem[] items_ = new FileItem[al.size()];
-        al.toArray( items_ );
-        reSort( items_ );
-        return items_;
-    }
-    
     @Override
     public void populateContextMenu( ContextMenu menu, AdapterView.AdapterContextMenuInfo acmi, int num ) {
         try {
