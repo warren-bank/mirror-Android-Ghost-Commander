@@ -511,9 +511,19 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         CommanderAdapter ca = getListAdapter( true );
 
         int cur_mode = ca.setMode( 0, 0 );
-        int new_mode = ( cur_mode & CommanderAdapter.MODE_HIDDEN ) == CommanderAdapter.SHOW_MODE ? CommanderAdapter.HIDE_MODE
-                : CommanderAdapter.SHOW_MODE;
+        int new_mode = ( cur_mode & CommanderAdapter.MODE_HIDDEN ) == CommanderAdapter.SHOW_MODE ?
+                CommanderAdapter.HIDE_MODE : CommanderAdapter.SHOW_MODE;
         ca.setMode( CommanderAdapter.MODE_HIDDEN, new_mode );
+        refreshList( current, true, null );
+    }
+
+    public void toggleDirSizes() {
+        CommanderAdapter ca = getListAdapter( true );
+
+        int cur_mode = ca.setMode( 0, 0 );
+        int new_mode = ( cur_mode & CommanderAdapter.MODE_DIRSZ ) == CommanderAdapter.SHOW_DIRSZ ?
+                CommanderAdapter.NO_DIRSZ : CommanderAdapter.SHOW_DIRSZ;
+        ca.setMode( CommanderAdapter.MODE_DIRSZ, new_mode );
         refreshList( current, true, null );
     }
 

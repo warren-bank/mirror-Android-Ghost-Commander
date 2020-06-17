@@ -115,19 +115,20 @@ public interface CommanderAdapter {
 	/**
 	 *  Output modes.  
 	 */
-	public final static int MODE_WIDTH = 0x0001, NARROW_MODE = 0x0000,     WIDE_MODE = 0x0001, 
-	                      MODE_DETAILS = 0x0002, SIMPLE_MODE = 0x0000, DETAILED_MODE = 0x0002,
-	                      MODE_FINGERF = 0x0004,   SLIM_MODE = 0x0000,      FAT_MODE = 0x0004,
-                          MODE_HIDDEN  = 0x0008,   SHOW_MODE = 0x0000,     HIDE_MODE = 0x0008,
-                          MODE_SORTING = 0x0030,   SORT_NAME = 0x0000,     SORT_SIZE = 0x0010, SORT_DATE = 0x0020, SORT_EXT = 0x0030,
-                        MODE_SORT_DIR  = 0x0040,    SORT_ASC = 0x0000,      SORT_DSC = 0x0040,
-                            MODE_CASE  = 0x0080,   CASE_SENS = 0x0000,   CASE_IGNORE = 0x0080,
-                             MODE_ATTR = 0x0300,     NO_ATTR = 0x0000,     SHOW_ATTR = 0x0100, ATTR_ONLY = 0x0200,
-                             MODE_ROOT = 0x0400,  BASIC_MODE = 0x0000,     ROOT_MODE = 0x0400,
-                            MODE_ICONS = 0x3000,   TEXT_MODE = 0x0000,     ICON_MODE = 0x1000, ICON_TINY = 0x2000,
-                            LIST_STATE = 0x10000, STATE_IDLE = 0x00000,   STATE_BUSY = 0x10000,
-                            MODE_CLONE = 0x20000,NORMAL_MODE = 0x00000,   CLONE_MODE = 0x20000,
-                          SET_TBN_SIZE = 0x01000000, 
+	public final static int MODE_WIDTH = 0x00001, NARROW_MODE = 0x00000,     WIDE_MODE = 0x00001,
+	                      MODE_DETAILS = 0x00002, SIMPLE_MODE = 0x00000, DETAILED_MODE = 0x00002,
+	                      MODE_FINGERF = 0x00004,   SLIM_MODE = 0x00000,      FAT_MODE = 0x00004,
+                          MODE_HIDDEN  = 0x00008,   SHOW_MODE = 0x00000,     HIDE_MODE = 0x00008,
+                          MODE_SORTING = 0x00030,   SORT_NAME = 0x00000,     SORT_SIZE = 0x00010, SORT_DATE = 0x0020, SORT_EXT = 0x0030,
+                        MODE_SORT_DIR  = 0x00040,    SORT_ASC = 0x00000,      SORT_DSC = 0x00040,
+                            MODE_CASE  = 0x00080,   CASE_SENS = 0x00000,   CASE_IGNORE = 0x00080,
+                             MODE_ATTR = 0x00300,     NO_ATTR = 0x00000,     SHOW_ATTR = 0x00100, ATTR_ONLY = 0x0200,
+                             MODE_ROOT = 0x00400,  BASIC_MODE = 0x00000,     ROOT_MODE = 0x00400,
+                            MODE_ICONS = 0x03000,   TEXT_MODE = 0x00000,     ICON_MODE = 0x01000, ICON_TINY = 0x2000,
+                            LIST_STATE = 0x10000,  STATE_IDLE = 0x00000,    STATE_BUSY = 0x10000,
+                            MODE_CLONE = 0x20000, NORMAL_MODE = 0x00000,    CLONE_MODE = 0x20000,
+                            MODE_DIRSZ = 0x40000,    NO_DIRSZ = 0x00000,    SHOW_DIRSZ = 0x40000,
+                          SET_TBN_SIZE = 0x01000000,
                          SET_FONT_SIZE = 0x02000000;
 
 	/**
@@ -213,7 +214,8 @@ public interface CommanderAdapter {
         SCROLL,
         MULT_RENAME,
         FILTER,
-        RECEIVER
+        RECEIVER,
+        DIRSIZES
     }
     
     /**

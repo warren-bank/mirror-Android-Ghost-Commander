@@ -23,6 +23,7 @@
 <string name="change">Toggle</string>
 <string name="tgl">Toggle</string>
 <string name="sz">Info</string>
+<string name="dirsz">Folder sizes</string>
 <string name="refresh">Refresh</string>
 <string name="swap">Swap</string>
 <string name="compare">Compare</string>

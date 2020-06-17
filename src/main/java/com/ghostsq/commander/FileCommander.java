@@ -820,6 +820,9 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             case R.id.hidden:
                 panels.toggleHidden();
                 break;
+            case R.id.dirsz:
+                panels.toggleDirSizes();
+                break;
             case R.id.rescan:
                 SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( this );
                 MediaScanEngine mse = new MediaScanEngine( this, new File( Panels.DEFAULT_LOC ), sp.getBoolean( "scan_all", false ), true );
@@ -945,7 +948,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( this );
         for( int att1 = 0; att1 < 2; att1++ ) {
             boolean use_content = shared_pref.getBoolean( "open_content",
-                    android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M );
+                    android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP );
             Uri u = null;
             for( int att2 = 0; att2 < 2; att2++ ) {
                 if( use_content ) {

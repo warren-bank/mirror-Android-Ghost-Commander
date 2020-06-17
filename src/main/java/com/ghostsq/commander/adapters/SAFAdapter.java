@@ -85,6 +85,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         case FILTER:
         case RECEIVER:
         case SEARCH:
+        case DIRSIZES:
             return true;
         default: return super.hasFeature( feature );
         }

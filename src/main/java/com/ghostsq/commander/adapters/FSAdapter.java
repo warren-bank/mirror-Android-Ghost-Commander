@@ -78,6 +78,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
         case MULT_RENAME:
         case FILTER:
         case RECEIVER:
+        case DIRSIZES:
             return true;
         default: return super.hasFeature( feature );
         }

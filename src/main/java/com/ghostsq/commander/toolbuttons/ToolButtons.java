@@ -25,6 +25,8 @@ public class ToolButtons extends ArrayList<ToolButton>
             if( bcns.indexOf( "swap"  ) < 0 ) bcns += ",swap";
             if( bcns.indexOf( "compare")< 0 ) bcns += ",compare";
             if( bcns.indexOf( "filter") < 0 ) bcns += ",filter";
+            if( bcns.indexOf( "dirsz" ) < 0 ) bcns += ",dirsz";
+
             String[] bcna = bcns.split( "," );
             for( String bcn : bcna ) {
                 int bi = ToolButton.getId( bcn );
@@ -35,47 +37,7 @@ public class ToolButtons extends ArrayList<ToolButton>
             }
         }
         else {
-            int[] bia = { 
-                 R.id.F1,      
-                 R.id.F2,      
-                 R.id.F3,      
-                 R.id.F4,      
-                 R.id.SF4,     
-                 R.id.F5,      
-                 R.id.F6,      
-                 R.id.F7,      
-                 R.id.F8,      
-                 R.id.F9,      
-                 R.id.F10,     
-                 R.id.remount,
-                 R.id.sz,      
-                 R.id.eq,
-                 R.id.swap,
-                 R.id.tgl,     
-                 R.id.enter,   
-                 R.id.refresh,
-                 R.id.by_name, 
-                 R.id.by_ext,  
-                 R.id.by_size, 
-                 R.id.by_date, 
-                 R.id.hidden,
-                 R.id.sel_all, 
-                 R.id.uns_all, 
-                 R.id.add_fav,  
-                 R.id.home,    
-                 R.id.favs,    
-                 R.id.sdcard,  
-                 R.id.root,   
-                 R.id.mount,   
-                 R.id.menu,   
-                 R.id.softkbd,   
-                 R.id.search,
-                 R.id.filter,
-                 R.id.compare,
-                 R.id.totop,
-                 R.id.tobot,
-                 R.id.action_back                 
-            };
+            int[] bia = ToolButton.getIds();
             for( int bi : bia ) {
                 ToolButton tb = new ToolButton( bi );
                 if( ab ) {
@@ -85,9 +47,15 @@ public class ToolButtons extends ArrayList<ToolButton>
                      case R.id.by_size: 
                      case R.id.by_date: 
                      case R.id.home:    
-                     case R.id.sel_all: 
+                     case R.id.action_back:
+                     case R.id.sel_all:
                      case R.id.uns_all: 
                      case R.id.menu: 
+                     case R.id.filter:
+                     case R.id.search:
+                     case R.id.compare:
+                     case R.id.favs:
+                     case R.id.hidden:
                         tb.setVisible( false );
                         break;
                     }
