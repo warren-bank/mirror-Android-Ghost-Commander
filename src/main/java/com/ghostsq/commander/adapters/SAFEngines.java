@@ -25,6 +25,9 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Date;
 
+import static com.ghostsq.commander.adapters.CommanderAdapter.MODE_DIRSZ;
+import static com.ghostsq.commander.adapters.CommanderAdapter.SHOW_DIRSZ;
+
 @SuppressLint("NewApi")
 public final class SAFEngines {
 
@@ -65,12 +68,14 @@ public final class SAFEngines {
                     }
                 } else {
                     items_list = owner.getChildren( uri );
-                    for( SAFAdapter.SAFItem item : items_list ) {
-                        if( item.dir && item.origin instanceof String ) {
-                            try {
-                                item.size = getSizes( uri, (String)item.origin );
-                            } catch( Exception e ) {
-                                Log.e( TAG, uri.toString(), e );
+                    if( ( owner.getMode() & MODE_DIRSZ ) == SHOW_DIRSZ ) {
+                        for( SAFAdapter.SAFItem item : items_list ) {
+                            if( item.dir && item.origin instanceof String ) {
+                                try {
+                                    item.size = getSizes( uri, (String)item.origin );
+                                } catch( Exception e ) {
+                                    Log.e( TAG, uri.toString(), e );
+                                }
                             }
                         }
                     }

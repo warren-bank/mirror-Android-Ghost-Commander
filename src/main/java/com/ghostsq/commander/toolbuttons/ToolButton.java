@@ -11,12 +11,59 @@ import android.content.SharedPreferences;
 import android.graphics.drawable.Drawable;
 
 public class ToolButton {
-    private int       id;
-    private int       def_caption_r_id;
-    private String    codename;
-    private String    caption;
-    private boolean   visible;
-    private boolean   modified;
+    private int id;
+    private int def_caption_r_id;
+    private String codename;
+    private String caption;
+    private boolean visible;
+    private boolean modified;
+
+    public final static int[] getIds() {
+        int[] bia = {
+            R.id.F1,
+            R.id.F2,
+            R.id.F3,
+            R.id.F4,
+            R.id.SF4,
+            R.id.F5,
+            R.id.F6,
+            R.id.F7,
+            R.id.F8,
+            R.id.F9,
+            R.id.F10,
+            R.id.remount,
+            R.id.sz,
+            R.id.dirsz,
+            R.id.eq,
+            R.id.swap,
+            R.id.tgl,
+            R.id.enter,
+            R.id.refresh,
+            R.id.by_name,
+            R.id.by_ext,
+            R.id.by_size,
+            R.id.by_date,
+            R.id.hidden,
+            R.id.sel_all,
+            R.id.uns_all,
+            R.id.add_fav,
+            R.id.home,
+            R.id.favs,
+            R.id.sdcard,
+            R.id.root,
+            R.id.mount,
+            R.id.menu,
+            R.id.softkbd,
+            R.id.search,
+            R.id.filter,
+            R.id.compare,
+            R.id.totop,
+            R.id.tobot,
+            R.id.action_back
+        };
+        return bia;
+    }
+
 
     public final static int getId( String cn ) {
         if( cn == null ) return 0;
@@ -59,6 +106,7 @@ public class ToolButton {
         if( cn.equals( "swap"    ) ) return        R.id.swap;
         if( cn.equals( "compare" ) ) return        R.id.compare;
         if( cn.equals( "filter"  ) ) return        R.id.filter;
+        if( cn.equals( "dirsz"   ) ) return        R.id.dirsz;
         return 0;
     }
 
@@ -103,6 +151,7 @@ public class ToolButton {
         case  R.id.action_back:  return  Feature.SCROLL;
         case  R.id.compare:      return  Feature.REAL;
         case  R.id.filter:       return  Feature.FILTER;
+        case  R.id.dirsz:        return  Feature.DIRSIZES;
         }
         return null;
     }
@@ -148,6 +197,7 @@ public class ToolButton {
         case  R.id.swap:         return  "swap";
         case  R.id.compare:      return  "compare";
         case  R.id.filter:       return  "filter";
+        case  R.id.dirsz:        return  "dirsz";
         }
         return null;
     }
@@ -181,6 +231,7 @@ public class ToolButton {
         case  R.id.swap:         return  '~';
         case  R.id.compare:      return  '%';
         case  R.id.filter:       return  '^';
+        case  R.id.dirsz:        return  '#';
         }
         return 0;
     }
@@ -226,6 +277,7 @@ public class ToolButton {
         case  R.id.swap:         return  R.string.swap;
         case  R.id.compare:      return  R.string.compare;
         case  R.id.filter:       return  R.string.filter;
+        case  R.id.dirsz:        return  R.string.dirsz;
         }
         return 0;
     }
@@ -256,9 +308,9 @@ public class ToolButton {
         case  R.id.uns_all:      return  true;
         case  R.id.search:       return  true;        
         case  R.id.swap:         return  true;        
-        case  R.id.menu:         return  true;        
-        case  R.id.compare:      return  true;        
-        case  R.id.filter:       return  true;        
+        case  R.id.compare:      return  true;
+        case  R.id.filter:       return  true;
+        case  R.id.dirsz:        return  true;
         }
         return false;
     }

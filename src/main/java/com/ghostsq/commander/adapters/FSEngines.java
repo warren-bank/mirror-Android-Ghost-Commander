@@ -38,6 +38,8 @@ import android.util.Log;
 
 import static com.ghostsq.commander.adapters.CommanderAdapter.HIDE_MODE;
 import static com.ghostsq.commander.adapters.CommanderAdapter.MODE_HIDDEN;
+import static com.ghostsq.commander.adapters.CommanderAdapter.MODE_DIRSZ;
+import static com.ghostsq.commander.adapters.CommanderAdapter.SHOW_DIRSZ;
 
 public final class FSEngines {
     private   final static String TAG = "FSEngines";
@@ -113,7 +115,9 @@ public final class FSEngines {
             if( files_ == null ) return null;
             int num_files = files_.length;
             int num = num_files;
-            boolean hide = ( a.getMode() & MODE_HIDDEN ) == HIDE_MODE;
+            int adapter_mode = a.getMode();
+            boolean hide = ( adapter_mode & MODE_HIDDEN ) == HIDE_MODE;
+            boolean dirsz= ( adapter_mode & MODE_DIRSZ  ) == SHOW_DIRSZ;
             ArrayList<FileItem> al = new ArrayList<FileItem>( num_files );
             int path_length = 0;
             if( a.getSearch() != null ) {
@@ -134,7 +138,7 @@ public final class FSEngines {
                     }
                 }
                 FileItem f_item = new FileItem( f );
-                if( f.isDirectory() ) {
+                if( dirsz && f.isDirectory() ) {
                     try {
                         f_item.size = getSizes( f );
                     } catch( Exception e ) {

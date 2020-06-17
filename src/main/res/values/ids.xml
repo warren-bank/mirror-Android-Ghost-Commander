@@ -22,6 +22,7 @@
   <item type="id" name="tgl"/>
   <item type="id" name="sz" />
   <item type="id" name="szt" />
+  <item type="id" name="dirsz" />
   <item type="id" name="by_name" />
   <item type="id" name="by_ext"  />
   <item type="id" name="by_size" />

@@ -13,6 +13,9 @@
         <item android:id="@+id/action_back"
               android:title="@string/go_up"
               android:icon="@drawable/ic_menu_back"/>
+        <item android:id="@+id/enter"
+              android:title="@string/enter"
+              android:icon="@drawable/ic_menu_goto"/>
         <item android:id="@+id/search"
            android:title="@string/search_file"
            android:icon="@drawable/ic_menu_search"/>
@@ -55,18 +58,18 @@
                    android:title="@string/unselect_b"
                   android:icon="@drawable/ic_menu_unmark"
                   />
-              <item android:id="@id/hidden"
-                    android:title="@string/hidden"
-                  android:icon="@drawable/hidden"
-                  />
               <item android:id="@id/compare"
                     android:title="@string/compare"
                   android:icon="@drawable/compare"
+                  />
+              <item android:id="@id/hidden"
+                    android:title="@string/hidden"
+                  android:icon="@drawable/hidden"
                   />
               <item android:id="@id/filter"
                     android:title="@string/filter"
                   android:icon="@drawable/filter"
                   />
-              </menu>
+          </menu>
     </item>
 </menu>
