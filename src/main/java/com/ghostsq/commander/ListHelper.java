@@ -281,7 +281,8 @@ public class ListHelper {
             flv.clearChoices();
             String cookie = "" + which;
             if( posto != null )
-                cookie += posto; 
+                cookie += posto;
+            p.setPanelTitle( !ca.hasFeature( CommanderAdapter.Feature.HOME ) ? "" : p.c.getString( R.string.wait ), which );
             ca.readSource( null, cookie );
             flv.invalidateViews();
             needRefresh = false;

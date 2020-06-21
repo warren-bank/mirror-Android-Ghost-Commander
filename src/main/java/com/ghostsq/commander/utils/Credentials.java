@@ -17,6 +17,10 @@ public class Credentials implements Parcelable {
     private String username, password;
 
     public Credentials( String usernamePassword ) { // ':' - separated
+        if( usernamePassword == null ) {
+            Log.e( TAG, "No credentials!" );
+            return;
+        }
         int cp = usernamePassword.indexOf( ':' );
         if( cp < 0 ) {
             this.username = usernamePassword;
@@ -94,10 +98,7 @@ public class Credentials implements Parcelable {
     public String toEncriptedString( Context ctx ) {
         try {
             String toc = getUserName() + ":" + getPassword();
-            if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2 )
-                return Crypt.encrypt( ctx, toc, false );
-            else
-                return Crypt.encrypt( toc, false );
+            return Crypt.encrypt( ctx, toc, false );
         } catch( Exception e ) {
             Log.e( TAG, "", e );
         }
@@ -106,11 +107,9 @@ public class Credentials implements Parcelable {
     public static Credentials fromEncriptedString( String s, Context ctx ) {
         try {
             String up = null;
-            if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2 )
-                up = Crypt.decrypt( ctx, s, false );
-            else
-                up = Crypt.decrypt( s, false );
-            return new Credentials( up );
+            up = Crypt.decrypt( ctx, s, false );
+            if( up != null )
+                return new Credentials( up );
         } catch( Exception e ) {
             Log.e( TAG, "", e );
         }

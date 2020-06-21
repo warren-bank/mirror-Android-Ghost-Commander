@@ -72,6 +72,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
         case FILTER:
         case RECEIVER:
         case SEARCH:
+        case DIRSIZES:
             return true;
         default: return super.hasFeature( feature );
         }
