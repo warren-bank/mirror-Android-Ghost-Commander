@@ -30,6 +30,9 @@ import android.os.Handler;
 import android.text.format.Formatter;
 import android.util.Log;
 
+import static com.ghostsq.commander.adapters.CommanderAdapter.MODE_DIRSZ;
+import static com.ghostsq.commander.adapters.CommanderAdapter.SHOW_DIRSZ;
+
 public final class FTPEngines {
 
     private static abstract class FTPEngine extends Engine 
@@ -124,26 +127,33 @@ public final class FTPEngines {
                         sendProgress( null, Commander.OPERATION_COMPLETED, pass_back_on_done );
                         return;
                     }
+                    boolean dir_sz = ( owner.getMode() & MODE_DIRSZ ) == SHOW_DIRSZ;
                     items_tmp = ftp.getDirList( null, ( mode & CommanderAdapter.MODE_HIDDEN ) == CommanderAdapter.SHOW_MODE );
                     path = ftp.getCurrentDir();
-                    boolean need_restore_wd = false;
-                    if( path != null ) 
+                    if( path != null ) {
+                        String path_sl = Utils.mbAddSl( path );
+                        boolean need_restore_wd = false;
                         for( LsItem lsi : items_tmp ) {
                             String name = lsi.getName();
                             if( name == null ) continue;
+                            if( dir_sz && lsi.isDirectory() )
+                                lsi.size = getSizes( path_sl + lsi.getName() );
                             String lt = lsi.getLinkTarget();
                             if( !Utils.str( lt ) ) continue;
                             if( lt.charAt( 0 ) != '/' )
-                                lt = Utils.mbAddSl( path ) + lt;
+                                lt = path_sl + lt;
                             need_restore_wd = true;
-                            if( ftp.setCurrentDir( lt ) )
+                            if( ftp.setCurrentDir( lt ) ) {
                                 lsi.setDirectory();
+                                lsi.size = getSizes( path_sl + lsi.getName() );
+                            }
                         }
                         if( need_restore_wd )
                             ftp.setCurrentDir( path );
                         synchronized( uri ) {
                             uri = uri.buildUpon().encodedPath( path ).build();
                         }
+                    }
                     if( items_tmp != null  ) {
                         //Log.v( TAG, "Got the entries list" );
                         if( items_tmp.length > 0 ) {
@@ -151,7 +161,7 @@ public final class FTPEngines {
                             Arrays.sort( items_tmp, comp );
                         }
                         //Log.v( TAG, "entries list sorted" );
-                        sendProgress( tooLong( 8 ) ? ftp.getLog() : null, Commander.OPERATION_COMPLETED, pass_back_on_done );
+                        sendProgress( !dir_sz && tooLong( 8 ) ? ftp.getLog() : null, Commander.OPERATION_COMPLETED, pass_back_on_done );
                         return;
                     }
                     else
@@ -176,6 +186,35 @@ public final class FTPEngines {
             }
             ftp.disconnect( true );
             sendProgress( ftp.getLog(), Commander.OPERATION_FAILED, pass_back_on_done );
+        }
+
+        protected final long getSizes( String path ) {
+            long total = 0;
+            try {
+                LsItem[] list = ftp.getDirList( path, true );
+                for( int i = 0; i < list.length; i++ ) {
+                    if( stop || isInterrupted() ) {
+                        error( ctx.getString( R.string.interrupted ) );
+                        break;
+                    }
+                    LsItem f = list[i];
+                    if( f != null ) {
+                        if( f.isDirectory() ) {
+                            if( depth++ > 30 )
+                                throw new Exception( ctx.getString( R.string.too_deep_hierarchy ) );
+                            --depth;
+                            total += getSizes( path + f.getName() );
+                        }
+                        else {
+                            total += f.length();
+                        }
+                    }
+                }
+            }
+            catch( Exception e ) {
+                Log.e( TAG, path, e );
+            }
+            return total;
         }
 
         private final int searchInDirectory( String in_path, ArrayList<LsItem> result ) throws Exception {
@@ -738,7 +777,7 @@ public final class FTPEngines {
             }
             super.run();
         }
-    
+
         protected final long getSizes( LsItem[] list, String path ) throws Exception {
             long total = 0;
             try {
@@ -752,7 +791,7 @@ public final class FTPEngines {
                         String pathName = path + f.getName();
                         if( f.isDirectory() ) {
                             dirs++;
-                            if( depth++ > 20 )
+                            if( depth++ > 30 )
                                 throw new Exception( ctx.getString( R.string.too_deep_hierarchy ) );
                             LsItem[] subItems = ftp.getDirList( pathName, true );
                             --depth;

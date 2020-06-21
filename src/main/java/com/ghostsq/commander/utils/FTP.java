@@ -748,7 +748,6 @@ public class FTP {
         			array.add( item );
         	}
         	in_data_stream.close();
-        	
         	waitForPositiveResponse();
         }
         catch( Exception e ) {
