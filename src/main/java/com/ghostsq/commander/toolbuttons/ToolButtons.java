@@ -3,6 +3,7 @@ package com.ghostsq.commander.toolbuttons;
 import java.util.ArrayList;
 
 import com.ghostsq.commander.R;
+import com.ghostsq.commander.Tools;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -29,7 +30,7 @@ public class ToolButtons extends ArrayList<ToolButton>
 
             String[] bcna = bcns.split( "," );
             for( String bcn : bcna ) {
-                int bi = ToolButton.getId( bcn );
+                int bi = Tools.getId( bcn );
                 if( bi == 0 ) continue;
                 ToolButton tb = new ToolButton( bi );
                 tb.restore( shared_pref, context );
@@ -37,8 +38,9 @@ public class ToolButtons extends ArrayList<ToolButton>
             }
         }
         else {
-            int[] bia = ToolButton.getIds();
+            int[] bia = Tools.getIds();
             for( int bi : bia ) {
+                if( Tools.getCodeName( bi ) == null ) continue;
                 ToolButton tb = new ToolButton( bi );
                 if( ab ) {
                     switch( bi ) {

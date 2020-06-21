@@ -217,7 +217,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 for( int i = 0; i < tba.size(); i++ ) {
                     ToolButton tb = tba.get( i );
                     int bid = tb.getId();
-                    if( tb.isVisible() && ca.hasFeature( ToolButton.getFeature( bid ) ) ) {
+                    if( tb.isVisible() && ca.hasFeature( Tools.getFeature( bid ) ) ) {
                         String caption = "";
                         if( keyboard ) {
                             char ch = tb.getBoundKey();
@@ -623,6 +623,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
 
     public final void setPanelCurrent( int which, boolean dont_focus ) {
         //Log.v( TAG, "setPanelCurrent: " + which + " dnf:" + dont_focus );
+        c.onPanelChange();
         if( !dont_focus && panelsView != null ) {
             panelsView.setMode( sxs );
         }

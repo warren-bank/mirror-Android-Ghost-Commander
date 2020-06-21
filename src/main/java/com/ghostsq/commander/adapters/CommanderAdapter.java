@@ -215,7 +215,8 @@ public interface CommanderAdapter {
         MULT_RENAME,
         FILTER,
         RECEIVER,
-        DIRSIZES
+        DIRSIZES,
+        MKZIP
     }
     
     /**

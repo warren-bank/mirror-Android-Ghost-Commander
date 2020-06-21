@@ -73,6 +73,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
         case LOCAL:
         case REAL:
         case SF4:
+        case MKZIP:
         case SEARCH:
         case SEND:
         case MULT_RENAME:

@@ -395,6 +395,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
 
     @Override
     public boolean onCreateOptionsMenu( Menu menu ) {
+        Log.d( TAG, "menu creating" );
         try {
             Utils.changeLanguage( this );
             // Inflate the currently selected menu XML resource.
@@ -419,12 +420,38 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     }
 
     @Override
+    public boolean onPrepareOptionsMenu( Menu menu ) {
+        Log.d( TAG, "menu preparing" );
+        try {
+            CommanderAdapter ca = panels.getListAdapter( true );
+            int[] all_ids = Tools.getIds();
+            for( int id : all_ids ) {
+                MenuItem mi = menu.findItem( id );
+                if( mi == null ) continue;
+                boolean vis = false;
+                CommanderAdapter.Feature f = Tools.getFeature( id );
+                if( f != null && ca != null )
+                    vis = ca.hasFeature( f );
+                mi.setVisible( vis );
+            }
+        } catch( Exception e ) {
+            Log.e( TAG, "", e );
+        }
+        return true;
+    }
+
+    @Override
     public boolean onMenuItemSelected( int featureId, MenuItem item ) {
         panels.resetQuickSearch();
         boolean processed = super.onMenuItemSelected( featureId, item );
         if( !processed )
             dispatchCommand( item.getItemId() );
         return true;
+    }
+
+    public void onPanelChange() {
+        Log.d( TAG, "invalidating..." );
+        invalidateOptionsMenu();
     }
 
     @Override
@@ -488,7 +515,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                     } catch( Exception e ) {
                         Log.e( TAG, "on taking credentials from parcel", e );
                     }
-                    panels.Navigate( panels.getCurrent(), uri, crd, null );
+                    Navigate( uri, crd, null );
                 }
             }
         }
@@ -644,7 +671,6 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 } else
                     showMessage( getString( R.string.no_items ) );
                 break;
-            case R.id.new_file:
             case R.id.SF4:
             case R.id.F7:
             case R.id.about:
@@ -884,6 +910,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     @Override
     public void Navigate( Uri uri, Credentials crd, String posTo ) {
         panels.Navigate( panels.getCurrent(), uri, crd, posTo );
+        onPanelChange();
     }
 
     @Override

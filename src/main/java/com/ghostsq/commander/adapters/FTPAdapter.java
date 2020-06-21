@@ -67,6 +67,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     public boolean hasFeature( Feature feature ) {
         switch( feature ) {
         case REAL:
+        case SF4:
         case MULT_RENAME:
         case FILTER:
         case RECEIVER:
