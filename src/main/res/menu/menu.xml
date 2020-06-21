@@ -60,7 +60,7 @@
       <menu>
         <item android:id="@+id/F7"
             android:title="@string/new_folder"/>
-        <item android:id="@+id/new_file"
+        <item android:id="@+id/SF4"
             android:title="@string/new_file"/>
         <item android:id="@+id/new_zip"
             android:title="@string/new_zip"/>

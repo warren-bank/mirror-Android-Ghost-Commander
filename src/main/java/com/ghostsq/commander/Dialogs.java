@@ -136,7 +136,6 @@ public class Dialogs implements DialogInterface.OnClickListener {
             }
             case R.id.F2:
             case R.id.F2t:
-            case R.id.new_file:
             case R.id.SF4:
             case R.id.F5:
             case R.id.F6:
@@ -309,8 +308,7 @@ public class Dialogs implements DialogInterface.OnClickListener {
                 }
                 break;
             }
-            case R.id.SF4:
-            case R.id.new_file: {
+            case R.id.SF4: {
                 dialog.setTitle( R.string.newf_title );
                 if( prompt != null )
                     prompt.setText( R.string.newf_prompt );
@@ -693,7 +691,6 @@ public class Dialogs implements DialogInterface.OnClickListener {
                 switch( dialogId ) {
                 case R.id.F2:
                 case R.id.F2t:
-                case R.id.new_file:
                 case R.id.SF4:
                 case R.id.F5:
                 case R.id.F6:
@@ -719,7 +716,6 @@ public class Dialogs implements DialogInterface.OnClickListener {
                             owner.panels.renameItem( file_name, R.id.F2t == dialogId );
                             break;
                         case R.id.SF4:
-                        case R.id.new_file:
                             owner.panels.createNewFile( file_name );
                             break;
                         case R.id.F6:
