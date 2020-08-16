@@ -338,6 +338,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             }
             if( opp_ca != null ) {
                 setPanelTitle( opp_ca.toString(), opposite() );
+                int sort = opp_ca.getMode( CommanderAdapter.MODE_SORTING | CommanderAdapter.MODE_SORT_DIR );
                 list[opposite()].updateLocation( opp_ca.getDescription( 0 ) );
             }
             highlightCurrentTitle();
@@ -505,6 +506,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             ca.setMode( CommanderAdapter.MODE_SORTING | CommanderAdapter.MODE_SORT_DIR, sort_mode | CommanderAdapter.SORT_ASC );
         reStoreChoosedItems();
         list[current].adapterMode = ca.getMode() & ( CommanderAdapter.MODE_SORTING | CommanderAdapter.MODE_SORT_DIR );
+        refreshPanelTitles();
     }
 
     public void toggleHidden() {
