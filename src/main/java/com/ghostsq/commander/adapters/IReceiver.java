@@ -1,12 +1,8 @@
 package com.ghostsq.commander.adapters;
 
 import android.net.Uri;
-import android.util.Log;
-
-import com.ghostsq.commander.utils.Utils;
 
 import java.io.Closeable;
-import java.io.IOException;
 import java.io.OutputStream;
 import java.util.Date;
 
@@ -70,8 +66,8 @@ public interface IReceiver {
          */
         boolean done();
 
+/*
     // implementation template
-
     public static class Receiver implements IReceiver {
         private final static String TAG = "___Receiver";
         private Uri     mDest;
@@ -146,5 +142,5 @@ public interface IReceiver {
             return false;
         }
     }
-
+*/
 }

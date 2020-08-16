@@ -211,6 +211,11 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
     }
 
     @Override
+    public int getMode( int mask ) {
+        return mode & mask;
+    }
+
+    @Override
     public int setMode( int mask, int val ) {
         /*
         if( ( mask & SET_MODE_COLORS ) != 0 ) {
@@ -779,14 +784,14 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                 menu.add( 0, R.id.eq, 0, R.string.oth_sh_this );
                 return;
             }
-            if( hasFeature( Feature.SZ ) ) {
+            if( hasFeature( Feature.SZ ) )
                 menu.add( 0, R.id.szt, 0, R.string.show_size );
-                if( file && num == 1 ) {
-                    Menu cssm = android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1 ? menu.addSubMenu( R.string.checksum ) : menu;
-                    cssm.add( 0, R.id.sha1,   0, "SHA1" );
-                    cssm.add( 0, R.id.sha256, 0, "SHA256" );
-                    cssm.add( 0, R.id.md5,    0, "MD5" );
-                }
+
+            if( hasFeature( Feature.REAL ) && file && num == 1 ) {
+                Menu cssm = android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1 ? menu.addSubMenu( R.string.checksum ) : menu;
+                cssm.add( 0, R.id.sha1,   0, "SHA1" );
+                cssm.add( 0, R.id.sha256, 0, "SHA256" );
+                cssm.add( 0, R.id.md5,    0, "MD5" );
             }
             if( num <= 1 ) {
                 if( hasFeature( Feature.F2 ) )
