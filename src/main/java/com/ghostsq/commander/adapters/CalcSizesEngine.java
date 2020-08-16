@@ -8,10 +8,12 @@ import android.util.Log;
 
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.R;
+import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.ImageInfo;
 import com.ghostsq.commander.utils.Utils;
 
 import java.io.File;
+import java.util.Date;
 
 public class CalcSizesEngine extends Engine {
     private   FSEngines.IFileItem[] mList;
@@ -60,6 +62,22 @@ public class CalcSizesEngine extends Engine {
                     String date_s = Utils.formatDate( item.date, c );
                     result.append( date_s );
                     File f = mList[0].f();
+                    if( android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.O ) {
+                        Date ct = ForwardCompat.getFileDate( f, "creationTime" );
+                        if( ct != null ) {
+                            result.append( c.getString( R.string.sz_created ) );
+                            result.append( "&#xA0;" );
+                            date_s = Utils.formatDate( ct, c );
+                            result.append( date_s );
+                        }
+                        Date at = ForwardCompat.getFileDate( f, "lastAccessTime" );
+                        if( at != null ) {
+                            result.append( c.getString( R.string.sz_access ) );
+                            result.append( "&#xA0;" );
+                            date_s = Utils.formatDate( at, c );
+                            result.append( date_s );
+                        }
+                    }
                     if( f.isFile() ) {
                         String ext  = Utils.getFileExt( item.name );
                         String mime = Utils.getMimeByExt( ext );
@@ -77,9 +95,10 @@ public class CalcSizesEngine extends Engine {
                 if( cab instanceof FSAdapter ) {
                     result.append( "\n\n<hr/>" );
                     StatFs stat = new StatFs( cab.toString() );
-                    long block_size = stat.getBlockSize();
-                    result.append( c.getString( R.string.sz_total, Formatter.formatFileSize( cab.ctx, stat.getBlockCount() * block_size ),
-                                                                   Formatter.formatFileSize( cab.ctx, stat.getAvailableBlocks() * block_size ) ) );
+                    long block_size = stat.getBlockSizeLong();
+                    result.append( c.getString( R.string.sz_total,
+                            Formatter.formatFileSize( cab.ctx, block_size * stat.getBlockCountLong() ),
+                            Formatter.formatFileSize( cab.ctx, block_size * stat.getAvailableBlocksLong() ) ) );
                 }
             } catch( Exception e ) {
             }

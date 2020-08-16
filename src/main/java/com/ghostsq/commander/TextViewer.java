@@ -1,12 +1,8 @@
 package com.ghostsq.commander;
 
-import com.ghostsq.commander.adapters.CA;
-import com.ghostsq.commander.adapters.CommanderAdapter;
-import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.utils.Utils;
-
 import android.app.ActionBar;
 import android.app.AlertDialog;
+import android.app.ProgressDialog;
 import android.content.ContentResolver;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -17,8 +13,10 @@ import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+import android.text.Editable;
 import android.text.Spannable;
 import android.text.Spanned;
+import android.text.TextWatcher;
 import android.text.style.BackgroundColorSpan;
 import android.text.style.ForegroundColorSpan;
 import android.util.Log;
@@ -36,6 +34,11 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.ghostsq.commander.adapters.CA;
+import com.ghostsq.commander.adapters.CommanderAdapter;
+import com.ghostsq.commander.utils.Credentials;
+import com.ghostsq.commander.utils.Utils;
+
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
@@ -45,8 +48,10 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
     private final static String SP_ENC = "encoding";
     public  final static String STRURI = "string:";
     public  final static String STRKEY = "string";
-    private ScrollView scrollView;
-    public  TextView     textView;
+    private ScrollView     scrollView;
+    public  TextView       textView;
+    public  ProgressDialog progress;
+    public  boolean        loaded;
     public  Uri uri;
 
     @Override
@@ -98,6 +103,26 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
 
             textView.setBackgroundColor( ck.bgrColor );
             textView.setTextColor( ck.fgrColor );
+
+            textView.addTextChangedListener( new TextWatcher() {
+                @Override
+                public void beforeTextChanged( CharSequence s, int start, int count, int after ) {
+                }
+
+                @Override
+                public void onTextChanged( CharSequence s, int start, int before, int count ) {
+                }
+
+                @Override
+                public void afterTextChanged( Editable s ) {
+                    Log.v( TAG, "afterTextChanged()" );
+                    if( progress != null && loaded ) {
+                        progress.dismiss();
+                        progress = null;
+                        loaded = false;
+                    }
+                }
+            } );
 
             if( ct_enabled ) {
                 if( !ab ) {
@@ -376,11 +401,20 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
                 if( is == null ) return null;
 
                 int bytes, avail = is.available();
-                if( avail < 1024  )
-                    bytes = 1024;
-                else
-                if( avail > 32768 )
+                if( avail == 0 ) {
+                    for( int i = 1; i < 5; i++ ) {
+                        Thread.sleep( 50 * i );
+                        avail = is.available();
+                        if( avail > 0 )
+                            break;
+                        Log.v( TAG, "Waiting for the stream " + i );
+                    }
+                }
+                if( avail < 32768  )
                     bytes = 32768;
+                else
+                if( avail > 524288 )
+                    bytes = 524288;
                 else
                     bytes = avail;
                 Log.v( TAG, "Initially available " + avail );
@@ -396,11 +430,13 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
                 } else
                     isr = new InputStreamReader( is );
                 StringBuffer sb = new StringBuffer( bytes );
-                int n = -1, last_len = 0;
+                int n, last_len = 0;
                 while( true ) {
-                    Log.v( TAG, "Trying to read " + bytes + " chars" );
-                    n = isr.read( chars, 0, bytes );
-                    Log.v( TAG, "Have read " + n + " chars" );
+                    if( BuildConfig.DEBUG )
+                        Log.v( TAG, "Trying to read " + bytes + " chars" );
+                    n = isr.read( chars, 0, last_len == 0 ? 1024 : bytes );
+                    if( BuildConfig.DEBUG )
+                        Log.v( TAG, "Have read " + n + " chars" );
                     if( n < 0 )
                         break;
                     for( int i = 0; i < n; i++ ) {
@@ -413,12 +449,16 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
                         last_len = len;
                         Log.v( TAG, "Passing the current buffer of " + len + " chars" );
                         publishProgress( sb );
+                        Thread.yield();
                     }
-                    for( int i = 1; i < 5; i++ ) {
-                        if( isr.ready() )
-                            break;
-                        Log.v( TAG, "Waiting for the rest " + i );
-                        Thread.sleep( 50 * i );
+                    if( avail > 0 ) {
+                        for( int i = 1; i < 5; i++ ) {
+                            if( isr.ready() )
+                                break;
+                            if( BuildConfig.DEBUG )
+                                Log.v( TAG, "Waiting for the rest " + i );
+                            Thread.sleep( 50 * i );
+                        }
                     }
                 }
                 if( ca != null ) {
@@ -428,10 +468,8 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
                 else
                     is.close();
                 int len = sb.length();
-                if( len > last_len ) {
-                    Log.d( TAG, "Final buffer passing" );
-                    return sb;
-                }
+                Log.d( TAG, "Final buffer size: " + len );
+                return sb;
             } catch( OutOfMemoryError e ) {
                 Log.e( TAG, uri.toString(), e );
                 publishProgress( getString( R.string.too_big_file, uri.getPath() ) );
@@ -455,22 +493,39 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
                     Log.e( TAG, "Nothing loaded!" );
                     return;
                 }
-                onPostExecute( css[0] );
+                saveToTextView( css[0] );
             } catch( Throwable e ) {
                 onProgressUpdate( getString( R.string.failed ) + e.getLocalizedMessage() );
-                e.printStackTrace();
+                Log.e( TAG, "", e );
             }
         }
 
         @Override
         protected void onPostExecute( CharSequence cs ) {
-            if( cs == null ) return;
-            int len = cs.length();
-            Log.d( TAG, "Loaded characters: " + len );
-            if( prev_len >= len ) return;
-            prev_len = len;
-            TextViewer.this.textView.setText( cs );
-            Log.d( TAG, "Saved to textview " );
+            Log.v( TAG, "loaded = true;" );
+            loaded = true;
+            saveToTextView( cs );
+            if( progress != null  ) {
+                progress.dismiss();
+                progress = null;
+                loaded = false;
+            }
+        }
+
+        private boolean saveToTextView( CharSequence cs ) {
+            try {
+                if( cs == null ) return false;
+                int len = cs.length();
+                Log.d( TAG, "Loaded characters: " + len );
+                if( prev_len >= len ) return false;
+                TextViewer.this.textView.setText( cs );
+                prev_len = len;
+                Log.d( TAG, "Saved to textview " );
+                return true;
+            } catch( Throwable e ) {
+                Log.e( TAG, "", e );
+            }
+            return false;
         }
      }
      
@@ -487,6 +542,9 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
                     }
                     return false;
                 }
+                progress = new ProgressDialog( this );
+                progress.setMessage( getString( R.string.loading ) );
+                progress.show();
                 new DataLoadTask().execute();
                 return true;
             } catch( OutOfMemoryError e ) {

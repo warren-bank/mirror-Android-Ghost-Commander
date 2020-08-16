@@ -1,33 +1,16 @@
 package com.ghostsq.commander.utils;
 
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-
-import com.ghostsq.commander.R;
-import com.ghostsq.commander.adapters.CommanderAdapter;
-import com.ghostsq.commander.adapters.HomeAdapter;
-
 import android.annotation.TargetApi;
-import android.app.ActionBar;
 import android.app.Activity;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
-import android.content.res.Configuration;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.BitmapDrawable;
@@ -35,18 +18,29 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.Icon;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.VectorDrawable;
+import android.media.ExifInterface;
 import android.os.Build;
 import android.os.Environment;
-import android.os.ParcelFileDescriptor;
 import android.os.Parcelable;
 import android.os.storage.StorageManager;
 import android.os.storage.StorageVolume;
 import android.system.ErrnoException;
 import android.system.Os;
 import android.util.Log;
-import android.view.ViewConfiguration;
 import android.widget.Toast;
-import android.media.ExifInterface;
+
+import com.ghostsq.commander.adapters.CommanderAdapter;
+import com.ghostsq.commander.adapters.HomeAdapter;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.attribute.FileTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Date;
 
 public class ForwardCompat
 {
@@ -207,5 +201,18 @@ public class ForwardCompat
             Log.e( "GC.ForwardCompat", shortcut_intent.getDataString(), e );
         }
         return false;
+    }
+
+    @TargetApi(Build.VERSION_CODES.O)
+    public static Date getFileDate( File file, String what ) {
+        try {
+            if( file == null ) return null;
+            FileTime ft = (FileTime)Files.getAttribute( file.toPath(), what );
+            if( ft == null ) return null;
+            return new Date( ft.toMillis() );
+        } catch( IOException e ) {
+            Log.e( "GC.ForwardCompat", file.toString(), e );
+        }
+        return null;
     }
 }

@@ -272,6 +272,8 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="sz_Nbytes"><![CDATA[\n<b>Size:</b> %1$s]]></string>
 <string name="sz_bytes"> (<small>%db</small>)</string>
 <string name="sz_lastmod"><![CDATA[\n<b>Last modified:</b> ]]></string>
+<string name="sz_created"><![CDATA[\n<b>Created:</b> ]]></string>
+<string name="sz_access"><![CDATA[\n<b>Accessed:</b> ]]></string>
 <string name="sz_total"><![CDATA[<b>Total:</b> %1$s\n<b>Free:</b> %2$s]]></string>
 <string name="busy">Busy!</string>
 <string name="cd_title">Go</string>

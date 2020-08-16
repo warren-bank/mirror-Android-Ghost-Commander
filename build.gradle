@@ -3,15 +3,20 @@ apply plugin: 'com.android.application'
 android {
 //    buildToolsVersion "29.0.2"
 
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
     signingConfigs {
     }
     compileSdkVersion 29
     defaultConfig {
         applicationId "com.ghostsq.commander"
         minSdkVersion 19
-        targetSdkVersion 28
-        versionCode 402
-        versionName "1.60b6"
+        targetSdkVersion 29
+        versionCode 404
+        versionName "1.60.1b1"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
     lintOptions {
@@ -43,7 +48,7 @@ android {
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
-
+    implementation 'net.lingala.zip4j:zip4j:2.6.1'
     testImplementation 'junit:junit:4.12'
     androidTestImplementation 'com.android.support.test:runner:1.0.2'
     androidTestImplementation 'com.android.support.test.espresso:espresso-core:3.0.2'
