@@ -70,13 +70,26 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:paddingBottom="1sp">
-                <TextView android:id="@+id/left_location"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:singleLine="true"
-                      android:paddingLeft="8dp"
-                      android:paddingRight="8dp"
-                    />
+                <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="horizontal">
+                    <TextView android:id="@+id/left_location"
+                          android:layout_weight="1"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:singleLine="true"
+                          android:paddingLeft="8dp"
+                          android:paddingRight="8dp"
+                        />
+                    <TextView android:id="@+id/left_sorting"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:singleLine="true"
+                          android:paddingLeft="4dp"
+                          android:paddingRight="4dp"
+                        />
+                </LinearLayout>
                 <TextView android:id="@+id/left_stat_text"
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
@@ -111,14 +124,27 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:paddingBottom="1sp">
-                <TextView android:id="@+id/right_location"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:singleLine="true"
-                      android:paddingLeft="8dp"
-                      android:paddingRight="8dp"
-                    />
-                <TextView android:id="@+id/right_stat_text"
+                <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="horizontal">
+                    <TextView android:id="@+id/right_location"
+                          android:layout_weight="1"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:singleLine="true"
+                          android:paddingLeft="8dp"
+                          android:paddingRight="8dp"
+                        />
+                    <TextView android:id="@+id/right_sorting"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:singleLine="true"
+                          android:paddingLeft="4dp"
+                          android:paddingRight="4dp"
+                        />
+                </LinearLayout>
+                    <TextView android:id="@+id/right_stat_text"
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
                       android:singleLine="true"
