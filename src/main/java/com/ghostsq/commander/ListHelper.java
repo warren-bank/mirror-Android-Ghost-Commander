@@ -29,11 +29,12 @@ import android.widget.ListAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
 
+
 public class ListHelper {
     private final String TAG;
     public  final int  which, id;
     public  ListView   flv = null;
-    private TextView   status, location;
+    private TextView   status, location, sorting;
     private int        currentPosition = -1;
     public  int        adapterMode = 0;
     private String[]   listOfItemsChecked = null;
@@ -62,6 +63,7 @@ public class ListHelper {
         }
         status   = (TextView)p.c.findViewById( which == Panels.LEFT ? R.id.left_stat_text : R.id.right_stat_text );
         location = (TextView)p.c.findViewById( which == Panels.LEFT ? R.id.left_location  : R.id.right_location );
+        sorting  = (TextView)p.c.findViewById( which == Panels.LEFT ? R.id.left_sorting   : R.id.right_sorting );
     }
 
     public final CommanderAdapter getListAdapter() {
@@ -183,6 +185,7 @@ public class ListHelper {
         status_parent.setBackgroundColor( Utils.setBrightness( ck.bgrColor, sb ) );
         status.setTextColor( ck.fgrColor );
         location.setTextColor( ck.fgrColor );
+        sorting.setTextColor( ck.fgrColor );
     }
 
     public final void applySettings( SharedPreferences sharedPref ) {
@@ -207,6 +210,7 @@ public class ListHelper {
             ca.setMode( CommanderAdapter.SET_FONT_SIZE, p.fnt_sz );
               status.setTextSize( p.fnt_sz * 0.66f );
             location.setTextSize( p.fnt_sz * 0.75f );
+             sorting.setTextSize( p.fnt_sz * 0.7f );
 
             String sfx = p.sxs ? "_SbS" : "_Ovr";
             boolean detail_mode = sharedPref.getBoolean( which == Panels.LEFT ? "left_detailed" + sfx : "right_detailed" + sfx, true );
@@ -575,7 +579,23 @@ public class ListHelper {
     }
     public void updateLocation( String s ) {
         if( location == null ) return;
-//      location.setVisibility( Utils.str( s ) ? View.VISIBLE : View.GONE );
         location.setText( s );
+
+        String ss = "";
+        CommanderAdapter ca = getListAdapter();
+        if( ca != null ) {
+            if( ca.hasFeature( CommanderAdapter.Feature.SORTING ) ) {
+                int sort_bits = ca.getMode( CommanderAdapter.MODE_SORTING | CommanderAdapter.MODE_SORT_DIR );
+                switch( sort_bits & CommanderAdapter.MODE_SORTING ) {
+                    case CommanderAdapter.SORT_NAME: ss = "N";  break;
+                    case CommanderAdapter.SORT_SIZE: ss = "S";  break;
+                    case CommanderAdapter.SORT_DATE: ss = "D";  break;
+                    case CommanderAdapter.SORT_EXT:  ss = "E";  break;
+                    default: ss = "?";
+                }
+                if( ( sort_bits & CommanderAdapter.SORT_DSC  ) != 0 ) ss += "\u2191"; else ss += "\u2193";
+            }
+        }
+        sorting.setText( ss );
     }
 }
