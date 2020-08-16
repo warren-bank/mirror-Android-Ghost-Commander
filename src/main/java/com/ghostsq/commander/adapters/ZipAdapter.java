@@ -1,21 +1,5 @@
 package com.ghostsq.commander.adapters;
 
-import java.io.Closeable;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.Date;
-
-import net.lingala.zip4j.core.ZipFile;
-import net.lingala.zip4j.exception.ZipException;
-import net.lingala.zip4j.model.FileHeader;
-import net.lingala.zip4j.model.ZipParameters;
-import net.lingala.zip4j.util.Zip4jConstants;
-import net.lingala.zip4j.util.Zip4jUtil;
-
 import android.content.Context;
 import android.net.Uri;
 import android.util.Log;
@@ -29,6 +13,28 @@ import com.ghostsq.commander.adapters.Engines.IReciever;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.Utils;
 
+import net.lingala.zip4j.ZipFile;
+import net.lingala.zip4j.exception.ZipException;
+import net.lingala.zip4j.model.FileHeader;
+import net.lingala.zip4j.model.ZipParameters;
+import net.lingala.zip4j.model.enums.AesKeyStrength;
+import net.lingala.zip4j.model.enums.CompressionLevel;
+import net.lingala.zip4j.model.enums.CompressionMethod;
+import net.lingala.zip4j.model.enums.EncryptionMethod;
+import net.lingala.zip4j.util.Zip4jUtil;
+
+import java.io.Closeable;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.Charset;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Date;
+
+//import net.lingala.zip4j.util.Zip4jConstants;
+
 public class ZipAdapter extends CommanderAdapterBase implements Engines.IReciever {
     public static final String TAG = "ZipAdapter";
     protected static final int BLOCK_SIZE = 100000;
@@ -39,7 +45,7 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
     private ZipFile zip = null;
     public  FileHeader[] entries = null;
     public  boolean password_validated = false;
-    public  String  password = null;
+    private char[]  password = null;
     public  String  encoding = null;
 
     public ZipAdapter(Context ctx_) {
@@ -70,18 +76,23 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
     @Override
     public void setCredentials( Credentials crd ) {
         try {
-            password = crd == null ? null : crd.getPassword();
+            String password_s = crd == null ? null : crd.getPassword();
+            password = password_s != null ? password_s.toCharArray() : null;
             if( zip != null )
-                zip.setPassword( password != null ? password.toCharArray() : null );
+                zip.setPassword( password );
         } catch( Exception e ) {
             Log.e( TAG, "", e );
         }
     }
     @Override
     public Credentials getCredentials() {
-        return password != null ? new Credentials( null, password ) : null;
+        return password != null ? new Credentials( null, new String( password ) ) : null;
     }
-    
+
+    public final boolean isPassword() {
+        return password != null;
+    }
+
     public final ZipFile createZipFileInstance( Uri u ) {
         try {
             if( u == null ) return null;
@@ -94,11 +105,11 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
                 enc = u.getQueryParameter( "e" );
             if( enc == null )
                 enc = "UTF-8";
-            zip_file.setFileNameCharset( enc );
-            if( password != null && Zip4jUtil.checkFileExists( zip_path ) )
+            zip_file.setCharset( Charset.forName(enc) );
+            if( password != null )
                 zip_file.setPassword( password );
             return zip_file;
-        } catch( ZipException e ) {
+        } catch( Exception e ) {
             Log.e( TAG, "Can't create zip file instance for " + u.toString(), e );
         }
         return null;
@@ -269,17 +280,17 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
     public boolean createItem( File item, String folder_path ) {
         try {
             ZipParameters parameters = new ZipParameters();
-            parameters.setCompressionMethod( Zip4jConstants.COMP_DEFLATE );
-            parameters.setCompressionLevel( Zip4jConstants.DEFLATE_LEVEL_MAXIMUM );
+            parameters.setCompressionMethod( CompressionMethod.DEFLATE );
+            parameters.setCompressionLevel( CompressionLevel.MAXIMUM );
             parameters.setDefaultFolderPath( folder_path );
             String dest_path = uri.getFragment();
             if( Utils.str( dest_path ) && !"/".equals( dest_path ) )
-                parameters.setRootFolderInZip( dest_path );
+                parameters.setRootFolderNameInZip( dest_path );
             if( ZipAdapter.this.password != null ) {
                 parameters.setEncryptFiles( true );
-                parameters.setEncryptionMethod( Zip4jConstants.ENC_METHOD_AES );
-                parameters.setAesKeyStrength( Zip4jConstants.AES_STRENGTH_256 );
-                parameters.setPassword( password.toCharArray() );
+                parameters.setEncryptionMethod( EncryptionMethod.AES );
+                parameters.setAesKeyStrength( AesKeyStrength.KEY_STRENGTH_256 );
+//                parameters.setPassword( password.toCharArray() );
             }
             if( ZipAdapter.this.encoding != null ) {
             
@@ -414,7 +425,7 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
         Uri.Builder ub = new Uri.Builder();
         ub.scheme( getScheme() ).path( zip_fn );
         setUri( ub.build() );
-        this.password = pw;
+        this.password = pw != null ? pw.toCharArray() : null;
         this.encoding = enc;
         return true;
     }
@@ -464,7 +475,7 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
                     item.name = lsp > 0 ? name.substring( lsp + 1 ) : name;
                     if( !item.dir )
                         item.size = zip_entry.getUncompressedSize();
-                    int item_time = zip_entry.getLastModFileTime();
+                    long item_time = zip_entry.getLastModifiedTime();
                     item.date = item_time > 0 ? new Date( Zip4jUtil.dosToJavaTme( item_time ) ) : null;
                     if( search != null ) {
                         if( lsp > 0 )
@@ -541,7 +552,7 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
                 ext_cmp = f1.getUncompressedSize() - f2.getUncompressedSize() < 0 ? -1 : 1;
                 break;
             case CommanderAdapter.SORT_DATE:
-                ext_cmp = f1.getLastModFileTime() - f2.getLastModFileTime() < 0 ? -1 : 1;
+                ext_cmp = f1.getLastModifiedTime() - f2.getLastModifiedTime() < 0 ? -1 : 1;
                 break;
             }
             if( ext_cmp == 0 )
@@ -577,7 +588,7 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
                     int lsp = name.lastIndexOf( SLC, item.dir ? name.length() - 2 : name.length() );
                     item.name = lsp > 0 ? name.substring( lsp + 1 ) : name;
                     item.size = zip_entry.getUncompressedSize();
-                    long item_time = zip_entry.getLastModFileTime();
+                    long item_time = zip_entry.getLastModifiedTime();
                     item.date = item_time > 0 ? new Date( item_time ) : null;
                     return item;
                 }

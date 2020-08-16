@@ -1,37 +1,13 @@
 
 package com.ghostsq.commander;
 
-import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
-
-import com.ghostsq.commander.adapters.CA;
-import com.ghostsq.commander.adapters.ChecksumEngine;
-import com.ghostsq.commander.adapters.CommanderAdapter;
-import com.ghostsq.commander.adapters.CommanderAdapterBase;
-import com.ghostsq.commander.adapters.FSAdapter;
-import com.ghostsq.commander.adapters.FavsAdapter;
-import com.ghostsq.commander.adapters.HomeAdapter;
-import com.ghostsq.commander.adapters.SAFAdapter;
-import com.ghostsq.commander.adapters.ZipAdapter;
-import com.ghostsq.commander.adapters.CommanderAdapter.Feature;
-import com.ghostsq.commander.favorites.Favorite;
-import com.ghostsq.commander.favorites.Favorites;
-import com.ghostsq.commander.favorites.LocationBar;
-import com.ghostsq.commander.root.RootAdapter;
-import com.ghostsq.commander.toolbuttons.ToolButton;
-import com.ghostsq.commander.toolbuttons.ToolButtons;
-import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.utils.ForwardCompat;
-import com.ghostsq.commander.utils.Utils;
-
 import android.app.AlertDialog;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.DialogInterface.OnClickListener;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.DialogInterface.OnClickListener;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
@@ -56,6 +32,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AbsListView;
+import android.widget.AbsListView.OnScrollListener;
 import android.widget.Adapter;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
@@ -66,7 +43,30 @@ import android.widget.ListAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.widget.AbsListView.OnScrollListener;
+
+import com.ghostsq.commander.adapters.CA;
+import com.ghostsq.commander.adapters.ChecksumEngine;
+import com.ghostsq.commander.adapters.CommanderAdapter;
+import com.ghostsq.commander.adapters.CommanderAdapter.Feature;
+import com.ghostsq.commander.adapters.CommanderAdapterBase;
+import com.ghostsq.commander.adapters.FSAdapter;
+import com.ghostsq.commander.adapters.FavsAdapter;
+import com.ghostsq.commander.adapters.HomeAdapter;
+import com.ghostsq.commander.adapters.SAFAdapter;
+import com.ghostsq.commander.adapters.ZipAdapter;
+import com.ghostsq.commander.favorites.Favorite;
+import com.ghostsq.commander.favorites.Favorites;
+import com.ghostsq.commander.favorites.LocationBar;
+import com.ghostsq.commander.root.RootAdapter;
+import com.ghostsq.commander.toolbuttons.ToolButton;
+import com.ghostsq.commander.toolbuttons.ToolButtons;
+import com.ghostsq.commander.utils.Credentials;
+import com.ghostsq.commander.utils.ForwardCompat;
+import com.ghostsq.commander.utils.Utils;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Panels implements AdapterView.OnItemSelectedListener,
                                AdapterView.OnItemClickListener,
@@ -1523,7 +1523,9 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     }
 
     public void goUp() {
-        getListAdapter( true ).openItem( 0 );
+        CommanderAdapter ca = getListAdapter( true );
+        if( ca != null )
+            ca.openItem( 0 );
     }
 
     public void goTop() {

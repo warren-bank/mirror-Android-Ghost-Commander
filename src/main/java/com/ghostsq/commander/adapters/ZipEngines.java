@@ -12,13 +12,16 @@ import com.ghostsq.commander.R;
 import com.ghostsq.commander.SearchProps;
 import com.ghostsq.commander.utils.Utils;
 
-import net.lingala.zip4j.core.ZipFile;
+import net.lingala.zip4j.ZipFile;
 import net.lingala.zip4j.exception.ZipException;
-import net.lingala.zip4j.io.ZipInputStream;
+import net.lingala.zip4j.io.inputstream.ZipInputStream;
 import net.lingala.zip4j.model.FileHeader;
 import net.lingala.zip4j.model.ZipParameters;
+import net.lingala.zip4j.model.enums.AesKeyStrength;
+import net.lingala.zip4j.model.enums.CompressionLevel;
+import net.lingala.zip4j.model.enums.CompressionMethod;
+import net.lingala.zip4j.model.enums.EncryptionMethod;
 import net.lingala.zip4j.progress.ProgressMonitor;
-import net.lingala.zip4j.util.Zip4jConstants;
 import net.lingala.zip4j.util.Zip4jUtil;
 
 import java.io.File;
@@ -54,9 +57,9 @@ public final class ZipEngines {
         protected synchronized boolean waitCompletion( int op_res_id ) {
             try {
                 ProgressMonitor pm = zip.getProgressMonitor();
-                while( pm.getState() == ProgressMonitor.STATE_BUSY ) {
+                while( pm.getState() == ProgressMonitor.State.BUSY ) {
                     if( isStopReq() ) {
-                        pm.cancelAllTasks();
+                        pm.setCancelAllTasks(true);
                         error( ctx.getString( R.string.canceled ) );
                         return false;
                     }
@@ -69,10 +72,10 @@ public final class ZipEngines {
                     sendProgress( rep_str, pm.getPercentDone(), 0 );
                     wait( 500 );
                 }
-                int res = pm.getResult();
-                if( res == ProgressMonitor.RESULT_SUCCESS )
+                ProgressMonitor.Result res = pm.getResult();
+                if( res == ProgressMonitor.Result.SUCCESS )
                     return true;
-                else if( res == ProgressMonitor.RESULT_ERROR ) {
+                else if( res == ProgressMonitor.Result.ERROR ) {
                     Throwable e = pm.getException();
                     if( e != null ) {
                         String msg = e.getMessage();
@@ -97,7 +100,7 @@ public final class ZipEngines {
                 is = zip.getInputStream( fh );
                 byte[] b = new byte[4096];
                 boolean ok = is.read(b) != -1;
-                is.close( true );
+                is.close( );
                 return ok;
             } catch( Exception e ) {
                 Log.w( TAG, fh.getFileName(), e );
@@ -213,7 +216,7 @@ public final class ZipEngines {
             try {
                 this.zip = owner.createZipFileInstance( owner.getUri() );
                 owner.setZipFile( zip );
-                if( zip.isEncrypted() && owner.password == null ) {
+                if( zip.isEncrypted() && !owner.isPassword() ) {
                     sendLoginReq( owner.uri.toString(), owner.getCredentials(), pass_back_on_done, true );
                     return;
                 }
@@ -234,7 +237,7 @@ public final class ZipEngines {
                         sendProgress( ctx.getString( R.string.cant_open ), Commander.OPERATION_FAILED, pass_back_on_done );
                         return;
                     }
-                    if( owner.password != null && !owner.password_validated ) {
+                    if( owner.isPassword() && !owner.password_validated ) {
                         for( FileHeader fh : headers ) {
                             if( !fh.isDirectory() ) {
                                 if( !isValid( fh ) ) {
@@ -295,7 +298,7 @@ public final class ZipEngines {
                     if( !sq.files ) return false;
                 }
                 if( sq.mod_after != null || sq.mod_after != null ) {
-                    long modified = Zip4jUtil.dosToJavaTme( fh.getLastModFileTime() );
+                    long modified = Zip4jUtil.dosToJavaTme( fh.getLastModifiedTime() );
                     if( sq.mod_after  != null && modified < sq.mod_after.getTime()  ) return false;
                     if( sq.mod_before != null && modified > sq.mod_before.getTime() ) return false;
                 }
@@ -358,7 +361,7 @@ public final class ZipEngines {
                 String name_fixed = owner.fixName( f );
                 result.append( c.getString( R.string.sz_lastmod ) );
                 result.append( "&#xA0;" );
-                String date_s = Utils.formatDate( new Date( Zip4jUtil.dosToJavaTme( f.getLastModFileTime() ) ), c );
+                String date_s = Utils.formatDate( new Date( Zip4jUtil.dosToJavaTme( f.getLastModifiedTime() ) ), c );
                 result.append( date_s );
                 if( !f.isDirectory() ) {
                     String ext  = Utils.getFileExt( name_fixed );
@@ -368,7 +371,7 @@ public final class ZipEngines {
                         result.append( mime );
                     }
                     result.append( "\n<b>CRC32:</b> " );
-                    result.append( Long.toHexString( f.getCrc32() ) );
+                    result.append( Long.toHexString( f.getCrc() ) );
                     result.append( "\n" );
                     result.append( f.getFileComment() );
                 }
@@ -542,7 +545,7 @@ public final class ZipEngines {
                         int n = 0;
                         int so_far = (int)( byte_count * conv );
                         int fnl = rel_name.length();
-                        zip.extractFile( entry, dest_folder.getAbsolutePath(), null, rel_name );
+                        zip.extractFile( entry, dest_folder.getAbsolutePath(), rel_name );
                         if( !waitCompletion( R.string.unpacking ) ) {
                             File dest_f = new File( dest_folder.getAbsolutePath(), entry.getFileName() );
                             if( dest_f.exists() )
@@ -553,7 +556,7 @@ public final class ZipEngines {
                             to_scan.add( dest_file.getAbsolutePath() );
                     }
                     Utils.setFullPermissions( dest_file );
-                    long entry_time = entry.getLastModFileTime();
+                    long entry_time = entry.getLastModifiedTime();
                     if( entry_time > 0 )
                         dest_file.setLastModified( entry_time );
                     if( stop || isInterrupted() ) {
@@ -664,16 +667,15 @@ public final class ZipEngines {
                     ArrayList<File> full_list = new ArrayList<File>( topList.length );
                     addToList( topList, full_list );
                     ZipParameters parameters = new ZipParameters();
-                    parameters.setCompressionMethod( Zip4jConstants.COMP_DEFLATE );
-                    parameters.setCompressionLevel( Zip4jConstants.DEFLATE_LEVEL_MAXIMUM );
+                    parameters.setCompressionMethod( CompressionMethod.DEFLATE );
+                    parameters.setCompressionLevel( CompressionLevel.MAXIMUM );
                     parameters.setDefaultFolderPath( topList[0].getParent() );
                     if( Utils.str( destPath ) && !"/".equals( destPath ) )
-                        parameters.setRootFolderInZip( destPath );
-                    if( owner.password != null ) {
+                        parameters.setRootFolderNameInZip( destPath );
+                    if( owner.isPassword()) {
                         parameters.setEncryptFiles( true );
-                        parameters.setEncryptionMethod( Zip4jConstants.ENC_METHOD_AES );
-                        parameters.setAesKeyStrength( Zip4jConstants.AES_STRENGTH_256 );
-                        parameters.setPassword( owner.password.toCharArray() );
+                        parameters.setEncryptionMethod( EncryptionMethod.AES );
+                        parameters.setAesKeyStrength( AesKeyStrength.KEY_STRENGTH_256 );
                     }
                     if( owner.encoding != null ) {
 
@@ -765,10 +767,10 @@ public final class ZipEngines {
                     else
                         inner_path = new_name;
                     ZipParameters parameters = new ZipParameters();
-                    parameters.setCompressionMethod( Zip4jConstants.COMP_DEFLATE );
-                    parameters.setCompressionLevel( Zip4jConstants.DEFLATE_LEVEL_MAXIMUM );
+                    parameters.setCompressionMethod( CompressionMethod.DEFLATE );
+                    parameters.setCompressionLevel( CompressionLevel.MAXIMUM );
                     parameters.setFileNameInZip( inner_path );
-                    parameters.setSourceExternalStream( true );
+                  //parameters.setSourceExternalStream( true );
                     ZipInputStream zis = zip.getInputStream( ren_entry );
                     if( zis == null ) {
                         Log.e( TAG, "Can't get input stream of " + ren_entry.getFileName() );
