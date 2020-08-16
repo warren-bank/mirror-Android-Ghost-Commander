@@ -7,7 +7,6 @@ import java.util.Date;
 
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.FilterProps;
-import com.ghostsq.commander.Query;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.SearchProps;
 import com.ghostsq.commander.utils.Utils;
@@ -158,7 +157,12 @@ public interface CommanderAdapter {
      */
     public int getMode();
     
-    
+    /**
+     * @return current adapter's mode bits
+     */
+    public int getMode( int mask );
+
+
     /**
      *   Called when the user taps and holds on an item
      *   
