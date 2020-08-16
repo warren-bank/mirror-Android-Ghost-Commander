@@ -875,9 +875,7 @@ public final class Utils {
             SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( a );
             String show_actionbar = shared_pref.getString( "show_actionbar", "a" );
             if( "a".equals( show_actionbar ) ) {
-                if( size_class >= Configuration.SCREENLAYOUT_SIZE_LARGE ||
-                    ( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH &&
-                      !hasPermanentMenuKey( a ) ) )
+                if( size_class >= Configuration.SCREENLAYOUT_SIZE_NORMAL || !hasPermanentMenuKey( a ) )
                     ab = true;
             } else
                 ab = "y".equals( show_actionbar );
