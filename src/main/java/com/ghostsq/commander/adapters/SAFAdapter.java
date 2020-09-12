@@ -1,26 +1,5 @@
 package com.ghostsq.commander.adapters;
 
-import java.io.Closeable;
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.Arrays;
-import java.util.List;
-
-import com.ghostsq.commander.BuildConfig;
-import com.ghostsq.commander.Commander;
-import com.ghostsq.commander.SearchProps;
-import com.ghostsq.commander.adapters.Engines.IReciever;
-import com.ghostsq.commander.R;
-import com.ghostsq.commander.utils.ForwardCompat;
-import com.ghostsq.commander.utils.Replacer;
-import com.ghostsq.commander.utils.Utils;
-
-import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.ContentResolver;
@@ -43,6 +22,26 @@ import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
 import android.widget.AdapterView;
+
+import com.ghostsq.commander.BuildConfig;
+import com.ghostsq.commander.Commander;
+import com.ghostsq.commander.R;
+import com.ghostsq.commander.SearchProps;
+import com.ghostsq.commander.adapters.Engines.IReciever;
+import com.ghostsq.commander.utils.ForwardCompat;
+import com.ghostsq.commander.utils.Replacer;
+import com.ghostsq.commander.utils.Utils;
+
+import java.io.Closeable;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
 
 @TargetApi(Build.VERSION_CODES.LOLLIPOP)
 public class SAFAdapter extends CommanderAdapterBase implements Engines.IReciever {
@@ -130,7 +129,10 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     }
 
     public static boolean isExternalStorageDocument( Uri uri ) {
-        return "com.android.externalstorage.documents".equals( uri.getAuthority() );
+        if( uri == null ) return false;
+        String auth = uri.getAuthority();
+        return "com.android.externalstorage.documents".equals( auth ) ||
+               "com.android.mtp.documents".equals( auth );
     }
 
     private static boolean isPrimary( Uri u ) {
@@ -304,7 +306,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         if( n != 4 ) return null;
         String doc_segm = paths.get( 3 );
         int doc_col_pos =  doc_segm.lastIndexOf( ':' );
-        if( doc_col_pos == doc_segm.length()-1 )
+        if( doc_col_pos < 0 || doc_col_pos == doc_segm.length()-1 )
             return null;    // already the top
         String doc_subpath = doc_segm.substring( doc_col_pos+1 );
 
@@ -641,7 +643,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
                 //0000-0000:folder%2Fsubfolder
                 uri_to_go = getParent( uri );
                 if( !isPermitted( ctx, uri_to_go ) ) {
-                    Log.w( TAG, "Not permitted: " + uri_to_go.toString() );
+                    if( uri_to_go != null ) Log.w( TAG, "Not permitted: " + uri_to_go.toString() );
                     SAFAdapter.saveURI( ctx, null );    // forget
                     commander.issue( SAFAdapter.getDocTreeIntent(), Commander.REQUEST_OPEN_DOCUMENT_TREE );
                     return;
@@ -947,7 +949,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     }
 
     class Receiver implements IReceiver {
-        private Uri     mDest;
+        private Uri             mDest, mLastReceived;
         private ContentResolver cr;
 
         Receiver( Uri dir ) {
@@ -956,8 +958,14 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         }
 
         private final Uri buildItemUri( String name ) {
+            if( mDest == null || mDest.getLastPathSegment().indexOf( ':' ) < 0 )
+                return null;    // not all SAF URIs contain actual path inside!
             String escaped_name = Utils.escapePath( name );
             return mDest.buildUpon().encodedPath( mDest.getEncodedPath() + "%2f" + escaped_name ).build();
+        }
+
+        public Uri getLastReceivedUri() {
+            return mLastReceived;
         }
 
         @Override
@@ -965,12 +973,12 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             try {
                 String escaped_name = Utils.escapePath( fn );
                 String mime = Utils.getMimeByExt( Utils.getFileExt( fn ) );
-                Uri dest_uri = createDocument( mDest, mime, escaped_name );
-                if( dest_uri == null ) {
+                mLastReceived = createDocument( mDest, mime, escaped_name );
+                if( mLastReceived == null ) {
                     Log.e( TAG, "Can't get URI for " + mDest + " / " + fn );
                     return null;
                 }
-                return cr.openOutputStream( dest_uri );
+                return cr.openOutputStream( mLastReceived );
             } catch( FileNotFoundException e ) {
                 Log.e( TAG, fn, e );
             }
@@ -989,6 +997,8 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         @Override
         public Uri getItemURI( String name, boolean dir ) {
             Uri item_uri = buildItemUri( name );
+            if( item_uri == null ) // not all SAF URIs contain actual path inside!
+                return null;
             return SAFAdapter.getMime( SAFAdapter.this.ctx, item_uri ) != null ? item_uri : null;
         }
 
@@ -1119,6 +1129,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
 
     public static boolean isPermitted( Context ctx, Uri uri_ ) {
         try {
+            if( uri_ == null ) return false;
             if( DocumentsContract.isDocumentUri( ctx, uri_ ) ) {
                 List<String> segms = uri_.getPathSegments();
                 uri_ = uri_.buildUpon().path( null ).appendPath( segms.get(0) ).appendPath( segms.get(1) ).build();

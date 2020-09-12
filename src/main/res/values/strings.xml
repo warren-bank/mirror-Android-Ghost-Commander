@@ -267,7 +267,7 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="sz_dirnum"><![CDATA[ in %1$d sub-folder%2$s]]></string>
 <string name="sz_dirsfx_s"></string>
 <string name="sz_dirsfx_p">s</string>
-<string name="sz_file"><![CDATA[<b>File:</b> \"%s\"]]></string>
+<string name="sz_file"><![CDATA[<b>File:</b> \"<small>%s</small>\"]]></string>
 <string name="sz_files"><![CDATA[<b>Files:</b> %d ]]></string>
 <string name="sz_Nbytes"><![CDATA[\n<b>Size:</b> %1$s]]></string>
 <string name="sz_bytes"> (<small>%db</small>)</string>

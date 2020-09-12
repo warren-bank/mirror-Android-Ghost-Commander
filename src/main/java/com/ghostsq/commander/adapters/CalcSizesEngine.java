@@ -42,13 +42,14 @@ public class CalcSizesEngine extends Engine {
                     cab.reSort();
                 if( mList.length == 1 ) {
                     CommanderAdapter.Item item = (CommanderAdapter.Item)mList[0];
+                    File f = mList[0].f();
                     if( item.dir ) {
-                        result.append( c.getString( R.string.sz_folder, item.name, num ) );
+                        result.append( c.getString( R.string.sz_folder, f.getAbsolutePath(), num ) );
                         if( dirs > 0 )
                             result.append( c.getString( R.string.sz_dirnum, dirs, ( dirs > 1 ? c.getString( R.string.sz_dirsfx_p ) : c.getString( R.string.sz_dirsfx_s ) ) ) );
                     }
                     else
-                        result.append( c.getString( R.string.sz_file, item.name ) );
+                        result.append( c.getString( R.string.sz_file, f.getAbsolutePath() ) );
                 } else
                     result.append( c.getString( R.string.sz_files, num ) );
                 if( sum > 0 )
@@ -63,15 +64,15 @@ public class CalcSizesEngine extends Engine {
                     result.append( date_s );
                     File f = mList[0].f();
                     if( android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.O ) {
-                        Date ct = ForwardCompat.getFileDate( f, "creationTime" );
-                        if( ct != null ) {
+                        Date ct = ForwardCompat.getFileTime( f, 0 );
+                        if( ct != null && !ct.equals( item.date ) ) {
                             result.append( c.getString( R.string.sz_created ) );
                             result.append( "&#xA0;" );
                             date_s = Utils.formatDate( ct, c );
                             result.append( date_s );
                         }
-                        Date at = ForwardCompat.getFileDate( f, "lastAccessTime" );
-                        if( at != null ) {
+                        Date at = ForwardCompat.getFileTime( f, 1 );
+                        if( at != null && !ct.equals( item.date ) ) {
                             result.append( c.getString( R.string.sz_access ) );
                             result.append( "&#xA0;" );
                             date_s = Utils.formatDate( at, c );
@@ -83,9 +84,9 @@ public class CalcSizesEngine extends Engine {
                         String mime = Utils.getMimeByExt( ext );
                         result.append( "\n" );
                         if( mime != null && !"*/*".equals( mime ) )
-                            result.append( "\n<b>MIME:</b>\n&#xA0;<small>" + mime + "</small>" );
+                            result.append( "<b>MIME:</b>&#xA0;<small>" + mime + "</small>" );
                         if( Utils.getCategoryByExt( Utils.getFileExt( item.name ) ) == Utils.C_IMAGE ) {
-                            result.append( "\n\n<hr/>" );
+                            result.append( "\n" );
                             result.append( ImageInfo.getImageFileInfoHTML( f.getAbsolutePath() ) );
                         }
                     }

@@ -1,10 +1,53 @@
 package com.ghostsq.commander;
 
-import java.io.BufferedOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.util.ArrayList;
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.app.ActivityManager;
+import android.app.Dialog;
+import android.app.Notification;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.ProgressDialog;
+import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
+import android.content.ContentResolver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.ServiceConnection;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager.NameNotFoundException;
+import android.content.res.Configuration;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Message;
+import android.os.Parcelable;
+import android.os.StrictMode;
+import android.preference.PreferenceManager;
+import android.provider.OpenableColumns;
+import android.text.Html;
+import android.util.Base64;
+import android.util.Log;
+import android.view.ContextMenu;
+import android.view.ContextMenu.ContextMenuInfo;
+import android.view.Display;
+import android.view.KeyEvent;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
+import android.view.View;
+import android.view.Window;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.AdapterView;
+import android.widget.RemoteViews;
+import android.widget.Toast;
 
 import com.ghostsq.commander.adapters.CA;
 import com.ghostsq.commander.adapters.CommanderAdapter;
@@ -18,54 +61,11 @@ import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.Utils;
 
-import android.Manifest;
-import android.annotation.SuppressLint;
-import android.app.Activity;
-import android.app.ActivityManager;
-import android.app.Dialog;
-import android.app.Notification;
-import android.app.NotificationManager;
-import android.app.PendingIntent;
-import android.app.ProgressDialog;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.net.Uri;
-import android.os.Build;
-import android.os.Bundle;
-import android.os.Handler;
-import android.os.IBinder;
-import android.os.Message;
-import android.os.Parcelable;
-import android.os.StrictMode;
-import android.preference.PreferenceManager;
-import android.provider.OpenableColumns;
-import android.content.ActivityNotFoundException;
-import android.content.ComponentName;
-import android.content.ContentResolver;
-import android.content.Context;
-import android.content.Intent;
-import android.content.ServiceConnection;
-import android.content.SharedPreferences;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager.NameNotFoundException;
-import android.content.res.Configuration;
-import android.database.Cursor;
-import android.view.ContextMenu;
-import android.view.Display;
-import android.view.View;
-import android.view.Menu;
-import android.view.MenuItem;
-import android.view.MenuInflater;
-import android.view.KeyEvent;
-import android.view.Window;
-import android.view.ContextMenu.ContextMenuInfo;
-import android.view.inputmethod.InputMethodManager;
-import android.text.Html;
-import android.util.Base64;
-import android.util.Log;
-import android.widget.AdapterView;
-import android.widget.RemoteViews;
-import android.widget.Toast;
+import java.io.BufferedOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.util.ArrayList;
 
 public class FileCommander extends Activity implements Commander, ServiceConnection, View.OnClickListener {
 //    private static final Logger log = LoggerFactory.getLogger("FileCommander");    
@@ -189,7 +189,6 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     protected void onStart() {
         if( BuildConfig.DEBUG ) Log.d( TAG, "Starting\n" );
         super.onStart();
-
         SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
         PackageInfo pi = null;
         try {
@@ -213,12 +212,24 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             doStart();
             return;
         }
-        String[] perms = new String[] {
-                Manifest.permission.READ_EXTERNAL_STORAGE,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE /*,  // android R crap
-                "android.permission.MANAGE_EXTERNAL_STORAGE"*/ };
-        if( ForwardCompat.requestPermission( this, perms, 111 ) )
-            doStart();
+
+        if( Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q ||
+            getApplicationInfo().targetSdkVersion <= Build.VERSION_CODES.Q ) {
+            String[] perms = new String[]{
+                    Manifest.permission.READ_EXTERNAL_STORAGE,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+            };
+            if( ForwardCompat.requestPermission( this, perms, 111 ) )
+                doStart();
+        } else {
+            /* TODO: Use this once target is risen to 30:
+             if( Environment.isExternalStorageManager() ) {
+                // https://developer.android.com/reference/android/provider/Settings#ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION
+                issue( new Intent( ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION ) )
+             }
+
+            */
+        }
         if( BuildConfig.DEBUG ) Log.d( TAG, "Start's done\n" );
     }
 

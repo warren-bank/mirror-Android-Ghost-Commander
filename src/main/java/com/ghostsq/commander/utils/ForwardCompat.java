@@ -37,10 +37,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Date;
+import java.util.List;
 
 public class ForwardCompat
 {
@@ -204,7 +205,7 @@ public class ForwardCompat
     }
 
     @TargetApi(Build.VERSION_CODES.O)
-    public static Date getFileDate( File file, String what ) {
+    public static Date getFileTime( File file, String what ) {
         try {
             if( file == null ) return null;
             FileTime ft = (FileTime)Files.getAttribute( file.toPath(), what );
@@ -215,4 +216,28 @@ public class ForwardCompat
         }
         return null;
     }
+
+    @TargetApi(Build.VERSION_CODES.O)
+    public static Date getFileTime( File file, int what ) {
+        try {
+            if( file == null ) return null;
+            BasicFileAttributes attrs = Files.readAttributes( file.toPath(), BasicFileAttributes.class);
+
+            Log.d( "CT", "equal? " + attrs.creationTime().equals( attrs.lastModifiedTime() ) );
+
+            FileTime ft = null;
+            switch( what ) {
+                case 0: ft = attrs.creationTime();     break;
+                case 1: ft = attrs.lastAccessTime();   break;
+                case 2: ft = attrs.lastModifiedTime(); break;
+            }
+            if( ft == null ) return null;
+            return new Date( ft.toMillis() );
+        } catch( IOException e ) {
+            Log.e( "GC.ForwardCompat", file.toString(), e );
+        }
+        return null;
+    }
+
+
 }

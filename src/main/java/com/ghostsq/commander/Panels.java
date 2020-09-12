@@ -1500,21 +1500,24 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                     android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M );
             Uri uri = ca.getItemUri( position );
             if( uri != null ) {
-                String mime = Utils.getMimeByExt( Utils.getFileExt( uri.getPath() ) );
-                if( mime != null && mime.startsWith( "image" ) ) {
-                    if( use_content ) {
-                         uri = FileProvider.makeURI( uri.getPath() );
-                    }
-                    if( !Utils.str( uri.getScheme() ) )
-                        uri = uri.buildUpon().scheme( "file" ).authority( "" ).build();
-                    Intent i = createImageViewIntent( uri, mime, ca, position );
-                    i.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION |
-                                Intent.FLAG_GRANT_WRITE_URI_PERMISSION );
-                    try {
-                        c.startActivity( i );
-                        return;
-                    } catch( Exception e ) {
-                        Log.e( TAG, "Can't start activity with intent: " + i );
+                CommanderAdapter.Item item = ca.getItem( uri );
+                if( item != null && !item.dir ) {
+                    String mime = Utils.getMimeByExt( Utils.getFileExt( uri.getPath() ) );
+                    if( mime != null && mime.startsWith( "image" ) ) {
+                        if( use_content ) {
+                            uri = FileProvider.makeURI( uri.getPath() );
+                        }
+                        if( !Utils.str( uri.getScheme() ) )
+                            uri = uri.buildUpon().scheme( "file" ).authority( "" ).build();
+                        Intent i = createImageViewIntent( uri, mime, ca, position );
+                        i.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION |
+                                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION );
+                        try {
+                            c.startActivity( i );
+                            return;
+                        } catch( Exception e ) {
+                            Log.e( TAG, "Can't start activity with intent: " + i );
+                        }
                     }
                 }
             }
