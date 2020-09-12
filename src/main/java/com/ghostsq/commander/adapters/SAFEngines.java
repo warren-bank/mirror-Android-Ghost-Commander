@@ -68,6 +68,8 @@ public final class SAFEngines {
                     }
                 } else {
                     items_list = owner.getChildren( uri );
+                    if( items_list == null )
+                        throw new Exception( "Can't get list of items." );
                     if( ( owner.getMode() & MODE_DIRSZ ) == SHOW_DIRSZ ) {
                         for( SAFAdapter.SAFItem item : items_list ) {
                             if( item.dir && item.origin instanceof String ) {
@@ -241,8 +243,8 @@ public final class SAFEngines {
                 Uri u = item.uri;
                 boolean ok = false;
 
-
-                if( dest_is_SAF && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N ) {
+                if( dest_is_SAF && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+                    u.getAuthority().equals( dest_dir_uri.getAuthority() ) ) {
                     try {
                         Uri new_uri;
                         if( move ) {
@@ -274,6 +276,11 @@ public final class SAFEngines {
                     if( res == Commander.ABORT ) break;
                     if( res == Commander.SKIP ) continue;
                     ok = super.copyItemBytes( owner.ctx, receiver, cr.openInputStream( u ), name, item.size, new Date( item.date.getTime() ) );
+                    if( dest_is_SAF ) { // the returned ok is not reliable :(
+                        SAFAdapter.Receiver sr = (SAFAdapter.Receiver)receiver;
+                        Uri last_received = sr.getLastReceivedUri();
+                        ok = last_received != null && SAFAdapter.getMime( owner.ctx, last_received ) != null;
+                    }
                 }
                 if( ok ) {
                     if( move )
@@ -395,10 +402,11 @@ public final class SAFEngines {
                             error( owner.ctx.getString( R.string.cant_create, fn, "" ) );
                             break;
                         }
+/*
                         String dest_path = dest_uri.getPath();
-                        if( dest_path.indexOf( fn ) < 0 )  // ???
+                        if( dest_path.indexOf( fn ) < 0 )  // sometimes android adds extensions based on the mime!
                             dest_uri = DocumentsContract.renameDocument( cr, dest_uri, fn );
-
+*/
                         is = new FileInputStream( file );
                         os = cr.openOutputStream( dest_uri );
                         long copied = 0, size  = file.length();

@@ -1,6 +1,24 @@
 package com.ghostsq.commander.adapters;
 
-import java.io.BufferedInputStream;
+import android.content.ContentResolver;
+import android.content.Context;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Handler;
+import android.os.PowerManager;
+import android.provider.MediaStore.Audio;
+import android.provider.MediaStore.Images;
+import android.provider.MediaStore.MediaColumns;
+import android.provider.MediaStore.Video;
+import android.util.Log;
+
+import com.ghostsq.commander.Commander;
+import com.ghostsq.commander.FilterProps;
+import com.ghostsq.commander.R;
+import com.ghostsq.commander.SearchProps;
+import com.ghostsq.commander.utils.ForwardCompat;
+import com.ghostsq.commander.utils.Utils;
+
 import java.io.Closeable;
 import java.io.File;
 import java.io.FileInputStream;
@@ -13,32 +31,9 @@ import java.nio.channels.ClosedByInterruptException;
 import java.util.ArrayList;
 import java.util.Date;
 
-import com.ghostsq.commander.Commander;
-import com.ghostsq.commander.FilterProps;
-import com.ghostsq.commander.adapters.CommanderAdapter.Item;
-import com.ghostsq.commander.R;
-import com.ghostsq.commander.utils.ForwardCompat;
-import com.ghostsq.commander.utils.ImageInfo;
-import com.ghostsq.commander.SearchProps;
-import com.ghostsq.commander.utils.Utils;
-
-import android.content.ContentResolver;
-import android.content.Context;
-import android.net.Uri;
-import android.os.Build;
-import android.os.Handler;
-import android.os.PowerManager;
-import android.os.StatFs;
-import android.provider.MediaStore.Audio;
-import android.provider.MediaStore.Images;
-import android.provider.MediaStore.MediaColumns;
-import android.provider.MediaStore.Video;
-import android.text.format.Formatter;
-import android.util.Log;
-
 import static com.ghostsq.commander.adapters.CommanderAdapter.HIDE_MODE;
-import static com.ghostsq.commander.adapters.CommanderAdapter.MODE_HIDDEN;
 import static com.ghostsq.commander.adapters.CommanderAdapter.MODE_DIRSZ;
+import static com.ghostsq.commander.adapters.CommanderAdapter.MODE_HIDDEN;
 import static com.ghostsq.commander.adapters.CommanderAdapter.SHOW_DIRSZ;
 
 public final class FSEngines {
@@ -212,7 +207,9 @@ public final class FSEngines {
                     }
                     //Log.v( TAG, "Looking at file " + f.getAbsolutePath() );
                     if( isMatched( f ) ) {
-                        result.add( new FileItem( f ) );
+                        FileItem fi = new FileItem( f );
+                        fi.attr = f.getPath();
+                        result.add( fi );
                     }
                     if( !sq.olo && f.isDirectory() ) {
                         if( depth++ > 30 )
