@@ -1,16 +1,12 @@
 package com.ghostsq.commander.adapters;
 
-import java.io.Closeable;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.nio.charset.Charset;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Timer;
-import java.util.TimerTask;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.util.Log;
+import android.util.SparseBooleanArray;
+import android.view.ContextMenu;
+import android.widget.AdapterView;
 
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.FilterProps;
@@ -24,18 +20,19 @@ import com.ghostsq.commander.adapters.FTPEngines.RenEngine;
 import com.ghostsq.commander.favorites.Favorite;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.FTP;
-import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.LsItem;
 import com.ghostsq.commander.utils.Utils;
 
-import android.content.Context;
-import android.content.Intent;
-import android.net.Uri;
-import android.os.Build;
-import android.util.Log;
-import android.util.SparseBooleanArray;
-import android.view.ContextMenu;
-import android.widget.AdapterView;
+import java.io.Closeable;
+import java.io.File;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.Charset;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Timer;
+import java.util.TimerTask;
 
 public class FTPAdapter extends CommanderAdapterBase implements Engines.IReciever {
     private final static String TAG = "FTPAdapter";
@@ -392,7 +389,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     public void openItem( int position ) {
         if( position == 0 ) { // ..
             if( search != null ) {
-                Uri u = uri.buildUpon().clearQuery().build();
+                Uri u = SearchProps.removeQueryParams( uri );   // keep FTP specific: active and encoding
                 commander.Navigate( u, null, null );
                 return;
             }

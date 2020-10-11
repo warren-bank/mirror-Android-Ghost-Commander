@@ -1925,8 +1925,8 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 list_h.adapterMode = s.leftMode;
                 list_h.mbNavigate( lu, s.leftCrd, s.leftItem, s.current == LEFT );
             } else {
-                if( !"find".equals( ca.getScheme() ) )
-                    list_h.refreshList( s.current == LEFT, s.leftItem );
+                if( !SearchProps.searchQueryParamsPresent( ca.getUri() ) )
+                    list_h.mbRefreshList( s.current == LEFT, s.leftItem );
             }
         }
         if( dont_restore != RIGHT ) {
@@ -1937,8 +1937,8 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 list_h.adapterMode = s.rightMode;
                 list_h.mbNavigate( ru, s.rightCrd, s.rightItem, s.current == RIGHT );
             } else
-                if( !"find".equals( ca.getScheme() ) )
-                    list_h.refreshList( s.current == RIGHT, s.rightItem );
+                if( !SearchProps.searchQueryParamsPresent( ca.getUri() ) )
+                    list_h.mbRefreshList( s.current == RIGHT, s.rightItem );
         }
         applyColors();
     }
