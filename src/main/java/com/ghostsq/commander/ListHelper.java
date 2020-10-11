@@ -1,14 +1,5 @@
 package com.ghostsq.commander;
 
-import com.ghostsq.commander.adapters.CA;
-import com.ghostsq.commander.adapters.CommanderAdapter;
-import com.ghostsq.commander.adapters.CommanderAdapter.Item;
-import com.ghostsq.commander.adapters.FSAdapter;
-import com.ghostsq.commander.adapters.FavsAdapter;
-import com.ghostsq.commander.adapters.HomeAdapter;
-import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.utils.Utils;
-
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -28,6 +19,15 @@ import android.widget.AdapterView;
 import android.widget.ListAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
+
+import com.ghostsq.commander.adapters.CA;
+import com.ghostsq.commander.adapters.CommanderAdapter;
+import com.ghostsq.commander.adapters.CommanderAdapter.Item;
+import com.ghostsq.commander.adapters.FSAdapter;
+import com.ghostsq.commander.adapters.FavsAdapter;
+import com.ghostsq.commander.adapters.HomeAdapter;
+import com.ghostsq.commander.utils.Credentials;
+import com.ghostsq.commander.utils.Utils;
 
 
 public class ListHelper {
@@ -275,12 +275,48 @@ public class ListHelper {
     public final boolean needRefresh() {
         return needRefresh;
     }
+
+    public final void mbRefreshList( boolean was_current_, String posto ) {
+        CommanderAdapter ca = (CommanderAdapter)flv.getAdapter();
+        if( ca == null )
+            return;
+        final Uri _uri = ca.getUri();
+        if( !SearchProps.searchQueryParamsPresent( _uri ) ) {
+            refreshList( was_current_, posto );
+            return;
+        }
+        // closure
+        final String _posto = posto;
+        final boolean _was_current = was_current_;
+        Context c = p.c.getContext();
+        new AlertDialog.Builder( c )
+            .setTitle( R.string.refresh )
+            .setMessage( R.string.rescan_q )
+            .setPositiveButton( R.string.dialog_ok, new DialogInterface.OnClickListener() {
+                public void onClick( DialogInterface dialog, int id ) {
+                    ListHelper.this.refreshList( _was_current, _posto );
+                }
+            } )
+            .setNegativeButton( R.string.dialog_cancel, new DialogInterface.OnClickListener() {
+                public void onClick( DialogInterface dialog, int id ) {
+                    Uri u = SearchProps.removeQueryParams( _uri );
+                    Navigate( u == null ? Uri.parse( "home:" ) : u, null, null, _was_current );
+                }
+            } )
+            .show();
+    }
+
     public final void refreshList( boolean was_current_, String posto ) {
         try {
             was_current = was_current_;
             CommanderAdapter ca = (CommanderAdapter)flv.getAdapter();
             if( ca == null )
                 return;
+
+
+
+
+
             storeChoosedItems();
             flv.clearChoices();
             String cookie = "" + which;

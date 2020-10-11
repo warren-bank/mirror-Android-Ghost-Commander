@@ -48,6 +48,7 @@ public final class FSEngines {
         private FSAdapter   a;
         private FileItem[]  fileItems = null;
         private File        dir = null;
+        private int         dirPathLen;
         private SearchProps sq;
         private Context     ctx;
         private int         depth = 0;
@@ -73,6 +74,7 @@ public final class FSEngines {
                 try {
                     ArrayList<FileItem> result = new ArrayList<FileItem>();
                     dir = new File( dir_name );
+                    dirPathLen = Utils.mbAddSl( dir.getAbsolutePath() ).length();
                     searchInFolder( dir, result );
                     fileItems = new FileItem[result.size()];
                     result.toArray( fileItems );
@@ -120,6 +122,7 @@ public final class FSEngines {
                 path_length = path.length();
             }
             FilterProps filter = a.getFilter();
+
             for( int i = 0; i < num_files; i++ ) {
                 File f = files_[i];
                 if( hide && f.isHidden() ) continue;
@@ -209,6 +212,15 @@ public final class FSEngines {
                     if( isMatched( f ) ) {
                         FileItem fi = new FileItem( f );
                         fi.attr = f.getPath();
+                        if( fi.attr != null && fi.attr.length() > dirPathLen ) {
+                            fi.attr = fi.attr.substring( dirPathLen );
+                            int fnl = f.getName().length();
+                            if( fnl < fi.attr.length() )
+                                fi.attr = fi.attr.substring( 0, fi.attr.length() - fnl );
+                            else
+                                fi.attr = "./";
+
+                        }
                         result.add( fi );
                     }
                     if( !sq.olo && f.isDirectory() ) {

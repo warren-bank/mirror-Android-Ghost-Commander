@@ -30,6 +30,7 @@ import android.util.Log;
 import android.widget.Toast;
 
 import com.ghostsq.commander.adapters.CommanderAdapter;
+import com.ghostsq.commander.adapters.FileItem;
 import com.ghostsq.commander.adapters.HomeAdapter;
 
 import java.io.File;
@@ -239,5 +240,23 @@ public class ForwardCompat
         return null;
     }
 
-
+    @TargetApi(Build.VERSION_CODES.O)
+    public static boolean fillFileItem( FileItem fi ) {
+        File file = fi.f();
+        try {
+            if( file == null ) return false;
+            BasicFileAttributes attrs = Files.readAttributes( file.toPath(), BasicFileAttributes.class);
+            fi.dir  = attrs.isDirectory();
+            if( !fi.dir )
+                fi.size = attrs.size();
+            FileTime ft = attrs.lastModifiedTime();
+            if( ft != null )
+                fi.date = new Date( ft.toMillis() );
+            fi.needAttrs = false;
+            return true;
+        } catch( IOException e ) {
+            Log.e( "GC.ForwardCompat", file.toString(), e );
+        }
+        return false;
+    }
 }

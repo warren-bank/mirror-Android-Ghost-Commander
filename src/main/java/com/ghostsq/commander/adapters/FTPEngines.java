@@ -1,5 +1,22 @@
 package com.ghostsq.commander.adapters;
 
+import android.content.Context;
+import android.net.Uri;
+import android.net.wifi.WifiManager;
+import android.net.wifi.WifiManager.WifiLock;
+import android.os.Handler;
+import android.text.format.Formatter;
+import android.util.Log;
+
+import com.ghostsq.commander.Commander;
+import com.ghostsq.commander.R;
+import com.ghostsq.commander.SearchProps;
+import com.ghostsq.commander.adapters.FTPAdapter.FTPCredentials;
+import com.ghostsq.commander.utils.FTP;
+import com.ghostsq.commander.utils.LsItem;
+import com.ghostsq.commander.utils.Replacer;
+import com.ghostsq.commander.utils.Utils;
+
 import java.io.ByteArrayInputStream;
 import java.io.Closeable;
 import java.io.File;
@@ -12,23 +29,6 @@ import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
-
-import com.ghostsq.commander.Commander;
-import com.ghostsq.commander.R;
-import com.ghostsq.commander.SearchProps;
-import com.ghostsq.commander.adapters.FTPAdapter.FTPCredentials;
-import com.ghostsq.commander.utils.LsItem;
-import com.ghostsq.commander.utils.FTP;
-import com.ghostsq.commander.utils.Replacer;
-import com.ghostsq.commander.utils.Utils;
-
-import android.content.Context;
-import android.net.Uri;
-import android.net.wifi.WifiManager;
-import android.net.wifi.WifiManager.WifiLock;
-import android.os.Handler;
-import android.text.format.Formatter;
-import android.util.Log;
 
 import static com.ghostsq.commander.adapters.CommanderAdapter.MODE_DIRSZ;
 import static com.ghostsq.commander.adapters.CommanderAdapter.SHOW_DIRSZ;
@@ -145,7 +145,8 @@ public final class FTPEngines {
                             need_restore_wd = true;
                             if( ftp.setCurrentDir( lt ) ) {
                                 lsi.setDirectory();
-                                lsi.size = getSizes( path_sl + lsi.getName() );
+                                if( dir_sz )
+                                    lsi.size = getSizes( path_sl + lsi.getName() );
                             }
                         }
                         if( need_restore_wd )
@@ -356,7 +357,7 @@ public final class FTPEngines {
                     sendResult( "" );
                     return;
                 }
-                if( !rcp.hasFeature( CommanderAdapter.Feature.RECEIVER ) ) {    // temporary
+                if( !rcp.hasFeature( CommanderAdapter.Feature.RECEIVER ) ) {
                     FSAdapter fsa = new FSAdapter( commander.getContext() );
                     fsa.setUri( Uri.parse( Utils.createTempDir( ctx ).getAbsolutePath() ) );
                     super.recipient = rcp.getReceiver();

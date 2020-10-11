@@ -275,7 +275,7 @@ public final class SAFEngines {
                     int res = super.handleItemOnReceiver( owner.commander, receiver, dest_item_uri, name );
                     if( res == Commander.ABORT ) break;
                     if( res == Commander.SKIP ) continue;
-                    ok = super.copyItemBytes( owner.ctx, receiver, cr.openInputStream( u ), name, item.size, new Date( item.date.getTime() ) );
+                    ok = super.copyStreamToReceiver( owner.ctx, receiver, cr.openInputStream( u ), name, item.size, new Date( item.date.getTime() ) );
                     if( dest_is_SAF ) { // the returned ok is not reliable :(
                         SAFAdapter.Receiver sr = (SAFAdapter.Receiver)receiver;
                         Uri last_received = sr.getLastReceivedUri();
