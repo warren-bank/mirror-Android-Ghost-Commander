@@ -195,7 +195,7 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
 
     @Override
     public void reqItemsSize( SparseBooleanArray cis ) {
-        FileHeader[] fhs = bitsToItems( cis );
+        FileHeader[] fhs = bitsToFileHeaders( cis );
         if( fhs == null ) return;
         notify( Commander.OPERATION_STARTED );
         commander.startEngine( new ZipEngines.CalcSizesEngine( this, fhs ) );
@@ -220,7 +220,7 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
         try {
             if( zip == null )
                 throw new RuntimeException( "Invalid ZIP" );
-            FileHeader[] subItems = bitsToItems( cis );
+            FileHeader[] subItems = bitsToFileHeaders( cis );
             if( subItems == null )
                 throw new RuntimeException( "Nothing to extract" );
             if( !checkReadyness() )
@@ -312,7 +312,7 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
         try {
             if( !checkReadyness() )
                 return false;
-            FileHeader[] to_delete = bitsToItems( cis );
+            FileHeader[] to_delete = bitsToFileHeaders( cis );
             if( to_delete != null && zip != null && uri != null ) {
                 notify( Commander.OPERATION_STARTED );
                 commander.startEngine( new ZipEngines.DelEngine( this, to_delete ) );
@@ -498,7 +498,7 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
         return null;
     }
 
-    private final FileHeader[] bitsToItems( SparseBooleanArray cis ) {
+    private final FileHeader[] bitsToFileHeaders( SparseBooleanArray cis ) {
         try {
             int counter = 0;
             for( int i = 0; i < cis.size(); i++ )

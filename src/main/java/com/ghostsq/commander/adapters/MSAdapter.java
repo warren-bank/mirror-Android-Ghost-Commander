@@ -1,31 +1,10 @@
 package com.ghostsq.commander.adapters;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.nio.channels.ClosedByInterruptException;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.Arrays;
-
-import com.ghostsq.commander.Commander;
-import com.ghostsq.commander.adapters.Engine;
-import com.ghostsq.commander.adapters.Engines.IReciever;
-import com.ghostsq.commander.R;
-import com.ghostsq.commander.utils.ForwardCompat;
-import com.ghostsq.commander.utils.MediaFile;
-import com.ghostsq.commander.utils.Utils;
-
-import android.annotation.TargetApi;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Message;
@@ -34,7 +13,23 @@ import android.provider.MediaStore;
 import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
-import android.widget.AdapterView;
+
+import com.ghostsq.commander.Commander;
+import com.ghostsq.commander.R;
+import com.ghostsq.commander.adapters.Engines.IReciever;
+import com.ghostsq.commander.utils.MediaFile;
+import com.ghostsq.commander.utils.Utils;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.channels.ClosedByInterruptException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
 
 public class MSAdapter extends CommanderAdapterBase implements Engines.IReciever {
     private final static String TAG    = "MSAdapter";    // MediaStore
@@ -272,15 +267,13 @@ public class MSAdapter extends CommanderAdapterBase implements Engines.IReciever
                       cursor.moveToFirst();
                       ArrayList<Item>   tmp_list = new ArrayList<Item>();
                       ArrayList<String> subdirs  = new ArrayList<String>();
-                      int ici = cursor.getColumnIndex( MediaStore.MediaColumns._ID );
-                      int pci = cursor.getColumnIndex( MediaStore.MediaColumns.DATA );
-                      int sci = cursor.getColumnIndex( MediaStore.MediaColumns.SIZE );
-                      int mci = cursor.getColumnIndex( MediaStore.MediaColumns.MIME_TYPE );
-                      int dci = cursor.getColumnIndex( MediaStore.MediaColumns.DATE_MODIFIED );
-                      int cdl = Utils.mbAddSl( dirName ).length();
-                    
-                      boolean show_missed = Utils.str( ms_uri.getFragment() );
-                      
+                      final int ici = cursor.getColumnIndex( MediaStore.MediaColumns._ID );
+                      final int pci = cursor.getColumnIndex( MediaStore.MediaColumns.DATA );
+                      final int sci = cursor.getColumnIndex( MediaStore.MediaColumns.SIZE );
+                      final int mci = cursor.getColumnIndex( MediaStore.MediaColumns.MIME_TYPE );
+                      final int dci = cursor.getColumnIndex( MediaStore.MediaColumns.DATE_MODIFIED );
+                      final int cdl = Utils.mbAddSl( dirName ).length();
+                      final boolean show_missed = Utils.str( ms_uri.getFragment() );
                       do {
                           String path = cursor.getString( pci );
                           //Log.d( TAG, path );
@@ -307,7 +300,7 @@ public class MSAdapter extends CommanderAdapterBase implements Engines.IReciever
                               item.icon_id    = R.drawable.bad;
                           }
                           item.dir = f.isDirectory();
-                          item.origin = MediaStore.Files.getContentUri( "external", cursor.getLong( ici ) );
+                          item.uri = MediaStore.Files.getContentUri( "external", cursor.getLong( ici ) );
                           item.name = name;
                           item.size = cursor.getLong( sci );
                           item.date = new Date( cursor.getLong( dci ) * 1000 );
@@ -489,7 +482,7 @@ public class MSAdapter extends CommanderAdapterBase implements Engines.IReciever
         try {
             cr = ctx.getContentResolver();
 //            cursor = cr.query( baseContentUri, projection, selection, selectionParams, null );
-            cursor = cr.query( (Uri)list[0].origin, projection, null, null, null );
+            cursor = cr.query( (Uri)list[0].uri, projection, null, null, null );
             if( cursor != null && cursor.getCount() > 0 ) {
                 StringBuilder sb = new StringBuilder();
                 do {
@@ -699,7 +692,7 @@ public class MSAdapter extends CommanderAdapterBase implements Engines.IReciever
                      cnt += cr.delete( baseContentUri, selection, selectionParams );
                 }
                 {
-                     Uri c_uri = (Uri)l[i].origin;
+                     Uri c_uri = (Uri)l[i].uri;
                      if( c_uri != null ) {
                          if( !db_only )
                              cr.update( c_uri, cv, null, null );                          
@@ -957,27 +950,6 @@ public class MSAdapter extends CommanderAdapterBase implements Engines.IReciever
         super.prepareToDestroy();
 		items = null;
 	}
-
-    public final Item[] bitsToItems( SparseBooleanArray cis ) {
-        try {
-            int counter = 0;
-            for( int i = 0; i < cis.size(); i++ )
-                if( cis.valueAt( i ) && cis.keyAt( i ) > 0)
-                    counter++;
-            Item[] res = new Item[counter];
-            int j = 0;
-            for( int i = 0; i < cis.size(); i++ )
-                if( cis.valueAt( i ) ) {
-                    int k = cis.keyAt( i );
-                    if( k > 0 )
-                        res[j++] = items[ k - 1 ];
-                }
-            return res;
-        } catch( Exception e ) {
-            Log.e( TAG, "bitsToFiles()", e );
-        }
-        return null;
-    }
 
     @Override
     protected int getPredictedAttributesLength() {

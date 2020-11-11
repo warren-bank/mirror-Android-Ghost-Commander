@@ -1,26 +1,5 @@
 package com.ghostsq.commander.adapters;
 
-import java.io.Closeable;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.util.Arrays;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
-import com.ghostsq.commander.ColorsKeeper;
-import com.ghostsq.commander.FilterProps;
-import com.ghostsq.commander.R;
-import com.ghostsq.commander.Commander;
-import com.ghostsq.commander.root.RootAdapter;
-import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.SearchProps;
-import com.ghostsq.commander.utils.Utils;
-
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Typeface;
@@ -32,14 +11,13 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Message;
 import android.text.format.DateFormat;
-import android.text.style.TypefaceSpan;
+import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.util.TypedValue;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
 import android.view.Menu;
-import android.view.SubMenu;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -48,6 +26,27 @@ import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
+
+import com.ghostsq.commander.ColorsKeeper;
+import com.ghostsq.commander.Commander;
+import com.ghostsq.commander.FilterProps;
+import com.ghostsq.commander.R;
+import com.ghostsq.commander.SearchProps;
+import com.ghostsq.commander.root.RootAdapter;
+import com.ghostsq.commander.utils.Credentials;
+import com.ghostsq.commander.utils.Utils;
+
+import java.io.Closeable;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public abstract class CommanderAdapterBase extends BaseAdapter implements CommanderAdapter {
     protected final static String DEFAULT_DIR = Environment.getExternalStorageDirectory().getAbsolutePath();
@@ -173,7 +172,9 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
             Utils.changeLanguage( ctx );
             localeDateFormat = DateFormat.getDateFormat( ctx );
             localeTimeFormat = DateFormat.getTimeFormat( ctx );
-            density = ctx.getResources().getDisplayMetrics().density;
+            DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
+            density = dm.density;
+            Engine.CUT_LEN = (int)(dm.scaledDensity * 14);
             //Log.i( TAG, "Density: " + density );
         }
         parentWidth = 0;
@@ -723,6 +724,30 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
             return paths;
         } catch( Exception e ) {
             Log.e( TAG, "bitsToNames()", e );
+        }
+        return null;
+    }
+
+    public final Item[] bitsToItems( SparseBooleanArray cis ) {
+        try {
+            int counter = 0;
+            for( int i = 0; i < cis.size(); i++ )
+                if( cis.valueAt( i ) && cis.keyAt( i ) > 0)
+                    counter++;
+            Item[] res = new Item[counter];
+            int j = 0;
+            for( int i = 0; i < cis.size(); i++ )
+                if( cis.valueAt( i ) ) {
+                    int k = cis.keyAt( i );
+                    if( k > 0 ) {
+                        Object io = getItem( k );
+                        if( io instanceof Item )
+                            res[j++] = (Item)io;
+                    }
+                }
+            return res;
+        } catch( Exception e ) {
+            Log.e( TAG, "bitsToItems()", e );
         }
         return null;
     }

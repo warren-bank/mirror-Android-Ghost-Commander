@@ -1,5 +1,8 @@
 package com.ghostsq.commander.utils;
 
+import android.net.Uri;
+import android.util.Log;
+
 import java.io.BufferedInputStream;
 import java.io.BufferedReader;
 import java.io.File;
@@ -7,10 +10,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
-import java.io.Reader;
-import java.io.UnsupportedEncodingException;
-import java.net.InetAddress;
 import java.net.Inet6Address;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.UnknownHostException;
@@ -18,14 +19,9 @@ import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.NoSuchElementException;
 import java.util.StringTokenizer;
-
-import android.net.Uri;
-import android.util.Log;
 
 public class FTP {
     private final static String TAG = "FTP";
@@ -494,13 +490,15 @@ public class FTP {
     private final void cleanUpDataCommand( Socket ds, boolean wait_reps ) {
         // Clean up the data structures
         try {
-	        if( ds != null )
-	        	ds.close();
+	        if( ds != null ) {
+	            Log.d( TAG, Thread.currentThread().getId() + " cleanUpDataCommand() Closing data socket" );
+                ds.close();
+            }
 		} catch( Exception e ) {
 		    Log.e( TAG, "", e );
 		}
         if( wait_reps )
-            getLine( true, false );
+            getLine( true, true );
     }
     
     /*
@@ -610,6 +608,7 @@ public class FTP {
         return false;
     }
     public final synchronized InputStream prepRetr( String fn, long skip ) throws InterruptedException {
+        Log.d( TAG, Thread.currentThread().getId() + " prepRetr(" + fn + "" + skip + ")"  );
     	Socket dataSocket = null;
         try {
         	if( !isLoggedIn() )
@@ -620,6 +619,7 @@ public class FTP {
             if( dataSocket != null ) {
                 InputStream is = dataSocket.getInputStream();
                 dataSockets.put( is.hashCode(), dataSocket );
+                Log.d( TAG, Thread.currentThread().getId() + " hc:" + is.hashCode() + " prepRetr(" + fn + "" + skip + ")"  );
                 return is;
             }
         }
@@ -754,7 +754,7 @@ public class FTP {
         	debugPrint( e.getLocalizedMessage() );
         }
         finally {
-        	cleanUpDataCommand( data_socket, data_socket != null );
+        	cleanUpDataCommand( data_socket, false );
         }
         if( array != null ) {
             LsItem[] result = new LsItem[array.size()]; 

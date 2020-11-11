@@ -844,7 +844,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             if( pos < 0 ) return;
             String fn = ca.getItemName( pos, false );
             Uri uri = null;
-            if( ca instanceof SAFAdapter ) {
+            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && ca instanceof SAFAdapter ) {
                 SAFAdapter safa = (SAFAdapter)ca;
                 uri = safa.getItemOpenableUri( pos, !use_content );
                 in.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION );
@@ -1050,7 +1050,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             Credentials crd = ca.getCredentials();
             if( crd != null ) {
                 String username = crd.getUserName();
-                FileProvider.storeCredentials( c, crd, u );
+                StreamProvider.storeCredentials( c, crd, u );
                 u = Utils.updateUserInfo( u, username );
             }
             Intent in = new Intent();
@@ -1068,7 +1068,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 else
                     content_uri = u.buildUpon().scheme( "file" ).authority( "" ).build();
             } else
-                content_uri = FileProvider.makeURI( u, mime );
+                content_uri = StreamProvider.put( u, file_name, mime, size );
             in.setDataAndType( content_uri, mime );
             in.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION |
                          Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS );
@@ -1494,7 +1494,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         l.setCurPos( position );
         CommanderAdapter ca = l.getListAdapter();
         // hack to let the PictureViewer (if being chosen to handle the intent) be able to traverse other pictures in the dir
-        if( ca instanceof FSAdapter && !c.isPickMode()  ) {
+        if( false && ca instanceof FSAdapter && !c.isPickMode()  ) {
             SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( c );
             boolean use_content = shared_pref.getBoolean( "open_content",
                     android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M );

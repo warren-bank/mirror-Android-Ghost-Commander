@@ -282,6 +282,8 @@ public class ListHelper {
             return;
         final Uri _uri = ca.getUri();
         if( !SearchProps.searchQueryParamsPresent( _uri ) ) {
+            if( ca.getMode( CommanderAdapter.LIST_STATE ) == CommanderAdapter.STATE_BUSY )
+                return;
             refreshList( was_current_, posto );
             return;
         }

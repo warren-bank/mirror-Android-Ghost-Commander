@@ -22,8 +22,9 @@ import java.io.OutputStream;
 
 public class Engine extends Thread {
     protected final String TAG = getClass().getSimpleName();
-    protected final static int CUT_LEN = 36, DELAY = 300, MILLI = 1000;
+    protected final static int  DELAY = 300, MILLI = 1000;
     protected final static double PERC = 100.;
+    protected static int CUT_LEN = 42;
     protected Handler thread_handler = null;
 	protected boolean stop = false;
 	protected long    progress_last_sent = System.currentTimeMillis();
@@ -313,35 +314,48 @@ public class Engine extends Thread {
         return Commander.GO_ON;
     }
 
-    protected boolean copyStreamToReceiver( Context ctx, IReceiver receiver, InputStream is, String name, long size, java.util.Date ts ) {
+    // TODO: use FileUtils.copy() for Q and newer
+    protected boolean copyStreamToReceiver( Context ctx, IReceiver receiver, InputStream is, String name, long size, java.util.Date ts, int total_progress ) {
         int fnl = name.length();
         String rep_s = ctx.getString( R.string.copying,
                 fnl > CUT_LEN ? "\u2026" + name.substring( fnl - CUT_LEN ) : name );
 
-        long copied = 0;
         String sz_s = Utils.getHumanSize( size, false );
-        double conv = 100. / size;
-        int n;
+        final double conv = 100. / size;
+        int n, speed = 0;
+        long copied = 0, copied_since_time = 0, start_time = 0;
         OutputStream os = null;
         try {
             os = receiver.receive( name );
             if( os != null ) {
                 if( this.buf == null )
                     this.buf = new byte[65536];
-                while( ( n = is.read( buf ) ) != -1 ) {
+                start_time = System.currentTimeMillis();
+                while( true ) {
+                    n = is.read( buf );
+                    if( n < 0 ) break;
                     os.write( buf, 0, n );
                     copied += n;
-                    sendProgress( rep_s + sizeOfsize( copied, sz_s ), (int)( copied * conv ) );
+                    copied_since_time += n;
+                    long time_delta = System.currentTimeMillis() - start_time;
+                    if( time_delta > DELAY ) {
+                        speed = (int)( MILLI * copied_since_time / time_delta );
+                        copied_since_time = 0;
+                        start_time = System.currentTimeMillis();
+                    }
+                    sendProgress( rep_s + sizeOfsize( copied, sz_s ), total_progress, (int)( copied * conv ), speed );
                     Thread.sleep( 1 );
                     if( stop )
                         break;
                 }
-            } else
+            } else {
                 Log.e( TAG, "No output stream, file: " + name );
+                error( ctx.getString( R.string.cant_create, name, "" ) );
+                return false;
+            }
         } catch( Exception e ) {
             Log.e( TAG, name, e );
-            String msg = e.getMessage();
-            error( ctx.getString( R.string.acc_err, name, msg ) );
+            error( ctx.getString( R.string.acc_err, name, e.getMessage() ) );
             return false;
         } finally {
             try {
@@ -358,7 +372,8 @@ public class Engine extends Thread {
                     error( ctx.getString( R.string.cant_del ) );
                 return false;
             } else {
-                receiver.setDate( dest_item_uri, ts );
+                if( ts != null )
+                    receiver.setDate( dest_item_uri, ts );
                 return true;
             }
         }
@@ -377,53 +392,49 @@ public class Engine extends Thread {
         WritingThread wt = null;
         try {
             out = receiver.receive( name );
-            if( out != null ) {
-                wt = new WritingThread( out );
-                wt.start();
+            if( out == null ) {
+                Log.e( TAG, "Can't get the output stream, file: " + name );
+                return false;
+            }
+            wt = new WritingThread( out );
+            wt.start();
 
-                long byte_count = 0;
-                long done = 0, nn = 0, start_time = 0;
-                int speed = 0;
-                int so_far = (int)( byte_count * conv );
-                while( true ) {
-                    if( isStopReq() ) {
-                        in.close();
-                        wt.interrupt();
-                        /*
-                        TODO!!!
-                        error( ctx.getString( Utils.RR.fail_del.r(), dest_file.getName() ) );
-                        dest_file.delete();
-                        */
-                        return false;
-                    }
-                    if( nn == 0 ) {
-                        start_time = System.currentTimeMillis();
-                        sendProgress( rep_s + sizeOfsize( done, sz_s ), so_far, (int)( byte_count * conv ), speed );
-                    }
-                    int n = in.read( wt.bufs[wt.read_bi] );
-                    synchronized( wt ) {
-                        while( wt.to_write != 0 )
-                            wt.wait( 1000 );
-                        wt.read_bi  = ++wt.read_bi % 2;
-                        wt.write_bi = ++wt.write_bi % 2;
-                        wt.to_write = n;
-                        wt.notify();
-                    }
-                    if( n < 0 ) break;
-                    byte_count += n;
-                    done += n;
-                    nn += n;
-                    long time_delta = System.currentTimeMillis() - start_time;
-                    if( time_delta > DELAY ) {
-                        speed = (int)( MILLI * nn / time_delta );
-                        nn = 0;
-                    }
+            long byte_count = 0;
+            long done = 0, nn = 0, start_time = 0;
+            int speed = 0;
+            int so_far = (int)( byte_count * conv );
+            while( true ) {
+                if( isStopReq() ) {
+                    stop = true;
+                    in.close();
+                    wt.interrupt();
+                    break;
                 }
-                sendProgress( rep_s + sizeOfsize( done, sz_s ), so_far, (int)( byte_count * conv ), ++speed );
-                in.close();
-
-            } else
-                Log.e( TAG, "No output stream, file: " + name );
+                if( nn == 0 ) {
+                    start_time = System.currentTimeMillis();
+                    sendProgress( rep_s + sizeOfsize( done, sz_s ), so_far, (int)( byte_count * conv ), speed );
+                }
+                int n = in.read( wt.bufs[wt.read_bi] );
+                synchronized( wt ) {
+                    while( wt.to_write != 0 )
+                        wt.wait( 1000 );
+                    wt.read_bi  = ++wt.read_bi % 2;
+                    wt.write_bi = ++wt.write_bi % 2;
+                    wt.to_write = n;
+                    wt.notify();
+                }
+                if( n < 0 ) break;
+                byte_count += n;
+                done += n;
+                nn += n;
+                long time_delta = System.currentTimeMillis() - start_time;
+                if( time_delta > DELAY ) {
+                    speed = (int)( MILLI * nn / time_delta );
+                    nn = 0;
+                }
+            }
+            sendProgress( rep_s + sizeOfsize( done, sz_s ), so_far, (int)( byte_count * conv ), ++speed );
+            in.close();
         } catch( Exception e ) {
             if( wt != null )
                 wt.interrupt();
@@ -457,7 +468,7 @@ public class Engine extends Thread {
         public  int  to_write = 0;
         private OutputStream os;
 
-        protected static int BLOCK_SIZE = 8192;
+        public  static int BLOCK_SIZE = 65536;
         public  byte bufs[][] = { new byte[BLOCK_SIZE], new byte[BLOCK_SIZE] };
         public  int  read_bi = 0, write_bi = 1;
 
@@ -485,17 +496,9 @@ public class Engine extends Thread {
                 Log.w( getName(), "Interrupted" );
             } catch( IOException e ) {
                 Log.e( getName(), "IO error", e );
-            } finally {
-                try {
-                    os.close();
-                } catch( IOException e ) {
-                    e.printStackTrace();
-                }
             }
         }
     }
-
-
 
     protected final boolean isMatched( CommanderAdapter.Item item, SearchProps sp ) {
         if( sp == null ) return false;

@@ -1,24 +1,5 @@
 package com.ghostsq.commander.adapters;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.OutputStreamWriter;
-import java.sql.Date;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
-
-import com.ghostsq.commander.Commander;
-import com.ghostsq.commander.R;
-import com.ghostsq.commander.TextViewer;
-import com.ghostsq.commander.adapters.CommanderAdapter;
-import com.ghostsq.commander.adapters.CommanderAdapterBase;
-import com.ghostsq.commander.utils.ForwardCompat;
-import com.ghostsq.commander.utils.MnfUtils;
-import com.ghostsq.commander.utils.Utils;
-
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -31,8 +12,6 @@ import android.content.pm.ProviderInfo;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
 import android.graphics.Bitmap;
-import android.graphics.drawable.BitmapDrawable;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -41,6 +20,23 @@ import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
 import android.widget.AdapterView;
+
+import com.ghostsq.commander.Commander;
+import com.ghostsq.commander.R;
+import com.ghostsq.commander.TextViewer;
+import com.ghostsq.commander.utils.ForwardCompat;
+import com.ghostsq.commander.utils.MnfUtils;
+import com.ghostsq.commander.utils.Utils;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
+import java.sql.Date;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
 
 public class AppsAdapter extends CommanderAdapterBase {
     private final static String TAG = "AppsAdapter";
@@ -293,7 +289,7 @@ public class AppsAdapter extends CommanderAdapterBase {
 
     private final ResolveInfo[] getResolvers( Intent[] ins, String package_name ) {
         try {
-            final int fl = PackageManager.GET_INTENT_FILTERS | PackageManager.GET_RESOLVED_FILTER;
+            final int fl = PackageManager.GET_RESOLVED_FILTER;  // PackageManager.GET_INTENT_FILTERS |
             List<ResolveInfo> tmp_list = new ArrayList<ResolveInfo>();
             for( Intent in : ins ) {
                 List<ResolveInfo> resolves = pm.queryIntentActivities( in, fl );
@@ -326,7 +322,7 @@ public class AppsAdapter extends CommanderAdapterBase {
             }
             return al;
         } catch( Exception e ) {
-            Log.e( TAG, "bitsToNames()'s Exception: " + e );
+            Log.e( TAG, "", e );
         }
         return null;
     }
@@ -557,32 +553,65 @@ public class AppsAdapter extends CommanderAdapterBase {
 
     class CopyFromEngine extends Engine {
         private ArrayList<PackageInfo> pl;
+        private CommanderAdapter rcp;
 
-        CopyFromEngine(ArrayList<PackageInfo> list_, Engines.IReciever recipient_) {
-            super( recipient_ );
+        CopyFromEngine(ArrayList<PackageInfo> list_, CommanderAdapter rcp ) {
             pl = list_;
+            this.rcp = rcp;
         }
 
         @Override
         public void run() {
-            String tmp_path = Utils.mbAddSl( createTempDir() );
+            if( !rcp.hasFeature( CommanderAdapter.Feature.RECEIVER ) ) {
+                FSAdapter fsa = new FSAdapter( commander.getContext() );
+                fsa.setUri( Uri.parse( createTempDir() ) );
+                super.recipient = rcp.getReceiver();
+                rcp = fsa;
+            } else
+                recipient = null;
+            IReceiver receiver = rcp.getReceiver( rcp.getUri() );
+            int  total_progress = 0, total_items = 0;
+            long total_size = 0, total_copied = 0;
+            for( int i = 0; i < pl.size(); i++ ) {
+                ApplicationInfo ai = pl.get( i ).applicationInfo;
+                if( ai == null ) continue;
+                File asdf = new File( ai.sourceDir );
+                total_size += asdf .length();
+            }
             for( int i = 0; i < pl.size(); i++ ) {
                 ApplicationInfo ai = pl.get( i ).applicationInfo;
                 if( ai != null ) {
                     try {
                         PackageInfo pi = pm.getPackageInfo( pl.get( i ).packageName, PackageManager.GET_GIDS
                                 | PackageManager.GET_PERMISSIONS ); // PackageManager.GET_SIGNATURES
-                        String tmp_n = tmp_path + pi.packageName + "_" + pi.versionName + ".apk";
+                        String file_n = pi.packageName + "_" + pi.versionName + ".apk";
+
+                        Uri dest_item_uri = receiver.getItemURI( file_n, false );    // null if does not exist
+                        int res = super.handleItemOnReceiver( AppsAdapter.super.commander, receiver, dest_item_uri, file_n );
+                        if( res == Commander.ABORT ) break;
+                        if( res == Commander.SKIP ) continue;
+
+                        File asdf = new File( ai.sourceDir );
                         FileInputStream fis = new FileInputStream( ai.sourceDir );
-                        FileOutputStream fos = new FileOutputStream( tmp_n );
-                        Utils.copyBytes( fis, fos );
+                        boolean ok = super.copyStreamToReceiver( ctx, receiver, fis, file_n, asdf.length(), new Date( asdf.lastModified() ), total_progress );
+                        if( !ok )
+                            break;
+                        total_copied += asdf.length();
+                        Log.d( TAG, "1 total_progress=" + total_progress );
+                        total_progress = (int)(total_copied * 100 / total_size);
+                        Log.d( TAG, "2 total_progress=" + total_progress );
+                        total_items++;
                     } catch( Exception e ) {
-                        Log.e( TAG, "tmp apk creation", e );
+                        Log.e( TAG, "", e );
+                        sendProgress( e.getMessage(), Commander.OPERATION_FAILED_REFRESH_REQUIRED );
+                        break;
                     }
                 }
             }
-            sendReceiveReq( new File( tmp_path ) );
-            return;
+            if( recipient != null ) {
+                sendReceiveReq( new File( rcp.getUri().getPath() ) );
+            }
+            sendResult( Utils.getOpReport( ctx, total_items, R.string.copied ) );
         }
     }
 
@@ -595,7 +624,7 @@ public class AppsAdapter extends CommanderAdapterBase {
                 return false;
             }
             notify( Commander.OPERATION_STARTED );
-            commander.startEngine( new CopyFromEngine( pl, to.getReceiver() ) );
+            commander.startEngine( new CopyFromEngine( pl, to ) );
             return true;
         }
         if( compItems != null ) {

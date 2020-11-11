@@ -273,7 +273,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     public void doIt( int command_id, SparseBooleanArray cis ) {
         try {
             if( CHMOD_CMD == command_id ) {
-                LsItem[] items_todo = bitsToItems( cis );
+                LsItem[] items_todo = bitsToLsItems( cis );
                 boolean selected_one = items_todo != null && items_todo.length > 0 && items_todo[0] != null;
                 if( selected_one ) {
                     Intent i = new Intent( ctx, EditFTPPermissions.class );
@@ -293,7 +293,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     @Override
     public void reqItemsSize( SparseBooleanArray cis ) {
         try {
-            LsItem[] subItems = bitsToItems( cis );
+            LsItem[] subItems = bitsToLsItems( cis );
             notify( Commander.OPERATION_STARTED );
             CalcSizesEngine cse = new FTPEngines.CalcSizesEngine( commander, theUserPass, uri, subItems, ftp.getActiveMode(), ftp.getCharset() );
             commander.startEngine( cse );
@@ -305,7 +305,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     public boolean copyItems( SparseBooleanArray cis, CommanderAdapter to, boolean move ) {
         String err_msg = null;
         try {
-            LsItem[] subItems = bitsToItems( cis );
+            LsItem[] subItems = bitsToLsItems( cis );
             if( subItems == null ) {
                 notify( s( R.string.copy_err ), Commander.OPERATION_FAILED );
                 return false;
@@ -350,7 +350,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     public boolean deleteItems( SparseBooleanArray cis ) {
         try {
         	if( !checkReadyness() ) return false;
-        	LsItem[] subItems = bitsToItems( cis );
+        	LsItem[] subItems = bitsToLsItems( cis );
         	if( subItems != null ) {
         	    notify( Commander.OPERATION_STARTED );
                 commander.startEngine( new FTPEngines.DelEngine( ctx, theUserPass, uri, subItems, ftp.getActiveMode(), ftp.getCharset() ) );
@@ -477,7 +477,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
 
     @Override
     public boolean renameItems( SparseBooleanArray cis, String pattern_str, String replace_to ) {
-        LsItem[] list = bitsToItems( cis );
+        LsItem[] list = bitsToLsItems( cis );
         try {
             RenEngine re = new RenEngine( ctx, theUserPass, uri, list, pattern_str, replace_to, ftp.getActiveMode(), ftp.getCharset() );
             commander.startEngine( re );
@@ -527,7 +527,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
         return item;
     }
 
-    private final LsItem[] bitsToItems( SparseBooleanArray cis ) {
+    private final LsItem[] bitsToLsItems( SparseBooleanArray cis ) {
     	try {
             int counter = 0;
             for( int i = 0; i < cis.size(); i++ )
@@ -602,10 +602,13 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
                     item.dir = true;
                     return item;
                 }
-                String prt_path = ""; 
+                String prt_path = "";
+                /*
                 for( int i = 0; i < segs.size()-1; i++ ) {
                     prt_path += "/" + segs.get( i );
                 }
+                */
+                prt_path = u.getPath();
                 LsItem[] subItems = ftp.getDirList( prt_path, true );
                 if( subItems == null ) {
                     Log.e( TAG, "No entries in the directory " + prt_path );
@@ -674,6 +677,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     @Override
     public void closeStream( Closeable s ) {
         try {
+            Log.d( TAG, Thread.currentThread().getId() + " closeStream(" + s.hashCode() + ")"  );
             noHeartBeats = false;
             if( s != null ) {
                 s.close();

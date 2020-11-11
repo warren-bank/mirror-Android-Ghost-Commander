@@ -1,5 +1,6 @@
 package com.ghostsq.commander.adapters;
 
+import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
@@ -177,7 +178,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
                 }
                 if( item.dir && num == 1 ) {
                     if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
-                        if( SAFAdapter.makeUri( ctx, ((FileItem)item).f().getAbsolutePath() ) != null )
+                        if( SAFAdapter.makeUriFromPath( ctx, ((FileItem)item).f().getAbsolutePath() ) != null )
                             menu.add( 0, R.id.open_via_SAF, 0, R.string.saf );
                     }
                     menu.add( 0, R.id.rescan_dir, 0, R.string.rescan );
@@ -193,8 +194,8 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
     public void doIt( int command_id, SparseBooleanArray cis ) {
         FileItem[] list = bitsToFilesEx( cis );
         if ( list == null || list.length == 0 ) return;
-        if( R.id.open_via_SAF == command_id ) {
-            Uri saf_uri = SAFAdapter.makeUri( ctx, list[0].f().getAbsolutePath() );
+        if( R.id.open_via_SAF == command_id && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
+            Uri saf_uri = SAFAdapter.makeUriFromPath( ctx, list[0].f().getAbsolutePath() );
             commander.Navigate( saf_uri, null, null );
             return;
         }
@@ -441,18 +442,25 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
 		}
 		return false;
 	}
+    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void createFolder( String new_name ) {
-        
+        String expl = "";
         try {
-            if( (new File( uri.getPath(), new_name )).mkdir() ) {
+            boolean ok = false;
+            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
+                 expl = ForwardCompat.createFolder( ctx, uri.getPath(), new_name );
+                 ok = expl == null;
+            } else
+                ok = (new File( uri.getPath(), new_name )).mkdir();
+            if( ok ) {
                 notifyRefr( new_name );
                 return;
             }
         } catch( Exception e ) {
             Log.e( TAG, "createFolder", e );
         }
-        notify( ctx.getString( R.string.cant_md, new_name ), Commander.OPERATION_FAILED );
+        notify( ctx.getString( R.string.cant_md, new_name ) + ".\n" + expl, Commander.OPERATION_FAILED );
     }
 
     @Override

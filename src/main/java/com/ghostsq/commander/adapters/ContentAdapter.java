@@ -1,33 +1,30 @@
 package com.ghostsq.commander.adapters;
 
-import java.io.File;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Stack;
-
-import com.ghostsq.commander.Commander;
-import com.ghostsq.commander.adapters.Engine;
-import com.ghostsq.commander.adapters.Engines.IReciever;
-import com.ghostsq.commander.R;
-import com.ghostsq.commander.utils.Utils;
-
-import android.annotation.TargetApi;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
-import android.os.Build;
 import android.provider.BaseColumns;
 import android.provider.MediaStore;
 import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
+
+import com.ghostsq.commander.Commander;
+import com.ghostsq.commander.R;
+import com.ghostsq.commander.adapters.Engines.IReciever;
+import com.ghostsq.commander.utils.Utils;
+
+import java.io.File;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.Stack;
 
 public class ContentAdapter extends CommanderAdapterBase implements Engines.IReciever {
     private final static String TAG    = "ContentAdapter";    // MediaStore
@@ -535,27 +532,6 @@ public class ContentAdapter extends CommanderAdapterBase implements Engines.IRec
         super.prepareToDestroy();
 		items = null;
 	}
-
-    public final Item[] bitsToItems( SparseBooleanArray cis ) {
-        try {
-            int counter = 0;
-            for( int i = 0; i < cis.size(); i++ )
-                if( cis.valueAt( i ) && cis.keyAt( i ) > 0)
-                    counter++;
-            Item[] res = new Item[counter];
-            int j = 0;
-            for( int i = 0; i < cis.size(); i++ )
-                if( cis.valueAt( i ) ) {
-                    int k = cis.keyAt( i );
-                    if( k > 0 )
-                        res[j++] = items[ k - 1 ];
-                }
-            return res;
-        } catch( Exception e ) {
-            Log.e( TAG, "bitsToItems()", e );
-        }
-        return null;
-    }
 
     @Override
     protected int getPredictedAttributesLength() {

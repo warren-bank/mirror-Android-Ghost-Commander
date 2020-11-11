@@ -1,22 +1,22 @@
 package com.ghostsq.commander.adapters;
 
-import java.io.Closeable;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.util.Date;
-
-import com.ghostsq.commander.Commander;
-import com.ghostsq.commander.FilterProps;
-import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.SearchProps;
-import com.ghostsq.commander.utils.Utils;
-
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
 import android.widget.AdapterView;
+
+import com.ghostsq.commander.Commander;
+import com.ghostsq.commander.FilterProps;
+import com.ghostsq.commander.SearchProps;
+import com.ghostsq.commander.utils.Credentials;
+import com.ghostsq.commander.utils.Utils;
+
+import java.io.Closeable;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.Date;
 
 /**
  * <code>CommanderAdapter</code> interface
@@ -52,7 +52,7 @@ public interface CommanderAdapter {
         public  boolean   need_thumb = false, no_thumb = false, thumb_is_icon = false, thumb_pending = false;
         public  Item() {}
         public  Item( String name_ )    { name = name_; }
-        public        Uri      getUri()                   { return uri; }
+        public        Uri      getUri()                   { return uri != null ? uri : ( origin instanceof Uri ? (Uri)origin : null ); }
         public        String   getDispName()              { return getPath(); }
         public        void     setPrefix( String pfx )    { prefix = Utils.str( pfx ) ? Utils.mbAddSl( pfx ) : pfx; }
         public        String   getPath()                  { return prefix == null ? name : prefix + name; }
@@ -92,6 +92,7 @@ public interface CommanderAdapter {
 
 	/**
 	 * @return text describing the source
+     * @param flags - reserved for future use
 	 */
 	public String getDescription( int flags );
 
@@ -378,7 +379,6 @@ public interface CommanderAdapter {
      * @param s - the stream obtained by the getContent() or saveContent() methods to be closed by calling this  
      */
     public void closeStream( Closeable s );
-    
 
     /**
      * @param name - file name to create  

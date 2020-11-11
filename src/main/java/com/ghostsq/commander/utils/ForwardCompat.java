@@ -19,6 +19,7 @@ import android.graphics.drawable.Icon;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.VectorDrawable;
 import android.media.ExifInterface;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.os.Parcelable;
@@ -26,9 +27,11 @@ import android.os.storage.StorageManager;
 import android.os.storage.StorageVolume;
 import android.system.ErrnoException;
 import android.system.Os;
+import android.system.OsConstants;
 import android.util.Log;
 import android.widget.Toast;
 
+import com.ghostsq.commander.R;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.adapters.FileItem;
 import com.ghostsq.commander.adapters.HomeAdapter;
@@ -63,6 +66,21 @@ public class ForwardCompat
     @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     public static File getCodeCacheDir( Context ctx ) {
         return ctx.getCodeCacheDir();
+    }
+
+    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
+    public static String createFolder( Context ctx, String parent_dir, String new_dir ) {
+        try {
+            android.system.Os.mkdir( Utils.mbAddSl( parent_dir ) + new_dir, 0777 );
+            return null;
+        } catch( ErrnoException e ) {
+            Log.e( "createFolder()", "errno", e );
+            if( e.errno == OsConstants.EACCES || e.errno == OsConstants.EROFS )
+                return ctx.getString( R.string.dest_wrtble, parent_dir );
+            if( e.errno == OsConstants.EEXIST )
+                return ctx.getString( R.string.file_exist, new_dir );
+            return e.getLocalizedMessage();
+        }
     }
 
     @TargetApi(Build.VERSION_CODES.M)
@@ -134,7 +152,7 @@ public class ForwardCompat
                 proto = HomeAdapter.LOCAL;
             }
             String title = Utils.isLanguageChanged() ? null : volume.getDescription( ctx );
-            CommanderAdapter.Item item = HomeAdapter.makeItem( ctx, proto, title, path, ext );
+            CommanderAdapter.Item item = HomeAdapter.makeItem( ctx, proto, null, Uri.parse( path ), title, ext );
             ia.add( item );
         }
     }
@@ -222,7 +240,7 @@ public class ForwardCompat
     public static Date getFileTime( File file, int what ) {
         try {
             if( file == null ) return null;
-            BasicFileAttributes attrs = Files.readAttributes( file.toPath(), BasicFileAttributes.class);
+            BasicFileAttributes attrs = Files.readAttributes( file.toPath(), BasicFileAttributes.class );
 
             Log.d( "CT", "equal? " + attrs.creationTime().equals( attrs.lastModifiedTime() ) );
 
