@@ -135,6 +135,9 @@ public class CalcSizesEngine extends Engine {
             }
             else {
                 num++;
+                if( android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.Q && ((FileItem)item).needAttrs ) {
+                    item.size = f.f().length();
+                }
                 count += item.size;
             }
         }

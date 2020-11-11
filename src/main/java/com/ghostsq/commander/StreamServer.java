@@ -1,5 +1,21 @@
 package com.ghostsq.commander;
 
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.net.wifi.WifiManager;
+import android.net.wifi.WifiManager.WifiLock;
+import android.os.IBinder;
+import android.util.Log;
+
+import com.ghostsq.commander.adapters.CA;
+import com.ghostsq.commander.adapters.CommanderAdapter;
+import com.ghostsq.commander.adapters.CommanderAdapter.Item;
+import com.ghostsq.commander.utils.Credentials;
+import com.ghostsq.commander.utils.Utils;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -10,22 +26,6 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.security.SecureRandom;
 import java.util.Date;
-
-import com.ghostsq.commander.adapters.CA;
-import com.ghostsq.commander.adapters.CommanderAdapter;
-import com.ghostsq.commander.adapters.CommanderAdapter.Item;
-import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.utils.Utils;
-
-import android.app.Service;
-import android.content.Context;
-import android.content.Intent;
-import android.content.SharedPreferences;
-import android.net.Uri;
-import android.net.wifi.WifiManager;
-import android.net.wifi.WifiManager.WifiLock;
-import android.os.IBinder;
-import android.util.Log;
 
 public class StreamServer extends Service {
     private final static String TAG = "StreamServer";
@@ -43,14 +43,14 @@ public class StreamServer extends Service {
     public void onCreate() {
         super.onCreate();
         ctx = this;  //getApplicationContext();
-        WifiManager manager = (WifiManager) getSystemService( Context.WIFI_SERVICE );
+        WifiManager manager = (WifiManager)getApplicationContext().getSystemService( Context.WIFI_SERVICE );
         wifiLock = manager.createWifiLock( TAG );
         wifiLock.setReferenceCounted( false );
     }
     
     @Override
-    public void onStart( Intent intent, int start_id ) {
-        super.onStart( intent, start_id );
+    public int onStartCommand( Intent intent, int flags, int start_id ) {
+        super.onStartCommand( intent, flags, start_id );
         Log.d( TAG, "onStart" );
         if( thread == null ) {
             Log.d( TAG, "Starting the server thread" );
@@ -58,6 +58,7 @@ public class StreamServer extends Service {
             thread.start();
             getBaseContext();
         }
+        return START_NOT_STICKY;
     }
 
     @Override

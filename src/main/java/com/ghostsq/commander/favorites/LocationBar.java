@@ -144,8 +144,11 @@ public class LocationBar extends BaseAdapter implements Filterable, OnKeyListene
 
 			String name = f.getComment();
 			Uri uri = f.getUri();
-			String uri_s = !SAFAdapter.isTreeUri( uri ) ? f.getUriString( true ) :
-							SAFAdapter.getUserFriendlyURI( c.getContext(), uri );
+			String uri_s = f.getUriString( true );
+			if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
+				if( SAFAdapter.isTreeUri( uri ) )
+					uri_s = SAFAdapter.getUserFriendlyURI( c.getContext(), uri );
+			}
 			boolean name_exists = Utils.str( name );
             nv.setText( name_exists ? name : uri_s );
             nv.setTypeface( null, name_exists ? Typeface.BOLD : Typeface.NORMAL );

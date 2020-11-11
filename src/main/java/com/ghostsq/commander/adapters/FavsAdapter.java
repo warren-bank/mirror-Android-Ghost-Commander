@@ -1,31 +1,26 @@
 package com.ghostsq.commander.adapters;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Comparator;
-
-import com.ghostsq.commander.Commander;
-import com.ghostsq.commander.R;
-import com.ghostsq.commander.adapters.CommanderAdapter;
-import com.ghostsq.commander.adapters.CommanderAdapterBase;
-import com.ghostsq.commander.adapters.Engines.IReciever;
-import com.ghostsq.commander.favorites.Favorite;
-import com.ghostsq.commander.favorites.FavDialog;
-import com.ghostsq.commander.favorites.Favorites;
-import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.utils.Utils;
-
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Parcelable;
 import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
-import android.view.View;
-import android.view.ViewGroup;
 import android.widget.AdapterView;
+
+import com.ghostsq.commander.Commander;
+import com.ghostsq.commander.R;
+import com.ghostsq.commander.favorites.FavDialog;
+import com.ghostsq.commander.favorites.Favorite;
+import com.ghostsq.commander.favorites.Favorites;
+import com.ghostsq.commander.utils.Credentials;
+import com.ghostsq.commander.utils.Utils;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 
 public class FavsAdapter extends CommanderAdapterBase {
     private final static String TAG = "FavsAdapter";
@@ -251,8 +246,11 @@ public class FavsAdapter extends CommanderAdapterBase {
                 if( f != null ) {
                     String name = f.getComment();
                     item.uri = f.getUri();
-                    String uri_s = !SAFAdapter.isTreeUri( item.uri ) ? f.getUriString( true ) :
-                                    SAFAdapter.getUserFriendlyURI( ctx, item.uri );
+                    String uri_s = f.getUriString( true );
+                    if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
+                        if( SAFAdapter.isTreeUri( item.uri ) )
+                            uri_s = SAFAdapter.getUserFriendlyURI( ctx, item.uri );
+                    }
                     item.dir = false;
                     item.name = Utils.str( name ) ? name : uri_s;
                     item.size = -1;

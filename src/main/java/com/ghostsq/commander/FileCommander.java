@@ -942,7 +942,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 // | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
                 Log.d( TAG, "Open uri " + uri.toString() + " intent: " + i.toString() );
                 startActivityForResult( i, REQUEST_CODE_OPEN );
-            } else if( !Utils.str( scheme ) || "file".equals( scheme ) ) {
+            } else if( false && !Utils.str( scheme ) || "file".equals( scheme ) ) {
                 Intent op_intent = starting_intent;
                 if( op_intent != null ) {
                     Intent i = new Intent();
@@ -1023,7 +1023,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     }
 
     private final void OpenRemoteFile( Uri uri, Credentials crd, String scheme, String path, String mime ) throws Exception {
-        if( mime != null && ( mime.startsWith( "audio" ) || mime.startsWith( "video" ) ) ) {
+        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.O && mime != null && ( mime.startsWith( "audio" ) || mime.startsWith( "video" ) ) ) {
             startService( new Intent( this, StreamServer.class ) );
             Intent i = new Intent( Intent.ACTION_VIEW );
 
@@ -1032,13 +1032,6 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 StreamServer.storeCredentials( this, crd, uri );
                 uri = Utils.updateUserInfo( uri, username );
             }
-/*
-            Uri.Builder ub = new Uri.Builder();
-            ub.scheme( "http" ).encodedAuthority( "localhost:" + StreamServer.server_port )
-                    .encodedPath( Uri.encode( uri.toString() ) );
-            i.setDataAndType( ub.build(), mime );
-*/
-
             String http_url = "http://127.0.0.1:" + StreamServer.server_port + "/";
             if( true )
                 http_url += Uri.encode( uri.toString() );
@@ -1055,18 +1048,14 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             Uri ca_uri = uri;
             if( crd != null ) {
                 String username = crd.getUserName();
-                FileProvider.storeCredentials( this, crd, uri );
+                StreamProvider.storeCredentials( this, crd, uri );
                 ca_uri = Utils.updateUserInfo( uri, username );
             }
-            Uri cu = FileProvider.makeURI( ca_uri, mime );
+            Uri cu = StreamProvider.put( ca_uri, path, mime, -1 );
             Intent in = new Intent( Intent.ACTION_VIEW );
             in.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION );
             if( tryOpen( in, cu, mime ) )
                 return;
-
-
-
-
             File temp_file_dir = Utils.getTempDir( this );
             if( temp_file_dir == null )
                 return;
@@ -1121,7 +1110,10 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 }
                 //
                 SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( FileCommander.this );
-                long ros = Long.parseLong( sp.getString( "remote_open_size", "5000000" ) );
+                long ros = 5000000;
+                try {
+                    ros = Long.parseLong( sp.getString( "remote_open_size", "5000000" ) );
+                } catch( Exception ignored ) {}
                 if( item.size > ros ) {
                     handler.post( new Runnable() {
                         @Override
@@ -1132,8 +1124,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                     } );
                     return;
                 }
-                FileOutputStream fos;
-                fos = new FileOutputStream( temp_file );
+                FileOutputStream fos = new FileOutputStream( temp_file );
                 InputStream is = ca.getContent( u );
                 Utils.copyBytes( is, fos );
                 fos.close();
@@ -1268,13 +1259,15 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
 
     private final Uri getFileUriFromContentUri( Uri uri, String dst_schema ) {
         try {
-            String path = SAFAdapter.getPath( getContext(), uri, false );
-            if( path != null ) {
-                File file = new File( path );
-                if( file.canWrite() ) {
-                    Uri.Builder b = new Uri.Builder();
-                    b.scheme( dst_schema ).path( path );
-                    return b.build();
+            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
+                String path = SAFAdapter.getPath( getContext(), uri, false );
+                if( path != null ) {
+                    File file = new File( path );
+                    if( file.canWrite() ) {
+                        Uri.Builder b = new Uri.Builder();
+                        b.scheme( dst_schema ).path( path );
+                        return b.build();
+                    }
                 }
             }
             ContentResolver cr = getContentResolver();

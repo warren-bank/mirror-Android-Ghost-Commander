@@ -26,34 +26,27 @@ import android.os.Handler;
 import android.os.Message;
 import android.preference.PreferenceManager;
 import android.provider.MediaStore;
-import android.provider.MediaStore.MediaColumns;
 import android.provider.MediaStore.Images;
+import android.provider.MediaStore.MediaColumns;
 import android.provider.OpenableColumns;
 import android.text.Html;
 import android.util.Log;
 import android.util.SparseBooleanArray;
+import android.view.GestureDetector;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.ViewGroup.LayoutParams;
 import android.view.Window;
-import android.view.View;
-import android.view.GestureDetector;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
-
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.lang.ref.WeakReference;
-import java.util.Date;
-import java.util.List;
 
 import com.ghostsq.commander.adapters.CA;
 import com.ghostsq.commander.adapters.CommanderAdapter;
@@ -65,12 +58,18 @@ import com.ghostsq.commander.utils.ImageInfo;
 import com.ghostsq.commander.utils.Utils;
 import com.ortiz.touch.TouchImageView;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.lang.ref.WeakReference;
+import java.util.Date;
+import java.util.List;
+
 public class PictureViewer extends Activity implements View.OnTouchListener,
                                         GestureDetector.OnDoubleTapListener {
     private final static String TAG = "PictureViewerActivity";
     public  ImageView image_view;
     public  TextView  name_view;
-    public  boolean   touch = false;
     public  CommanderAdapter  ca;
     private CommanderStub     stub;
     private Uri       uri = null;
@@ -89,22 +88,17 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
           boolean ab = Utils.setActionBar( this, true );
           if( !ab )
               requestWindowFeature( Window.FEATURE_NO_TITLE );
-          touch = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.FROYO;
           FrameLayout fl = new FrameLayout( this );
           fl.setBackgroundColor( 0xFF000000 );
 
-          if( touch ) {
-              image_view = new TouchImageView( this );
-              ((TouchImageView)image_view).setOnDoubleTapListener( this );
-          } else
-              image_view = new ImageView( this );
+          image_view = new TouchImageView( this );
+          ((TouchImageView)image_view).setOnDoubleTapListener( this );
           fl.addView( image_view );
           image_view.setVisibility( View.GONE );
           image_view.setOnTouchListener( this );
 
           try {
-              if( !ab && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 &&
-                  !Utils.hasPermanentMenuKey( this ) ) {
+              if( !ab && !Utils.hasPermanentMenuKey( this ) ) {
                     LayoutInflater li = (LayoutInflater)this.getSystemService( Context.LAYOUT_INFLATER_SERVICE );
                     View fbv = li.inflate( R.layout.fly_button, fl, true );
                     ImageButton mb = (ImageButton)fbv.findViewById( R.id.menu );
@@ -156,13 +150,6 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
         if( uri == null ) return;
         Log.d( TAG, "uri=" + uri );
         String scheme = uri.getScheme();
-        if( ContentResolver.SCHEME_CONTENT.equals( scheme ) && FileProvider.AUTHORITY.equals( uri.getHost() ) ) {
-            if( !Utils.str( uri.getQuery() ) ) {
-                Log.d( TAG, "Converting content to file" );
-                scheme = "file";
-                uri = new Uri.Builder().scheme( scheme ).path( uri.getPath() ).build();
-            }
-        }        
         ca_pos = intent.getIntExtra( "position", -1 );
         int mode = intent.getIntExtra( "mode", 0 );
         Log.d( TAG, "orig pos=" + ca_pos );
@@ -178,7 +165,7 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
             String parent_dir = cur_f.getParent();
             parent_uri = uri.buildUpon().fragment( parent_dir != null ? parent_dir : "" ).build();
         }
-        else if( ca instanceof SAFAdapter ) {
+        else if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && ca instanceof SAFAdapter ) {
             parent_uri = SAFAdapter.getParent( uri );
         }
         else if( "gdrive".equals( scheme ) ) {
@@ -187,7 +174,7 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
         else if( "box".equals( scheme ) ) {
             ca_pos = -1; // too complex parent folder calculation
         }
-        else if( "content".equals( scheme ) ) {
+        else if( ContentResolver.SCHEME_CONTENT.equals( scheme ) ) {
             ca_pos = -1; // too complex parent folder calculation
         }
         else {
@@ -217,7 +204,10 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
         if( parent_uri != null && ca_pos > 0 ) {
             ca.setUri( parent_uri );
             Log.d( TAG, "do read list" );
-            stub.reload_after_dir_read_done = true;
+            if( android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.Q )
+                new LoaderThread( uri, file_name ).start();
+            else
+                stub.reload_after_dir_read_done = true;
             ca.readSource( null, null );
         }
         else
@@ -578,7 +568,7 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
     
     @Override
     public boolean onTouch( View v, MotionEvent event ) {
-        if( touch && ((TouchImageView)image_view).isZoomed() ) return false;
+        if( ((TouchImageView)image_view).isZoomed() ) return false;
         if( event.getAction() == MotionEvent.ACTION_DOWN ) {
             last = new PointF( event.getX(), event.getY() );
             return true;
@@ -617,7 +607,7 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
 
     @Override
     public boolean onSingleTapConfirmed( MotionEvent event ) {
-        if( touch && ((TouchImageView)image_view).isZoomed() ) return false;
+        if( ((TouchImageView)image_view).isZoomed() ) return false;
         float x = event.getX();
         loadNext( x > image_view.getWidth() / 2 );
         return true;
@@ -865,7 +855,7 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
         } else {
             String file_path = getFilePath( u, temp_file_path );
             if( file_path == null ) {
-                if( ca instanceof SAFAdapter )
+                if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && ca instanceof SAFAdapter )
                     file_path = SAFAdapter.getPath( this, u, true );
             }
             if( file_path != null )

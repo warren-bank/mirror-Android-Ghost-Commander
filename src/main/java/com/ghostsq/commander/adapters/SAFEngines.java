@@ -68,8 +68,11 @@ public final class SAFEngines {
                     }
                 } else {
                     items_list = owner.getChildren( uri );
-                    if( items_list == null )
-                        throw new Exception( "Can't get list of items." );
+                    if( items_list == null ) {
+                        Log.e( TAG, "Can't get list of items of " + uri );
+                        sendProgress( null, Commander.OPERATION_FAILED );
+                        return;
+                    }
                     if( ( owner.getMode() & MODE_DIRSZ ) == SHOW_DIRSZ ) {
                         for( SAFAdapter.SAFItem item : items_list ) {
                             if( item.dir && item.origin instanceof String ) {
@@ -89,7 +92,7 @@ public final class SAFEngines {
             }
             catch( Exception e ) {
                 Log.e( TAG, uri.toString(), e );
-                sendProgress( e.getMessage(), Commander.OPERATION_FAILED_REFRESH_REQUIRED );
+                sendProgress( e.getMessage(), Commander.OPERATION_FAILED );
             }
         }
 
@@ -231,6 +234,11 @@ public final class SAFEngines {
             IReceiver receiver = rcp.getReceiver( dest_dir_uri );
             int cnt = 0;
             int num = l.length;
+            int total_progress = 0;
+            long total_copied = 0, total_size = 0;
+            for( int i = 0; i < num; i++ ) {
+                total_size += l[i].size;
+            }
             for( int i = 0; i < num; i++ ) {
                 sleep( 1 );
                 if( isStopReq() )
@@ -275,11 +283,15 @@ public final class SAFEngines {
                     int res = super.handleItemOnReceiver( owner.commander, receiver, dest_item_uri, name );
                     if( res == Commander.ABORT ) break;
                     if( res == Commander.SKIP ) continue;
-                    ok = super.copyStreamToReceiver( owner.ctx, receiver, cr.openInputStream( u ), name, item.size, new Date( item.date.getTime() ) );
+                    ok = super.copyStreamToReceiver( owner.ctx, receiver, cr.openInputStream( u ), name, item.size, new Date( item.date.getTime() ), total_progress );
                     if( dest_is_SAF ) { // the returned ok is not reliable :(
                         SAFAdapter.Receiver sr = (SAFAdapter.Receiver)receiver;
                         Uri last_received = sr.getLastReceivedUri();
                         ok = last_received != null && SAFAdapter.getMime( owner.ctx, last_received ) != null;
+                    }
+                    if( ok ) {
+                        total_copied += item.size;
+                        total_progress = (int)(total_copied * 100 / total_size);
                     }
                 }
                 if( ok ) {
@@ -339,7 +351,6 @@ public final class SAFEngines {
                     deleteDir( fList[0].getParentFile() );
 
             }
-
         }
 
         private final int copyFiles( File[] list, Uri dest ) throws InterruptedException {
@@ -361,12 +372,12 @@ public final class SAFEngines {
                     String fn = file.getName();
                     String escaped_name = Utils.escapePath( fn );
                     dest_uri = dest.buildUpon().encodedPath( dest.getEncodedPath() + "%2f" + escaped_name ).build();
-                    String mime = SAFAdapter.getMime( owner.ctx, dest_uri );
                     if( file.isDirectory() ) {
                         if( depth++ > 40 ) {
                             error( owner.ctx.getString( R.string.too_deep_hierarchy ) );
                             break;
                         }
+                        String mime = SAFAdapter.getMime( owner.ctx, dest_uri );
                         if( mime != null ) {
                           if( !DocumentsContract.Document.MIME_TYPE_DIR.equals( mime ) ) {
                             error( owner.ctx.getString( R.string.cant_md ) );
@@ -382,7 +393,8 @@ public final class SAFEngines {
                         counter++;
                     }
                     else {
-                        if( mime != null ) {
+                        long size_of_existed = SAFAdapter.getSize( owner.ctx, dest_uri );
+                        if( size_of_existed > 0 ) {
                             int res = askOnFileExist( owner.ctx.getString( R.string.file_exist, fn ), owner.commander );
                             if( res == Commander.SKIP )  continue;
                             if( res == Commander.ABORT ) break;
@@ -395,8 +407,8 @@ public final class SAFEngines {
                                 Log.v( TAG, "Overwritting file " + fn );
                                 DocumentsContract.deleteDocument( cr, dest_uri );
                             }
-                        } else
-                            mime = Utils.getMimeByExt( Utils.getFileExt( fn ) );
+                        }
+                        String mime = Utils.getMimeByExt( Utils.getFileExt( fn ) );
                         dest_uri = owner.createDocument( dest, mime, escaped_name );
                         if( dest_uri == null ) {
                             error( owner.ctx.getString( R.string.cant_create, fn, "" ) );

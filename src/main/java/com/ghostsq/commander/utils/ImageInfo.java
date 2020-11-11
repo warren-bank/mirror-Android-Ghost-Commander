@@ -1,18 +1,17 @@
 package com.ghostsq.commander.utils;
 
-import java.io.IOException;
-import java.io.InputStream;
-
 import android.content.ContentResolver;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.ExifInterface;
-import android.media.MediaScannerConnection;
 import android.media.ThumbnailUtils;
 import android.os.Build;
 import android.provider.MediaStore;
 import android.provider.MediaStore.Video;
 import android.util.Log;
+
+import java.io.IOException;
+import java.io.InputStream;
 
 public class ImageInfo {
     private final static String TAG = "ImageInfo"; 
@@ -102,7 +101,7 @@ public class ImageInfo {
     }
 
     public static Bitmap createVideoThumbnail( String path ) {
-        return ThumbnailUtils.createVideoThumbnail( path, MediaStore.Images.Thumbnails.MINI_KIND );        
+        return ThumbnailUtils.createVideoThumbnail( path, MediaStore.Images.Thumbnails.MINI_KIND );
     }
 
     public static Bitmap getVideoThumbnail( ContentResolver cr, long id, int sample_size ) {

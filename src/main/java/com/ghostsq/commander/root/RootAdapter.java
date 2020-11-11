@@ -1,33 +1,21 @@
 package com.ghostsq.commander.root;
 
-import java.io.BufferedReader;
-import java.io.Closeable;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.util.ArrayList;
-import java.util.Arrays;
-
-import android.os.Build;
-import android.os.Bundle;
-import android.os.Handler;
-import android.os.Message;
-import android.preference.PreferenceManager;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.DialogInterface.OnClickListener;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.DialogInterface.OnClickListener;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Message;
+import android.preference.PreferenceManager;
 import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
@@ -48,10 +36,22 @@ import com.ghostsq.commander.adapters.Engines;
 import com.ghostsq.commander.adapters.Engines.IReciever;
 import com.ghostsq.commander.adapters.FSAdapter;
 import com.ghostsq.commander.adapters.ItemComparator;
+import com.ghostsq.commander.root.MountsListEngine.MountItem;
 import com.ghostsq.commander.utils.LsItem;
 import com.ghostsq.commander.utils.Permissions;
 import com.ghostsq.commander.utils.Utils;
-import com.ghostsq.commander.root.MountsListEngine.MountItem;
+
+import java.io.BufferedReader;
+import java.io.Closeable;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.util.ArrayList;
+import java.util.Arrays;
 
 public class RootAdapter extends CommanderAdapterBase implements IReciever {
     private final static String TAG = "RootAdapter";
@@ -386,7 +386,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
 	public void reqItemsSize( SparseBooleanArray cis ) {
 	    if( uri == null ) return;
         try {
-            LsItem[] s_items = bitsToItems( cis );
+            LsItem[] s_items = bitsToLsItems( cis );
             if( s_items != null && s_items.length > 0 ) {
                 String path = Utils.mbAddSl( uri.getPath() );
                 StringBuilder sb = new StringBuilder( 128 );
@@ -418,7 +418,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
     @Override
     public boolean copyItems( SparseBooleanArray cis, CommanderAdapter to, boolean move ) {
         try {
-            LsItem[] subItems = bitsToItems( cis );
+            LsItem[] subItems = bitsToLsItems( cis );
             if( subItems != null ) {
                 Engines.IReciever recipient = null;
                 String to_path = null;
@@ -578,7 +578,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
     @Override
     public boolean deleteItems( SparseBooleanArray cis ) {
         try {
-        	LsItem[] subItems = bitsToItems( cis );
+        	LsItem[] subItems = bitsToLsItems( cis );
         	if( subItems != null ) {
         	    notify( Commander.OPERATION_STARTED );
                 commander.startEngine( new DelEngine( commander.getContext(), subItems ) );
@@ -892,7 +892,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
         return 28;   // "---------- system   system"
     }
     
-    private final LsItem[] bitsToItems( SparseBooleanArray cis ) {
+    private final LsItem[] bitsToLsItems( SparseBooleanArray cis ) {
     	try {
             int counter = 0;
             for( int i = 0; i < cis.size(); i++ )
@@ -908,7 +908,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
                 }
             return subItems;
 		} catch( Exception e ) {
-		    Log.e( TAG, "bitsToNames()'s Exception: " + e );
+		    Log.e( TAG, "", e );
 		}
 		return null;
     }
@@ -935,7 +935,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
     public void doIt( int command_id, SparseBooleanArray cis ) {
         try {
             if( CHMOD_CMD == command_id || CMD_CMD == command_id ) {
-                LsItem[] items_todo = bitsToItems( cis );
+                LsItem[] items_todo = bitsToLsItems( cis );
                 boolean selected_one = items_todo != null && items_todo.length > 0 && items_todo[0] != null;
                 if( CHMOD_CMD == command_id ) {
                     if( selected_one ) {

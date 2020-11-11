@@ -1,20 +1,5 @@
 package com.ghostsq.commander.adapters;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.lang.ref.SoftReference;
-
-import com.ghostsq.commander.PictureViewer;
-import com.ghostsq.commander.adapters.CommanderAdapter.Item;
-import com.ghostsq.commander.utils.ForwardCompat;
-import com.ghostsq.commander.utils.ImageInfo;
-import com.ghostsq.commander.utils.MnfUtils;
-import com.ghostsq.commander.utils.Utils;
-
-import android.annotation.TargetApi;
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.pm.ApplicationInfo;
@@ -27,16 +12,31 @@ import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.media.ThumbnailUtils;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Message;
 import android.provider.BaseColumns;
-import android.util.Log;
-import android.util.SparseArray;
+import android.provider.MediaStore;
 import android.provider.MediaStore.Images;
 import android.provider.MediaStore.Images.Media;
 import android.provider.MediaStore.Video;
+import android.util.Log;
+import android.util.SparseArray;
+
+import com.ghostsq.commander.PictureViewer;
+import com.ghostsq.commander.adapters.CommanderAdapter.Item;
+import com.ghostsq.commander.utils.ImageInfo;
+import com.ghostsq.commander.utils.MnfUtils;
+import com.ghostsq.commander.utils.Utils;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.ref.SoftReference;
 
 class ThumbnailsThread extends Thread {
     private final static String TAG = "ThumbnailsThread";
@@ -259,18 +259,9 @@ class ThumbnailsThread extends Thread {
                         Images.Thumbnails.HEIGHT   // 2
                 };
                 Uri u = item.getUri();
-                if( u != null ) {
+                if( u != null && ContentResolver.SCHEME_CONTENT.equals( u.getScheme() ) ) {
                     try {
-                        if( SAFAdapter.isExternalStorageDocument( u ) ) {
-                            cursor = Images.Thumbnails.queryMiniThumbnails( cr, u, Images.Thumbnails.MICRO_KIND, th_proj );
-                            if( cursor != null && cursor.getCount() == 0 ) {
-                                cursor.close();
-                                cursor = null;
-                            }
-                            if( cursor == null ) {
-                                cursor = Images.Thumbnails.queryMiniThumbnails( cr, u, Images.Thumbnails.MINI_KIND, th_proj );
-                            }
-                        } else {
+                        if( MediaStore.AUTHORITY.equals( u.getAuthority() ) ) {
                             orig_id = ContentUris.parseId( u );
                             if( orig_id >= 0 ) {
                                 cursor = Images.Thumbnails.queryMiniThumbnail( cr, orig_id, Images.Thumbnails.MICRO_KIND, th_proj );
@@ -283,22 +274,28 @@ class ThumbnailsThread extends Thread {
                                 }
                             }
                         }
+                        if( cursor == null ) {
+                            cursor = Images.Thumbnails.queryMiniThumbnails( cr, u, Images.Thumbnails.MICRO_KIND, th_proj );
+                            if( cursor != null && cursor.getCount() == 0 ) {
+                                cursor.close();
+                                cursor = null;
+                            }
+                            if( cursor == null ) {
+                                cursor = Images.Thumbnails.queryMiniThumbnails( cr, u, Images.Thumbnails.MINI_KIND, th_proj );
+                            }
+                        }
                     } catch( Exception e ) {
                     }
                 } else {
-                    final boolean SDK16UP = android.os.Build.VERSION.SDK_INT >= 16;
-                    String[] id_proj = { BaseColumns._ID };
-                    String[]    proj = SDK16UP ? th_proj : id_proj;
+                    String[]    proj = th_proj;
                     String where = Media.DATA + " = '" + fn + "'";
                     cursor = cr.query( Images.Media.EXTERNAL_CONTENT_URI, proj, where, null, null );
                     if( cursor != null ) {
                         if( cursor.getCount() > 0 ) {
                             cursor.moveToPosition( 0 );
                             orig_id = cursor.getLong( 0 );
-                            if( SDK16UP ) {
-                                img_w = cursor.getInt( 1 );
-                                img_h = cursor.getInt( 2 );
-                            }
+                            img_w = cursor.getInt( 1 );
+                            img_h = cursor.getInt( 2 );
                         }
                         cursor.close();
                         cursor = null;
@@ -406,21 +403,20 @@ class ThumbnailsThread extends Thread {
         return null;
     }
 
-    private final Thumbnail createVideoThumbnail( String fn, Item item ) {
-        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.ECLAIR ) return null;
+    private final Thumbnail createVideoThumbnail( String path, Item item ) {
         Cursor cursor = null;
         try {
             long orig_id = -1;
             Uri u = item.getUri();
             if( u != null ) {
                 try {
-                    if( !SAFAdapter.isExternalStorageDocument( u ) )
+                    if( MediaStore.AUTHORITY.equals( u.getAuthority() ) )
                         orig_id = ContentUris.parseId( u );
                 } catch( Exception e ) {
                 }
             } else {
                 String[] id_proj = { BaseColumns._ID };
-                String where = Media.DATA + " = '" + fn + "'";
+                String where = Media.DATA + " = '" + path + "'";
                 cursor = cr.query( Video.Media.EXTERNAL_CONTENT_URI, id_proj, where, null, null );
                 if( cursor != null ) {
                     if( cursor.getCount() > 0 ) {
@@ -434,10 +430,12 @@ class ThumbnailsThread extends Thread {
             if( orig_id >= 0 ) {
                 int ss = getSampleSize( 512 );  // is this width of Thumbnails.MINI_KIND ?
                 Bitmap vtb = ImageInfo.getVideoThumbnail( this.cr, orig_id, ss );
-                BitmapDrawable drawable = new BitmapDrawable( res, vtb );
-                Thumbnail thb = new Thumbnail( drawable, 0, 0 );
-                item.setThumbNail( drawable );
-                return thb;
+                if( vtb != null ) {
+                    BitmapDrawable drawable = new BitmapDrawable( res, vtb );
+                    Thumbnail thb = new Thumbnail( drawable, 0, 0 );
+                    item.setThumbNail( drawable );
+                    return thb;
+                }
             }
         } catch( Exception e ) {
             Log.e( TAG, "", e );
@@ -446,16 +444,17 @@ class ThumbnailsThread extends Thread {
             if( cursor != null )
                 cursor.close();
         }
-        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.FROYO ) return null;
         try {
-            Bitmap vtb = ImageInfo.createVideoThumbnail( fn );
-            int scale = getSampleSize( 512 );
-            if( scale > 1 )
-                vtb = scaleBitmap( vtb, 1f/scale );
-            BitmapDrawable drawable = new BitmapDrawable( res, vtb );
-            Thumbnail thb = new Thumbnail( drawable, 0, 0 );
-            item.setThumbNail( drawable );
-            return thb;
+            Bitmap vtb = ThumbnailUtils.createVideoThumbnail( path, MediaStore.Images.Thumbnails.MINI_KIND );
+            if( vtb != null ) {
+                int scale = getSampleSize( 512 );
+                if( scale > 1 )
+                    vtb = scaleBitmap( vtb, 1f / scale );
+                BitmapDrawable drawable = new BitmapDrawable( res, vtb );
+                Thumbnail thb = new Thumbnail( drawable, 0, 0 );
+                item.setThumbNail( drawable );
+                return thb;
+            }
         } catch( Exception e ) {
             Log.e( TAG, "", e );
         }

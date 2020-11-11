@@ -1,9 +1,5 @@
 package com.ghostsq.commander.adapters;
 
-import java.io.File;
-import java.lang.reflect.Method;
-
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
@@ -18,6 +14,9 @@ import com.ghostsq.commander.root.MountAdapter;
 import com.ghostsq.commander.root.RootAdapter;
 import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.Utils;
+
+import java.io.File;
+import java.lang.reflect.Method;
 
 import dalvik.system.DexClassLoader;
 import dalvik.system.PathClassLoader;
@@ -83,7 +82,7 @@ final public class CA {
         if(   favs_schema_h == scheme_h ) return new FavsAdapter( c ); 
         if(     ms_schema_h == scheme_h ) return new MSAdapter( c ); 
         if(content_schema_h == scheme_h ) {
-            if( SAFAdapter.isExternalStorageDocument( uri ) )
+            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && SAFAdapter.isTreeUri( uri ) )
                 return new SAFAdapter( c );
             else
                 return new ContentAdapter( c );

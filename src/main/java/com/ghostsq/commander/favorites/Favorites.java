@@ -1,10 +1,12 @@
 package com.ghostsq.commander.favorites;
 
-import java.io.File;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.NoSuchElementException;
-import java.util.Set;
+import android.content.ContentResolver;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.util.Log;
 
 import com.ghostsq.commander.Panels;
 import com.ghostsq.commander.R;
@@ -13,13 +15,11 @@ import com.ghostsq.commander.adapters.SAFAdapter;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.Utils;
 
-import android.content.Context;
-import android.content.SharedPreferences;
-import android.net.Uri;
-import android.os.Build;
-import android.os.Environment;
-import android.provider.DocumentsContract;
-import android.util.Log;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.NoSuchElementException;
+import java.util.Set;
 
 public class Favorites extends ArrayList<Favorite> 
 {
@@ -38,7 +38,9 @@ public class Favorites extends ArrayList<Favorite>
         String schema = u.getScheme();
         if( !Utils.str( schema ) || "fs".equals( schema ) )
             comment = u.getLastPathSegment();
-        else if( "content".equals( schema ) && SAFAdapter.isTreeUri( u ) ) {
+        else if( ContentResolver.SCHEME_CONTENT.equals( schema ) &&
+                android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
+                SAFAdapter.isTreeUri( u ) ) {
             comment = "SAF";
             String rel_path = SAFAdapter.getPathRelativeToRoot( u );
             if( Utils.str( rel_path ) ) {

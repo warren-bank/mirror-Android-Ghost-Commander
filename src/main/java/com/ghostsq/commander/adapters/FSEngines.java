@@ -135,7 +135,7 @@ public final class FSEngines {
                         f = new File( link_target );
                     }
                 }
-                FileItem f_item = new FileItem( f );
+                FileItem f_item = new FileItem( f, adapter_mode );
                 if( dirsz && f.isDirectory() ) {
                     try {
                         f_item.size = getSizes( f );
