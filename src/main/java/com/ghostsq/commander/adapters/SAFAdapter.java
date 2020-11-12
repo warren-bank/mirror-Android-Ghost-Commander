@@ -1207,6 +1207,11 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         return false;
     }
 
+    public static void forget( Context ctx, Uri uri ) {
+        ContentResolver cr = ctx.getContentResolver();
+        cr.releasePersistableUriPermission( uri, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION );
+    }
+
     public static void setPickingGenericModeOn() {
         isPickingGeneric = true;
     }
@@ -1241,7 +1246,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         return isPermitted( ctx, tree_uri ) ? tree_uri : null;
     }
 
-    public final static Uri makeUriFromPath( Context ctx, String path ) {
+    public final static Uri makeUriFromPath( Context ctx, String path, boolean tree_only ) {
         if( path == null )  return null;
         String[]  ps = path.split( "/" );
         if( ps == null || ps.length < 3 || !"storage".equals( ps[1] ) )
@@ -1257,6 +1262,8 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         Uri tree_uri = DocumentsContract.buildTreeDocumentUri( "com.android.externalstorage.documents", vol_doc_id );
         if( tree_uri == null || !isPermitted( ctx, tree_uri ) )
             return null;
+        if( tree_only )
+            return tree_uri;
         return DocumentsContract.buildDocumentUriUsingTree( tree_uri, doc_id );
     }
 }

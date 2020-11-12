@@ -61,7 +61,7 @@
   <string name="external_descr">Файлы на внешней карте памяти. Может быть «только для чтения» на некоторых устройствах. В таком случае, используйте SAF режим.</string>
   <string name="media_descr">Медиа файлы зарегистрированые в системе.</string>
   <string name="saf_descr">Модифицировать файлы на внешнем носителе через Storage Access Framework SAF интерфейс</string>
-  <string name="saf_pick">Пожалуста, выберите SAF корневой каталог.</string>
+  <string name="saf_pick">Пожалуста, выберите соответствующий SAF каталог.</string>
   <string name="saf_picked">SAF корневой каталог уже был выбран.</string>
   <string name="ftp_descr">Подключение к файл-серверу по протоколу FTP (протокол передачи файлов)</string>
   <string name="sftp_descr">Зашифрованое подключение к файл-серверу через SSH</string>

@@ -170,19 +170,20 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
     @Override
     public void populateContextMenu( ContextMenu menu, AdapterView.AdapterContextMenuInfo acmi, int num ) {
         try {
+            Item item = (Item)getItem( acmi.position );
+            if( item.dir && num == 1 && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
+                String path = acmi.position == 0 ? uri.toString() : ( (FileItem)item ).f().getAbsolutePath();
+                if( path != null && SAFAdapter.makeUriFromPath( ctx, uri.getPath(), false ) != null )
+                    menu.add( 0, R.id.open_via_SAF, 0, R.string.saf );
+            }
             if( acmi.position != 0 ) {
-                Item item = (Item)getItem( acmi.position );
                 if( !item.dir && ".zip".equals( Utils.getFileExt( item.name ) ) ) {
                     menu.add( 0, R.id.open_zip, 0, R.string.open_as );
                     menu.add( 0, R.id.extract,  0, R.string.extract_zip );
                 }
-                if( item.dir && num == 1 ) {
-                    if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
-                        if( SAFAdapter.makeUriFromPath( ctx, ((FileItem)item).f().getAbsolutePath() ) != null )
-                            menu.add( 0, R.id.open_via_SAF, 0, R.string.saf );
-                    }
-                    menu.add( 0, R.id.rescan_dir, 0, R.string.rescan );
-                }
+            }
+            if( item.dir && num == 1 ) {
+                menu.add( 0, R.id.rescan_dir, 0, R.string.rescan );
             }
             super.populateContextMenu( menu, acmi, num );
         } catch( Exception e ) {
@@ -192,16 +193,19 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
 
     @Override
     public void doIt( int command_id, SparseBooleanArray cis ) {
+        boolean item0 = cis.get( 0 );
         FileItem[] list = bitsToFilesEx( cis );
-        if ( list == null || list.length == 0 ) return;
+        if ( !item0 && ( list == null || list.length == 0 ) ) return;
         if( R.id.open_via_SAF == command_id && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
-            Uri saf_uri = SAFAdapter.makeUriFromPath( ctx, list[0].f().getAbsolutePath() );
+            String path = item0 ? uri.toString() : list[0].f().getAbsolutePath();
+            Uri saf_uri = SAFAdapter.makeUriFromPath( ctx, path, false );
             commander.Navigate( saf_uri, null, null );
             return;
         }
         if( R.id.rescan_dir == command_id ) {
             SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( ctx );
-            MediaScanEngine mse = new MediaScanEngine( ctx, list[0].f().getAbsoluteFile(), sp.getBoolean( "scan_all", true ), true );
+            File path_f = item0 ? new File( uri.toString() ) : list[0].f().getAbsoluteFile();
+            MediaScanEngine mse = new MediaScanEngine( ctx, path_f, sp.getBoolean( "scan_all", true ), true );
             mse.setHandler( new SimpleHandler() );
             commander.startEngine( mse );
         }
