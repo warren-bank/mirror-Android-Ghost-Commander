@@ -1,22 +1,20 @@
 package com.ghostsq.commander.adapters;
 
-import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
-
-import com.ghostsq.commander.Commander;
-import com.ghostsq.commander.R;
-import com.ghostsq.commander.utils.Utils;
-
-import android.annotation.TargetApi;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.database.Cursor;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
-import android.os.Build;
 import android.provider.MediaStore;
 import android.util.Log;
+
+import com.ghostsq.commander.Commander;
+import com.ghostsq.commander.R;
+import com.ghostsq.commander.utils.Utils;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MediaScanEngine extends Engine implements MediaScannerConnection.MediaScannerConnectionClient {
     private static final String TAG = "MediaScanEngine";
@@ -65,8 +63,8 @@ public class MediaScanEngine extends Engine implements MediaScannerConnection.Me
                     }
                 }
             }
-            sendReport( count + " files were scanned" );
         }
+        sendReport( count + " files were scanned" );
     }
 
     private void deleteMissedEntries( String dir ) {

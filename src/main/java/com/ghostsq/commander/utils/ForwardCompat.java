@@ -152,7 +152,7 @@ public class ForwardCompat
                 proto = HomeAdapter.LOCAL;
             }
             String title = Utils.isLanguageChanged() ? null : volume.getDescription( ctx );
-            CommanderAdapter.Item item = HomeAdapter.makeItem( ctx, proto, null, Uri.parse( path ), title, ext );
+            CommanderAdapter.Item item = HomeAdapter.makeItem( ctx, proto, "fs", Uri.parse( path ), title, ext );
             ia.add( item );
         }
     }
@@ -162,6 +162,32 @@ public class ForwardCompat
         StorageManager sm = ctx.getSystemService( StorageManager.class );
         StorageVolume volume = sm.getStorageVolume( new File( path ) );
         return volume != null ? volume.getDescription( ctx ) : null;
+    }
+
+    @TargetApi(Build.VERSION_CODES.N)
+    public static String getVolumeInfo( Context ctx, String path ) {
+        StorageManager sm = ctx.getSystemService( StorageManager.class );
+        StorageVolume volume = sm.getStorageVolume( new File( path ) );
+        if( volume == null )
+            return null;
+        StringBuilder sb = new StringBuilder();
+        sb.append( "<h3>" );
+        sb.append( volume.getDescription( ctx ) );
+        sb.append( "</h3>" );
+        String uuid = volume.getUuid();
+        if( uuid != null ) {
+            sb.append( "<b>ID:</b> " );
+            sb.append( uuid );
+        }
+        sb.append( "\n<b>State:</b> " );
+        sb.append( volume.getState() );
+        sb.append( "\n<b>Primary:</b> " );
+        sb.append( volume.isPrimary()   ? ctx.getString( R.string.dialog_yes ) : ctx.getString( R.string.dialog_no ) );
+        sb.append( "\n<b>Emulated:</b> " );
+        sb.append( volume.isEmulated()  ? ctx.getString( R.string.dialog_yes ) : ctx.getString( R.string.dialog_no ) );
+        sb.append( "\n<b>Removable:</b> " );
+        sb.append( volume.isRemovable() ? ctx.getString( R.string.dialog_yes ) : ctx.getString( R.string.dialog_no ) );
+        return sb.toString();
     }
 
     @TargetApi(Build.VERSION_CODES.O)

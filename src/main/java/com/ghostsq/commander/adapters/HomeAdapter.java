@@ -14,7 +14,9 @@ import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.os.StatFs;
 import android.preference.PreferenceManager;
+import android.text.format.Formatter;
 import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
@@ -152,7 +154,7 @@ public class HomeAdapter extends CommanderAdapterBase {
                 File esd_f = Environment.getExternalStorageDirectory();
                 String fs = esd_f.getAbsolutePath();
                 if( esd_f.canRead() ) {
-                    ia.add( makeItem( LOCAL, Uri.parse( fs ) ) );
+                    ia.add( makeItem( LOCAL, "fs", Uri.parse( fs ), null ) );
                 } else {
                     File temp_dir = Utils.getTempDir( ctx );
                     ia.add( makeItem( TEMP, Uri.parse( temp_dir.getAbsolutePath() ) ) );
@@ -165,7 +167,7 @@ public class HomeAdapter extends CommanderAdapterBase {
                         if( !Utils.str( path ) || fs.equals( path ) ) continue;
                         File dir_file = new File( path );
                         if( !dir_file.canRead() ) continue;
-                        Item item = makeItem( EXTERNAL, null, Uri.parse( path ), path );
+                        Item item = makeItem( EXTERNAL, "fs", Uri.parse( path ), path );
                         ia.add( item );
                     }
                 }
@@ -182,7 +184,7 @@ public class HomeAdapter extends CommanderAdapterBase {
                         String path = dirs[i];
                         if( !Utils.str( path ) || fs.equals( path ) ) continue;
                         String simple_uri = SAFAdapter.getUserFriendlyURI( path );
-                        item = makeItem( SAF, simple_uri, SAFAdapter.makeUriFromPath( ctx, path ), path );
+                        item = makeItem( SAF, simple_uri, SAFAdapter.makeUriFromPath( ctx, path, true ), path );
                         item.dir = true;
                         item.attr = s( item.uri == null ? R.string.saf_pick : R.string.saf_picked );
                         ia.add( item );
@@ -289,8 +291,30 @@ public class HomeAdapter extends CommanderAdapterBase {
         Item item = bitsToItem( cis );
         if( item == null )
             return;
-        String schema = item.origin instanceof String ? (String)item.origin : null;
-        if( schema != null && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
+        if( !(item.origin instanceof String) ) {
+            notErr();
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        String schema = (String)item.origin;
+        if( "fs".equals( schema ) ) {
+            String path = item.uri.toString();
+            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N )
+                sb.append( ForwardCompat.getVolumeInfo( ctx, path ) );
+            sb.append( "\n<b>" );
+            sb.append( ctx.getString( R.string.path ) );
+            sb.append( "</b> " );
+            sb.append( path );
+            sb.append( "\n" );
+            StatFs stat = new StatFs( path );
+            sb.append( ctx.getString( R.string.sz_total,
+                    Formatter.formatFileSize( ctx, stat.getTotalBytes() ),
+                    Formatter.formatFileSize( ctx, stat.getAvailableBytes() ) ) );
+            sb.append( "\n" );
+            notify( sb.toString(), Commander.OPERATION_COMPLETED );
+            return;
+        }
+        if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
             schema.startsWith( SAFAdapter.ORG_SCHEME ) ) {
             if( item.uri == null ) {
                 if( SAFAdapter.ORG_SCHEME.equals( item.origin ) )
@@ -298,9 +322,10 @@ public class HomeAdapter extends CommanderAdapterBase {
                 else
                     item.uri = SAFAdapter.makeUriFromUuid( ctx, item.origin.toString().substring( SAFAdapter.ORG_SCHEME.length() ) );
             }
-            if( item.uri == null )
+            if( item.uri == null ) {
+                notify( ctx.getString( R.string.saf_pick ), Commander.OPERATION_FAILED );
                 return;
-            StringBuilder sb = new StringBuilder();
+            }
             sb.append( "<b>URI:</b> <small>" );
             sb.append( item.uri.toString() );
             sb.append( "</small>\n" );
@@ -317,8 +342,8 @@ public class HomeAdapter extends CommanderAdapterBase {
                     sb.append( "</small>" );
                 }
             }
-            notify( sb.toString(), Commander.OPERATION_COMPLETED );
             sb.append( "\n" );
+            notify( sb.toString(), Commander.OPERATION_COMPLETED );
             return;
         }
         notErr();
@@ -442,8 +467,13 @@ public class HomeAdapter extends CommanderAdapterBase {
             ContentAdapter.populateHomeContextMenu( ctx, menu );
             return;
         }
+        if( "fs".equals( schema ) ) {
+            menu.add( 0, R.id.szt,   0, R.string.show_size );
+            return;
+        }
         if( schema.startsWith( SAFAdapter.ORG_SCHEME ) ) {
-            menu.add( 0, OPEN_SAF,   0, R.string.open_as );
+            if( schema.equals( SAFAdapter.ORG_SCHEME ) )
+                menu.add( 0, OPEN_SAF,   0, R.string.open_as );
             menu.add( 0, FORGET_CMD, 0, R.string.forget );
             menu.add( 0, R.id.szt,   0, R.string.show_size );
             return;
@@ -499,17 +529,19 @@ public class HomeAdapter extends CommanderAdapterBase {
                     return;
                 }
             }
+            if( FORGET_CMD == command_id && schema.startsWith( SAFAdapter.ORG_SCHEME ) ) {
+                SAFAdapter.forget( ctx, item.uri );
+                if( schema.equals( SAFAdapter.ORG_SCHEME ) )
+                    SAFAdapter.saveURI( ctx, null );
+                notify( ctx.getString( R.string.saf_pick ), Commander.OPERATION_COMPLETED_REFRESH_REQUIRED );
+                return;
+            }
             if( item.dir ) {
                 if( FORGET_CMD == command_id ) {
-                    if( SAFAdapter.ORG_SCHEME.equals( item.origin ) ) {
-                        SAFAdapter.saveURI( ctx, null );
-                        //commander.dispatchCommand( R.id.exit );
-                        return;
-                    }
                     File plugin_prefs_f = getPluginPrefsFile( schema );
                     if( plugin_prefs_f.exists() ) {
                         plugin_prefs_f.delete();
-                        commander.dispatchCommand( R.id.exit );
+                        //commander.dispatchCommand( R.id.exit );
                     }
                     return;
                 }
@@ -533,6 +565,7 @@ public class HomeAdapter extends CommanderAdapterBase {
             }
         } catch( Exception e ) {
             Log.e( TAG, "" + command_id, e );
+            notify( e.getLocalizedMessage(), Commander.OPERATION_FAILED );
         }
     }
 
