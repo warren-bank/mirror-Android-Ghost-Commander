@@ -511,7 +511,7 @@ public class StreamProvider extends ContentProvider {
         Log.v( TAG, "openFile( " + uri + " ) " + access_mode + (cancellation != null ? " with" : " without") + " cancellation" );
         Uri ca_uri = getSavedUri( uri );
         String scheme = ca_uri.getScheme();
-        if( false && !Utils.str(scheme) || "file".equals( scheme ) )
+        if( !Utils.str(scheme) || "file".equals( scheme ) )
             return openLocalFile( ca_uri, access_mode );
         try {
             Log.d( TAG, "Creating a pipe" );

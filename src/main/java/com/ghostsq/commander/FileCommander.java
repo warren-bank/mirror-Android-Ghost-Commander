@@ -942,7 +942,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 // | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
                 Log.d( TAG, "Open uri " + uri.toString() + " intent: " + i.toString() );
                 startActivityForResult( i, REQUEST_CODE_OPEN );
-            } else if( false && !Utils.str( scheme ) || "file".equals( scheme ) ) {
+            } else if( !Utils.str( scheme ) || "file".equals( scheme ) ) {
                 Intent op_intent = starting_intent;
                 if( op_intent != null ) {
                     Intent i = new Intent();
