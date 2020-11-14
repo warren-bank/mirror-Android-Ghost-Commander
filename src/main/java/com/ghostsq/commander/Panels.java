@@ -1494,7 +1494,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         l.setCurPos( position );
         CommanderAdapter ca = l.getListAdapter();
         // hack to let the PictureViewer (if being chosen to handle the intent) be able to traverse other pictures in the dir
-        if( false && ca instanceof FSAdapter && !c.isPickMode()  ) {
+        if( ca instanceof FSAdapter && !c.isPickMode()  ) {
             SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( c );
             boolean use_content = shared_pref.getBoolean( "open_content",
                     android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M );
