@@ -157,35 +157,42 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
         file_name = null; 
         
         Uri.Builder ub = uri.buildUpon();
-        Uri parent_uri = null;
+        Uri parent_uri = intent.getParcelableExtra( "parentUri" );
         if( "zip".equals( scheme ) ) {
             String cur = uri.getFragment();
             File cur_f = new File( cur );
             file_name = cur_f.getName();
             String parent_dir = cur_f.getParent();
-            parent_uri = uri.buildUpon().fragment( parent_dir != null ? parent_dir : "" ).build();
+            if( parent_uri == null )
+                parent_uri = uri.buildUpon().fragment( parent_dir != null ? parent_dir : "" ).build();
         }
         else if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && ca instanceof SAFAdapter ) {
             parent_uri = SAFAdapter.getParent( uri );
         }
         else if( "gdrive".equals( scheme ) ) {
-            ca_pos = -1; // too complex parent folder calculation
+            if( parent_uri == null )
+                ca_pos = -1; // too complex parent folder calculation
         }
         else if( "box".equals( scheme ) ) {
-            ca_pos = -1; // too complex parent folder calculation
+            if( parent_uri == null )
+                ca_pos = -1; // too complex parent folder calculation
         }
         else if( ContentResolver.SCHEME_CONTENT.equals( scheme ) ) {
-            ca_pos = -1; // too complex parent folder calculation
+            if( parent_uri == null )
+                ca_pos = -1; // too complex parent folder calculation
         }
         else {
-            ub.path( "/" );
-            List<String> ps = uri.getPathSegments();
-            int n = ps.size();
-            if( n > 0 ) n--;
-            for( int i = 0; i < n; i++ ) 
-                ub.appendPath( ps.get( i ) );
-            parent_uri = ub.build();
-            file_name = ps.get( ps.size()-1 );
+            if( parent_uri == null ) {
+                ub.path( "/" );
+                List<String> ps = uri.getPathSegments();
+                int n = ps.size();
+                if( n > 0 ) n--;
+                for( int i = 0; i < n; i++ )
+                    ub.appendPath( ps.get( i ) );
+                parent_uri = ub.build();
+                file_name = ps.get( ps.size()-1 );
+            } else
+                file_name = uri.getLastPathSegment();
         }
         Log.d( TAG, "Parent dir: " + parent_uri );
         if( ca == null ) return;
@@ -678,16 +685,14 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
     }
 
     private final static String getFilePath( Uri uri, String temp_file_path ) {
-        String file_path = null;
         if( temp_file_path != null )
-            file_path = temp_file_path;
-        else {
-            String scheme = uri.getScheme();
-            if( CA.isLocal( scheme ) || "ms".equals( scheme ) ||
-              ( ContentResolver.SCHEME_CONTENT.equals( scheme ) && FileProvider.AUTHORITY.equals( uri.getHost() ) ) )
-                file_path = uri.getPath();
-        }
-        return file_path;
+            return  temp_file_path;
+        String scheme = uri.getScheme();
+        if( CA.isLocal( scheme ) || "ms".equals( scheme ) )
+            return uri.getPath();
+        if( ContentResolver.SCHEME_CONTENT.equals( scheme ) && FileProvider.canProvide( uri ) )
+            return FileProvider.getPath( uri );
+        return null;
     }
     
     @SuppressLint("InflateParams")
@@ -806,7 +811,7 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
     private final void sendTo() {
         SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( this );
         boolean use_content = shared_pref.getBoolean( "send_content", true );
-        Uri mod_uri = changeUri( uri, use_content );
+        Uri mod_uri = prepareUriForExternalOpening( uri, use_content );
         if( mod_uri == null ) return;
         Intent out = new Intent( Intent.ACTION_SEND );
         out.setType( getIntent().getType() );
@@ -822,7 +827,7 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
         boolean use_content = shared_pref.getBoolean( "open_content", true );
         Intent in = getIntent(), out = new Intent( Intent.ACTION_VIEW );
         Log.d( TAG, "Opening intent: " + in.toString() );
-        Uri mod_uri = changeUri( uri, use_content );
+        Uri mod_uri = prepareUriForExternalOpening( uri, use_content );
         if( mod_uri == null ) return;
         out.setDataAndType( mod_uri, "image/*" );
         out.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION | 
@@ -836,7 +841,7 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
         }
     }
 
-    private final Uri changeUri( Uri u, boolean use_content ) {
+    private final Uri prepareUriForExternalOpening( Uri u, boolean use_content ) {
         if( u == null ) return null;
         if( use_content ) {
             if( !ContentResolver.SCHEME_CONTENT.equals( u.getScheme() ) ) {

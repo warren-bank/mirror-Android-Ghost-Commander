@@ -795,7 +795,6 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
         case  CHKBL:
             return hasFeature( Feature.REAL );
         case REAL:
-            return false;
         default: return false;
         }
     }
@@ -828,8 +827,6 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                         menu.add( 0, R.id.F4t, 0, R.string.edit_title );
                 }
             }
-            if( hasFeature( Feature.LOCAL ) && file )
-                menu.add( 0, Commander.SEND_TO, 0, R.string.send_to );
             if( hasFeature( Feature.F5 ) )
                 menu.add( 0, R.id.F5t, 0, R.string.copy_title );
             if( hasFeature( Feature.F6 ) )
@@ -838,6 +835,8 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                 menu.add( 0, R.id.F8t, 0, R.string.delete_title );
             if( hasFeature( Feature.LOCAL ) && file && num <= 1 )
                     menu.add( 0, Commander.OPEN_WITH, 0, R.string.open_with );
+            if( hasFeature( Feature.SEND ) && file )
+                menu.add( 0, Commander.SEND_TO, 0, R.string.send_to );
             menu.add( 0, R.id.new_zip, 0, R.string.new_zip );
             if( num <= 1 ) {
                 menu.add( 0, Commander.COPY_NAME, 0, R.string.copy_name );

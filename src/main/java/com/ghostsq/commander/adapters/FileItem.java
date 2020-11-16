@@ -1,11 +1,14 @@
 package com.ghostsq.commander.adapters;
 
+import android.net.Uri;
 import android.os.Build;
 
 import java.io.File;
 import java.util.Date;
 
-import static com.ghostsq.commander.adapters.CommanderAdapter.*;
+import static com.ghostsq.commander.adapters.CommanderAdapter.MODE_SORTING;
+import static com.ghostsq.commander.adapters.CommanderAdapter.SORT_DATE;
+import static com.ghostsq.commander.adapters.CommanderAdapter.SORT_SIZE;
 
 public class FileItem extends CommanderAdapter.Item implements FSEngines.IFileItem {
     public boolean needAttrs = false;
@@ -38,5 +41,12 @@ public class FileItem extends CommanderAdapter.Item implements FSEngines.IFileIt
     @Override
     public File f() {
         return origin != null ? (File)origin : null;
+    }
+    @Override
+    public Uri getUri() {
+        if( !(origin instanceof File) )
+            return null;
+        Uri.Builder ub = new Uri.Builder();
+        return ub.scheme( "file" ).path( ( (File)origin).getAbsolutePath() ).build();
     }
 }

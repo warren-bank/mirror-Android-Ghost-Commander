@@ -263,7 +263,7 @@ Use %# for file counter, %## with 2 digits and so on.
 <string name="report_24">&#xA0;</string>
 <string name="report_m" ><![CDATA[ %1$d items were ]]></string>
 
-<string name="sz_folder"><![CDATA[<b>Folder:</b> \"%1$s\"\n%2$d files ]]></string>
+<string name="sz_folder"><![CDATA[<b>Folder:</b> <small>%1$s</small>\n%2$d files ]]></string>
 <string name="sz_dirnum"><![CDATA[ in %1$d sub-folder%2$s]]></string>
 <string name="sz_dirsfx_s"></string>
 <string name="sz_dirsfx_p">s</string>
