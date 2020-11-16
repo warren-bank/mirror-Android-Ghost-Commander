@@ -63,7 +63,7 @@ public class StreamProvider extends ContentProvider {
 
     public final static Uri put( Uri ca_uri, String name, String mime, long size ) {
         init();
-        StreamProvider.key = ca_uri.hashCode();
+        StreamProvider.key = Math.abs( ca_uri.hashCode() );
         StreamProvider.caUri = ca_uri;
         StreamProvider.itemName = name;
         StreamProvider.itemSize = size;

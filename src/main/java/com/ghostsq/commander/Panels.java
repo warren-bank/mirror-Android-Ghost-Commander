@@ -23,6 +23,7 @@ import android.os.Parcelable;
 import android.preference.PreferenceManager;
 import android.text.ClipboardManager;
 import android.util.Log;
+import android.util.Pair;
 import android.util.SparseBooleanArray;
 import android.view.Display;
 import android.view.Gravity;
@@ -410,23 +411,6 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         list[which].setSelection( name );
     }
 
-    public final File getCurrentFile() {
-        try {
-            CommanderAdapter ca = getListAdapter( true );
-            if( ca.hasFeature( Feature.SEND ) ) {
-                int pos = getSingle( true );
-                if( pos < 0 )
-                    return null;
-                String full_name = ca.getItemName( pos, true );
-                if( full_name != null )
-                    return new File( full_name );
-            }
-        } catch( Exception e ) {
-            Log.e( TAG, "getCurrentFile()", e );
-        }
-        return null;
-    }
-
     private final int opposite() {
         return 1 - current;
     }
@@ -809,61 +793,78 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         }
     }
 
+    private final Pair<Uri, String> getOpenableUri( int pos, boolean use_content ) {
+        CommanderAdapter ca = getListAdapter( true );
+        String fn = ca.getItemName( pos, false );
+        Uri uri = null;
+        if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && ca instanceof SAFAdapter ) {
+            SAFAdapter safa = (SAFAdapter)ca;
+            uri = safa.getItemOpenableUri( pos, !use_content );
+            return new Pair<Uri, String>( uri, fn );
+        }
+        if( ca.hasFeature( Feature.FS ) ) {
+            String full_name = ca.getItemName( pos, true );
+            if( full_name == null )
+                return null;
+            uri = use_content ? FileProvider.makeURI( full_name ) :
+                                Uri.parse( "file://" + Utils.escapePath( full_name ) );
+            return new Pair<Uri, String>( uri, fn );
+        }
+        Uri ca_uri = ca.getUri();
+        if( ca_uri != null && ContentResolver.SCHEME_CONTENT.equals( ca_uri.getScheme() ) ) {
+            return new Pair<Uri, String>( ca.getItemUri( pos ), fn );
+        }
+        return null;
+    }
+
     // called from context menu only
     public final void tryToSend() {
         SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( c );
         boolean use_content = shared_pref.getBoolean( "send_content", true );
+        CommanderAdapter ca = getListAdapter( true );
+        if( ca == null ) return;
         SparseBooleanArray cis = getMultiple( true );
         int num = cis.size();
         if( num > 1 ) {
-            CommanderAdapter ca = getListAdapter( true );
-            if( ca == null )
-                return;
             if( !ca.hasFeature( Feature.SEND ) ) {
                 c.showError( c.getString( R.string.on_fs_only ) );
                 return;
             }
-
             ArrayList<Uri> uris = new ArrayList<Uri>();
             Intent in = new Intent();
             in.setAction( android.content.Intent.ACTION_SEND_MULTIPLE );
             in.setType( Utils.MIME_ALL );
             for( int i = 0; i < num; i++ ) {
                 if( cis.valueAt( i ) ) {
-                    String fn = ca.getItemName( cis.keyAt( i ), true );
-                    Uri uri = use_content ? FileProvider.makeURI( fn ) : Uri.parse( "file://" + Utils.escapePath( fn ) );
-                    uris.add( uri );
+                    int pos = cis.keyAt( i );
+                    Pair<Uri, String> uri_name = getOpenableUri( pos, use_content );
+                    if( uri_name == null ) {
+                        Log.e( TAG, "Can't obtain an URI to send, pos=" + pos );
+                        continue;
+                    }
+                    uris.add( uri_name.first );
                 }
             }
             in.putParcelableArrayListExtra( Intent.EXTRA_STREAM, uris );
+            in.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION );
             c.startActivity( Intent.createChooser( in, c.getString( R.string.send_title ) ) );
         } else {
-            Intent in = new Intent( Intent.ACTION_SEND );
-            CommanderAdapter ca = getListAdapter( true );
             int pos = getSingle( true );
             if( pos < 0 ) return;
-            String fn = ca.getItemName( pos, false );
-            Uri uri = null;
-            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && ca instanceof SAFAdapter ) {
-                SAFAdapter safa = (SAFAdapter)ca;
-                uri = safa.getItemOpenableUri( pos, !use_content );
-                in.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION );
-            } else {
-                File f = getCurrentFile();
-                if( f == null ) return;
-                fn = f.getName();
-                uri = use_content ? FileProvider.makeURI( f.getAbsolutePath() ) :
-                Uri.parse( "file://" + Utils.escapePath( f.getAbsolutePath() ) );
-            }
-            if( uri == null ) {
-                Log.e( TAG, "Can't obtain an URI to send" );
+            Pair<Uri, String> uri_name = getOpenableUri( pos, use_content );
+            if( uri_name == null ) {
+                Log.e( TAG, "Can't obtain an URI to send, pos=" + pos );
+                c.showError( c.getContext().getString( R.string.cant_open ) );
                 return;
             }
+            Intent in = new Intent( Intent.ACTION_SEND );
+            in.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION );
+            String fn = uri_name.second;
             String ext = Utils.getFileExt( fn );
             String mime = Utils.str( ext ) ? Utils.getMimeByExt( ext ) : Utils.MIME_ALL;
             in.setType( mime );
             in.putExtra( Intent.EXTRA_SUBJECT, fn );
-            in.putExtra( Intent.EXTRA_STREAM, uri );
+            in.putExtra( Intent.EXTRA_STREAM, uri_name.first );
             c.startActivity( Intent.createChooser( in, c.getString( R.string.send_title ) ) );
         }
     }
@@ -871,38 +872,25 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     public final void tryToOpen() {
         SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( c );
         boolean use_content = shared_pref.getBoolean( "open_content", android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M );
-        Intent intent = new Intent( Intent.ACTION_VIEW );
-        Uri u = null;
-        CommanderAdapter ca = getListAdapter( true );
-        if( ca instanceof SAFAdapter ) {
-            SAFAdapter safa = (SAFAdapter)ca;
-            int pos = getSingle( true );
-            if( pos < 0 ) return;
-            u = safa.getItemOpenableUri( pos, !use_content );
-            intent.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION
-                           | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-        } else {
-            File f = getCurrentFile();
-            if( f == null ) return;
-            if( use_content ) {
-                u = FileProvider.makeURI( f.getAbsolutePath() );
-            } else {
-                u = Uri.fromFile( f );
-            }
-        }
-        if( u == null ) {
-            Log.e( TAG, "Can't obtain an URI to open with" );
+        int pos = getSingle( true );
+        if( pos < 0 ) return;
+        Pair<Uri, String> uri_name = getOpenableUri( pos, use_content );
+        if( uri_name == null ) {
+            Log.e( TAG, "Can't obtain an URI to open, pos=" + pos );
+            c.showError( c.getContext().getString( R.string.cant_open ) );
             return;
         }
-        intent.setDataAndType( u, Utils.MIME_ALL );
-        Log.d( TAG, "Open uri " + u.toString() + " intent: " + intent.toString() );
-        if( Build.VERSION.SDK_INT == 19 ) {
+        Intent intent = new Intent( Intent.ACTION_VIEW );
+        intent.setDataAndType( uri_name.first, Utils.MIME_ALL );
+        intent.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION
+                       | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        Log.d( TAG, "Open intent: " + intent );
+        if( Build.VERSION.SDK_INT == Build.VERSION_CODES.KITKAT ) {
             // This will open the "Complete action with" dialog if the user doesn't have a default app set.
             c.startActivity( intent );
         } else {
             c.startActivity( Intent.createChooser( intent, c.getString( R.string.open_title ) ) );
         }
-
     }
 
     public final void copyName() {
@@ -943,38 +931,48 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     }
 
     public final void createDesktopShortcut() {
-        File f = getCurrentFile();
-        if( f == null )
-            return;
-        String esc_fn = Utils.escapePath( f.getAbsolutePath() );
+        SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( c );
+        boolean use_content = shared_pref.getBoolean( "open_content", android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M );
+        int pos = getSingle( true );
+        Intent on_tap_intent = new Intent( Intent.ACTION_VIEW );
+        on_tap_intent.setFlags( Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP );
+        on_tap_intent.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION );
         Uri uri;
-        if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !f.isDirectory() )
-            uri = FileProvider.makeURI( esc_fn );
-        else
-            uri = Uri.parse( "file://" + esc_fn );
-        Intent shortcutIntent = new Intent( Intent.ACTION_VIEW );
-        shortcutIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        String name = f.getName();
+        String name;
         String mime;
         int    dr_id;
-        if( f.isDirectory() ) {
+
+        CommanderAdapter ca = getListAdapter( true );
+        CommanderAdapter.Item item = (CommanderAdapter.Item)((CommanderAdapterBase)ca).getItem( pos );
+        if( item.dir ) {
             mime = "inode/directory";
+            uri = item.getUri();
+            name = item.name;
             dr_id = R.drawable.folder;
         } else {
+            Pair<Uri, String> uri_name = getOpenableUri( pos, use_content );
+            if( uri_name == null ) {
+                Log.e( TAG, "Can't obtain an URI to be used in a shortcut, pos=" + pos );
+                c.showError( c.getContext().getString( R.string.fail ) );
+                return;
+            }
+            uri  = uri_name.first;
+            name = uri_name.second;
             String ext = Utils.getFileExt( name );
             mime = Utils.getMimeByExt( ext );
+
             dr_id = CommanderAdapterBase.getIconId( name );
         }
-        shortcutIntent.setDataAndType( uri, mime );
+        on_tap_intent.setDataAndType( uri, mime );
 
         if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ) {
             Parcelable ip = ForwardCompat.createIcon( c, dr_id );
-            ForwardCompat.makeShortcut( c, shortcutIntent, name, ip );
+            ForwardCompat.makeShortcut( c, on_tap_intent, name, ip );
             return;
         }
 
         Intent intent = new Intent();
-        intent.putExtra( Intent.EXTRA_SHORTCUT_INTENT, shortcutIntent );
+        intent.putExtra( Intent.EXTRA_SHORTCUT_INTENT, on_tap_intent );
         intent.putExtra( Intent.EXTRA_SHORTCUT_NAME, name );
 
         Parcelable iconResource = Intent.ShortcutIconResource.fromContext( c, dr_id );
@@ -1131,27 +1129,38 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 showSizes( touched );
                 return;
             }
-            String mime = Utils.getMimeByExt( Utils.getFileExt( item.name ) );
-            if( mime == null )
+            String mime = item.mime;
+            if( !Utils.str( mime ) )
+                mime = Utils.getMimeByExt( Utils.getFileExt( item.name ) );
+            if( !Utils.str( mime ) )
                 mime = "application/octet-stream";
-            Intent i = createImageViewIntent( uri, mime, ca, pos );
-            i.setClass( c, mime.startsWith( "image/" ) ? PictureViewer.class : TextViewer.class );
-            i.putExtra( "filename", item.name );
-            c.startActivity( i );
+            Intent in = createViewIntent( uri, item.name, mime, ca );
+            if( mime.startsWith( "image/" ) ) {
+                in.setClass( c, PictureViewer.class );
+                addImageViewExtras( in, ca, pos );
+            } else
+                in.setClass( c, TextViewer.class );
+            c.startActivity( in );
         } catch( Exception e ) {
             Log.e( TAG, "Can't view the file " + name, e );
         }
     }
 
-    public final Intent createImageViewIntent( Uri uri, String mime, CommanderAdapter ca, int pos ) {
-        Intent i = new Intent( Intent.ACTION_VIEW );
-        i.setDataAndType( uri, mime );
+    public final Intent createViewIntent( Uri uri, String name, String mime, CommanderAdapter ca ) {
+        Intent in = new Intent( Intent.ACTION_VIEW );
+        in.setDataAndType( uri, mime );
+        in.putExtra( "filename", name );
         Credentials crd = ca.getCredentials();
         if( crd != null )
-            i.putExtra( Credentials.KEY, crd );
-        i.putExtra( "position", pos );
-        i.putExtra( "mode", ca.getMode() );
-        return i;
+            in.putExtra( Credentials.KEY, crd );
+        return in;
+    }
+
+    private Intent addImageViewExtras( Intent in, CommanderAdapter ca, int pos ) {
+        in.putExtra( "position", pos );
+        in.putExtra( "mode", ca.getMode() );
+        in.putExtra( "parentUri", ca.getUri() );
+        return in;
     }
 
     public final String getActiveItemsSummary( boolean touched ) {
@@ -1493,30 +1502,27 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         ListHelper l = list[current];
         l.setCurPos( position );
         CommanderAdapter ca = l.getListAdapter();
-        // hack to let the PictureViewer (if being chosen to handle the intent) be able to traverse other pictures in the dir
-        if( ca instanceof FSAdapter && !c.isPickMode()  ) {
-            SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( c );
-            boolean use_content = shared_pref.getBoolean( "open_content",
-                    android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M );
+        // a hack to let the PictureViewer (if being chosen to handle the intent) be able to traverse other pictures in the dir
+        if( ca.hasFeature( Feature.SEND ) && !c.isPickMode()  ) {
             Uri uri = ca.getItemUri( position );
             if( uri != null ) {
                 CommanderAdapter.Item item = ca.getItem( uri );
                 if( item != null && !item.dir ) {
                     String mime = Utils.getMimeByExt( Utils.getFileExt( uri.getPath() ) );
                     if( mime != null && mime.startsWith( "image" ) ) {
-                        if( use_content ) {
-                            uri = FileProvider.makeURI( uri.getPath() );
-                        }
-                        if( !Utils.str( uri.getScheme() ) )
-                            uri = uri.buildUpon().scheme( "file" ).authority( "" ).build();
-                        Intent i = createImageViewIntent( uri, mime, ca, position );
-                        i.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION |
+                        SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( c );
+                        boolean use_content = shared_pref.getBoolean( "open_content",
+                                android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M );
+                        if( ( !use_content && ca.hasFeature( Feature.FS ) ) ||
+                               use_content && ca instanceof SAFAdapter ){
+                            if( !use_content && !Utils.str( uri.getScheme() ) )
+                                uri = uri.buildUpon().scheme( "file" ).authority( "" ).build();
+                            Intent in = createViewIntent( uri, item.name, mime, ca );
+                            addImageViewExtras( in, ca, position );
+                            in.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION |
                                     Intent.FLAG_GRANT_WRITE_URI_PERMISSION );
-                        try {
-                            c.startActivity( i );
+                            c.issue( in, 0 );
                             return;
-                        } catch( Exception e ) {
-                            Log.e( TAG, "Can't start activity with intent: " + i );
                         }
                     }
                 }

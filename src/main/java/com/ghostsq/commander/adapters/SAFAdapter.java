@@ -739,9 +739,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
                     return ub.build();
                 }
             }
-            Uri u = item.uri;
-            if( u == null ) return null;
-            return u;
+            return item.uri;
         } catch( Exception e ) {
             Log.e( TAG, "pos:" + position, e );
         }

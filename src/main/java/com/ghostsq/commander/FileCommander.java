@@ -1204,6 +1204,11 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             }
             String file_name = null;
             String type = intent.getType();
+            if( "inode/directory".equals( type ) ) {
+                panels.Navigate( panels.getCurrent(), uri, crd, null );
+                dont_restore = true;
+                return;
+            }
             if( "application/x-zip-compressed".equals( type ) || "application/zip".equals( type ) ) {
                 String scheme = uri.getScheme();
                 if( !Utils.str( scheme ) || "file".equals( scheme ) )
