@@ -14,16 +14,16 @@
     <style name="AsDialogLight" parent="@android:style/Theme.Material.Light.Dialog">
     </style>
     
-    <style name="GCLight" parent="android:style/Theme.DeviceDefault.Light">
+    <!-- Do not use "Theme.DeviceDefault.*" because Samsung makes a mess
+      ( it uses the colorPrimaryDark for some summaries in the properties )
+    -->
+    <style name="GCLight" parent="android:style/Theme.Material.Light">
         <item name="android:windowNoTitle">false</item>
         <item name="android:windowActionBar">false</item>
         <item name="android:actionBarSize">39dp</item>
         <item name="android:colorPrimaryDark">#555555</item>
     </style>
    
-    <!-- Do not use "Theme.DeviceDefault" because Samsung makes a mess 
-      ( it uses the colorPrimaryDark for some summaries in the properties )
-    -->
     <style name="GCDark" parent="android:style/Theme.Material">
         <item name="android:windowNoTitle">false</item>
         <item name="android:windowActionBar">false</item>
