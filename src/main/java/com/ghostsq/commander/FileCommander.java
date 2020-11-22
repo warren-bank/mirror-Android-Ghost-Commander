@@ -1007,17 +1007,16 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         return false;
     }
 
-    private boolean tryOpen( Intent i, Uri u, String mime ) {
+    private boolean tryOpen( Intent in, Uri u, String mime ) {
         try {
-            i.setDataAndType( u, mime );
-            i.setFlags( Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET );
+            in.setDataAndType( u, mime );
+            in.setFlags( Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET );
             // | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
-            Log.d( TAG, "Open uri " + u.toString() + " intent: " + i.toString() );
-            startActivityForResult( i, REQUEST_CODE_OPEN );
+            Log.d( TAG, "Open uri " + u.toString() + " intent: " + in.toString() );
+            startActivityForResult( in, REQUEST_CODE_OPEN );
             return true;
         } catch( Exception e ) {
             Log.w( TAG, "Can't open URI " + u, e );
-            showError( e.getMessage() );
         }
         return false;
     }

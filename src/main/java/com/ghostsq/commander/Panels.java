@@ -1538,13 +1538,21 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     }
 
     public void goTop() {
-        list[current].flv.smoothScrollToPosition( 0 );
+        ListView flv = list[current].flv;
+        int cnt = flv.getCount();
+        if( cnt < 100 )
+            flv.smoothScrollToPosition( 0 );
+        else
+            flv.setSelection( 0 );
     }
 
     public void goBot() {
         ListView flv = list[current].flv;
         int pos = flv.getCount() - 1;
-        flv.smoothScrollToPosition( pos );
+        if( pos < 100 )
+            flv.smoothScrollToPosition( pos );
+        else
+            flv.setSelection( pos );
     }
 
     /**
