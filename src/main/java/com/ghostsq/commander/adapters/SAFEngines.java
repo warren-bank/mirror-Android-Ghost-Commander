@@ -208,15 +208,7 @@ public final class SAFEngines {
             try {
                 //Init( null );
                 cr = owner.ctx.getContentResolver();
-
-                if( !rcp.hasFeature( CommanderAdapter.Feature.RECEIVER ) ) {    // temporary
-                    FSAdapter fsa = new FSAdapter( owner.ctx );
-                    fsa.setUri( Uri.parse( Utils.createTempDir( owner.ctx ).getAbsolutePath() ) );
-                    super.recipient = rcp.getReceiver();
-                    rcp = fsa;
-                } else
-                    recipient = null;
-
+                rcp = super.substituteReceiver( owner.ctx, rcp ); // sets the recipient data memeber
                 int cnt = copyFiles( mList, rcp.getUri() );
                 if( recipient != null ) {
                       sendReceiveReq( new File( rcp.getUri().getPath() ), move );

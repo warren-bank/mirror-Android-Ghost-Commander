@@ -7,7 +7,6 @@ import android.content.SharedPreferences;
 import android.content.UriPermission;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
-import android.content.pm.PackageManager.NameNotFoundException;
 import android.content.pm.ResolveInfo;
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
@@ -27,8 +26,8 @@ import android.widget.AdapterView;
 import com.ghostsq.commander.BuildConfig;
 import com.ghostsq.commander.ColorsKeeper;
 import com.ghostsq.commander.Commander;
-import com.ghostsq.commander.FileCommander;
 import com.ghostsq.commander.R;
+import com.ghostsq.commander.root.MountAdapter;
 import com.ghostsq.commander.root.RootAdapter;
 import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.Utils;
@@ -36,7 +35,6 @@ import com.ghostsq.commander.utils.Utils;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 
 public class HomeAdapter extends CommanderAdapterBase {
@@ -142,7 +140,7 @@ public class HomeAdapter extends CommanderAdapterBase {
             ArrayList<Item> ia = new ArrayList<Item>();
             Utils.changeLanguage( ctx );
 
-            ia.add( makeItem( FAVS, "favs" ) );
+            ia.add( makeItem( FAVS, Uri.parse( "favs:" ) ) );
             if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N ) {
                 ArrayList<String> ext_paths = new ArrayList<String>();
                 ForwardCompat.getVolumeItems( ctx, ia, ext_paths );
@@ -192,24 +190,20 @@ public class HomeAdapter extends CommanderAdapterBase {
                 }
             }
             
-            ia.add( makeItem( FTP, "ftp" ) );
+            ia.add( makeItem( FTP, Uri.parse( "ftp:" ) ) );
             
             Utils.changeLanguage( ctx );            
-            final String package_prefix = "com.ghostsq.commander";
-            final String this_package = ctx.getPackageName();
-            final int sfx_pos = package_prefix.length() + 1;
-            PackageManager  pm = ctx.getPackageManager();
-            ApplicationInfo ai = pm.getApplicationInfo( this_package, 0 );
-            String[]    ghosts = pm.getPackagesForUid( ai.uid );
+
+            String[] ghosts = CA.getInstalled( ctx );
             if( ghosts != null &&  ghosts.length > 1 ) {
-                Arrays.sort( ghosts, new Comparator<String>() {
-                    public int compare( String i1, String i2 ) {
-                        if( i1.indexOf( "sftp"  ) > 0 ) return -1;
-                        if( i1.indexOf( "samba" ) > 0 ) return i2.indexOf( "sftp" ) > 0 ? 1 : -1;
-                        return 0;
-                    }
+                Arrays.sort( ghosts, ( i1, i2 ) -> {
+                    if( i1.indexOf( "sftp"  ) > 0 ) return -1;
+                    if( i1.indexOf( "samba" ) > 0 ) return i2.indexOf( "sftp" ) > 0 ? 1 : -1;
+                    return 0;
                 } );
-                
+                final String package_prefix = "com.ghostsq.commander";
+                final String this_package = ctx.getPackageName();
+                PackageManager  pm = ctx.getPackageManager();
                 for( String pkgn : ghosts ) {
                     if( this_package.equals( pkgn ) ) continue;
                     ApplicationInfo pai = null;
@@ -223,8 +217,7 @@ public class HomeAdapter extends CommanderAdapterBase {
                         continue; //  v4.4
                     }
                     Log.d( TAG, pkgn );
-                    if( sfx_pos > pkgn.length() )
-                        continue;
+                    final int sfx_pos = pkgn.lastIndexOf( '.' ) + 1;
                     String pkg_sfx = pkgn.substring( sfx_pos );
                     if( "donate".equals( pkg_sfx ) )
                         continue;
@@ -235,12 +228,14 @@ public class HomeAdapter extends CommanderAdapterBase {
                         item.attr = s( R.string.smb_descr );
                         item.icon_id = R.drawable.smb;
                         item.dir = "smb".equals( pkg_sfx );
+                        item.uri = Uri.parse( "smb:" );
                     } else
                     if( "sftp".equals( pkg_sfx ) ) {
                         item.name = s( R.string.sftp );
                         item.attr = s( R.string.sftp_descr );
                         item.icon_id = R.drawable.sftp;
                         item.dir = true;
+                        item.uri = Uri.parse( "sftp:" );
                     } else {                        
                         Utils.changeLanguage( ctx, pre );
                         if( pai.descriptionRes != 0 ) {
@@ -258,25 +253,26 @@ public class HomeAdapter extends CommanderAdapterBase {
                         Drawable logo = getLogo( pm, pai );
                         item.setIcon( logo != null ? logo : pm.getApplicationIcon( pai ) );
                         item.dir = true;    // to be used in the "forget" feature
+                        item.uri = Uri.parse( pkg_sfx + ":" );
                     }
-                    item.origin = pkg_sfx;
+                    item.origin = pkgn;
                 }
             }
 //            ia.add( makeItem( PLUGINS, "pl" ) );  // ?how to show only plugins, not other apps???
             if( root ) {
-                ia.add( makeItem( ROOT, "root" ) );
-                ia.add( makeItem( MOUNT, "mount" ) );
-                ia.add( makeItem( MEDIA, MSAdapter.SCHEME ) );
+                ia.add( makeItem( ROOT,  Uri.parse(  RootAdapter.DEFAULT_LOC ) ) );
+                ia.add( makeItem( MOUNT, Uri.parse( MountAdapter.DEFAULT_LOC ) ) );
+                ia.add( makeItem( MEDIA, Uri.parse( MSAdapter.ORG_SCHEME + ":" ) ) );
             }
-            ia.add( makeItem( APPS, "apps" ) );
+            ia.add( makeItem( APPS, Uri.parse( "apps:" ) ) );
             ia.add( makeItem( EXIT, "exit" ) );
             
             items = new Item[ia.size()];
             ia.toArray( items );
             
             setCount( getNumItems() );
-        } catch( NameNotFoundException e ) {
-            e.printStackTrace();
+        } catch( Exception e ) {
+            Log.e( TAG, "", e );
         } 
         notify( pbod );
         return true;
@@ -379,19 +375,6 @@ public class HomeAdapter extends CommanderAdapterBase {
             Log.e( TAG, "Unknown item " + item );
             return;
         }
-        String uri_s = null;
-        if( "ftp".equals( item.origin ) ) { 
-            commander.dispatchCommand( FileCommander.FTP_ACT ); 
-            return; 
-        }
-        if( "sftp".equals( item.origin ) ) { 
-            commander.dispatchCommand( FileCommander.SFTP_ACT ); 
-            return; 
-        }
-        if( "samba".equals( item.origin ) || "smb".equals( item.origin ) ) {
-            commander.dispatchCommand( FileCommander.SMB_ACT ); 
-            return; 
-        }
         if( "pl".equals( item.origin ) ) {
             Intent i = new Intent( Intent.ACTION_VIEW );
             i.setData( Uri.parse( s( R.string.plugins_uri ) ) );
@@ -460,36 +443,37 @@ public class HomeAdapter extends CommanderAdapterBase {
     public void populateContextMenu( ContextMenu menu, AdapterView.AdapterContextMenuInfo acmi, int num ) {
         Item item = (Item)getItem( acmi.position );
         if( item == null  ) return;
-        String schema = item.origin instanceof String ? (String)item.origin : null;
-        if( !Utils.str( schema ) ) return;
-        if( schema.startsWith( MSAdapter.SCHEME ) ) {
+        String scheme = item.origin instanceof String ? (String)item.origin : item.uri != null ? item.uri.getScheme() : null;
+        if( !Utils.str( scheme ) ) return;
+        if( scheme.startsWith( MSAdapter.ORG_SCHEME ) ) {
                  MSAdapter.populateHomeContextMenu( ctx, menu );
             ContentAdapter.populateHomeContextMenu( ctx, menu );
             return;
         }
-        if( "fs".equals( schema ) ) {
+        if( "fs".equals( scheme ) ) {
             menu.add( 0, R.id.szt,   0, R.string.show_size );
             return;
         }
-        if( schema.startsWith( SAFAdapter.ORG_SCHEME ) ) {
-            if( schema.equals( SAFAdapter.ORG_SCHEME ) )
+        if( scheme.startsWith( SAFAdapter.ORG_SCHEME ) ) {
+            if( scheme.equals( SAFAdapter.ORG_SCHEME ) )
                 menu.add( 0, OPEN_SAF,   0, R.string.open_as );
             menu.add( 0, FORGET_CMD, 0, R.string.forget );
             menu.add( 0, R.id.szt,   0, R.string.show_size );
             return;
         }
         if( item.dir ) {
-            File plugin_prefs_f = getPluginPrefsFile( (String)item.origin ); 
+            File plugin_prefs_f = getPluginPrefsFile( item.uri.getScheme() );
             if( plugin_prefs_f.exists() )
                 menu.add( 0, FORGET_CMD, 0, R.string.forget );
-            Intent intent = getPluginPrefIntent( (String)item.origin );
-            PackageManager packageManager = ctx.getPackageManager();
-            List<ResolveInfo> list = packageManager.queryIntentActivities( intent, PackageManager.MATCH_DEFAULT_ONLY );
+            String package_name = (String)item.origin;
+            Intent intent = getPluginPrefIntent( package_name );
+            PackageManager pm = ctx.getPackageManager();
+            List<ResolveInfo> list = pm.queryIntentActivities( intent, PackageManager.MATCH_DEFAULT_ONLY );
             if( list.size() > 0 )
                 menu.add( 0, PREFS_CMD, 0, R.string.prefs );
             return;
         }
-        if( RootAdapter.DEFAULT_LOC.startsWith( schema ) )
+        if( RootAdapter.DEFAULT_LOC.startsWith( scheme ) )
             RootAdapter.populateHomeContextMenu( ctx, menu );
     }
 
@@ -499,8 +483,7 @@ public class HomeAdapter extends CommanderAdapterBase {
         return plugin_prefs_f;
     }
     
-    private final Intent getPluginPrefIntent( String plugin_name ) {
-        String package_n = "com.ghostsq.commander." + plugin_name;
+    private final Intent getPluginPrefIntent( String package_n ) {
         String class_n    = package_n + ".Prefs";
         Intent intent = new Intent();
         intent.setComponent( new ComponentName( package_n, class_n ) );
@@ -515,12 +498,12 @@ public class HomeAdapter extends CommanderAdapterBase {
         try {
             Item item = bitsToItem( cis );
             if( item == null  ) return;
-            String schema = item.origin instanceof String ? (String)item.origin : null;
-            if( !Utils.str( schema ) ) return;
-            if( schema.startsWith( MSAdapter.SCHEME ) ) {
-                String fragment = MSAdapter.getFragment( command_id );
-                if( fragment != null ) {
-                    commander.Navigate( Uri.parse( schema + "#" + fragment ), null, null );
+            String scheme = item.origin instanceof String ? (String)item.origin : item.uri != null ? item.uri.getScheme() : null;
+            if( !Utils.str( scheme ) ) return;
+            if( scheme.startsWith( MSAdapter.ORG_SCHEME ) ) {
+                Uri u = MSAdapter.getUri( command_id );
+                if( u != null ) {
+                    commander.Navigate( u, null, null );
                     return;
                 }
                 Uri content_uri = ContentAdapter.getBaseUri( command_id );
@@ -529,16 +512,16 @@ public class HomeAdapter extends CommanderAdapterBase {
                     return;
                 }
             }
-            if( FORGET_CMD == command_id && schema.startsWith( SAFAdapter.ORG_SCHEME ) ) {
+            if( FORGET_CMD == command_id && scheme.startsWith( SAFAdapter.ORG_SCHEME ) ) {
                 SAFAdapter.forget( ctx, item.uri );
-                if( schema.equals( SAFAdapter.ORG_SCHEME ) )
+                if( scheme.equals( SAFAdapter.ORG_SCHEME ) )
                     SAFAdapter.saveURI( ctx, null );
                 notify( ctx.getString( R.string.saf_pick ), Commander.OPERATION_COMPLETED_REFRESH_REQUIRED );
                 return;
             }
             if( item.dir ) {
                 if( FORGET_CMD == command_id ) {
-                    File plugin_prefs_f = getPluginPrefsFile( schema );
+                    File plugin_prefs_f = getPluginPrefsFile( scheme );
                     if( plugin_prefs_f.exists() ) {
                         plugin_prefs_f.delete();
                         //commander.dispatchCommand( R.id.exit );
@@ -546,19 +529,20 @@ public class HomeAdapter extends CommanderAdapterBase {
                     return;
                 }
                 if( PREFS_CMD == command_id ) {
-                    Intent intent = getPluginPrefIntent( schema );
+                    String package_name = (String)item.origin;
+                    Intent intent = getPluginPrefIntent( package_name );
                     Log.d( TAG, "Starting Activity" );
                     commander.issue( intent, 0 );
                     return;
                 }
             }
-            if( RootAdapter.DEFAULT_LOC.startsWith( schema ) ) {
+            if( RootAdapter.DEFAULT_LOC.startsWith( scheme ) ) {
                 RootAdapter ra = new RootAdapter( ctx );
                 ra.Init( commander );
                 ra.doIt( command_id, cis );
             }
-            if( SAFAdapter.ORG_SCHEME.startsWith( schema ) && OPEN_SAF == command_id ) {
-                if( SAFAdapter.ORG_SCHEME.equals( schema ) )
+            if( SAFAdapter.ORG_SCHEME.startsWith( scheme ) && OPEN_SAF == command_id ) {
+                if( SAFAdapter.ORG_SCHEME.equals( scheme ) )
                     SAFAdapter.setPickingGenericModeOn();
                 commander.issue( SAFAdapter.getDocTreeIntent(), Commander.REQUEST_OPEN_DOCUMENT_TREE );
                 return;

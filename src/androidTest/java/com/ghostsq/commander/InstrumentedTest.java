@@ -3,26 +3,23 @@ package com.ghostsq.commander;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Bundle;
-import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
 import android.support.test.InstrumentationRegistry;
 import android.support.test.runner.AndroidJUnit4;
-import android.text.Html;
 import android.util.Log;
-import android.widget.Toast;
 
 import com.ghostsq.commander.adapters.CA;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.adapters.Engine;
 import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.utils.Utils;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.fail;
 
 /**
  * Instrumented test, which will execute on an Android device.
@@ -101,6 +98,11 @@ public class InstrumentedTest implements Commander {
     public boolean startEngine( Engine e ) {
         e.start();
         return true;
+    }
+
+    @Override
+    public boolean stopEngine( long task_id ) {
+        return false;
     }
 
     @Override

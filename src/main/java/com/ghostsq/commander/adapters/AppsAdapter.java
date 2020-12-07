@@ -110,6 +110,7 @@ public class AppsAdapter extends CommanderAdapterBase {
         public void run() {
             try {
                 Init( null );
+                sendProgress();
                 List<PackageInfo> all_packages = pm.getInstalledPackages( 0 );
                 items_tmp = new PackageInfo[all_packages.size()];
                 all_packages.toArray( items_tmp );
@@ -180,10 +181,8 @@ public class AppsAdapter extends CommanderAdapterBase {
             String a = uri.getAuthority();
             if( a == null || a.length() == 0 ) {    // enumerate the applications
                 manUtl = null;
-                notify( Commander.OPERATION_STARTED );
                 reader = new ListEngine( readerHandler, pbod );
-                reader.start();
-
+                commander.startEngine( reader );
                 return true;
             }
             String path = uri.getPath();
@@ -471,14 +470,14 @@ public class AppsAdapter extends CommanderAdapterBase {
 
                 } catch( Exception e ) {
                 }
-
-                sb.append( s( R.string.pkg_name ) ).append( cs ).append( pi.packageName );
-                if( v != null )
-                    sb.append( "\n" ).append( s( R.string.version ) ).append( cs ).append( v );
-                if( vc > 0 )
-                    sb.append( "\n" ).append( s( R.string.version_code ) ).append( cs ).append( vc );
-
                 ApplicationInfo ai = pi.applicationInfo;
+                if( ai != null )
+                    sb.append( "<h3>" ).append( ai.loadLabel( pm ).toString() ).append( "</h3>" );
+                sb.append( "<b>" ).append( s( R.string.pkg_name ) ).append( cs ).append( "</b>" ).append( pi.packageName );
+                if( v != null )
+                    sb.append( "\n<b>" ).append( s( R.string.version ) ).append( cs ).append( "</b>" ).append( v );
+                if( vc > 0 )
+                    sb.append( "\n<b>" ).append( s( R.string.version_code ) ).append( cs ).append( "</b>" ).append( vc );
                 if( ai != null ) {
                     File asdf = new File( ai.sourceDir );
                     date = getLocalDateTimeStr( new Date( asdf.lastModified() ) );
@@ -495,20 +494,20 @@ public class AppsAdapter extends CommanderAdapterBase {
                     fsb.append( " (" ).append( Integer.toHexString( ff ) ).append( ")" );
                     flags = fsb.toString();
 
-                    sb.append( "\n" ).append( s( R.string.target_sdk ) ).append( cs ).append( ai.targetSdkVersion );
-                    sb.append( "\n" ).append( "UID" ).append( cs ).append( ai.uid );
+                    sb.append( "\n<b>" ).append( s( R.string.target_sdk ) ).append( cs ).append( "</b>" ).append( ai.targetSdkVersion );
+                    sb.append( "\n<b>" ).append( "UID" ).append( cs ).append( "</b>" ).append( ai.uid );
                     if( gids != null )
-                        sb.append( "\n" ).append( "GIDs" ).append( cs ).append( gids );
-                    sb.append( "\n" ).append( s( R.string.location ) ).append( cs ).append( ai.sourceDir );
+                        sb.append( "\n<b>" ).append( "GIDs" ).append( cs ).append( "</b>" ).append( gids );
+                    sb.append( "\n<b>" ).append( s( R.string.location ) ).append( cs ).append( "</b><small>" ).append( ai.sourceDir ).append( "</small>" );
                     if( date != null )
-                        sb.append( "\n" ).append( s( R.string.inst_date ) ).append( cs ).append( date );
+                        sb.append( "\n<b>" ).append( s( R.string.inst_date ) ).append( cs ).append( "</b>" ).append( date );
                     if( size != null )
-                        sb.append( "\n" ).append( s( R.string.pkg_size ) ).append( cs ).append( size );
-                    sb.append( "\n" ).append( s( R.string.process ) ).append( cs ).append( ai.processName );
+                        sb.append( "\n<b>" ).append( s( R.string.pkg_size ) ).append( cs ).append( "</b>" ).append( size );
+                    sb.append( "\n<b>" ).append( s( R.string.process ) ).append( cs ).append( "</b>" ).append( ai.processName );
                     if( ai.className != null )
-                        sb.append( "\n" ).append( s( R.string.app_class ) ).append( cs ).append( ai.className );
+                        sb.append( "\n<b>" ).append( s( R.string.app_class ) ).append( cs ).append( "</b>" ).append( ai.className );
                     if( ai.taskAffinity != null )
-                        sb.append( "\n" ).append( s( R.string.affinity ) ).append( cs ).append( ai.taskAffinity );
+                        sb.append( "\n<b>" ).append( s( R.string.affinity ) ).append( cs ).append( "</b>" ).append( ai.taskAffinity );
                 }
                 StringBuffer psb = new StringBuffer( 512 );
                 if( pi.requestedPermissions != null ) {
@@ -531,19 +530,19 @@ public class AppsAdapter extends CommanderAdapterBase {
                 }
 
                 if( psb.length() > 0 )
-                    sb.append( "\n" ).append( s( R.string.permissions ) ).append( cs ).append( psb.toString() );
+                    sb.append( "\n<b>" ).append( s( R.string.permissions ) ).append( cs ).append( "</b><small>" ).append( psb.toString() ).append( "</small>" );
                 if( flags != null )
-                    sb.append( "\n\n" ).append( s( R.string.flags ) ).append( cs ).append( flags );
+                    sb.append( "\n\n<b>" ).append( s( R.string.flags ) ).append( cs ).append( "</b><small>" ).append( flags ).append( "</small>" );
                 sb.append( "\n" );
                 if( pi.signatures != null ) {
-                    sb.append( "\nSignatures:\n" );
+                    sb.append( "\n<b>Signatures:</b>\n" );
                     for( int si = 0; si < pi.signatures.length; si++ ) {
                         if( si > 0 )
                             sb.append( ", " );
                         sb.append( pi.signatures[si].toCharsString() );
                     }
                 }
-
+                sb.append( "\n\n" );
             } catch( Exception e ) {
                 e.printStackTrace();
             }

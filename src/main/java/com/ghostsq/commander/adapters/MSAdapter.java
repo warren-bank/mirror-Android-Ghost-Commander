@@ -33,7 +33,7 @@ import java.util.Date;
 
 public class MSAdapter extends CommanderAdapterBase implements Engines.IReciever {
     private final static String TAG    = "MSAdapter";    // MediaStore
-    public  final static String SCHEME = "ms:";
+    public  final static String ORG_SCHEME = "ms";
     public  final static int FILES     = MediaStore.Files.class.hashCode(); 
     public  final static int AUDIO     = MediaStore.Audio.class.hashCode(); 
     public  final static int VIDEO     = MediaStore.Video.class.hashCode(); 
@@ -117,19 +117,24 @@ public class MSAdapter extends CommanderAdapterBase implements Engines.IReciever
 
     public final static void populateHomeContextMenu( Context ctx, ContextMenu menu ) {
         final String vs = ctx.getString( R.string.view_title ); 
-        menu.add( 0, FILES,     0, vs + " \"Files\"" );
-        menu.add( 0, AUDIO,     0, vs + " \"Audio\"" );
-        menu.add( 0, VIDEO,     0, vs + " \"Video\"" );
-        menu.add( 0, IMAGES,    0, vs + " \"Images\"" );
-        return;
+        menu.add( 0, FILES,  0, vs + " \"Files\"" );
+        menu.add( 0, AUDIO,  0, vs + " \"Audio\"" );
+        menu.add( 0, VIDEO,  0, vs + " \"Video\"" );
+        menu.add( 0, IMAGES, 0, vs + " \"Images\"" );
     }
     
-    public final static String getFragment( int id ) {
+    public static String getFragment( int id ) {
         if( id == FILES )     return "Files";
         if( id == AUDIO )     return "Audio";
         if( id == VIDEO )     return "Video";
         if( id == IMAGES )    return "Images";
         return null;
+    }
+
+    public static Uri getUri( int id ) {
+        String fr =  getFragment( id );
+        if( fr == null ) return null;
+        return Uri.parse( ORG_SCHEME + ":/#" + fr );
     }
 
     public static Uri getContentUri( String fullname, Context ctx, Uri base_content_uri ) {
@@ -244,7 +249,7 @@ public class MSAdapter extends CommanderAdapterBase implements Engines.IReciever
                 setUri( new_uri );
             } else {
                 if( ms_uri == null )
-                    setUri( Uri.parse( SCHEME + Environment.getExternalStorageDirectory().getAbsolutePath() ) );
+                    setUri( Uri.parse( ORG_SCHEME + ":" + Environment.getExternalStorageDirectory().getAbsolutePath() ) );
                 else {
                     /*!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!temp!!!!!!!!!!!!!!!
                     MediaScanEngine mse = new MediaScanEngine( ctx, new File(ms_uri.getPath()), true, false );
@@ -406,7 +411,7 @@ public class MSAdapter extends CommanderAdapterBase implements Engines.IReciever
     public Uri getItemUri( int position ) {
         try {
             String item_name = getItemName( position, true );
-            return Uri.parse( SCHEME + Utils.escapePath( item_name ) );
+            return Uri.parse( ORG_SCHEME + ":" + Utils.escapePath( item_name ) );
         } catch( Exception e ) {
             e.printStackTrace();
         }

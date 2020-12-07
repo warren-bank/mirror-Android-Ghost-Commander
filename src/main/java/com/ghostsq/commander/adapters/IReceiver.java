@@ -26,7 +26,7 @@ public interface IReceiver {
         void closeStream( Closeable s );
 
         /**
-         * Return an URI of an existing item
+         * Returns an URI of an existing item
          * @param name - the name of an item
          * @param dir - the item is expected to be a directory
          * @return  URI of an item if it exists, null if it does not

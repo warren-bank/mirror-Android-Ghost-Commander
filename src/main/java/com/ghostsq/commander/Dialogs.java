@@ -1,15 +1,5 @@
 package com.ghostsq.commander;
 
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.GregorianCalendar;
-
-import com.ghostsq.commander.adapters.CommanderAdapter;
-import com.ghostsq.commander.adapters.CommanderAdapter.Feature;
-import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.utils.Utils;
-
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.app.Dialog;
@@ -38,6 +28,16 @@ import android.widget.ProgressBar;
 import android.widget.RadioButton;
 import android.widget.Spinner;
 import android.widget.TextView;
+
+import com.ghostsq.commander.adapters.CommanderAdapter;
+import com.ghostsq.commander.adapters.CommanderAdapter.Feature;
+import com.ghostsq.commander.utils.Credentials;
+import com.ghostsq.commander.utils.Utils;
+
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.GregorianCalendar;
 
 public class Dialogs implements DialogInterface.OnClickListener {
     private final static String TAG = "Dialogs";
@@ -304,7 +304,7 @@ public class Dialogs implements DialogInterface.OnClickListener {
                     prompt.setText( owner.getString( R.string.oper_item_to, op, item_name ) );
                 if( edit != null ) {
                     edit.setWidth( owner.getWidth() - 80 );
-                    edit.setText( item_name );
+                    edit.setText( item_name.replace( "/", "" ) );
                 }
                 break;
             }

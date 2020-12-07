@@ -252,6 +252,17 @@ public class Engine extends Thread {
         return recipient; 
     }
 
+    protected final CommanderAdapter substituteReceiver( Context ctx,  CommanderAdapter rcp ) {
+        if( !rcp.hasFeature( CommanderAdapter.Feature.RECEIVER ) ) {
+            FSAdapter fsa = new FSAdapter( ctx );
+            fsa.setUri( Uri.parse( Utils.createTempDir( ctx ).getAbsolutePath() ) );
+            recipient = rcp.getReceiver();
+            rcp = fsa;
+        } else
+            recipient = null;
+        return rcp;
+    }
+
     protected final void deleteDir( File dir ) {
         if( dir == null )
             return;
