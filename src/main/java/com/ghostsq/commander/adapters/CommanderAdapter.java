@@ -55,7 +55,7 @@ public interface CommanderAdapter {
         public        Uri      getUri()                   { return uri != null ? uri : ( origin instanceof Uri ? (Uri)origin : null ); }
         public        String   getDispName()              { return getPath(); }
         public        void     setPrefix( String pfx )    { prefix = Utils.str( pfx ) ? Utils.mbAddSl( pfx ) : pfx; }
-        public        String   getPath()                  { return prefix == null ? name : prefix + name; }
+        public        String   getPath()  /* relative */  { return prefix == null ? name : prefix + name; }
         public  final boolean  isThumbNail()              { return thumbnail != null; }
         public  final Drawable getThumbNail()             { thumbnailUsed = System.currentTimeMillis(); return thumbnail; }
         public  final void     setThumbNail( Drawable t ) { thumbnailUsed = System.currentTimeMillis(); thumbnail = t; thumb_pending = false; }
@@ -178,10 +178,10 @@ public interface CommanderAdapter {
      *  features to be probed by calling the {@code hasFeature()} 
      */
     public enum Feature {
-        FS,
-        LOCAL,
-        REAL,
-        F1,
+        FS,     // native file system
+        LOCAL,  // located at the device
+        REAL,   // not virtual/UI, etc.
+        F1,     // show tool buttons 1..0 ...
         F2,
         F3,
         F4,
@@ -192,17 +192,17 @@ public interface CommanderAdapter {
         F8,
         F9,
         F10,
-        EQ,
-        TGL,
-        SZ,
-        SORTING,
-        BY_NAME,
+        EQ,     // show tool button "Show same location in other panel"
+        TGL,    // show tool button "Toggle"
+        SZ,     // able to show info on an item
+        SORTING,// can sort
+        BY_NAME,// show sorting mode tool buttons...
         BY_EXT,
         BY_SIZE,
         BY_DATE,
-        SEL_UNS,
-        ENTER,
-        ADD_FAV,
+        SEL_UNS,// can select and unselect items
+        ENTER,  // can open an item
+        ADD_FAV,// an be added to faves
         REMOUNT,
         HOME,
         FAVS,
@@ -217,11 +217,11 @@ public interface CommanderAdapter {
         SEND,
         CHKBL,
         SCROLL,
-        MULT_RENAME,
-        FILTER,
-        RECEIVER,
-        DIRSIZES,
-        MKZIP
+        MULT_RENAME,    // can rename multiple items
+        FILTER,         // can filter
+        RECEIVER,       // implements the new receiver 
+        DIRSIZES,       // can show directory sizes
+        MKZIP           // can make a zip
     }
     
     /**

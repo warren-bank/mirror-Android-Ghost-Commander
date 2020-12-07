@@ -119,6 +119,7 @@ public abstract class Tools {
         case  R.id.by_ext:       return  CommanderAdapter.Feature.BY_EXT;
         case  R.id.by_size:      return  CommanderAdapter.Feature.BY_SIZE;
         case  R.id.by_date:      return  CommanderAdapter.Feature.BY_DATE;
+        case  R.id.action_select:
         case  R.id.sel_all:
         case  R.id.uns_all:      return  CommanderAdapter.Feature.SEL_UNS;
         case  R.id.enter:        return  CommanderAdapter.Feature.ENTER;
@@ -138,7 +139,6 @@ public abstract class Tools {
         case  R.id.tobot:
         case  R.id.action_back:  return  CommanderAdapter.Feature.SCROLL;
         case  R.id.action_sort:  return  CommanderAdapter.Feature.SORTING;
-        case  R.id.action_select:
         case  R.id.file:
         case  R.id.compare:      return  CommanderAdapter.Feature.REAL;
         case  R.id.filter:       return  CommanderAdapter.Feature.FILTER;

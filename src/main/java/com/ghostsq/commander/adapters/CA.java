@@ -33,13 +33,13 @@ final public class CA {
     public static final String TAG = "CA";
 
     // URI schemes hash codes
-    protected static final int    home_schema_h =   "home".hashCode();  
-    protected static final int     zip_schema_h =    "zip".hashCode();  
-    protected static final int     ftp_schema_h =    "ftp".hashCode();  
-    protected static final int    sftp_schema_h =   "sftp".hashCode();  
-    protected static final int     smb_schema_h =    "smb".hashCode();  
+    protected static final int    home_schema_h =   "home".hashCode();
+    protected static final int     zip_schema_h =    "zip".hashCode();
+    protected static final int     ftp_schema_h =    "ftp".hashCode();
+    protected static final int    sftp_schema_h =   "sftp".hashCode();
+    protected static final int     smb_schema_h =    "smb".hashCode();
     protected static final int    root_schema_h =   "root".hashCode();
-    protected static final int     mnt_schema_h =  "mount".hashCode();  
+    protected static final int     mnt_schema_h =  "mount".hashCode();
     protected static final int    apps_schema_h =   "apps".hashCode();
     protected static final int    favs_schema_h =   "favs".hashCode();
     protected static final int    file_schema_h =   "file".hashCode();
@@ -49,7 +49,7 @@ final public class CA {
     public final static boolean isLocal( String scheme ) {
         return scheme == null || scheme.length() == 0 || "file".equals( scheme );
     }
-    
+
     public final static CommanderAdapter CreateAdapter( Uri uri, Commander c ) {
         CommanderAdapter ca = CreateAdapterInstance( uri, c.getContext() );
         if( ca != null )
@@ -74,13 +74,13 @@ final public class CA {
         final int scheme_h = scheme.hashCode();
         if(   file_schema_h == scheme_h ) return new FSAdapter( c );
         if(   home_schema_h == scheme_h ) return new HomeAdapter( c );
-        if(    zip_schema_h == scheme_h ) return new ZipAdapter( c ); 
-        if(    ftp_schema_h == scheme_h ) return new FTPAdapter( c ); 
+        if(    zip_schema_h == scheme_h ) return new ZipAdapter( c );
+        if(    ftp_schema_h == scheme_h ) return new FTPAdapter( c );
         if(   root_schema_h == scheme_h ) return new RootAdapter( c );
         if(    mnt_schema_h == scheme_h ) return new MountAdapter( c );
-        if(   apps_schema_h == scheme_h ) return new AppsAdapter( c ); 
-        if(   favs_schema_h == scheme_h ) return new FavsAdapter( c ); 
-        if(     ms_schema_h == scheme_h ) return new MSAdapter( c ); 
+        if(   apps_schema_h == scheme_h ) return new AppsAdapter( c );
+        if(   favs_schema_h == scheme_h ) return new FavsAdapter( c );
+        if(     ms_schema_h == scheme_h ) return new MSAdapter( c );
         if(content_schema_h == scheme_h ) {
             if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && SAFAdapter.isTreeUri( uri ) )
                 return new SAFAdapter( c );
@@ -88,22 +88,44 @@ final public class CA {
                 return new ContentAdapter( c );
         }
         CommanderAdapter ca = null;
-        String pkg_name = "com.ghostsq.commander." + scheme;
-        ca = CreateExternalAdapter( c, scheme, pkg_name, pcl );
+        ca = CreateExternalAdapter( c, scheme, null, pcl );
         if( ca == null && "smb".equals( scheme ) )
             ca = CreateExternalAdapter( c, scheme, "com.ghostsq.commander.samba", pcl );
         return ca == null ? new FSAdapter( c ) : ca;
     }
-    
+
+    public static String[] getInstalled( Context ctx ) {
+        try {
+            final String this_package = ctx.getPackageName();
+            PackageManager pm = ctx.getPackageManager();
+            ApplicationInfo ai = pm.getApplicationInfo( this_package, 0 );
+            return pm.getPackagesForUid( ai.uid );
+        } catch( Exception e ) {
+            Log.e( TAG, "", e );
+        }
+        return null;
+    }
+
     /**
      * @param ctx - current context
      * @param scheme - the suffix of the plugin's package name
-     * @param pkg_name name
+     * @param pkg_name if null, it searches one with the scheme as a substring
      * @return an instance of the adapter or null on failure
      */
 //    @SuppressLint("NewApi")     // all of the sudden, lint considers the DexClassLoader.loadClass() as from a higher API, but according to the docs, the method belongs to API level 1
     private static CommanderAdapter CreateExternalAdapter( Context ctx, String scheme, String pkg_name, ClassLoader pcl ) {
         try {
+            if( pkg_name == null ) {
+                String[] pkgs = getInstalled( ctx );
+                for( String pkg : pkgs ) {
+                    if( pkg.indexOf( scheme ) > 0 ) {
+                        pkg_name = pkg;
+                        break;
+                    }
+                }
+            }
+            if( pkg_name == null )
+                return null;
             String cls_name = pkg_name + "." + scheme;
             Class<?> creator_class = null;
             File dex_f = null;

@@ -71,7 +71,6 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
 //    private static final Logger log = LoggerFactory.getLogger("FileCommander");    
     private final static String TAG = "GhostCommanderActivity";
     public final static int REQUEST_CODE_PREFERENCES = 1, REQUEST_CODE_SRV_FORM = 2, REQUEST_CODE_OPEN = 3, REQUEST_CODE_MULT_RENAME = 4;
-    public final static int SMB_ACT = 2751, FTP_ACT = 4501, SFTP_ACT = 2450;
     public final static String PREF_RESTORE_ACTION = "com.ghostsq.commander.PREF_RESTORE";
     private final static String ONGOING_CHANNEL  = "com.ghostsq.commander.channel.ONGOING";
     private final static String ATTENTION_CHANNEL= "com.ghostsq.commander.channel.ATTENTION";
@@ -235,7 +234,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
 
     @Override
     public void onRequestPermissionsResult( int requestCode, String[] permissions, int[] grantResults ) {
-        //Log.d( TAG, "Permissions granted: " + permissions.toString() + " " + grantResults.toString() );
+        Log.d( TAG, "Permissions granted: " + permissions.toString() + " " + grantResults.toString() );
         doStart();
     }
 
@@ -669,7 +668,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             case R.id.F8t:
                 boolean touch = R.id.F2t == id || R.id.F5t == id || R.id.F6t == id || R.id.F8t == id || R.id.new_zipt == id;
                 int count = Utils.getCount( panels.getMultiple( touch ) );
-                if( count > 0 ) {
+                if( count > 0 || R.id.new_zip == id ) {
                     if( R.id.F2 == id && count > 1 ) {
                         if( panels.getListAdapter( true ).hasFeature( CommanderAdapter.Feature.MULT_RENAME ) ) {
                             Intent i = new Intent( this, MultRename.class );
@@ -758,25 +757,6 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 break;
             case R.id.mount:
                 Navigate( Uri.parse( MountAdapter.DEFAULT_LOC ), null, null );
-                break;
-
-            case FTP_ACT: {
-                Intent i = new Intent( this, ServerForm.class );
-                i.putExtra( "schema", "ftp" );
-                startActivityForResult( i, REQUEST_CODE_SRV_FORM );
-            }
-                break;
-            case SFTP_ACT: {
-                Intent i = new Intent( this, ServerForm.class );
-                i.putExtra( "schema", "sftp" );
-                startActivityForResult( i, REQUEST_CODE_SRV_FORM );
-            }
-                break;
-            case SMB_ACT: {
-                Intent i = new Intent( this, ServerForm.class );
-                i.putExtra( "schema", "smb" );
-                startActivityForResult( i, REQUEST_CODE_SRV_FORM );
-            }
                 break;
             case R.id.search:
                 showSearchDialog();
@@ -920,6 +900,15 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
      */
     @Override
     public void Navigate( Uri uri, Credentials crd, String posTo ) {
+        if( uri == null ) return;
+        String scheme = uri.getScheme();
+        if( !Utils.str( uri.getAuthority() ) &&
+                ( "ftp".equals( scheme ) || "sftp".equals( scheme ) || "samba".equals( scheme ) || "smb".equals( scheme ) ) ) {
+            Intent in = new Intent( this, ServerForm.class );
+            in.putExtra( "schema", scheme );
+            startActivityForResult( in, REQUEST_CODE_SRV_FORM );
+            return;
+        }
         panels.Navigate( panels.getCurrent(), uri, crd, posTo );
         onPanelChange();
     }
@@ -1356,7 +1345,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             if( progress.what == Commander.OPERATION_STARTED ) {
                 setProgressBarIndeterminateVisibility( true );
                 if( Utils.str( string ) )
-                    showMessage( string );
+                    showInfo( string );
                 return CONTINUE;
             }
             long task_id = b.getLong( Commander.NOTIFY_TASK );
@@ -1613,7 +1602,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     public void showInfo( String msg ) {
         if( !on )
             return;
-        if( msg.length() < 32 )
+        if( msg.length() < 64 )
             showMessage( msg );
         else {
             Dialogs dh = obtainDialogsInstance( Dialogs.INFO_DIALOG );
