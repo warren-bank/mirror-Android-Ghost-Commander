@@ -1,9 +1,9 @@
 package com.ghostsq.commander.adapters;
 
-import java.util.Comparator;
-
 import com.ghostsq.commander.adapters.CommanderAdapter.Item;
 import com.ghostsq.commander.utils.Utils;
+
+import java.util.Comparator;
 
 
 public class ItemComparator implements Comparator<Item> {
@@ -29,7 +29,7 @@ public class ItemComparator implements Comparator<Item> {
                     Utils.getFileExt( f1.name ).compareTo( Utils.getFileExt( f2.name ) );
             break;
         case CommanderAdapter.SORT_SIZE:
-            ext_cmp = f1.size == f2.size ? 0 : ( f1.size - f2.size < 0 ? -1 : 1 );
+            ext_cmp = Long.signum( f1.size - f2.size );
             break;
         case CommanderAdapter.SORT_DATE:
         	if( f1.date != null && f2.date != null )

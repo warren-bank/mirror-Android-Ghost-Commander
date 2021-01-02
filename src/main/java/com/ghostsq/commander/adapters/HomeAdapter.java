@@ -206,6 +206,13 @@ public class HomeAdapter extends CommanderAdapterBase {
                 PackageManager  pm = ctx.getPackageManager();
                 for( String pkgn : ghosts ) {
                     if( this_package.equals( pkgn ) ) continue;
+                    Log.d( TAG, pkgn );
+                    final int sfx_pos = pkgn.lastIndexOf( '.' ) + 1;
+                    String pkg_sfx = pkgn.substring( sfx_pos );
+                    if( "donate".equals( pkg_sfx ) )
+                        continue;
+                    if( "donate".equals( BuildConfig.FLAVOR ) && package_prefix.equals( pkgn ) )
+                        continue;
                     ApplicationInfo pai = null;
                     Resources pre = null;
                     try {
@@ -216,11 +223,6 @@ public class HomeAdapter extends CommanderAdapterBase {
                     } catch( Exception e ) { 
                         continue; //  v4.4
                     }
-                    Log.d( TAG, pkgn );
-                    final int sfx_pos = pkgn.lastIndexOf( '.' ) + 1;
-                    String pkg_sfx = pkgn.substring( sfx_pos );
-                    if( "donate".equals( pkg_sfx ) )
-                        continue;
                     Item item = new Item();
                     ia.add( item );
                     if( "samba".equals( pkg_sfx ) ||  "smb".equals( pkg_sfx ) ) {

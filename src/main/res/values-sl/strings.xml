@@ -305,7 +305,7 @@
   <string name="thumbnails">Omogoči sličice</string>
   <string name="summary_thumbnails">Prikaži sličice za slike namesto ikon</string>
   <string name="thumbnails_size">Velikost sličic</string>
-  <string name="summary_thumbnails_size">Nastavi vrednost v % glede na velikost ikone</string>
+  <string name="summary_thumbnails_size">Nastavi vrednost v %% glede na velikost ikone</string>
   <string name="font_size">Velikost pisave</string>
   <string name="summary_font_size">Nastavi velikost pisave</string>
   <string name="left_panel_settings">Levo podokno</string>

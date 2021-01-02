@@ -1,32 +1,13 @@
 package com.ghostsq.commander.utils;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.UnsupportedEncodingException;
-import java.security.MessageDigest;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.Locale;
-import java.util.Map;
-import java.io.OutputStream;
-import java.util.Set;
-
-import com.ghostsq.commander.R;
-
 import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.app.ActionBar;
 import android.app.Activity;
-import android.app.Notification;
-import android.app.PendingIntent;
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -34,25 +15,47 @@ import android.net.UrlQuerySanitizer;
 import android.os.Build;
 import android.os.Environment;
 import android.preference.PreferenceManager;
+import android.text.format.DateFormat;
 import android.util.Log;
+import android.util.Pair;
 import android.util.SparseBooleanArray;
 import android.view.ViewConfiguration;
 import android.view.Window;
 import android.webkit.MimeTypeMap;
-import android.text.format.DateFormat;
+import android.widget.Adapter;
+
+import com.ghostsq.commander.FileProvider;
+import com.ghostsq.commander.R;
+import com.ghostsq.commander.StreamProvider;
+import com.ghostsq.commander.adapters.CommanderAdapter;
+import com.ghostsq.commander.adapters.SAFAdapter;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.io.UnsupportedEncodingException;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 public final class Utils {
-    public final static String C_AUDIO = "a", C_VIDEO = "v", C_TEXT = "t", C_ZIP = "z", C_OFFICE = "o",
+    public static String C_AUDIO = "a", C_VIDEO = "v", C_TEXT = "t", C_ZIP = "z", C_OFFICE = "o",
              C_DROID = "d", C_BOOK = "b", C_IMAGE = "i", C_MARKUP = "m", C_APP = "x", C_PDF = "p", C_UNKNOWN = "u";
-    public final static String MIME_ALL = "*/*";
+    public static String MIME_ALL = "*/*";
 
-    private final static String[][] mimes = { // should be sorted!
+    private static String[][] mimes = { // should be sorted!
             { ".3gpp", "audio/3gpp", C_AUDIO }, 
             { ".7z",   "application/x-7z-compressed", C_ZIP }, 
             { ".aif",  "audio/x-aiff", C_AUDIO }, 
             { ".apk",  "application/vnd.android.package-archive", C_DROID },
             { ".arj",  "application/x-arj", C_ZIP }, 
-            { ".au",   "audio/basic", C_AUDIO }, 
+            { ".arw",  "image/x-sony-arw", C_IMAGE },
+            { ".au",   "audio/basic", C_AUDIO },
             { ".avi",  "video/x-msvideo", C_VIDEO }, 
             { ".b1",   "application/x-b1", C_APP },
             { ".bmp",  "image/bmp", C_IMAGE },
@@ -144,20 +147,33 @@ public final class Utils {
             { ".zip",  "application/zip", C_ZIP } 
         };
 
-    public final static String getMimeByExt( String ext ) {
-        if( str( ext ) ) {
-            String[] descr = getTypeDescrByExt( ext );
-            if( descr != null ) return descr[1];
-            // ask the system
-            MimeTypeMap mime_map = MimeTypeMap.getSingleton();
-            if( mime_map != null ) {
-                String mime = mime_map.getMimeTypeFromExtension( ext.substring( 1 ) );
-                if( str( mime ) ) return mime;
+    private static String lastExt, lastMime;
+
+    public static String getMimeByExt( String ext ) {
+        if( !str( ext ) )
+            return MIME_ALL;
+        synchronized( Utils.class ) {
+            if( ext.equals( lastExt ) )
+                return lastMime;
+        }
+        String[] descr = getTypeDescrByExt( ext );
+        if( descr != null ) return descr[1];
+        // ask the system
+        MimeTypeMap mime_map = MimeTypeMap.getSingleton();
+        if( mime_map != null ) {
+            String mime = mime_map.getMimeTypeFromExtension( ext.substring( 1 ) );
+            if( str( mime ) ) {
+                synchronized( Utils.class ) {
+                    lastExt = ext;
+                    lastMime = mime;
+                }
+                return mime;
             }
         }
         return MIME_ALL;
     }
-    public final static String getCategoryByExt( String ext ) {
+
+    public static String getCategoryByExt( String ext ) {
         if( !str( ext ) ) return C_UNKNOWN;
         String[] descr = getTypeDescrByExt( ext );
         if( descr != null ) return descr[2];
@@ -182,7 +198,7 @@ public final class Utils {
         return C_UNKNOWN;
     }
 
-    public final static String[] getExtsByCategory( String c ) {
+    public static String[] getExtsByCategory( String c ) {
         if( c == null ) return null;
         ArrayList<String> exts = new ArrayList<String>();
         for( int l = 0; l < mimes.length; l++ ) {
@@ -193,7 +209,7 @@ public final class Utils {
         return exts.toArray( ret );
     }
     
-    public final static String[] getTypeDescrByExt( String ext ) {
+    public static String[] getTypeDescrByExt( String ext ) {
         ext = ext.toLowerCase();
         int from = 0, to = mimes.length;
         for( int l = 0; l < mimes.length; l++ ) {
@@ -226,14 +242,14 @@ public final class Utils {
         return null;
     }
 
-    public final static String getFileExt( String file_name ) {
+    public static String getFileExt( String file_name ) {
         if( file_name == null )
             return "";
         int dot = file_name.lastIndexOf( "." );
         return dot >= 0 ? file_name.substring( dot ) : "";
     }
 
-    public final static int deleteDirContent( File d ) {
+    public static int deleteDirContent( File d ) {
         int cnt = 0;
         File[] fl = d.listFiles();
         if( fl != null ) {
@@ -247,7 +263,7 @@ public final class Utils {
         return cnt;
     }
 
-    public final static File[] getListOfFiles( String[] uris ) {
+    public static File[] getListOfFiles( String[] uris ) {
         File[] list = new File[uris.length];
         for( int i = 0; i < uris.length; i++ ) {
             if( uris[i] == null )
@@ -257,7 +273,7 @@ public final class Utils {
         return list;
     }
 
-    public final static String getSecondaryStorage() {
+    public static String getSecondaryStorage() {
         try {
             Map<String, String> env = System.getenv();
             String sec_storage = env.get( "SECONDARY_STORAGE" );
@@ -302,7 +318,7 @@ public final class Utils {
         file.setReadable( true, false );
     }
     
-    public final static String getOpReport_( Context ctx, int total, int verb_id ) {
+    public static String getOpReport_( Context ctx, int total, int verb_id ) {
         String items = null;
         if( total > 1 ) {
             if( total < 5 )
@@ -323,7 +339,8 @@ public final class Utils {
         return report;
     }
 
-    public final static String getOpReport( Context ctx, int total, int verb_id ) {
+    @SuppressLint("StringFormatInvalid")
+    public static String getOpReport( Context ctx, int total, int verb_id ) {
         String verb = " " + ctx.getString( verb_id );
         if( total == 0 )
             return ctx.getString( R.string.report_0 ) + verb;
@@ -343,11 +360,11 @@ public final class Utils {
 
     static final char[] spaces = { '\u00A0', '\u00A0', '\u00A0', '\u00A0', '\u00A0', '\u00A0', '\u00A0', '\u00A0' }; 
     
-    public final static String getHumanSize( long sz ) {
+    public static String getHumanSize( long sz ) {
         return getHumanSize( sz, true );
     }
 
-    public final static String getHumanSize( long sz, boolean prepend_nbsp ) {
+    public static String getHumanSize( long sz, boolean prepend_nbsp ) {
         try {
             String s;
             if( sz > 1073741824 )
@@ -368,7 +385,7 @@ public final class Utils {
         return "" + sz + " ";
     }
 
-    public final static long parseHumanSize( String s ) {
+    public static long parseHumanSize( String s ) {
         if( s == null )
             return 0;
         final char[] sxs = { 'K', 'M', 'G', 'T' };
@@ -392,7 +409,7 @@ public final class Utils {
         return 0;
     }
 
-    public final static String encodeToAuthority( String serv ) {
+    public static String encodeToAuthority( String serv ) {
         String auth = null;
         int cp = serv.lastIndexOf( ':' );
         if( cp > 0 ) {
@@ -421,7 +438,7 @@ public final class Utils {
         return updateUserInfo( u, ui );
     }
     
-    public final static Uri updateUserInfo( Uri u, String encoded_ui ) {
+    public static Uri updateUserInfo( Uri u, String encoded_ui ) {
         if( u == null ) return null;
         String ea = u.getEncodedAuthority();
         if( ea == null ) return u;
@@ -434,13 +451,13 @@ public final class Utils {
         return u.buildUpon().encodedAuthority( ea ).build();
     }
 
-    public final static String mbAddSl( String path ) {
+    public static String mbAddSl( String path ) {
         if( !str( path ) )
             return "/"; // XXX returning a slash here seems more logical, but are there any pitfalls?
         return path.charAt( path.length() - 1 ) == '/' ? path : path + "/";
     }
 
-    public final static Uri addTrailngSlash( Uri u ) {
+    public static Uri addTrailingSlash( Uri u ) {
         String alt_path, path = u.getEncodedPath();
         if( path == null )
             alt_path = "/";
@@ -451,20 +468,20 @@ public final class Utils {
         return u.buildUpon().encodedPath( alt_path ).build(); 
     }
     
-    public final static boolean str( String s ) {
+    public static boolean str( String s ) {
         return s != null && s.length() > 0;
     }
     
-    public final static boolean equals( String s1, String s2 ) {
+    public static boolean equals( String s1, String s2 ) {
         if( s1 == null ) return s2 == null ? true : false;
         return s1.equals( s2 );
     }
     
-    public final static String join( String[] a, String sep ) {
+    public static String join( String[] a, String sep ) {
         return joinEx( a, sep, 0 );
     }
 
-    public final static String joinEx( String[] a, String sep, int from ) {
+    public static String joinEx( String[] a, String sep, int from ) {
         if( a == null )
             return "";
         StringBuffer buf = new StringBuffer( 256 );
@@ -532,7 +549,7 @@ public final class Utils {
         ctx.setTheme( t_id );
     }
     
-    public final static CharSequence readStreamToBuffer( InputStream is, String encoding ) {
+    public static CharSequence readStreamToBuffer( InputStream is, String encoding ) {
         if( is != null ) {
             try {
                 int bytes = is.available();
@@ -585,7 +602,7 @@ public final class Utils {
         return null;
     }
 
-    public final static boolean copyBytes( InputStream is, OutputStream os ) {
+    public static boolean copyBytes( InputStream is, OutputStream os ) {
         try {
             byte[] buf = new byte[65536];
             int n;
@@ -600,7 +617,7 @@ public final class Utils {
         return false;
     }
 
-    public final static File getTempDir( Context ctx ) {
+    public static File getTempDir( Context ctx ) {
         File parent_dir = ctx.getExternalFilesDir( null );
         if( parent_dir == null )
             parent_dir = new File( Environment.getExternalStorageDirectory().getAbsolutePath() );
@@ -609,7 +626,7 @@ public final class Utils {
         return temp_dir;
     }
     
-    public final static File createTempDir( Context ctx ) {
+    public static File createTempDir( Context ctx ) {
         Date d = new Date();
         File parent_dir = null;
         parent_dir = ctx.getExternalFilesDir( null );
@@ -619,12 +636,57 @@ public final class Utils {
         temp_dir.mkdirs();
         return temp_dir;
     }
-    
-    public final static int ENC_DESC_MODE_NUMB  = 0;
-    public final static int ENC_DESC_MODE_BRIEF = 1;
-    public final static int ENC_DESC_MODE_FULL  = 2;
 
-    public final static String getEncodingDescr( Context ctx, String enc_name, int mode ) {
+    public static Pair<Uri, String> getOpenableUri( Context ctx, CommanderAdapter ca, int pos, boolean to_open, boolean immediate ) {
+        if( ca == null ) return null;
+        CommanderAdapter.Item item = (CommanderAdapter.Item)((Adapter)ca).getItem( pos );
+        if( item.dir ) return null;
+
+        SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( ctx );
+        boolean use_content = shared_pref.getBoolean( to_open ? "open_content" : "open_content",
+                android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M );
+
+        String fn = item.name;
+        Uri uri = null;
+        if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && ca instanceof SAFAdapter ) {
+            SAFAdapter safa = (SAFAdapter)ca;
+            uri = safa.getItemOpenableUri( pos, !use_content );
+            return new Pair<Uri, String>( uri, fn );
+        }
+        if( ca.hasFeature( CommanderAdapter.Feature.FS ) ) {
+            String full_name = ca.getItemName( pos, true );
+            if( full_name == null )
+                return null;
+            uri = use_content ? FileProvider.makeURI( full_name ) :
+                                Uri.parse( "file://" + Utils.escapePath( full_name ) );
+            return new Pair<Uri, String>( uri, fn );
+        }
+        Uri ca_uri = ca.getUri();
+        if( ca_uri != null && ContentResolver.SCHEME_CONTENT.equals( ca_uri.getScheme() ) ) {
+            return new Pair<Uri, String>( ca.getItemUri( pos ), fn );
+        }
+        if( item.uri == null )
+            item.uri = ca.getItemUri( pos );
+        Credentials crd = ca.getCredentials();
+        if( crd != null ) {
+            if( !Utils.str( item.uri.getUserInfo() ) )
+                item.uri = Utils.getUriWithAuth( item.uri, crd.getUserName(), null );
+            StreamProvider.storeCredentials( ctx, crd, item.uri );
+        }
+        if( item.mime == null )
+            item.mime = Utils.getMimeByExt( Utils.getFileExt( fn ) );
+        Uri content_uri = immediate ? StreamProvider.put( item.uri, item ) :
+                                      StreamProvider.getUri( item.uri, item );
+        return new Pair<Uri, String>( content_uri, fn );
+    }
+    
+    
+    
+    public static int ENC_DESC_MODE_NUMB  = 0;
+    public static int ENC_DESC_MODE_BRIEF = 1;
+    public static int ENC_DESC_MODE_FULL  = 2;
+
+    public static String getEncodingDescr( Context ctx, String enc_name, int mode ) {
         if( enc_name == null )
             enc_name = "";
         Resources res = ctx.getResources();
@@ -654,7 +716,7 @@ public final class Utils {
         return null;
     }
 
-    public final static String escapeRest( String s ) {
+    public static String escapeRest( String s ) {
         if( !str( s ) )
             return s;
         return s.replaceAll( "%", "%25" )
@@ -663,24 +725,24 @@ public final class Utils {
                 .replaceAll( ":", "%3A" );
     }
 
-    public final static String escapePath( String s ) {
+    public static String escapePath( String s ) {
         if( !str( s ) )
             return s;
         return escapeRest( s ).replaceAll( "@", "%40" );
     }
 
-    public final static String escapeName( String s ) {
+    public static String escapeName( String s ) {
         if( !str( s ) )
             return s;
         return escapePath( s ).replaceAll( "/", "%2F" );
     }
 
-    public final static String unEscape( String s ) {
+    public static String unEscape( String s ) {
         UrlQuerySanitizer urlqs = new UrlQuerySanitizer();
         return urlqs.unescape( s.replaceAll( "\\+", "`2B`" ) ).replaceAll( "`2B`", "+" );
     }
 
-    public final static boolean isHTML( String s ) {
+    public static boolean isHTML( String s ) {
         return s.indexOf( "</", 3 ) > 0 ||
                s.indexOf( "/>", 3 ) > 0 ||
                s.indexOf( "&#x" ) >= 0;
@@ -694,9 +756,9 @@ public final class Utils {
         return result;
     }
 
-    private final static String HEX = "0123456789abcdef";
+    private static String HEX = "0123456789abcdef";
 
-    public final static String toHexString( byte[] buf, String delim ) {
+    public static String toHexString( byte[] buf, String delim ) {
         if( buf == null )
             return "";
         StringBuffer result = new StringBuffer( 2 * buf.length );
@@ -708,7 +770,7 @@ public final class Utils {
         return result.toString();
     }
 
-    public final static String[] getHash( File f, String[] algorithms ) {
+    public static String[] getHash( File f, String[] algorithms ) {
         FileInputStream in = null;
         try {
             in = new FileInputStream( f );
@@ -721,7 +783,7 @@ public final class Utils {
         return null;
     }
 
-    public final static String[] getHash( InputStream in, String[] algorithms ) {
+    public static String[] getHash( InputStream in, String[] algorithms ) {
         try {
             MessageDigest[] digesters = new MessageDigest[algorithms.length];
             for( int i = 0; i < algorithms.length; i++ )
@@ -744,27 +806,27 @@ public final class Utils {
         }
     }    
     
-    public final static float getBrightness( int color ) {
+    public static float getBrightness( int color ) {
         float[] hsv = new float[3];
         Color.colorToHSV( color, hsv );
         return hsv[2];
     }
 
-    public final static int setBrightness( int color, float br ) {
+    public static int setBrightness( int color, float br ) {
         float[] hsv = new float[3];
         Color.colorToHSV( color, hsv );
         hsv[2] = br;
         return Color.HSVToColor( hsv );
     }
 
-    public final static int shiftBrightness( int color, float drop ) {
+    public static int shiftBrightness( int color, float drop ) {
         float[] hsv = new float[3];
         Color.colorToHSV( color, hsv );
         hsv[2] *= drop;
         return Color.HSVToColor( hsv );
     }
 
-    public final static GradientDrawable getShadingEx( int color, float drop ) {
+    public static GradientDrawable getShadingEx( int color, float drop ) {
         try {
             int[] cc = new int[2];
             cc[0] = color;
@@ -776,7 +838,7 @@ public final class Utils {
         return null;
     }
 
-    public final static int getCount( SparseBooleanArray cis ) {
+    public static int getCount( SparseBooleanArray cis ) {
         int counter = 0;
         for( int i = 0; i < cis.size(); i++ )
             if( cis.valueAt( i ) ) {
@@ -785,7 +847,7 @@ public final class Utils {
         return counter;
     }
 
-    public final static int getPosition( SparseBooleanArray cis, int of_item ) {
+    public static int getPosition( SparseBooleanArray cis, int of_item ) {
         int counter = 0;
         for( int i = 0; i < cis.size(); i++ )
             if( cis.valueAt( i ) ) {
@@ -795,7 +857,7 @@ public final class Utils {
         return -1;
     }
    
-    public final static String getCause( Throwable e ) {
+    public static String getCause( Throwable e ) {
         Throwable c = e.getCause();
         if( c != null ) {
             String s = c.getLocalizedMessage();
@@ -808,7 +870,7 @@ public final class Utils {
         return null;        
     }
  
-    public final static String formatDate( Date date, Context ctx ) {
+    public static String formatDate( Date date, Context ctx ) {
         boolean no_time = date.getHours() == 0 && date.getMinutes() == 0 && date.getSeconds() == 0;
         if( Locale.getDefault().getLanguage().compareTo( "en" ) != 0 ) {
             java.text.DateFormat locale_date_format = DateFormat.getDateFormat( ctx );
@@ -862,7 +924,7 @@ public final class Utils {
     }    
 */
     
-    public final static boolean needActionBar( Activity a ) {
+    public static boolean needActionBar( Activity a ) {
         /*
          hasSoftKeys( this ) is not in use anymore.
          Soft bar won't show the menu dots since 
@@ -885,7 +947,7 @@ public final class Utils {
         return ab;
     }    
     
-    public final static boolean setActionBar( Activity a, boolean no_title_on_small) {
+    public static boolean setActionBar( Activity a, boolean no_title_on_small) {
         boolean ab = false;
         try {
             ab = needActionBar( a );

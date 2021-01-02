@@ -54,6 +54,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     private static boolean isPickingGeneric = false;
     private boolean primary = false;
     private String currentPath = null;
+    private int failCounter = 0;
 
     class SAFItem extends CommanderAdapter.Item implements FSEngines.IFileItem
     {
@@ -161,7 +162,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     public static String getProperty( Context ctx, Uri u, String column ) {
         Cursor c = null;
         try {
-            final String[] projection = {  };
+            final String[] projection = { column };
             c = ctx.getContentResolver().query( u, projection, null, null, null );
             if( c.getCount() > 0 ) {
                 c.moveToFirst();
@@ -614,12 +615,13 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         setMode( LIST_STATE, STATE_IDLE );
         SAFEngines.ListEngine le = (SAFEngines.ListEngine)reader;
         items = le.getItems();
-        if( items == null ) {
+        if( items == null && failCounter++ < 1 ) {
             SAFAdapter.saveURI( ctx, null );
             commander.issue( SAFAdapter.getDocTreeIntent(), Commander.REQUEST_OPEN_DOCUMENT_TREE );
             Log.e( TAG, uri.toString() );
             return;
         }
+        failCounter = 0;
         reSort( items );
         super.setCount( items.length );
         notifyDataSetChanged();
@@ -688,8 +690,11 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             }
             String pos_to = null;
             String cur_path = getPath( uri, true );
-            if( cur_path != null )
-                pos_to = cur_path.substring( cur_path.lastIndexOf( '/' ) ); 
+            if( cur_path != null ) {
+                int lsp = cur_path.lastIndexOf( '/' );
+                if( lsp >= 0 )
+                pos_to = cur_path.substring( lsp );
+            }
             commander.Navigate( uri_to_go, null, pos_to );
         }
         else {

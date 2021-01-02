@@ -240,7 +240,7 @@ public final class FTPEngines {
                 int np = (int)(i * conv);
                 if( np - conv + 1 >= progress ) {
                     cur_time = System.currentTimeMillis();
-                    if( sq.content != null || cur_time - progress_last_sent > 500 ) {
+                    if( sq.content != null || cur_time - progress_last_sent > DELAY ) {
                         progress_last_sent = cur_time;
                         sendProgress( in_path, progress = np );
                     }

@@ -63,35 +63,35 @@ final public class CA {
 
     /**
      * @param uri    - the URI to have access to
-     * @param c      - current context
+     * @param ctx      - current context
      * @param pcl    - has to be a PathClassLoader !
      * @return an instance of the adapter.
      *   ??? should it return FSAdapter or null on a failure???
      */
-    public final static CommanderAdapter CreateAdapterInstance( Uri uri, Context c, ClassLoader pcl ) {
+    public final static CommanderAdapter CreateAdapterInstance( Uri uri, Context ctx, ClassLoader pcl ) {
         String scheme = uri.getScheme();
-        if( !Utils.str( scheme ) ) return new FSAdapter( c );
+        if( !Utils.str( scheme ) ) return new FSAdapter( ctx );
         final int scheme_h = scheme.hashCode();
-        if(   file_schema_h == scheme_h ) return new FSAdapter( c );
-        if(   home_schema_h == scheme_h ) return new HomeAdapter( c );
-        if(    zip_schema_h == scheme_h ) return new ZipAdapter( c );
-        if(    ftp_schema_h == scheme_h ) return new FTPAdapter( c );
-        if(   root_schema_h == scheme_h ) return new RootAdapter( c );
-        if(    mnt_schema_h == scheme_h ) return new MountAdapter( c );
-        if(   apps_schema_h == scheme_h ) return new AppsAdapter( c );
-        if(   favs_schema_h == scheme_h ) return new FavsAdapter( c );
-        if(     ms_schema_h == scheme_h ) return new MSAdapter( c );
+        if(   file_schema_h == scheme_h ) return new FSAdapter( ctx );
+        if(   home_schema_h == scheme_h ) return new HomeAdapter( ctx );
+        if(    zip_schema_h == scheme_h ) return new ZipAdapter( ctx );
+        if(    ftp_schema_h == scheme_h ) return new FTPAdapter( ctx );
+        if(   root_schema_h == scheme_h ) return new RootAdapter( ctx );
+        if(    mnt_schema_h == scheme_h ) return new MountAdapter( ctx );
+        if(   apps_schema_h == scheme_h ) return new AppsAdapter( ctx );
+        if(   favs_schema_h == scheme_h ) return new FavsAdapter( ctx );
+        if(     ms_schema_h == scheme_h ) return new MSAdapter( ctx );
         if(content_schema_h == scheme_h ) {
             if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && SAFAdapter.isTreeUri( uri ) )
-                return new SAFAdapter( c );
+                return new SAFAdapter( ctx );
             else
-                return new ContentAdapter( c );
+                return new ContentAdapter( ctx );
         }
         CommanderAdapter ca = null;
-        ca = CreateExternalAdapter( c, scheme, null, pcl );
+        ca = CreateExternalAdapter( ctx, scheme, null, pcl );
         if( ca == null && "smb".equals( scheme ) )
-            ca = CreateExternalAdapter( c, scheme, "com.ghostsq.commander.samba", pcl );
-        return ca == null ? new FSAdapter( c ) : ca;
+            ca = CreateExternalAdapter( ctx, scheme, "com.ghostsq.commander.samba", pcl );
+        return ca == null ? new FSAdapter( ctx ) : ca;
     }
 
     public static String[] getInstalled( Context ctx ) {

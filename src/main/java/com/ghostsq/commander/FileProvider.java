@@ -90,6 +90,7 @@ public class FileProvider extends ContentProvider {
                     MediaColumns.DATA,
                     MediaColumns.MIME_TYPE,
                     MediaColumns.DISPLAY_NAME,
+                    MediaColumns.TITLE,
                     MediaColumns.SIZE };
             } 
             MatrixCursor c = new MatrixCursor( fields );
@@ -105,6 +106,9 @@ public class FileProvider extends ContentProvider {
                     row.add( getType( uri ) );
                 } else if( MediaColumns.DISPLAY_NAME.equals( col ) ) {
                     Log.v( TAG, "name: " + f.getName() );
+                    row.add( f.getName() );
+                } else if( MediaColumns.TITLE.equals( col ) ) {
+                    Log.v( TAG, "title: " + f.getName() );
                     row.add( f.getName() );
                 } else if( MediaColumns.SIZE.equals( col ) ) {
                     row.add( f.length() );

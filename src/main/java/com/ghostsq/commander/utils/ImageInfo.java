@@ -12,6 +12,7 @@ import android.util.Log;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.text.DecimalFormat;
 
 public class ImageInfo {
     private final static String TAG = "ImageInfo"; 
@@ -93,7 +94,12 @@ public class ImageInfo {
         String ap = exif.getAttribute( ExifInterface.TAG_APERTURE );
         if( ap != null ) sb.append( "<br/><b>Aperture:</b> f" ).append( ap );
         String ex = exif.getAttribute( ExifInterface.TAG_EXPOSURE_TIME );
-        if( ex != null ) sb.append( "<br/><b>Exposure:</b> " ).append( ex ).append( "s" );
+        if( ex != null ) {
+            try {
+                ex = new DecimalFormat("###.#####").format( Double.parseDouble( ex ) );
+            } catch( Exception e ) {}
+            sb.append( "<br/><b>Exposure:</b> " ).append( ex ).append( "s" );
+        }
         String fl = exif.getAttribute( ExifInterface.TAG_FOCAL_LENGTH );
         if( fl != null ) sb.append( "<br/><b>Focal length:</b> " ).append( fl );
         String is = exif.getAttribute( ExifInterface.TAG_ISO );

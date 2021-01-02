@@ -1,16 +1,17 @@
 package com.ghostsq.commander;
 
-import java.util.Date;
-
 import android.content.Context;
+import android.os.Parcel;
+import android.os.Parcelable;
 import android.text.format.DateFormat;
 import android.util.Log;
 
 import com.ghostsq.commander.adapters.CommanderAdapter;
-import com.ghostsq.commander.adapters.CommanderAdapter.Item;
 import com.ghostsq.commander.utils.Utils;
 
-public class Query {
+import java.util.Date;
+
+public class Query implements Parcelable {
     protected final String TAG = getClass().getSimpleName();
     public String  file_mask;
     public boolean dirs, files;
@@ -26,6 +27,44 @@ public class Query {
         if( file_mask != null )
             cs = !file_mask.equals( file_mask.toLowerCase() );
     }
+
+    protected Query( Parcel in ) {
+        file_mask = in.readString();
+        dirs = in.readByte() != 0;
+        files = in.readByte() != 0;
+        larger_than = in.readLong();
+        smaller_than = in.readLong();
+        cards = in.createStringArray();
+        cs = in.readByte() != 0;
+    }
+
+    @Override
+    public void writeToParcel( Parcel dest, int flags ) {
+        dest.writeString( file_mask );
+        dest.writeByte( (byte)( dirs ? 1 : 0 ) );
+        dest.writeByte( (byte)( files ? 1 : 0 ) );
+        dest.writeLong( larger_than );
+        dest.writeLong( smaller_than );
+        dest.writeStringArray( cards );
+        dest.writeByte( (byte)( cs ? 1 : 0 ) );
+    }
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    public static final Creator<Query> CREATOR = new Creator<Query>() {
+        @Override
+        public Query createFromParcel( Parcel in ) {
+            return new Query( in );
+        }
+
+        @Override
+        public Query[] newArray( int size ) {
+            return new Query[size];
+        }
+    };
 
     public boolean isValid() {
         return Utils.str( this.file_mask ) || larger_than > 0 || smaller_than < Long.MAX_VALUE || mod_after != null || mod_before != null;

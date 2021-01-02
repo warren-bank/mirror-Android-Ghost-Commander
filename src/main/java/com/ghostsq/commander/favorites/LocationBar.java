@@ -11,6 +11,7 @@ import com.ghostsq.commander.adapters.SAFAdapter;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.Utils;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.Resources;
 import android.content.res.Resources.NotFoundException;
@@ -126,6 +127,7 @@ public class LocationBar extends BaseAdapter implements Filterable, OnKeyListene
 		return position;
 	}
 
+	@SuppressLint("ResourceType")
 	@Override
 	public View getView( int position, View convertView, ViewGroup parent ) {
 		try {

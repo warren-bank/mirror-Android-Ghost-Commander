@@ -298,7 +298,7 @@ public final class ZipEngines {
                     if( !sq.files ) return false;
                 }
                 if( sq.mod_after != null || sq.mod_after != null ) {
-                    long modified = Zip4jUtil.dosToJavaTme( fh.getLastModifiedTime() );
+                    long modified = Zip4jUtil.dosToExtendedEpochTme( fh.getLastModifiedTime() );
                     if( sq.mod_after  != null && modified < sq.mod_after.getTime()  ) return false;
                     if( sq.mod_before != null && modified > sq.mod_before.getTime() ) return false;
                 }
@@ -361,7 +361,7 @@ public final class ZipEngines {
                 String name_fixed = owner.fixName( f );
                 result.append( c.getString( R.string.sz_lastmod ) );
                 result.append( "&#xA0;" );
-                String date_s = Utils.formatDate( new Date( Zip4jUtil.dosToJavaTme( f.getLastModifiedTime() ) ), c );
+                String date_s = Utils.formatDate( new Date( Zip4jUtil.dosToExtendedEpochTme( f.getLastModifiedTime() ) ), c );
                 result.append( date_s );
                 if( !f.isDirectory() ) {
                     String ext  = Utils.getFileExt( name_fixed );

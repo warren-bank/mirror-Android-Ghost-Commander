@@ -756,7 +756,7 @@ public class MSAdapter extends CommanderAdapterBase implements Engines.IReciever
         private PowerManager.WakeLock wakeLock;
 
         CopyEngine( File[] list, String dest, int move_mode ) {
-            super( null );
+            super();
             setName( ".CopyEngine" );
             fList = list;
             mDest = dest;
