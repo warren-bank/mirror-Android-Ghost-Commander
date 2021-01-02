@@ -1,13 +1,19 @@
 package com.ghostsq.commander.adapters;
 
+import android.annotation.TargetApi;
 import android.content.Context;
 import android.location.Address;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.os.FileUtils;
 import android.os.Handler;
 import android.os.Message;
+import android.os.OperationCanceledException;
 import android.util.Log;
 
+import com.ghostsq.commander.BuildConfig;
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.SearchProps;
@@ -19,6 +25,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.concurrent.Executor;
 
 public class Engine extends Thread {
     protected final String TAG = getClass().getSimpleName();
@@ -39,9 +46,9 @@ public class Engine extends Thread {
     protected Engine() {
         setEngineName( null );
     }
-    protected Engine( Engines.IReciever recipient_ ) {
+    protected Engine( long stackSize ) {
+        super( null, null, null, stackSize );
         setEngineName( null );
-        recipient = recipient_;
     }
 /*
     protected Engine( Handler h ) {
@@ -63,7 +70,7 @@ public class Engine extends Thread {
         thread_handler = h;
     }
 	
-    public boolean reqStop() {
+    public synchronized boolean reqStop() {
         if( isAlive() ) {
             Log.i( getClass().getName(), "reqStop()" );
             if( stop )
@@ -77,7 +84,7 @@ public class Engine extends Thread {
             return false;
         }
     }
-    protected boolean isStopReq() {
+    protected synchronized boolean isStopReq() {
         return stop || isInterrupted();
     }
     protected Bundle wrap( String str ) {
@@ -100,10 +107,9 @@ public class Engine extends Thread {
         thread_handler.sendMessage( msg );
     }
     protected final void sendProgress( String s, int p1, int p2, int speed ) {
-        //if( BuildConfig.DEBUG ) Log.v( TAG, "sendProgress p1=" + p1 +" speed=" + speed );
+        if( BuildConfig.DEBUG ) Log.v( TAG, s + " p1=" + p1 + " p2=" + p2 + " speed=" + speed );
         if( thread_handler == null ) return;
         Message msg = null;
-        
         if( p1 < 0 )
             msg = thread_handler.obtainMessage( p1, -1, -1, wrap( s ) );
         else
@@ -325,40 +331,19 @@ public class Engine extends Thread {
         return Commander.GO_ON;
     }
 
-    // TODO: use FileUtils.copy() for Q and newer
+    @Deprecated
     protected boolean copyStreamToReceiver( Context ctx, IReceiver receiver, InputStream is, String name, long size, java.util.Date ts, int total_progress ) {
-        int fnl = name.length();
-        String rep_s = ctx.getString( R.string.copying,
-                fnl > CUT_LEN ? "\u2026" + name.substring( fnl - CUT_LEN ) : name );
+        this.progress = total_progress;
+        return copyStreamToReceiver( ctx, receiver, is, name, size, ts );
+    }
 
-        String sz_s = Utils.getHumanSize( size, false );
-        final double conv = 100. / size;
-        int n, speed = 0;
-        long copied = 0, copied_since_time = 0, start_time = 0;
+    protected boolean copyStreamToReceiver( Context ctx, IReceiver receiver, InputStream is, String name, long size, java.util.Date ts ) {
+        boolean ok = false;
         OutputStream os = null;
         try {
             os = receiver.receive( name );
             if( os != null ) {
-                if( this.buf == null )
-                    this.buf = new byte[65536];
-                start_time = System.currentTimeMillis();
-                while( true ) {
-                    n = is.read( buf );
-                    if( n < 0 ) break;
-                    os.write( buf, 0, n );
-                    copied += n;
-                    copied_since_time += n;
-                    long time_delta = System.currentTimeMillis() - start_time;
-                    if( time_delta > DELAY ) {
-                        speed = (int)( MILLI * copied_since_time / time_delta );
-                        copied_since_time = 0;
-                        start_time = System.currentTimeMillis();
-                    }
-                    sendProgress( rep_s + sizeOfsize( copied, sz_s ), total_progress, (int)( copied * conv ), speed );
-                    Thread.sleep( 1 );
-                    if( stop )
-                        break;
-                }
+                ok = copy( ctx, is, os, name, size );
             } else {
                 Log.e( TAG, "No output stream, file: " + name );
                 error( ctx.getString( R.string.cant_create, name, "" ) );
@@ -376,17 +361,125 @@ public class Engine extends Thread {
             }
             if( os != null ) receiver.closeStream( os );
         }
-        Uri dest_item_uri = receiver.getItemURI( name, false );
-        if( dest_item_uri != null ) {
-            if( stop ) {
+        if( !ok || isStopReq() ) {
+            Uri dest_item_uri = receiver.getItemURI( name, false );
+            if( dest_item_uri != null ) {
                 if( !receiver.delete( dest_item_uri ) )
-                    error( ctx.getString( R.string.cant_del ) );
-                return false;
-            } else {
-                if( ts != null )
+                    error( ctx.getString( R.string.cant_del, dest_item_uri ) );
+            }
+            return false;
+        } else {
+            if( ts != null ) {
+                Uri dest_item_uri = receiver.getItemURI( name, false );
+                if( dest_item_uri != null ) {
                     receiver.setDate( dest_item_uri, ts );
+                    return true;
+                }
+                return false;
+            }
+            return true;
+        }
+    }
+
+    // Attention: does not close the streams!
+    protected boolean copy( Context ctx, InputStream is, OutputStream os, String name, long size ) {
+        int fnl = name.length();
+        String rep_s = ctx.getString( R.string.copying,
+                fnl > CUT_LEN ? "\u2026" + name.substring( fnl - CUT_LEN ) : name );
+        String sz_s = Utils.getHumanSize( size, false );
+        sendProgress( rep_s + sizeOfsize( 0, sz_s ), progress, 0, 0 );
+        progress_last_sent = System.currentTimeMillis();
+        if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            ( BuildConfig.DEBUG && name.charAt( 0 ) != 'I' )) {
+            return copyQ( ctx, is, os, name, size, rep_s, sz_s );
+        }
+        final double conv = 100. / size;
+        int n, speed = 0;
+        long copied = 0, copied_since_time = 0;
+        try {
+            if( this.buf == null )
+                this.buf = new byte[65536];
+            while( true ) {
+                n = is.read( buf );
+                if( n < 0 ) break;
+                os.write( buf, 0, n );
+                copied += n;
+                copied_since_time += n;
+                long time_delta = System.currentTimeMillis() - progress_last_sent;
+                if( time_delta > DELAY ) {
+                    speed = (int)( MILLI * copied_since_time / time_delta );
+                    copied_since_time = 0;
+                    progress_last_sent = System.currentTimeMillis();
+                    sendProgress( rep_s + sizeOfsize( copied, sz_s ), progress, (int)( copied * conv ), speed );
+                }
+                Thread.sleep( 1 );
+                if( stop )
+                    return false;
+            }
+            return true;
+        } catch( Exception e ) {
+            Log.e( TAG, name, e );
+            error( ctx.getString( R.string.acc_err, name, e.getMessage() ) );
+        }
+        return false;
+    }
+
+    @TargetApi(Build.VERSION_CODES.Q)
+    class CopyCallback implements FileUtils.ProgressListener, Executor {
+        public CancellationSignal signal = new CancellationSignal();
+        final double conv;
+        final String sz_s, rep_s;
+        long  size, copied_last_time = 0;
+        boolean done = false;
+
+        public CopyCallback( long size, String rep_s, String sz_s ) {
+            this.size = size;
+            this.conv = 100. / size;
+            this.rep_s = rep_s;
+            this.sz_s = sz_s;
+        }
+
+        @Override
+        public void onProgress( long now_copied ) {
+            if( Engine.this.stop ) {
+                signal.cancel();
+                return;
+            }
+            long time_delta = System.currentTimeMillis() - progress_last_sent;
+            done = now_copied == size;
+            if( time_delta > DELAY || done ) {
+                int speed = 0;
+                if( time_delta > 50 || copied_last_time > 0 ) {
+                    speed = (int)( MILLI * ( now_copied - copied_last_time ) / time_delta );
+                    copied_last_time = now_copied;
+                    progress_last_sent = System.currentTimeMillis();
+                }
+                Engine.this.sendProgress( rep_s + sizeOfsize( now_copied, sz_s ), Engine.this.progress, (int)( now_copied * conv ), speed );
+            }
+        }
+
+        @Override
+        public void execute( Runnable command ) {
+            if( Engine.this.stop )
+                signal.cancel();
+            command.run();
+        }
+    };
+
+    @TargetApi(Build.VERSION_CODES.Q)
+    protected boolean copyQ( Context ctx, InputStream is, OutputStream os, String name, long size, String rep_s, String sz_s ) {
+        try {
+            CopyCallback cc = new CopyCallback( size, rep_s, sz_s );
+            if( size == FileUtils.copy( is, os, cc.signal, cc, cc ) ) {
+                if( !cc.done )
+                    cc.onProgress( size );
                 return true;
             }
+        } catch( OperationCanceledException e ) {
+            error( ctx.getString( R.string.interrupted ) );
+        } catch( Exception e ) {
+            Log.e( TAG, name, e );
+            error( ctx.getString( R.string.acc_err, name, e.getMessage() ) );
         }
         return false;
     }
@@ -413,17 +506,20 @@ public class Engine extends Thread {
             long byte_count = 0;
             long done = 0, nn = 0, start_time = 0;
             int speed = 0;
-            int so_far = (int)( byte_count * conv );
             while( true ) {
                 if( isStopReq() ) {
                     stop = true;
                     in.close();
                     wt.interrupt();
+                    synchronized( wt ) {
+                        while( wt.to_write != 0 )
+                            wt.wait( 1000 );
+                    }
                     break;
                 }
                 if( nn == 0 ) {
                     start_time = System.currentTimeMillis();
-                    sendProgress( rep_s + sizeOfsize( done, sz_s ), so_far, (int)( byte_count * conv ), speed );
+                    sendProgress( rep_s + sizeOfsize( done, sz_s ), progress, (int)( byte_count * conv ), speed );
                 }
                 int n = in.read( wt.bufs[wt.read_bi] );
                 synchronized( wt ) {
@@ -444,11 +540,17 @@ public class Engine extends Thread {
                     nn = 0;
                 }
             }
-            sendProgress( rep_s + sizeOfsize( done, sz_s ), so_far, (int)( byte_count * conv ), ++speed );
+            sendProgress( rep_s + sizeOfsize( done, sz_s ), progress, (int)( byte_count * conv ), ++speed );
             in.close();
         } catch( Exception e ) {
-            if( wt != null )
+            if( wt != null ) {
                 wt.interrupt();
+                try {
+                    wt.wait( 1000 );
+                } catch( Exception e1 ) {
+                    Log.e( TAG, name, e1 );
+                }
+            }
             Log.e( TAG, name, e );
             String msg = e.getMessage();
             error( ctx.getString( R.string.acc_err, name, msg ) );
@@ -461,13 +563,23 @@ public class Engine extends Thread {
             }
             if( out != null ) receiver.closeStream( out );
         }
-        Uri dest_item_uri = receiver.getItemURI( name, false );
-        if( dest_item_uri != null ) {
-            if( stop ) {
+        if( isStopReq() ) {
+            try {
+                synchronized( this ) {
+                    wait( 2000 );
+                }
+            } catch( Exception e ) {
+                Log.e( TAG, name, e );
+            }
+            Uri dest_item_uri = receiver.getItemURI( name, false );
+            if( dest_item_uri != null ) {
                 if( !receiver.delete( dest_item_uri ) )
-                    error( ctx.getString( R.string.cant_del ) );
+                    error( ctx.getString( R.string.cant_del, dest_item_uri ) );
                 return false;
-            } else {
+            }
+        } else {
+            Uri dest_item_uri = receiver.getItemURI( name, false );
+            if( dest_item_uri != null ) {
                 receiver.setDate( dest_item_uri, ts );
                 return true;
             }
@@ -508,6 +620,10 @@ public class Engine extends Thread {
             } catch( IOException e ) {
                 Log.e( getName(), "IO error", e );
             }
+            synchronized( this ) {
+                to_write = 0;
+                notify();
+            }
         }
     }
 
@@ -516,7 +632,7 @@ public class Engine extends Thread {
         return sp.match( item );
     }
 
-    // This method does not close the input stream!
+    // Attention: This method does not close the input stream!
     protected final boolean searchInContent( InputStream is, long sz, String name, String search_for ) {
         long start_time = System.currentTimeMillis();
         try {

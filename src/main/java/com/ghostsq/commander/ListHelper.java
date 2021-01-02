@@ -319,7 +319,7 @@ public class ListHelper {
 
 
 
-            storeChoosedItems();
+            storeChosenItems();
             flv.clearChoices();
             String cookie = "" + which;
             if( posto != null )
@@ -526,7 +526,7 @@ public class ListHelper {
     public final void recoverAfterRefresh( String item_name ) {
         try {
             //Log.v( TAG, "restoring panel " + which + " item: " + item_name );
-            reStoreChoosedItems();
+            reStoreChosenItems();
             if( Utils.str( item_name ) )
                 setSelection( item_name );
             else
@@ -542,7 +542,7 @@ public class ListHelper {
 
     public final void recoverAfterRefresh( boolean this_current ) { // to be called for the current panel
         try {
-            reStoreChoosedItems();
+            reStoreChosenItems();
             flv.invalidateViews();
             if( this_current && !flv.isInTouchMode() && currentPosition > 0 ) {
                 //Log.v( TAG, "restoring pos: " + currentPosition );
@@ -553,7 +553,7 @@ public class ListHelper {
         }
     }
 
-    public void storeChoosedItems() {
+    public void storeChosenItems() {
         try {
             SparseBooleanArray cis = flv.getCheckedItemPositions();
             CommanderAdapter ca = (CommanderAdapter)flv.getAdapter();
@@ -569,7 +569,7 @@ public class ListHelper {
                     if( cis.valueAt( i ) ) {
                         int k = cis.keyAt( i );
                         if( k > 0 )
-                            listOfItemsChecked[j++] = ca.getItemName( k, true );
+                            listOfItemsChecked[j++] = ca.getItemName( k, false );
                     }
             }
         } catch( Exception e ) {
@@ -577,7 +577,7 @@ public class ListHelper {
         }
     }
 
-    public void reStoreChoosedItems() {
+    public void reStoreChosenItems() {
         try {
             if( listOfItemsChecked == null || listOfItemsChecked.length == 0 )
                 return;
@@ -586,7 +586,7 @@ public class ListHelper {
                 CommanderAdapter ca = (CommanderAdapter)la;
                 int n_items = la.getCount();
                 for( int i = 1; i < n_items; i++ ) {
-                    String item_name = ca.getItemName( i, true );
+                    String item_name = ca.getItemName( i, false );
                     boolean set = false;
                     for( int j = 0; j < listOfItemsChecked.length; j++ ) {
                         String ci = listOfItemsChecked[j];

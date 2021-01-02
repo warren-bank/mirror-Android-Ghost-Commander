@@ -1,37 +1,26 @@
 package com.ghostsq.commander;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.regex.Pattern;
-import java.util.regex.PatternSyntaxException;
-
-import com.ghostsq.commander.utils.ForwardCompat;
-import com.ghostsq.commander.utils.Replacer;
-import com.ghostsq.commander.utils.Utils;
-
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.text.format.DateFormat;
 import android.util.Log;
-import android.view.KeyEvent;
 import android.view.View;
-import android.view.View.OnKeyListener;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.RadioButton;
 import android.widget.TextView;
+
+import com.ghostsq.commander.utils.Replacer;
+import com.ghostsq.commander.utils.Utils;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 
 public class MultRename extends Activity implements View.OnClickListener, TextWatcher {
     private static final String TAG = "MultRename";

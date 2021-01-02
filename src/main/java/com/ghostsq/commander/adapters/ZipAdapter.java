@@ -476,7 +476,7 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
                     if( !item.dir )
                         item.size = zip_entry.getUncompressedSize();
                     long item_time = zip_entry.getLastModifiedTime();
-                    item.date = item_time > 0 ? new Date( Zip4jUtil.dosToJavaTme( item_time ) ) : null;
+                    item.date = item_time > 0 ? new Date( Zip4jUtil.dosToExtendedEpochTme( item_time ) ) : null;
                     if( search != null ) {
                         if( lsp > 0 )
                             item.attr = name.substring( 0, lsp + 1 );

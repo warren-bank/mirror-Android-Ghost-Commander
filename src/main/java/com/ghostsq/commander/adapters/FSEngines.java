@@ -1,15 +1,10 @@
 package com.ghostsq.commander.adapters;
 
-import android.content.ContentResolver;
 import android.content.Context;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.PowerManager;
-import android.provider.MediaStore.Audio;
-import android.provider.MediaStore.Images;
-import android.provider.MediaStore.MediaColumns;
-import android.provider.MediaStore.Video;
 import android.util.Log;
 
 import com.ghostsq.commander.Commander;
@@ -306,7 +301,8 @@ public final class FSEngines {
 
 	public static class DeleteEngine extends Engine {
 	    private CommanderAdapterBase cab;
-		private File[] mList;
+		private File[]    mList;
+		ArrayList<String> toRemove = null;
 
         DeleteEngine( CommanderAdapterBase cab, FileItem[] list ) {
             this( cab, new File[list.length] );
@@ -323,6 +319,10 @@ public final class FSEngines {
             try {
                 cab.Init( null );
                 int cnt = deleteFiles( mList );
+                if( toRemove != null ) {
+                    String[] to_scan_a = new String[toRemove.size()];
+                    MediaScanEngine.scanMedia( cab.ctx, toRemove.toArray( to_scan_a ) );
+                }
                 if( mList.length == cnt && cnt == 1 ) {
                     String msg = mList[0].getName() + " " + cab.ctx.getString( R.string.was ) + " " + cab.ctx.getString( R.string.deleted );
                             sendResult( msg );
@@ -336,6 +336,7 @@ public final class FSEngines {
         }
         private final int deleteFiles( File[] l ) throws Exception {
     	    if( l == null ) return 0;
+
             int cnt = 0;
             int num = l.length;
             double conv = 100./num; 
@@ -344,8 +345,9 @@ public final class FSEngines {
                 if( isStopReq() )
                     throw new Exception( cab.s( R.string.canceled ) );
                 File f = l[i];
-                sendProgress( cab.ctx.getString( R.string.deleting, f.getName() ), (int)(cnt * conv) );
-                if( f.isDirectory() )
+                sendProgress( cab.ctx.getString( R.string.deleting, f.getName() ), (int)(i * conv) );
+                boolean dir = f.isDirectory();
+                if( dir )
                     cnt += deleteFiles( f.listFiles() );
                 if( f.delete() )
                     cnt++;
@@ -353,20 +355,20 @@ public final class FSEngines {
                     error( cab.ctx.getString( R.string.cant_del, f.getName() ) );
                     break;
                 }
-                String ext  = Utils.getFileExt( f.getName() );
-                String mime = Utils.getMimeByExt( ext );
-                if( mime != null ) {
-                    Uri content_uri = null;
-                    if( mime.startsWith( "image/" ) ) content_uri = Images.Media.EXTERNAL_CONTENT_URI;
-                    if( mime.startsWith( "audio/" ) ) content_uri = Audio.Media.EXTERNAL_CONTENT_URI;
-                    if( mime.startsWith( "video/" ) ) content_uri = Video.Media.EXTERNAL_CONTENT_URI;
-                    if( content_uri != null ) {
-                        ContentResolver cr = cab.ctx.getContentResolver();
-                        try {
-                            cr.delete( content_uri, MediaColumns.DATA + "=?", new String[]{ f.getAbsolutePath() });
-                        } catch( Exception e ) {}
-                    }
-                }                
+                String ext = Utils.getFileExt( f.getName() );
+                boolean to_remove = ".jpg".equals( ext ) || ".mp3".equals( ext ) || ".flac".equals( ext ) || ".mp4".equals( ext );
+                if( !to_remove ) {
+                    String mime = Utils.getMimeByExt( ext );
+                    to_remove = mime != null && (
+                        mime.startsWith( "image/" ) ||
+                        mime.startsWith( "audio/" ) ||
+                        mime.startsWith( "video/" ) );
+                }
+                if( to_remove ) {
+                    if( toRemove == null )
+                        toRemove = new ArrayList<String>();
+                    toRemove.add( f.getAbsolutePath() );
+                }
             }
             return cnt;
         }
@@ -378,11 +380,11 @@ public final class FSEngines {
         private long    totalBytes = 0;
         private double  conv;
         private File[]  fList = null;
-        private boolean move, del_src_dir, destIsFullName;
+        private boolean move, delSrcDir, destIsFullName;
         private byte[]  buf;
         private static final int BUFSZ = 524288;
         private PowerManager.WakeLock wakeLock;
-        private ArrayList<String> to_scan;
+        private ArrayList<String> toScan;
 
         CopyEngine( CommanderAdapterBase cab, File[] list, String dest, int move_mode, boolean dest_is_full_name ) {
         	super( cab, null );
@@ -390,13 +392,13 @@ public final class FSEngines {
         	fList = list;
             mDest = dest;
             move = ( move_mode & CommanderAdapter.MODE_MOVE ) != 0;
-            del_src_dir = ( move_mode & CommanderAdapter.MODE_DEL_SRC_DIR ) != 0;
+            delSrcDir = ( move_mode & CommanderAdapter.MODE_DEL_SRC_DIR ) != 0;
             destIsFullName = dest_is_full_name;
             buf = new byte[BUFSZ];
                         
             PowerManager pm = (PowerManager)cab.ctx.getSystemService( Context.POWER_SERVICE );
             wakeLock = pm.newWakeLock( PowerManager.PARTIAL_WAKE_LOCK, TAG );
-            to_scan = new ArrayList<String>();
+            toScan = new ArrayList<String>();
         }
         @Override
         public void run() {
@@ -421,7 +423,7 @@ public final class FSEngines {
 				long sum = getSizes( x_list );
 				conv = 100 / (double)sum;
 				int num = copyFiles( fList, mDest, destIsFullName );
-				if( del_src_dir && in_same_src && src_dir_f != null ) {
+				if( delSrcDir && in_same_src && src_dir_f != null ) {
 				    File[] to_delete = new File[1];
 				    to_delete[0] = src_dir_f; 
 				    DeleteEngine de = new DeleteEngine( cab, to_delete );
@@ -429,12 +431,12 @@ public final class FSEngines {
 				}
 				wakeLock.release();
 				// XXX: assume (move && !del_src_dir)==true when copy from app: to the FS 
-	            String report = Utils.getOpReport( cab.ctx, num, move && !del_src_dir ? R.string.moved : R.string.copied );
+	            String report = Utils.getOpReport( cab.ctx, num, move && !delSrcDir ? R.string.moved : R.string.copied );
 	            sendResult( report );
 	            
-                if( to_scan != null && to_scan.size() > 0 ) {
-                    String[] to_scan_a = new String[to_scan.size()];
-                    to_scan.toArray( to_scan_a );
+                if( toScan != null && toScan.size() > 0 ) {
+                    String[] to_scan_a = new String[toScan.size()];
+                    toScan.toArray( to_scan_a );
                     MediaScanEngine.scanMedia( cab.ctx, to_scan_a );
                 }
 
@@ -465,6 +467,7 @@ public final class FSEngines {
                     String fn = file.getName();
                     outFile = dest_is_full_name ? new File( dest ) : new File( dest, fn );
                     String out_dir_path = new File( dest ).getCanonicalPath();
+                    boolean ok = false;
                     if( file.isDirectory() ) {
                         if( out_dir_path.startsWith( file.getCanonicalPath() ) ) {
                             error( cab.ctx.getString( R.string.cant_copy_to_itself, file.getName() ) );
@@ -484,6 +487,7 @@ public final class FSEngines {
                             error( cab.ctx.getString( R.string.cant_md, outFile.getAbsolutePath() ) );
                         depth--;
                         counter++;
+                        ok = true;
                     }
                     else {
                         if( existed = outFile.exists() ) {
@@ -499,9 +503,9 @@ public final class FSEngines {
                         }
                         if( move ) {    // first try to move by renaming
                             long len = file.length();
-                            if( to_scan != null ) {
-                                to_scan.add(    file.getAbsolutePath() );
-                                to_scan.add( outFile.getAbsolutePath() );
+                            if( toScan != null ) {
+                                toScan.add(    file.getAbsolutePath() );
+                                toScan.add( outFile.getAbsolutePath() );
                             }
                             if( file.renameTo( outFile ) ) {
                                 counter++;
@@ -515,69 +519,32 @@ public final class FSEngines {
                         
                         is = new FileInputStream( file );
                         os = new FileOutputStream( outFile );
-                        long copied = 0, size  = file.length();
-                        
-                        long start_time = 0;
-                        int  speed = 0;
-                        int  so_far = (int)(totalBytes * conv);
-                        
-                        String sz_s = Utils.getHumanSize( size, false );
-                        int fnl = fn.length();
-                        String rep_s = cab.ctx.getString( R.string.copying, 
-                               fnl > CUT_LEN ? "\u2026" + fn.substring( fnl - CUT_LEN ) : fn );
-                        int  n  = 0; 
-                        long nn = 0;
-                        
-                        while( true ) {
-                            if( nn == 0 ) {
-                                start_time = System.currentTimeMillis();
-                                sendProgress( rep_s + sizeOfsize( copied, sz_s ), so_far, (int)(totalBytes * conv), speed );
-                            }
-                            n = is.read( buf );
-                            if( n < 0 ) {
-                                long time_delta = System.currentTimeMillis() - start_time;
-                                if( time_delta > 0 ) {
-                                    speed = (int)(MILLI * nn / time_delta );
-                                    sendProgress( rep_s + sizeOfsize( copied, sz_s ), so_far, (int)(totalBytes * conv), speed );
-                                }
-                                break;
-                            }
-                            os.write( buf, 0, n );
-                            nn += n;
-                            copied += n;
-                            totalBytes += n;
-                            if( isStopReq() ) {
-                                Log.d( TAG, "Interrupted!" );
-                                error( cab.ctx.getString( R.string.canceled ) );
-                                return counter;
-                            }
-                            long time_delta = System.currentTimeMillis() - start_time;
-                            if( time_delta > DELAY ) {
-                                speed = (int)(MILLI * nn / time_delta);
-                                //Log.v( TAG, "bytes: " + nn + " time: " + time_delta + " speed: " + speed );
-                                nn = 0;
-                            }
-                        }
+
+                        super.progress = (int)(totalBytes * conv);
+                        long size = file.length();
+                        ok = super.copy( cab.ctx, is, os, file.getName(), size );
                         is.close();
                         os.close();
                         is = null;
                         os = null;
-                        
-                        if( i >= list.length-1 )
-                        	sendProgress( cab.ctx.getString( R.string.copied_f, fn ) + sizeOfsize( copied, sz_s ), (int)(totalBytes * conv) );
-                        if( to_scan != null ) {
-                            String ext = Utils.getFileExt( outFile.getName() );
-                            String mime = Utils.getMimeByExt( ext );
-                                if( mime != null && ( mime.startsWith( "image/" ) || mime.startsWith( "audio/" ) || mime.startsWith( "video/" ) ) )
-                                to_scan.add( outFile.getAbsolutePath() );
+                        if( ok ) {
+                            totalBytes += size;
+                            if( toScan != null ) {
+                                String ext = Utils.getFileExt( outFile.getName() );
+                                String mime = Utils.getMimeByExt( ext );
+                                    if( mime != null && ( mime.startsWith( "image/" ) || mime.startsWith( "audio/" ) || mime.startsWith( "video/" ) ) )
+                                    toScan.add( outFile.getAbsolutePath() );
+                            }
+                            counter++;
                         }
-                        counter++;
                     }
-                    if( move )
-                        file.delete();
-                    outFile.setLastModified( last_modified );
-                    outFile.setWritable( true, false );
-                    outFile.setReadable( true, false );
+                    if( ok ) {
+                        if( move )
+                            file.delete();
+                        outFile.setLastModified( last_modified );
+                        outFile.setWritable( true, false );
+                        outFile.setReadable( true, false );
+                    }
                 }
                 catch( SecurityException e ) {
                     Log.e( TAG, "", e );

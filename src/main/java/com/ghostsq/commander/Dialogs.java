@@ -1,5 +1,6 @@
 package com.ghostsq.commander;
 
+import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.app.Dialog;
@@ -268,7 +269,7 @@ public class Dialogs implements DialogInterface.OnClickListener {
         }
     }
     
-    
+    @SuppressLint("StringFormatInvalid")
     protected void prepareDialog( int id, Dialog dialog ) {
         if( dialog != dialogObj ) {
             Log.e( TAG, "Dialogs corrupted!" );
@@ -573,12 +574,12 @@ public class Dialogs implements DialogInterface.OnClickListener {
                         Log.e( TAG, "Package name not found", e );
                     }
                     String s2, s3;
-                    if( "donate".equals( BuildConfig.FLAVOR ) ) {
-                        s2 = "<!--";
-                        s3 = "-->";
-                    } else {
+                    if( "play".equals( BuildConfig.FLAVOR ) ) {
                         s2 = "";
                         s3 = "";
+                    } else {
+                        s2 = "<!--";
+                        s3 = "-->";
                     }
                     String txt = owner.getString( R.string.about_text, pi != null ? pi.versionName : "", s2, s3 );
                     TextView tv = (TextView )dialog.findViewById( R.id.text_view );

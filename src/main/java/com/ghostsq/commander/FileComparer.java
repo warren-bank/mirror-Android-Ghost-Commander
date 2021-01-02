@@ -1,22 +1,21 @@
 package com.ghostsq.commander;
 
-import java.io.InputStream;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-
-import com.ghostsq.commander.adapters.CommanderAdapter;
-import com.ghostsq.commander.adapters.ItemComparator;
-
 import android.net.Uri;
 import android.os.AsyncTask;
 import android.util.Log;
 import android.widget.ListAdapter;
 import android.widget.ListView;
 
+import com.ghostsq.commander.adapters.CommanderAdapter;
+import com.ghostsq.commander.adapters.ItemComparator;
+
+import java.io.InputStream;
+
 public class FileComparer extends AsyncTask<CommanderAdapter, Integer, Void> {
     private final static String TAG = "FileComparer";
     private ListView lv0, lv1;
     private boolean compare_content, case_ignore;
+    
     public FileComparer( ListView... lvs ) {
         lv0 = lvs[0]; 
         lv1 = lvs[1];

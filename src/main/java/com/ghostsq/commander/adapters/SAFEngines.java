@@ -237,29 +237,12 @@ public final class SAFEngines {
                     throw new Exception( owner.s( R.string.canceled ) );
                 CommanderAdapter.Item item = l[i];
                 String name = item.name;
-                sendProgress( owner.ctx.getString( R.string.copying, name ), 0 );
+                sendProgress( owner.ctx.getString( R.string.copying, name ) + "\n", 0 );
                 if( name.charAt( 0 ) == '/' )
                     name = name.substring( 1 );
                 Uri u = item.uri;
                 boolean ok = false;
 
-                if( dest_is_SAF && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
-                    u.getAuthority().equals( dest_dir_uri.getAuthority() ) ) {
-                    try {
-                        Uri new_uri;
-                        if( move ) {
-                            new_uri = DocumentsContract.moveDocument( cr, u, owner.getParent( u ), dest_dir_uri );
-                        } else {
-                            new_uri = DocumentsContract.copyDocument( cr, u, dest_dir_uri );
-                        }
-                        if( new_uri != null) {
-                            cnt++;
-                            continue;
-                        }
-                    } catch( Exception e ) {
-                        Log.w( TAG, item.name + " " + u + " " + e.getMessage() );
-                    }
-                }
                 if( item.dir ) {
                     Uri dest_subdir_uri = handleDirOnReceiver( owner.commander, receiver, name );
                     if( dest_subdir_uri == null )
@@ -275,7 +258,25 @@ public final class SAFEngines {
                     int res = super.handleItemOnReceiver( owner.commander, receiver, dest_item_uri, name );
                     if( res == Commander.ABORT ) break;
                     if( res == Commander.SKIP ) continue;
-                    ok = super.copyStreamToReceiver( owner.ctx, receiver, cr.openInputStream( u ), name, item.size, new Date( item.date.getTime() ), total_progress );
+
+                    if( dest_is_SAF && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N ) {
+                        try {
+                            Uri new_uri;
+                            if( move ) {
+                                new_uri = DocumentsContract.moveDocument( cr, u, owner.getParent( u ), dest_dir_uri );
+                            } else {
+                                new_uri = DocumentsContract.copyDocument( cr, u, dest_dir_uri );
+                            }
+                            if( new_uri != null) {
+                                cnt++;
+                                continue;
+                            }
+                        } catch( Exception e ) {
+                            Log.w( TAG, item.name + " " + u + " " + e.getMessage() );
+                        }
+                    }
+                    super.progress = total_progress;
+                    ok = super.copyStreamToReceiver( owner.ctx, receiver, cr.openInputStream( u ), name, item.size, new Date( item.date.getTime() ) );
                     if( dest_is_SAF ) { // the returned ok is not reliable :(
                         SAFAdapter.Receiver sr = (SAFAdapter.Receiver)receiver;
                         Uri last_received = sr.getLastReceivedUri();
@@ -310,7 +311,6 @@ public final class SAFEngines {
         private PowerManager.WakeLock wakeLock;
 
         CopyToEngine( SAFAdapter owner, File[] list, int move_mode ) {
-            super( null );
             this.owner = owner;
             setName( ".CopyToEngine" );
             fList = list;

@@ -728,7 +728,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
         return null;
     }
 
-    public final Item[] bitsToItems( SparseBooleanArray cis ) {
+    public Item[] bitsToItems( SparseBooleanArray cis ) {
         try {
             int counter = 0;
             for( int i = 0; i < cis.size(); i++ )
@@ -767,6 +767,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
         case TGL:
         case HOME:
         case ENTER:
+        case SEND:
         case ADD_FAV:
         case FAVS:
         case SDCARD:
@@ -840,8 +841,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
             menu.add( 0, R.id.new_zip, 0, R.string.new_zip );
             if( num <= 1 ) {
                 menu.add( 0, Commander.COPY_NAME, 0, R.string.copy_name );
-                if( hasFeature( Feature.LOCAL ) )
-                    menu.add( 0, Commander.SHRCT_CMD, 0, R.string.shortcut );
+                menu.add( 0, Commander.SHRCT_CMD, 0, R.string.shortcut );
             }
             if( acmi.position != 0 && item.dir && num == 1 ) {
                 menu.add( 0, Commander.FAV_FLD, 0, ctx.getString( R.string.fav_fld, item.name ) );

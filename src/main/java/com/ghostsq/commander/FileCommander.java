@@ -161,6 +161,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         if( !ab ) {
             requestWindowFeature( Window.FEATURE_NO_TITLE );
         }
+        
         // TODO: show progress when there is no title
         // requestWindowFeature( Window.FEATURE_INDETERMINATE_PROGRESS );
 
@@ -687,7 +688,12 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 showDialog( id );
                 break;
             case R.id.donate:
-                startViewURIActivity( R.string.donate_app_uri );
+                if( "play".equals( BuildConfig.FLAVOR ) ) {
+                    startViewURIActivity( R.string.donate_app_uri );
+                }
+                else if( "free".equals( BuildConfig.FLAVOR ) ) {
+                    startViewURIActivity( R.string.donate_uri );
+                }
                 break;
             case R.id.prefs:
             case R.id.F9:
@@ -901,11 +907,10 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     @Override
     public void Navigate( Uri uri, Credentials crd, String posTo ) {
         if( uri == null ) return;
-        String scheme = uri.getScheme();
-        if( !Utils.str( uri.getAuthority() ) &&
-                ( "ftp".equals( scheme ) || "sftp".equals( scheme ) || "samba".equals( scheme ) || "smb".equals( scheme ) ) ) {
+        String uri_s = uri.toString();
+        if( "ftp:".equals( uri_s ) || "sftp:".equals( uri_s ) || "smb:".equals( uri_s ) ) {
             Intent in = new Intent( this, ServerForm.class );
-            in.putExtra( "schema", scheme );
+            in.putExtra( "schema", uri.getScheme() );
             startActivityForResult( in, REQUEST_CODE_SRV_FORM );
             return;
         }
@@ -1207,7 +1212,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                         return;
                 }
             } else if( ContentResolver.SCHEME_CONTENT.equals( uri.getScheme() ) ) {
-                // unknown content is being passed. Let's just save it
+                // Unknown content is being passed. Let's just save it
                 try {
                     InputStream is = getContentResolver().openInputStream( uri );
                     if( is != null ) {
@@ -1246,7 +1251,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             panels.Navigate( panels.getCurrent(), uri, crd, file_name );
             dont_restore = true;
         } catch( Exception e ) {
-            Log.e( TAG, "Can't extract a parcel from intent", e );
+            Log.e( TAG, "Can't extract a parcel from intent!", e );
         }
     }
 
@@ -1344,8 +1349,10 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             String cookie = b != null ? b.getString( NOTIFY_COOKIE ) : null;
             if( progress.what == Commander.OPERATION_STARTED ) {
                 setProgressBarIndeterminateVisibility( true );
-                if( Utils.str( string ) )
-                    showInfo( string );
+                if( Utils.str( string ) ) {
+                    //showInfo( string );
+                    showMessage( string );
+                }
                 return CONTINUE;
             }
             long task_id = b.getLong( Commander.NOTIFY_TASK );
@@ -1602,7 +1609,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     public void showInfo( String msg ) {
         if( !on )
             return;
-        if( msg.length() < 64 )
+        if( msg.length() < 32 )
             showMessage( msg );
         else {
             Dialogs dh = obtainDialogsInstance( Dialogs.INFO_DIALOG );

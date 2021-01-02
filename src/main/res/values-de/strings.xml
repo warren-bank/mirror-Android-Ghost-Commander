@@ -175,7 +175,7 @@
   <string name="mult_rename_help">Verwenden Sie standardisierte, reguläre Ausdrücke, um Teilzeichenketten in Dateinamen zu finden und sie zu ersetzen.\n
 Verwenden Sie in der zu ersetzenden Zeichenkette Rückwärtsreferenzen wie $1, um auf eine, in Klammern eingeschlossene, zu suchende Gruppe zu verweisen.\n
 Verwenden Sie \\$ für das Dollar-Zeichen.\n
-Verwenden Sie %# für einen Dateizähler, %## für einen mit 2 Stellen usw.       </string>
+Verwenden Sie \%# für einen Dateizähler, \%## für einen mit 2 Stellen usw.       </string>
   <string name="find_str">Suchbegriff:</string>
   <string name="regex">Regulärer Ausdruck</string>
   <string name="whole_words">Ganze Wörter</string>

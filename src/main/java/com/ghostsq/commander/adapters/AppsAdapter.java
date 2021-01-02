@@ -6,8 +6,10 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.ComponentInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.PathPermission;
 import android.content.pm.ProviderInfo;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
@@ -16,6 +18,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Parcelable;
+import android.os.PatternMatcher;
 import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
@@ -51,8 +54,8 @@ public class AppsAdapter extends CommanderAdapterBase {
     private Item[] compItems = null;
     private ActivityInfo[] actInfos = null;
     private ProviderInfo[] prvInfos = null;
-    private ServiceInfo[] srvInfos = null;
-    private ResolveInfo[] resInfos = null;
+    private ServiceInfo[]  srvInfos = null;
+    private ResolveInfo[]  resInfos = null;
     private IntentFilter[] intFilters = null;
     private MnfUtils manUtl = null;
 
@@ -282,6 +285,14 @@ public class AppsAdapter extends CommanderAdapterBase {
             ActivityInfoComparator comp = new ActivityInfoComparator( mode & MODE_SORTING, ( mode & MODE_CASE ) != 0, ascending );
             Arrays.sort( actInfos, comp );
         } else if( prvInfos != null ) {
+            ComponentInfoComparator comp = new ComponentInfoComparator( mode & MODE_SORTING, ( mode & MODE_CASE ) != 0, ascending );
+            Arrays.sort( prvInfos, comp );
+        } else if( srvInfos != null ) {
+            ComponentInfoComparator comp = new ComponentInfoComparator( mode & MODE_SORTING, ( mode & MODE_CASE ) != 0, ascending );
+            Arrays.sort( srvInfos, comp );
+        } else if( resInfos != null ) {
+            ResolveInfoComparator comp = new ResolveInfoComparator( mode & MODE_SORTING, ( mode & MODE_CASE ) != 0, ascending );
+            Arrays.sort( resInfos, comp );
         } else {
         }
     }
@@ -307,7 +318,7 @@ public class AppsAdapter extends CommanderAdapterBase {
         return null;
     }
 
-    private static <T> ArrayList<T> bitsToItems( SparseBooleanArray cis, T[] items ) {
+    private static <T> ArrayList<T> bitsToItemsList( SparseBooleanArray cis, T[] items ) {
         try {
             if( items == null )
                 return null;
@@ -417,11 +428,92 @@ public class AppsAdapter extends CommanderAdapterBase {
     public void reqItemsSize( SparseBooleanArray cis ) {
         StringBuffer sb = new StringBuffer( 1024 );
         if( actInfos != null ) {
-            ArrayList<ActivityInfo> al = bitsToItems( cis, actInfos );
+            ArrayList<ActivityInfo> al = bitsToItemsList( cis, actInfos );
             for( int i = 0; i < al.size(); i++ ) {
                 ActivityInfo ai = al.get( i );
+                sb.append( "<b>Label:</b> <small>" );
+                sb.append( ai.loadLabel( pm ) );
+                sb.append( "</small>\n" );
+                sb.append( "<b>Activity:</b> <small>" );
                 sb.append( ai.name );
-                sb.append( "\n" );
+                sb.append( "</small>\n" );
+                if( ai.permission != null ) {
+                    sb.append( "<b>Permission:</b> <small>" );
+                    sb.append( ai.permission );
+                    sb.append( "</small>\n" );
+                }
+                sb.append( "<b>Enabled:</b> <small>" );
+                sb.append( ai.enabled ? "yes" : "no" );
+                sb.append( "</small>\n" );
+                sb.append( "<b>Exported:</b> <small>" );
+                sb.append( ai.exported ? "yes" : "no" );
+                sb.append( "</small>\n" );
+            }
+            notify( sb.toString(), Commander.OPERATION_COMPLETED, Commander.OPERATION_REPORT_IMPORTANT );
+            return;
+        }
+        if( resInfos != null ) {
+            ArrayList<ResolveInfo> rl = bitsToItemsList( cis, resInfos );
+            for( int i = 0; i < rl.size(); i++ ) {
+                ResolveInfo ri = rl.get( i );
+                sb.append( "<b>Label:</b> <small>" );
+                sb.append( ri.loadLabel( pm ) );
+                sb.append( "</small>\n" );
+                sb.append( "<b>Priority:</b> <small>" );
+                sb.append( ri.priority );
+                sb.append( "</small>\n" );
+                sb.append( "<b>Order:</b> <small>" );
+                sb.append( ri.preferredOrder );
+                sb.append( "</small>\n" );
+            }
+            notify( sb.toString(), Commander.OPERATION_COMPLETED, Commander.OPERATION_REPORT_IMPORTANT );
+            return;
+        }
+        if( prvInfos != null ) {
+            ArrayList<ProviderInfo> pl = bitsToItemsList( cis, prvInfos );
+            for( int i = 0; i < pl.size(); i++ ) {
+                ProviderInfo pi = pl.get( i );
+                sb.append( "<b>Label:</b> <small>" );
+                sb.append( pi.loadLabel( pm ) );
+                sb.append( "</small>\n" );
+                sb.append( "<b>Autority:</b> <small>" );
+                sb.append( pi.authority );
+                sb.append( "</small>\n" );
+                if( pi.readPermission != null ) {
+                    sb.append( "<b>Read permission:</b> <small>" );
+                    sb.append( pi.readPermission );
+                    sb.append( "</small>\n" );
+                }
+                if( pi.writePermission != null ) {
+                    sb.append( "<b>Write permission:</b> <small>" );
+                    sb.append( pi.writePermission );
+                    sb.append( "</small>\n" );
+                }
+                if( pi.uriPermissionPatterns != null ) {
+                    sb.append( "<b>URI permission patterns:</b>\n" );
+                    for( PatternMatcher pipm : pi.uriPermissionPatterns ) {
+                        sb.append( "<b> Path:</b> <small>" );
+                        sb.append( pipm.getPath() );
+                        sb.append( "</small>\n" );
+                        sb.append( " <b>Type:</b> <small>" );
+                        sb.append( pipm.getType() );
+                        sb.append( "</small>\n" );
+                    }
+                }
+                if( pi.pathPermissions != null ) {
+                    sb.append( "<b>Path permissions:</b>\n" );
+                    for( PathPermission pipp : pi.pathPermissions ) {
+                        sb.append( "<b> Read permission:</b> <small>" );
+                        sb.append( pipp.getReadPermission() );
+                        sb.append( "</small>\n" );
+                        sb.append( " <b>Write permission:</b> <small>" );
+                        sb.append( pipp.getWritePermission() );
+                        sb.append( "</small>\n" );
+                    }
+                }
+                sb.append( "<b>Multiprocess:</b> <small>" );
+                sb.append( pi.multiprocess ? "yes" : "no" );
+                sb.append( "</small>\n" );
             }
             notify( sb.toString(), Commander.OPERATION_COMPLETED, Commander.OPERATION_REPORT_IMPORTANT );
             return;
@@ -435,7 +527,7 @@ public class AppsAdapter extends CommanderAdapterBase {
                 Log.e( TAG, uri.getAuthority(), e );
             }
         } else
-            pl = bitsToItems( cis, pkgInfos );
+            pl = bitsToItemsList( cis, pkgInfos );
         if( pl == null || pl.size() == 0 ) {
             notErr();
             return;
@@ -617,7 +709,7 @@ public class AppsAdapter extends CommanderAdapterBase {
     @Override
     public boolean copyItems( SparseBooleanArray cis, CommanderAdapter to, boolean move ) {
         if( pkgInfos != null ) {
-            ArrayList<PackageInfo> pl = bitsToItems( cis, pkgInfos );
+            ArrayList<PackageInfo> pl = bitsToItemsList( cis, pkgInfos );
             if( pl == null || pl.size() == 0 ) {
                 notify( s( R.string.copy_err ), Commander.OPERATION_FAILED );
                 return false;
@@ -627,7 +719,7 @@ public class AppsAdapter extends CommanderAdapterBase {
             return true;
         }
         if( compItems != null ) {
-            ArrayList<Item> il = bitsToItems( cis, compItems );
+            ArrayList<Item> il = bitsToItemsList( cis, compItems );
             if( il != null ) {
                 for( int i = 0; i < il.size(); i++ ) {
                     if( MANIFEST.equals( il.get( i ).name ) ) {
@@ -676,7 +768,7 @@ public class AppsAdapter extends CommanderAdapterBase {
     public boolean deleteItems( SparseBooleanArray cis ) {
         if( pkgInfos == null )
             return notErr();
-        ArrayList<PackageInfo> al = bitsToItems( cis, pkgInfos );
+        ArrayList<PackageInfo> al = bitsToItemsList( cis, pkgInfos );
         if( al == null )
             return false;
         for( int i = 0; i < al.size(); i++ ) {
@@ -724,7 +816,7 @@ public class AppsAdapter extends CommanderAdapterBase {
     public void doIt( int command_id, SparseBooleanArray cis ) {
         try {
             if( pkgInfos != null ) {
-                ArrayList<PackageInfo> pl = bitsToItems( cis, pkgInfos );
+                ArrayList<PackageInfo> pl = bitsToItemsList( cis, pkgInfos );
                 if( pl == null || pl.size() == 0 )
                     return;
                 ApplicationInfo ai = pl.get( 0 ).applicationInfo;
@@ -741,7 +833,7 @@ public class AppsAdapter extends CommanderAdapterBase {
                 }
             } else if( resInfos != null ) {
                 if( CREATE_APP_SHORTCUT == command_id ) {
-                    ArrayList<ResolveInfo> rl = bitsToItems( cis, resInfos );
+                    ArrayList<ResolveInfo> rl = bitsToItemsList( cis, resInfos );
                     if( rl == null || rl.size() == 0 )
                         return;
                     for( int i = 0; i < rl.size(); i++ ) {
@@ -1057,7 +1149,7 @@ public class AppsAdapter extends CommanderAdapterBase {
                 case CommanderAdapter.SORT_SIZE: {
                     File asdf1 = new File( pi1.applicationInfo.sourceDir );
                     File asdf2 = new File( pi2.applicationInfo.sourceDir );
-                    ext_cmp = asdf1.length() - asdf2.length() < 0 ? -1 : 1;
+                    ext_cmp = Long.signum( asdf1.length() - asdf2.length() );
                 }
                     break;
                 case CommanderAdapter.SORT_DATE: {
@@ -1107,11 +1199,77 @@ public class AppsAdapter extends CommanderAdapterBase {
         }
     }
 
+    private class ComponentInfoComparator implements Comparator<ComponentInfo> {
+        private int type;
+        private boolean ascending;
+        public final PackageManager pm_;
+
+        public ComponentInfoComparator(int type_, boolean case_ignore_, boolean ascending_) {
+            pm_ = pm;
+            type = type_;
+            ascending = ascending_;
+        }
+
+        @Override
+        public int compare( ComponentInfo ci1, ComponentInfo ci2 ) {
+            int ext_cmp = 0;
+            try {
+                switch( type ) {
+                case CommanderAdapter.SORT_EXT:
+                    if( ci1.packageName != null )
+                        ext_cmp = ci1.name.compareTo( ci2.name );
+                    break;
+                }
+                if( ext_cmp == 0 ) {
+                    String cn1 = ci1.loadLabel( pm_ ).toString();
+                    String cn2 = ci2.loadLabel( pm_ ).toString();
+                    ext_cmp = cn1.compareTo( cn2 );
+                }
+            } catch( Exception e ) {
+            }
+            return ascending ? ext_cmp : -ext_cmp;
+        }
+    }
+
+    private class ResolveInfoComparator implements Comparator<ResolveInfo> {
+        private int type;
+        private boolean ascending;
+        public final PackageManager pm_;
+
+        public ResolveInfoComparator(int type_, boolean case_ignore_, boolean ascending_) {
+            pm_ = pm;
+            type = type_;
+            ascending = ascending_;
+        }
+
+        @Override
+        public int compare( ResolveInfo ri1, ResolveInfo ri2 ) {
+            int ext_cmp = 0;
+            try {
+                switch( type ) {
+                case CommanderAdapter.SORT_SIZE:
+                    ext_cmp = Integer.signum( ri1.priority - ri2.priority );
+                case CommanderAdapter.SORT_EXT:
+                    if( ri1.activityInfo != null && ri2.activityInfo != null )
+                        ext_cmp = ri1.activityInfo.name.compareTo( ri2.activityInfo.name );
+                    break;
+                }
+                if( ext_cmp == 0 ) {
+                    String cn1 = ri1.loadLabel( pm_ ).toString();
+                    String cn2 = ri2.loadLabel( pm_ ).toString();
+                    ext_cmp = cn1.compareTo( cn2 );
+                }
+            } catch( Exception e ) {
+            }
+            return ascending ? ext_cmp : -ext_cmp;
+        }
+    }
+
     private final void createDesktopShortcut( ActivityInfo ai ) {
         if( ai == null ) return;
         Bitmap ico = ForwardCompat.getBitmap( ai.loadIcon( pm ) );
         ComponentName cn = new ComponentName( ai.applicationInfo.packageName, ai.name );
-        String name = (String)ai.loadLabel( pm );
+        String name = ai.loadLabel( pm ).toString();
         Intent shortcutIntent = new Intent( Intent.ACTION_MAIN );
         shortcutIntent.setComponent( cn );
         shortcutIntent.setData( uri );

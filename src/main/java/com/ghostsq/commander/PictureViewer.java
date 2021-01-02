@@ -25,12 +25,12 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
 import android.preference.PreferenceManager;
-import android.provider.MediaStore;
 import android.provider.MediaStore.Images;
 import android.provider.MediaStore.MediaColumns;
 import android.provider.OpenableColumns;
 import android.text.Html;
 import android.util.Log;
+import android.util.Pair;
 import android.util.SparseBooleanArray;
 import android.view.GestureDetector;
 import android.view.Gravity;
@@ -51,8 +51,6 @@ import android.widget.Toast;
 import com.ghostsq.commander.adapters.CA;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.adapters.Engine;
-import com.ghostsq.commander.adapters.MSAdapter;
-import com.ghostsq.commander.adapters.SAFAdapter;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.ImageInfo;
 import com.ghostsq.commander.utils.Utils;
@@ -63,7 +61,6 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.lang.ref.WeakReference;
 import java.util.Date;
-import java.util.List;
 
 public class PictureViewer extends Activity implements View.OnTouchListener,
                                         GestureDetector.OnDoubleTapListener {
@@ -81,6 +78,7 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
 
     @Override
     public void onCreate( Bundle savedInstanceState ) {
+        Log.d( TAG, "onCreate()" );
         SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences( this );
         Utils.setTheme( this, ColorsKeeper.getTheme( this ) );
         super.onCreate( savedInstanceState );
@@ -145,73 +143,51 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
     @Override
     protected void onStart() {
         super.onStart();
+
+        if( uri != null ) {
+            Log.d( TAG, "onStart() again?" );
+            return;
+        }
+        
+        Log.d( TAG, "onStart()" );
+        Credentials crd = null;
         Intent intent = getIntent();
         uri = intent.getData();
         if( uri == null ) return;
+        if( FileProvider.canProvide( uri ) )
+            uri = Uri.parse( FileProvider.getPath( uri ) );
+        else if( StreamProvider.canProvide( uri ) ) {
+            uri = StreamProvider.getUri( uri );
+            crd = StreamProvider.restoreCredentials( this, uri );
+        } else {
+            try {
+                crd = (Credentials)intent.getParcelableExtra( Credentials.KEY );
+            } catch( Exception e ) {
+                Log.e( TAG, "on taking credentials from parcel", e );
+            }
+        }
         Log.d( TAG, "uri=" + uri );
-        String scheme = uri.getScheme();
         ca_pos = intent.getIntExtra( "position", -1 );
         int mode = intent.getIntExtra( "mode", 0 );
         Log.d( TAG, "orig pos=" + ca_pos );
-        ca = CA.CreateAdapterInstance( uri, this );            
+        ca = CA.CreateAdapterInstance( uri, this );
+        ca.setCredentials( crd );
         file_name = null; 
         
-        Uri.Builder ub = uri.buildUpon();
         Uri parent_uri = intent.getParcelableExtra( "parentUri" );
-        if( "zip".equals( scheme ) ) {
-            String cur = uri.getFragment();
-            File cur_f = new File( cur );
-            file_name = cur_f.getName();
-            String parent_dir = cur_f.getParent();
-            if( parent_uri == null )
-                parent_uri = uri.buildUpon().fragment( parent_dir != null ? parent_dir : "" ).build();
-        }
-        else if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && ca instanceof SAFAdapter ) {
-            parent_uri = SAFAdapter.getParent( uri );
-        }
-        else if( "gdrive".equals( scheme ) ) {
-            if( parent_uri == null )
-                ca_pos = -1; // too complex parent folder calculation
-        }
-        else if( "box".equals( scheme ) ) {
-            if( parent_uri == null )
-                ca_pos = -1; // too complex parent folder calculation
-        }
-        else if( ContentResolver.SCHEME_CONTENT.equals( scheme ) ) {
-            if( parent_uri == null )
-                ca_pos = -1; // too complex parent folder calculation
-        }
-        else {
-            if( parent_uri == null ) {
-                ub.path( "/" );
-                List<String> ps = uri.getPathSegments();
-                int n = ps.size();
-                if( n > 0 ) n--;
-                for( int i = 0; i < n; i++ )
-                    ub.appendPath( ps.get( i ) );
-                parent_uri = ub.build();
-                file_name = ps.get( ps.size()-1 );
-            } else
-                file_name = uri.getLastPathSegment();
-        }
         Log.d( TAG, "Parent dir: " + parent_uri );
         if( ca == null ) return;
         ca.Init( stub );
         ca.setMode( CommanderAdapter.MODE_SORTING | CommanderAdapter.MODE_SORT_DIR, mode );
-        
-        Credentials crd = null; 
-        try {
-            crd = (Credentials)intent.getParcelableExtra( Credentials.KEY );
-            ca.setCredentials( crd );
-        } catch( Exception e ) {
-            Log.e( TAG, "on taking credentials from parcel", e );
-        }
+        FilterProps fp = intent.getParcelableExtra( "filter" );
+        if( fp != null )
+            ca.setFilter( fp );
 
         image_view.invalidate();
         if( parent_uri != null && ca_pos > 0 ) {
             ca.setUri( parent_uri );
             Log.d( TAG, "do read list" );
-            if( android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.Q )
+            if( true || android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.Q )
                 new LoaderThread( uri, file_name ).start();
             else
                 stub.reload_after_dir_read_done = true;
@@ -222,8 +198,8 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
     }
     
     @Override
-    protected void onStop() {
-        super.onStop();
+    protected void onDestroy() {
+        super.onDestroy();
         if( ca != null ) {
             ca.prepareToDestroy();
             ca = null;
@@ -644,7 +620,7 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
     }
 
     public final void loadNext( int dir, boolean exit_at_end ) {
-        //Log.d( TAG, "pos=" + ca_pos + " forward=" + dir );
+        Log.d( TAG, "pos=" + ca_pos + " forward=" + dir );
         if( ca_pos < 0 || ca == null ) {
             if( exit_at_end ) this.finish();
             return;
@@ -809,27 +785,34 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
     }
     
     private final void sendTo() {
-        SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( this );
-        boolean use_content = shared_pref.getBoolean( "send_content", true );
-        Uri mod_uri = prepareUriForExternalOpening( uri, use_content );
-        if( mod_uri == null ) return;
+        Uri send_uri = null;
+        if( ca != null && ca_pos > 0 ) {
+            Pair<Uri, String> unp = Utils.getOpenableUri( this, ca, ca_pos, false, true );
+            if( unp != null )
+                send_uri = unp.first;
+        } else {
+            send_uri = getIntent().getData();
+        }
         Intent out = new Intent( Intent.ACTION_SEND );
         out.setType( getIntent().getType() );
         out.putExtra( Intent.EXTRA_SUBJECT, file_name );
-        out.putExtra( Intent.EXTRA_STREAM, mod_uri );
+        out.putExtra( Intent.EXTRA_STREAM, send_uri );
         out.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION );
         Log.d( TAG, "Intent to send: " + out.toString() );
         this.startActivity( Intent.createChooser( out, this.getString( R.string.send_title ) ) );
     }
 
     public final void openWith() {
-        SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( this );
-        boolean use_content = shared_pref.getBoolean( "open_content", true );
-        Intent in = getIntent(), out = new Intent( Intent.ACTION_VIEW );
-        Log.d( TAG, "Opening intent: " + in.toString() );
-        Uri mod_uri = prepareUriForExternalOpening( uri, use_content );
-        if( mod_uri == null ) return;
-        out.setDataAndType( mod_uri, "image/*" );
+        Uri open_uri = null;
+        if( ca != null && ca_pos > 0 ) {
+            Pair<Uri, String> unp = Utils.getOpenableUri( this, ca, ca_pos, false, true );
+            if( unp != null )
+                open_uri = unp.first;
+        } else {
+            open_uri = getIntent().getData();
+        }
+        Intent out = new Intent( Intent.ACTION_VIEW );
+        out.setDataAndType( open_uri, "image/*" );
         out.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION | 
                       Intent.FLAG_GRANT_WRITE_URI_PERMISSION );
         Log.d( TAG, "Intent to open: " + out.toString() );
@@ -841,34 +824,6 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
         }
     }
 
-    private final Uri prepareUriForExternalOpening( Uri u, boolean use_content ) {
-        if( u == null ) return null;
-        if( use_content ) {
-            if( !ContentResolver.SCHEME_CONTENT.equals( u.getScheme() ) ) {
-                String file_path = getFilePath( u, temp_file_path );
-                if( file_path == null ) {
-                    Log.e( TAG, "No file path" );
-                    return null;
-                }
-                Uri ms_uri = MSAdapter.getContentUri( u.getPath(), this, MediaStore.Images.Media.EXTERNAL_CONTENT_URI );
-                if( ms_uri != null )
-                    return ms_uri;
-                else
-                    return FileProvider.makeURI( file_path );
-            }
-            return u;
-        } else {
-            String file_path = getFilePath( u, temp_file_path );
-            if( file_path == null ) {
-                if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && ca instanceof SAFAdapter )
-                    file_path = SAFAdapter.getPath( this, u, true );
-            }
-            if( file_path != null )
-                return Uri.parse( "file://" + Utils.escapePath( file_path ) );
-        }
-        return null;
-    }
-    
     private class CommanderStub implements Commander {
         boolean reload_after_dir_read_done = false;
 

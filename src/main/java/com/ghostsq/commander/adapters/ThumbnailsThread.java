@@ -246,7 +246,7 @@ class ThumbnailsThread extends Thread {
 
     private final Thumbnail createImageThumbnail( String fn, Item item ) {
         final String func_name = "createImageThubnail()";
-        int img_w = 0, img_h = 0;
+        //int img_w = 0, img_h = 0;
         FileInputStream fis = null;
         try {
             // let's try to take it from the mediastore
@@ -294,8 +294,8 @@ class ThumbnailsThread extends Thread {
                         if( cursor.getCount() > 0 ) {
                             cursor.moveToPosition( 0 );
                             orig_id = cursor.getLong( 0 );
-                            img_w = cursor.getInt( 1 );
-                            img_h = cursor.getInt( 2 );
+                            item.width  = cursor.getInt( 1 );
+                            item.height = cursor.getInt( 2 );
                         }
                         cursor.close();
                         cursor = null;
@@ -333,7 +333,7 @@ class ThumbnailsThread extends Thread {
                                     }
                                 }
                                 BitmapDrawable drawable = new BitmapDrawable( res, bitmap );
-                                Thumbnail thb = new Thumbnail( drawable, img_w, img_h );
+                                Thumbnail thb = new Thumbnail( drawable, item.width, item.height );
                                 item.setThumbNail( drawable );
                                 in.close();
                                 // Log.v( TAG, "a thumbnail was stolen from " + tcu );
@@ -360,9 +360,9 @@ class ThumbnailsThread extends Thread {
             fis = new FileInputStream( fn );
             BitmapFactory.decodeStream( fis, null, options );
             // BitmapFactory.decodeFile( fn, options );
-            img_w = options.outWidth;
-            img_h = options.outHeight;
-            if( img_w > 0 && img_h > 0 ) {
+            item.width = options.outWidth;
+            item.height = options.outHeight;
+            if( item.width > 0 && item.height > 0 ) {
                 options.inSampleSize = getSampleSize( Math.max( options.outWidth, options.outHeight ) );
                 options.inJustDecodeBounds = false;
                 Bitmap bitmap = BitmapFactory.decodeFile( fn, options );
@@ -376,7 +376,7 @@ class ThumbnailsThread extends Thread {
                             bitmap = rbmp;
                     }
                     BitmapDrawable drawable = new BitmapDrawable( res, bitmap );
-                    Thumbnail thb = new Thumbnail( drawable, img_w, img_h );
+                    Thumbnail thb = new Thumbnail( drawable, item.width, item.height );
                     item.setThumbNail( drawable );
                     return thb;
                 }

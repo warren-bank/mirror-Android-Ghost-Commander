@@ -21,6 +21,7 @@ import android.os.ProxyFileDescriptorCallback;
 import android.os.storage.StorageManager;
 import android.system.ErrnoException;
 import android.system.OsConstants;
+import android.util.Base64;
 import android.util.Log;
 
 import com.ghostsq.commander.adapters.CA;
@@ -34,6 +35,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Hashtable;
 import java.util.List;
 
 import static android.provider.MediaStore.MediaColumns;
@@ -41,50 +43,104 @@ import static android.provider.MediaStore.MediaColumns;
 public class StreamProvider extends ContentProvider {
     private static final String TAG = "StreamProvider";
     public  static final String AUTHORITY = BuildConfig.APPLICATION_ID + ".StreamProvider";
-    private static final String CA_MODE_SIG = "CA";
-    private StorageManager          sm;
-    private static int              key;
-    private static Uri              caUri = null;
-    private static String           mime = null, itemName = null;
-    private static CommanderAdapter caInstance = null;
-    private static int              imgWidth, imgHeight;
-    private static long             itemSize = -1;
+    private static final String CA_MODE_SIG = "CA", QP_MODE_SIG = "QP";
+    private static Hashtable<Integer, CommanderAdapter.Item> storage;
+    private StorageManager      sm;
 
-    public final static void init() {
-        StreamProvider.key = 0;
-        StreamProvider.caUri = null;
-        StreamProvider.mime = null;
-        StreamProvider.caInstance = null;
-        StreamProvider.itemName = null;
-        StreamProvider.imgWidth  = -1;
-        StreamProvider.imgHeight = -1;
-        StreamProvider.itemSize  = -1;
+    public static boolean canProvide( Uri uri ) {
+        if( uri == null ) return false;
+        if( !AUTHORITY.equals( uri.getAuthority() ) ) return false;
+        return true;
     }
 
-    public final static Uri put( Uri ca_uri, String name, String mime, long size ) {
-        init();
-        StreamProvider.key = Math.abs( ca_uri.hashCode() );
-        StreamProvider.caUri = ca_uri;
-        StreamProvider.itemName = name;
-        StreamProvider.itemSize = size;
-        StreamProvider.mime = mime;
+    public static Uri getUri( Uri ca_uri, Item item ) {
+        return getUri( ca_uri, item.name, item.mime, item.size );
+    }
 
+    public static Uri getUri( Uri ca_uri, String name, String mime, long size ) {
         Uri.Builder ub = new Uri.Builder();
         ub.scheme( ContentResolver.SCHEME_CONTENT ).authority( AUTHORITY )
-            .appendPath( CA_MODE_SIG ).appendPath( String.valueOf( key ) );
+            .appendPath( QP_MODE_SIG )
+            .appendQueryParameter( "URI", Base64.encodeToString( ca_uri.toString().getBytes(), Base64.URL_SAFE | Base64.NO_PADDING | Base64.NO_WRAP ) )
+            .appendQueryParameter( "name", name )
+            .appendQueryParameter( "mime", mime )
+            .appendQueryParameter( "size", String.valueOf( size ) );
         return ub.build();
     }
+
+    private static Integer getKey( Uri ca_uri ) {
+        return new Integer( Math.abs( ca_uri.hashCode() ) );
+    }
+
+    private static void useStorage() {
+        if( storage == null )
+            storage = new Hashtable<>( 1 );
+    }
+
+    public static Uri put( Uri ca_uri, Item item ) {
+        Integer key = getKey( ca_uri );
+        item.uri = ca_uri;
+        useStorage();
+        storage.remove( key );
+        storage.put( key, item );
+        Uri.Builder ub = new Uri.Builder();
+        ub.scheme( ContentResolver.SCHEME_CONTENT ).authority( AUTHORITY )
+            .appendPath( CA_MODE_SIG ).appendPath( key.toString() );
+        return ub.build();
+    }
+
+    public static Uri put( Uri ca_uri, String name, String mime, long size ) {
+        Item item = new Item();
+        item.name = name;
+        item.uri = ca_uri;
+        item.mime = mime;
+        item.size = size;
+        return put( ca_uri, item );
+    }
     
-    public static Uri getSavedUri( Uri content_uri ) {
+    public static Uri getUri( Uri content_uri ) {
         List<String> ps = content_uri.getPathSegments();
-        if( ps == null || ps.size() < 2 )
-            return null;
-        int uri_key = Integer.parseInt( ps.get( 1 ) );
-        if( uri_key != key ) {
-            Log.e( TAG, "Keys don't match!" );
+        if( ps == null || ps.size() < 1 ) return null;
+        if( CA_MODE_SIG.equals( ps.get(0) ) ) {
+            useStorage();
+            if( ps.size() < 2 ) return null;
+            Integer key = Integer.parseInt( ps.get(1) );
+            Item item = storage.get( key );
+            if( item != null )
+                return item.uri;
             return null;
         }
-        return caUri;
+        if( QP_MODE_SIG.equals( ps.get(0) ) ) {
+            String b64uri = content_uri.getQueryParameter( "URI" );
+            if( b64uri == null ) return null;
+            return Uri.parse( new String( Base64.decode( b64uri, Base64.URL_SAFE | Base64.NO_PADDING | Base64.NO_WRAP ) ) );
+        }
+        return null;
+    }
+
+    public static Item getItem( Uri content_uri ) {
+        try {
+            List<String> ps = content_uri.getPathSegments();
+            if( ps == null || ps.size() < 1 ) return null;
+            if( CA_MODE_SIG.equals( ps.get(0) ) ) {
+                useStorage();
+                if( ps.size() < 2 ) return null;
+                Integer key = Integer.parseInt( ps.get(1) );
+                return storage.get( key );
+            }
+            if( QP_MODE_SIG.equals( ps.get(0) ) ) {
+                Item item = new Item();
+                String b64uri = content_uri.getQueryParameter( "URI" );
+                item.uri = Uri.parse( new String( Base64.decode( b64uri, Base64.URL_SAFE ) ) );
+                item.name = content_uri.getQueryParameter( "name" );
+                item.mime = content_uri.getQueryParameter( "mime" );
+                item.size = Integer.parseInt( content_uri.getQueryParameter( "size" ) );
+                return item;
+            }
+        } catch( NumberFormatException e ) {
+            Log.e( TAG, "URI: " + content_uri, e );
+        }
+        return null;
     }
 
     public static void storeCredentials( Context ctx, Credentials crd, Uri uri ) {
@@ -103,13 +159,13 @@ public class StreamProvider extends ContentProvider {
     @Override
     public String getType( Uri uri ) {
         Log.d( TAG, "getType( " + uri + " ) " );
-        Uri u = getSavedUri( uri );
-        if( u == null ) {
-            Log.e( TAG, "No saved URI for " + uri );
+        Item item = getItem( uri );
+        if( item == null ) {
+            Log.e( TAG, "No item for " + uri );
             return null;
         }
-        Log.d( TAG, StreamProvider.mime );
-        return StreamProvider.mime;
+        Log.d( TAG, item.mime );
+        return item.mime;
     }
 
     @Override
@@ -123,63 +179,42 @@ public class StreamProvider extends ContentProvider {
             Log.d( TAG, "query( " + uri + " ) " + Utils.join( fields, "," ) );
             if( !AUTHORITY.equals( uri.getAuthority() ) )
                 throw new RuntimeException( "Unsupported URI" );
-            Uri ca_uri = getSavedUri( uri );
-            if( ca_uri == null )
+            Item item = getItem( uri );
+            if( item == null )
                 return null;
-            Item item = null;
             if( fields == null )
                 fields = new String[] { MediaColumns.DISPLAY_NAME, MediaColumns.TITLE, MediaColumns.SIZE };
             MatrixCursor c = new MatrixCursor( fields );
             MatrixCursor.RowBuilder row = c.newRow();
             for( String col : fields ) {
                 if( MediaColumns.MIME_TYPE.equals( col ) ) {
-                    row.add( StreamProvider.mime );
+                    row.add( item.mime );
                 } else if( MediaColumns.DISPLAY_NAME.equals( col ) ||
                            MediaColumns.TITLE.equals( col )) {
-                    if( StreamProvider.itemName == null ) {
-                        if( item == null ) {
-                            if( StreamProvider.caInstance == null )
-                                StreamProvider.caInstance = CreateCA( ca_uri );
-                            item = StreamProvider.caInstance.getItem( ca_uri );
-                        }
-                        if( item != null ) {
-                            StreamProvider.itemName = item.name;
-                            StreamProvider.itemSize = item.size;
-                        }
-                    } else
-                        Log.d( TAG, "Cached item name: " + StreamProvider.itemName );
-                    row.add( StreamProvider.itemName );
+                    row.add( item.name );
                 } else if( MediaColumns.SIZE.equals( col ) ) {
-                    if( StreamProvider.itemSize < 0 ) {
-                        if( item == null ) {
-                            if( StreamProvider.caInstance == null )
-                                StreamProvider.caInstance = CreateCA( ca_uri );
-                            item = StreamProvider.caInstance.getItem( ca_uri );
-                        }
-                        if( item != null )
-                            StreamProvider.itemSize = item.size;
-                    } else
-                        Log.d( TAG, "Cached item size: " + StreamProvider.itemSize );
-                    row.add( StreamProvider.itemSize );
+                    row.add( item.size );
                 } else if( MediaColumns.WIDTH.equals( col ) ||
                            MediaColumns.HEIGHT.equals( col ) ) {
-                    if( StreamProvider.imgHeight < 0 || StreamProvider.imgWidth < 0 ) {
-                        if( StreamProvider.caInstance == null ) StreamProvider.caInstance = CreateCA( ca_uri );
-                        InputStream is = StreamProvider.caInstance.getContent( ca_uri );
-                        if( is != null ) {
-                            BitmapFactory.Options bfo = new BitmapFactory.Options();
-                            bfo.inJustDecodeBounds = true;
-                            bfo.outWidth = 0;
-                            bfo.outHeight = 0;
-                            Bitmap bitmap = BitmapFactory.decodeStream( is, null, bfo );
-                            StreamProvider.imgHeight = bfo.outHeight;
-                            StreamProvider.imgWidth = bfo.outWidth;
-                            StreamProvider.caInstance.closeStream( is );
+                    if( item.height < 0 || item.width < 0 ) {
+                        CommanderAdapter ca = CreateCA( item.uri );
+                        if( ca != null ) {
+                            InputStream is = ca.getContent( item.uri );
+                            if( is != null ) {
+                                BitmapFactory.Options bfo = new BitmapFactory.Options();
+                                bfo.inJustDecodeBounds = true;
+                                bfo.outWidth  = 0;
+                                bfo.outHeight = 0;
+                                Bitmap bitmap = BitmapFactory.decodeStream( is, null, bfo );
+                                item.height = bfo.outHeight;
+                                item.width  = bfo.outWidth;
+                                ca.closeStream( is );
+                            }
                         }
                     }
-                    row.add( MediaColumns.WIDTH.equals( col ) ? StreamProvider.imgWidth : StreamProvider.imgHeight );
-                    Log.d( TAG, "img w:" + StreamProvider.imgWidth );
-                    Log.d( TAG, "img h:" + StreamProvider.imgHeight );
+                    row.add( MediaColumns.WIDTH.equals( col ) ? item.width : item.height );
+                    Log.d( TAG, "img w:" + item.width );
+                    Log.d( TAG, "img h:" + item.height );
                 } else {
                     // Unsupported or unknown columns are filled up with null
                     row.add(null);
@@ -327,27 +362,20 @@ public class StreamProvider extends ContentProvider {
     @TargetApi(Build.VERSION_CODES.O)
     class DataProxy extends ProxyFileDescriptorCallback {
         private CommanderAdapter ca;
-        private Uri              itemUri;
+        private Item             item;
         private int              mode = 0;
         private InputStream      is;
         private OutputStream     os;
         private long             isPos = 0;
-        public DataProxy( CommanderAdapter ca, Uri itemUri, int mode ) {
+        public DataProxy( CommanderAdapter ca, Item item, int mode ) {
             this.ca = ca;
-            this.itemUri = itemUri;
+            this.item = item;
             this.mode = mode;
         }
         @Override
         public long onGetSize() throws ErrnoException {
             Log.d( TAG, Thread.currentThread().getId() + " onGetSize()" );
-            if( StreamProvider.this.itemSize < 0 ) {
-                Item item = ca.getItem( itemUri );
-                if( item == null )
-                    throw new ErrnoException("onGetSize", OsConstants.ENOENT);
-                StreamProvider.this.itemSize = item.size;
-            }
-            Log.d( TAG, Thread.currentThread().getId() + " got size: " + StreamProvider.this.itemSize );
-            return StreamProvider.this.itemSize;
+            return item.size;
         }
         @Override
         public int onRead( long offset, int size, byte[] data ) throws ErrnoException {
@@ -368,16 +396,16 @@ public class StreamProvider extends ContentProvider {
                 }
                 if( this.is == null ) {
                     Log.d( TAG, Thread.currentThread().getId() + " creating a new stream" );
-                    this.is = ca.getContent( itemUri, offset );
+                    this.is = ca.getContent( item.uri, offset );
                     this.isPos = offset;
                 }
                 if( this.is == null ) {
-                    Log.e( TAG, Thread.currentThread().getId() + " No content stream for: " + itemUri );
+                    Log.e( TAG, Thread.currentThread().getId() + " No content stream for: " + item.uri );
                     throw new ErrnoException( "onRead", OsConstants.EBADF );
                 }
                 return readData( size, data );
             } catch( IOException e ) {
-                Log.e( TAG, "Failed to read the content of: " + itemUri, e );
+                Log.e( TAG, "Failed to read the content of: " + item.uri, e );
                 throw new ErrnoException( "onRead", OsConstants.EIO );
             }
         }
@@ -410,17 +438,17 @@ public class StreamProvider extends ContentProvider {
             try {
                 if( this.os == null ) {
                     Log.d( TAG, "creating a new stream" );
-                    this.os = ca.saveContent( itemUri );
+                    this.os = ca.saveContent( item.uri );
                 }
                 if( this.os == null ) {
-                    Log.e( TAG, "No content saving stream for: " + itemUri );
+                    Log.e( TAG, "No content saving stream for: " + item.uri );
                     throw new ErrnoException( "onWrite", OsConstants.EBADF );
                 }
                 // TODO: check the correctness of the offset value
                 os.write( data, 0, size );
                 return size;
             } catch( IOException e ) {
-                Log.e( TAG, "Failed to write the content of: " + itemUri, e );
+                Log.e( TAG, "Failed to write the content of: " + item.uri, e );
                 throw new ErrnoException( "onWrite", OsConstants.EIO );
             }
         }
@@ -488,8 +516,10 @@ public class StreamProvider extends ContentProvider {
         try {
             LooperThread lt = new LooperThread();
             lt.start();
-            Uri ca_uri = getSavedUri( uri );
-            CommanderAdapter ca = StreamProvider.this.CreateCA( ca_uri );
+            Item item = getItem( uri );
+            if( item == null )
+                return null;
+            CommanderAdapter ca = CreateCA( item.uri );
             if( ca == null )
                 return null;
             if( this.sm == null )
@@ -500,7 +530,7 @@ public class StreamProvider extends ContentProvider {
                 Log.e( TAG, "No handler" );
                 return null;
             }
-            return sm.openProxyFileDescriptor( mode, new DataProxy( ca, ca_uri, mode ), h );
+            return sm.openProxyFileDescriptor( mode, new DataProxy( ca, item, mode ), h );
         } catch( Exception e ) {
             Log.e( TAG, " " + uri.toString(), e );
         }
@@ -509,7 +539,7 @@ public class StreamProvider extends ContentProvider {
 
     private final ParcelFileDescriptor openPipe( Uri uri, String access_mode, CancellationSignal cancellation ) throws FileNotFoundException {
         Log.v( TAG, "openFile( " + uri + " ) " + access_mode + (cancellation != null ? " with" : " without") + " cancellation" );
-        Uri ca_uri = getSavedUri( uri );
+        Uri ca_uri = getUri( uri );
         String scheme = ca_uri.getScheme();
         if( !Utils.str(scheme) || "file".equals( scheme ) )
             return openLocalFile( ca_uri, access_mode );

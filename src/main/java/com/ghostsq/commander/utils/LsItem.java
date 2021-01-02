@@ -1,6 +1,10 @@
 package com.ghostsq.commander.utils;
 
-import java.io.File;
+import android.util.Log;
+
+import com.ghostsq.commander.FilterProps;
+import com.ghostsq.commander.adapters.CommanderAdapter;
+
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -9,12 +13,6 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import com.ghostsq.commander.FilterProps;
-import com.ghostsq.commander.Query;
-import com.ghostsq.commander.adapters.CommanderAdapter;
-
-import android.util.Log;
 
 public class LsItem extends CommanderAdapter.Item {
     private static final String TAG = "LsItem";
@@ -193,7 +191,7 @@ public class LsItem extends CommanderAdapter.Item {
                         Utils.getFileExt( f1.getName() ).compareTo( Utils.getFileExt( f2.getName() ) );
                 break;
             case CommanderAdapter.SORT_SIZE:
-                ext_cmp = f1.length() - f2.length() < 0 ? -1 : 1;
+                ext_cmp = Long.signum( f1.length() - f2.length() );
                 break;
             case CommanderAdapter.SORT_DATE:
                 ext_cmp = f1.getDate().compareTo( f2.getDate() );

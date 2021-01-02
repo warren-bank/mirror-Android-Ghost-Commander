@@ -92,7 +92,7 @@ public class Favorites extends ArrayList<Favorite>
     public final int findIgnoreAuth( Uri u ) {
         try {
             if( u != null ) {
-                u = Utils.addTrailngSlash( Utils.updateUserInfo( u, null ) );
+                u = Utils.addTrailingSlash( Utils.updateUserInfo( u, null ) );
                 //Log.v( TAG, "looking for URI:" + u );
                 for( int i = 0; i < size(); i++ ) {
                     Favorite f = get( i );
@@ -105,7 +105,7 @@ public class Favorites extends ArrayList<Favorite>
                         Log.e( TAG, "A fave URI is null!" );
                         continue;
                     }
-                    fu = Utils.addTrailngSlash( fu );
+                    fu = Utils.addTrailingSlash( fu );
                     //Log.v( TAG, "probing URI:" + fu );
                     if( fu.equals( u ) )
                         return i;

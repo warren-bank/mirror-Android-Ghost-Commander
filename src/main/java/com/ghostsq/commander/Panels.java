@@ -53,7 +53,6 @@ import com.ghostsq.commander.adapters.CommanderAdapterBase;
 import com.ghostsq.commander.adapters.FSAdapter;
 import com.ghostsq.commander.adapters.FavsAdapter;
 import com.ghostsq.commander.adapters.HomeAdapter;
-import com.ghostsq.commander.adapters.SAFAdapter;
 import com.ghostsq.commander.adapters.ZipAdapter;
 import com.ghostsq.commander.favorites.Favorite;
 import com.ghostsq.commander.favorites.Favorites;
@@ -483,12 +482,12 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         int cur_mode = ca.setMode( 0, 0 );
         boolean asc = ( cur_mode & CommanderAdapter.MODE_SORT_DIR ) == CommanderAdapter.SORT_ASC;
         int sorted = cur_mode & CommanderAdapter.MODE_SORTING;
-        storeChoosedItems();
+        storeChosenItems();
         if( sorted == sort_mode )
             ca.setMode( CommanderAdapter.MODE_SORT_DIR, asc ? CommanderAdapter.SORT_DSC : CommanderAdapter.SORT_ASC );
         else
             ca.setMode( CommanderAdapter.MODE_SORTING | CommanderAdapter.MODE_SORT_DIR, sort_mode | CommanderAdapter.SORT_ASC );
-        reStoreChoosedItems();
+        reStoreChosenItems();
         list[current].adapterMode = ca.getMode() & ( CommanderAdapter.MODE_SORTING | CommanderAdapter.MODE_SORT_DIR );
         refreshPanelTitles();
     }
@@ -636,15 +635,13 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     }
 
     public final void showSizes( boolean touched ) {
-        storeChoosedItems();
+        storeChosenItems();
         getListAdapter( true ).reqItemsSize( getMultiple( touched ) );
     }
 
     public final void showSums( int what ) {
         try {
             SparseBooleanArray cis = getMultiple( true );
-
-
             int cur_item = getSingle( true );
             if( cur_item <= 0 )
                 return;
@@ -793,34 +790,14 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         }
     }
 
-    private final Pair<Uri, String> getOpenableUri( int pos, boolean use_content ) {
-        CommanderAdapter ca = getListAdapter( true );
-        String fn = ca.getItemName( pos, false );
-        Uri uri = null;
-        if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && ca instanceof SAFAdapter ) {
-            SAFAdapter safa = (SAFAdapter)ca;
-            uri = safa.getItemOpenableUri( pos, !use_content );
-            return new Pair<Uri, String>( uri, fn );
-        }
-        if( ca.hasFeature( Feature.FS ) ) {
-            String full_name = ca.getItemName( pos, true );
-            if( full_name == null )
-                return null;
-            uri = use_content ? FileProvider.makeURI( full_name ) :
-                                Uri.parse( "file://" + Utils.escapePath( full_name ) );
-            return new Pair<Uri, String>( uri, fn );
-        }
-        Uri ca_uri = ca.getUri();
-        if( ca_uri != null && ContentResolver.SCHEME_CONTENT.equals( ca_uri.getScheme() ) ) {
-            return new Pair<Uri, String>( ca.getItemUri( pos ), fn );
-        }
-        return null;
+    Pair<Uri, String> getOpenableUri( boolean cur_panel, int pos, boolean to_open, boolean immediate ) {
+        CommanderAdapter ca = getListAdapter( cur_panel );
+        if( ca == null ) return null;
+        return Utils.getOpenableUri( c.getContext(), ca, pos, to_open, immediate );
     }
 
     // called from context menu only
     public final void tryToSend() {
-        SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( c );
-        boolean use_content = shared_pref.getBoolean( "send_content", true );
         CommanderAdapter ca = getListAdapter( true );
         if( ca == null ) return;
         SparseBooleanArray cis = getMultiple( true );
@@ -837,7 +814,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             for( int i = 0; i < num; i++ ) {
                 if( cis.valueAt( i ) ) {
                     int pos = cis.keyAt( i );
-                    Pair<Uri, String> uri_name = getOpenableUri( pos, use_content );
+                    Pair<Uri, String> uri_name = getOpenableUri( true, pos, false, false );
                     if( uri_name == null ) {
                         Log.e( TAG, "Can't obtain an URI to send, pos=" + pos );
                         continue;
@@ -851,7 +828,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         } else {
             int pos = getSingle( true );
             if( pos < 0 ) return;
-            Pair<Uri, String> uri_name = getOpenableUri( pos, use_content );
+            Pair<Uri, String> uri_name = getOpenableUri( true, pos, false, true );
             if( uri_name == null ) {
                 Log.e( TAG, "Can't obtain an URI to send, pos=" + pos );
                 c.showError( c.getContext().getString( R.string.cant_open ) );
@@ -870,11 +847,9 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     }
 
     public final void tryToOpen() {
-        SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( c );
-        boolean use_content = shared_pref.getBoolean( "open_content", android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M );
         int pos = getSingle( true );
         if( pos < 0 ) return;
-        Pair<Uri, String> uri_name = getOpenableUri( pos, use_content );
+        Pair<Uri, String> uri_name = getOpenableUri( true, pos, true, true );
         if( uri_name == null ) {
             Log.e( TAG, "Can't obtain an URI to open, pos=" + pos );
             c.showError( c.getContext().getString( R.string.cant_open ) );
@@ -931,8 +906,6 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     }
 
     public final void createDesktopShortcut() {
-        SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( c );
-        boolean use_content = shared_pref.getBoolean( "open_content", android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M );
         int pos = getSingle( true );
         Intent on_tap_intent = new Intent( Intent.ACTION_VIEW );
         on_tap_intent.setFlags( Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP );
@@ -950,7 +923,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             name = item.name;
             dr_id = R.drawable.folder;
         } else {
-            Pair<Uri, String> uri_name = getOpenableUri( pos, use_content );
+            Pair<Uri, String> uri_name = getOpenableUri( true, pos, true, false );
             if( uri_name == null ) {
                 Log.e( TAG, "Can't obtain an URI to be used in a shortcut, pos=" + pos );
                 c.showError( c.getContext().getString( R.string.fail ) );
@@ -1134,7 +1107,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 mime = Utils.getMimeByExt( Utils.getFileExt( item.name ) );
             if( !Utils.str( mime ) )
                 mime = "application/octet-stream";
-            Intent in = createViewIntent( uri, item.name, mime, ca );
+            Intent in = createViewIntent( uri, item.name, mime, ca.getCredentials() );
             if( mime.startsWith( "image/" ) ) {
                 in.setClass( c, PictureViewer.class );
                 addImageViewExtras( in, ca, pos );
@@ -1146,11 +1119,10 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         }
     }
 
-    public final Intent createViewIntent( Uri uri, String name, String mime, CommanderAdapter ca ) {
+    public final Intent createViewIntent( Uri uri, String name, String mime, Credentials crd ) {
         Intent in = new Intent( Intent.ACTION_VIEW );
         in.setDataAndType( uri, mime );
         in.putExtra( "filename", name );
-        Credentials crd = ca.getCredentials();
         if( crd != null )
             in.putExtra( Credentials.KEY, crd );
         return in;
@@ -1160,6 +1132,9 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         in.putExtra( "position", pos );
         in.putExtra( "mode", ca.getMode() );
         in.putExtra( "parentUri", ca.getUri() );
+        FilterProps fp = ca.getFilter();
+        if( fp != null )
+            in.putExtra( "filter", fp );
         return in;
     }
 
@@ -1508,27 +1483,20 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         l.setCurPos( position );
         CommanderAdapter ca = l.getListAdapter();
         // a hack to let the PictureViewer (if being chosen to handle the intent) be able to traverse other pictures in the dir
-        if( ca.hasFeature( Feature.SEND ) && !c.isPickMode()  ) {
-            Uri uri = ca.getItemUri( position );
-            if( uri != null ) {
-                CommanderAdapter.Item item = ca.getItem( uri );
-                if( item != null && !item.dir ) {
-                    String mime = Utils.getMimeByExt( Utils.getFileExt( uri.getPath() ) );
-                    if( mime != null && mime.startsWith( "image" ) ) {
-                        SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( c );
-                        boolean use_content = shared_pref.getBoolean( "open_content",
-                                android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M );
-                        if( ( !use_content && ca.hasFeature( Feature.FS ) ) ||
-                               use_content && ca instanceof SAFAdapter ){
-                            if( !use_content && !Utils.str( uri.getScheme() ) )
-                                uri = uri.buildUpon().scheme( "file" ).authority( "" ).build();
-                            Intent in = createViewIntent( uri, item.name, mime, ca );
-                            addImageViewExtras( in, ca, position );
-                            in.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION |
-                                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION );
-                            c.issue( in, 0 );
-                            return;
-                        }
+        if( !c.isPickMode()  ) {
+            CommanderAdapter.Item item = (CommanderAdapter.Item)((Adapter)ca).getItem( position );
+            if( item != null && !item.dir ) {
+                if( item.mime == null )
+                    item.mime = Utils.getMimeByExt( Utils.getFileExt( item.name ) );
+                if( item.mime != null && item.mime.startsWith( "image" ) ) {
+                    Pair<Uri, String> to_open = getOpenableUri( true, position, true, true );
+                    if( to_open != null ) {
+                        Intent in = createViewIntent( to_open.first, item.name, item.mime, null );
+                        addImageViewExtras( in, ca, position );
+                        in.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION |
+                                     Intent.FLAG_GRANT_WRITE_URI_PERMISSION );
+                        c.issue( in, 0 );
+                        return;
                     }
                 }
             }
@@ -1812,12 +1780,12 @@ public class Panels implements AdapterView.OnItemSelectedListener,
      * Persistent state
      */
 
-    public void storeChoosedItems() {
-        list[current].storeChoosedItems();
+    public void storeChosenItems() {
+        list[current].storeChosenItems();
     }
 
-    public void reStoreChoosedItems() {
-        list[current].reStoreChoosedItems();
+    public void reStoreChosenItems() {
+        list[current].reStoreChosenItems();
     }
 
     final static class State {
