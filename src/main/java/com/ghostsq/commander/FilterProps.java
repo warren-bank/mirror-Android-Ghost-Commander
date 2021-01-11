@@ -36,9 +36,8 @@ public class FilterProps extends Query {
     };
 
     public boolean isMatched( Item item ) {
-        return !(match( item ) ^ include_matched);
+        return match( item ) == include_matched;
     }
-
 
     public String getString( Context ctx ) {
         return ctx.getString( include_matched ? R.string.show_matched : R.string.hide_matched) +

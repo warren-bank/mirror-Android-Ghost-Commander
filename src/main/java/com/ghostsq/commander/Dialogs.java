@@ -45,18 +45,18 @@ public class Dialogs implements DialogInterface.OnClickListener {
     public final static int ARI_DIALOG = 148, ALERT_DIALOG = 193, CONFIRM_DIALOG = 396, INPUT_DIALOG = 860, PROGRESS_DIALOG = 493,
             INFO_DIALOG = 864, LOGIN_DIALOG = 995, SELECT_DIALOG = 239, UNSELECT_DIALOG = 762,
             FILE_EXIST_DIALOG = 328, SMB_PLG_DIALOG = 275, SFTP_PLG_DIALOG = 245;
-    
+
     private final static int numDialogTypes = 7;
     protected String toShowInAlertDialog = null, cookie = null, activeFileName, toAppend = null;
     private Object data;
-    private int dialogId; 
-    private long  taskId = 0;
-    public  Dialog dialogObj;
+    private int dialogId;
+    private long taskId = 0;
+    public Dialog dialogObj;
     private FileCommander owner;
     private boolean valid = true;
-    private int  progressCounter = 0;
+    private int progressCounter = 0;
     private long progressAcSpeed = 0;
-    private Credentials   crd = null;
+    private Credentials crd = null;
     private int which_panel = -1;
     private boolean pw_only = false;
 
@@ -73,9 +73,11 @@ public class Dialogs implements DialogInterface.OnClickListener {
     public final void setData( Object data ) {
         this.data = data;
     }
+
     public final void setCookie( String cookie_ ) {
         cookie = cookie_;
     }
+
     public final void setCredentials( Credentials crd_, int which_panel_, boolean pw_only ) {
         this.crd = crd_;
         this.which_panel = which_panel_;
@@ -85,19 +87,24 @@ public class Dialogs implements DialogInterface.OnClickListener {
     public final int getId() {
         return dialogId;
     }
+
     public final long getTaskId() {
         return taskId;
     }
+
     public final void setTaskId( long taskId_ ) {
         taskId = taskId_;
     }
+
     public final Dialog getDialog() {
         return dialogObj;
     }
+
     public final void showDialog() {
         if( dialogObj == null || !dialogObj.isShowing() )
             owner.showDialog( dialogId );
     }
+
     public final void cancelDialog() {
         if( dialogObj != null && dialogObj.isShowing() )
             dialogObj.cancel();
@@ -105,17 +112,54 @@ public class Dialogs implements DialogInterface.OnClickListener {
         progressAcSpeed = 0;
         taskId = 0L;
     }
-    private final AlertDialog build( View inner_view, String title ) {
+
+    private AlertDialog build( View inner_view, String title ) {
         AlertDialog ad = new AlertDialog.Builder( owner )
-            .setView( inner_view )
-            .setTitle( title )
-            .setPositiveButton( R.string.dialog_ok, this )
-            .setNegativeButton( R.string.dialog_cancel, this )
-            .create();
+                .setView( inner_view )
+                .setTitle( title )
+                .setPositiveButton( R.string.dialog_ok, this )
+                .setNegativeButton( R.string.dialog_cancel, this )
+                .create();
         ad.getWindow().setSoftInputMode( WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN );
         return ad;
     }
-    
+
+    private void setScaleSpinner( View view ) {
+        ArrayAdapter<CharSequence> saa = ArrayAdapter.createFromResource( owner.getContext(),
+                R.array.scales, android.R.layout.simple_spinner_item ); //android.R.layout.simple_spinner_item R.layout.simple_spinner
+        saa.setDropDownViewResource( android.R.layout.simple_spinner_dropdown_item );
+        Spinner sb = view.findViewById( R.id.scale_bigger );
+        Spinner ss = view.findViewById( R.id.scale_smaller );
+        sb.setAdapter( saa );
+        ss.setAdapter( saa );
+    }
+
+    private long setScale( int spinner_id, long v ) {
+        Spinner ss = dialogObj.findViewById( spinner_id );
+        for( int i = 3; i >= 0; i-- ) {
+            long ts = 1 << i * 10;
+            if( v >= ts ) {
+                ss.setSelection( i );
+                return v / ts;
+            }
+        }
+        return v;
+    }
+
+    private int getScale( int spinner_id ) {
+        Spinner ss = dialogObj.findViewById( spinner_id );
+        if( ss == null ) return 1;
+        Object si = ss.getSelectedItem();
+        if( si == null ) return 1;
+        String scale = si.toString();
+        switch( scale ) {
+            case "K": return  1024;
+            case "M": return  1024 * 1024;
+            case "G": return  1024 * 1024 * 1024;
+        }
+        return 1;
+    }
+
     protected final Dialog createDialog( int id ) {
         try {
             Utils.changeLanguage( owner );
@@ -156,14 +200,16 @@ public class Dialogs implements DialogInterface.OnClickListener {
                     View search_params = searchView.findViewById( R.id.search_params );
                     if( search_params != null )
                         search_params.setVisibility( View.VISIBLE );
+                    setScaleSpinner( searchView );
                 }
                 dialogObj = build( searchView, " " ); 
                 return dialogObj; 
             }
             case R.id.filter: {
                 final View filterView = factory.inflate( R.layout.filter, null );
-                dialogObj = build( filterView, " " ); 
-                return dialogObj; 
+                dialogObj = build( filterView, " " );
+                setScaleSpinner( filterView );
+                return dialogObj;
             }
             case LOGIN_DIALOG: {
                     final View textEntryView = factory.inflate( R.layout.login, null );
@@ -481,11 +527,12 @@ public class Dialogs implements DialogInterface.OnClickListener {
                         ((CheckBox)dialogObj.findViewById( R.id.in_subf )).setChecked( !sp.olo );
                     }
                     EditText eb = dialogObj.findViewById( R.id.edit_bigger );
-                    if( q.larger_than > 0 )
-                        eb.setText( String.valueOf( q.larger_than ) );
+                    if( q.larger_than > 0 ) {
+                        eb.setText( String.valueOf( setScale( R.id.scale_bigger, q.larger_than ) ) );
+                    }
                     EditText es = dialogObj.findViewById( R.id.edit_smaller );
                     if( q.smaller_than < Long.MAX_VALUE )
-                        es.setText( String.valueOf( q.smaller_than ) );
+                        es.setText( String.valueOf( setScale( R.id.scale_smaller, q.smaller_than ) ) );
                 }
                 java.text.DateFormat df = null;
                 Button mod_after_date = (Button)dialog.findViewById( R.id.mod_after_date );
@@ -759,10 +806,10 @@ public class Dialogs implements DialogInterface.OnClickListener {
 
                                 String bts = ((EditText)dialogObj.findViewById( R.id.edit_bigger  )).getText().toString();
                                 if( bts.length() > 0 )
-                                    filter.larger_than  = Long.parseLong( bts );
+                                    filter.larger_than  = Long.parseLong( bts ) * getScale( R.id.scale_bigger );
                                 String sts = ((EditText)dialogObj.findViewById( R.id.edit_smaller )).getText().toString();
                                 if( sts.length() > 0 )
-                                    filter.smaller_than = Long.parseLong( sts );
+                                    filter.smaller_than = Long.parseLong( sts ) * getScale( R.id.scale_smaller );
 
                                 java.text.DateFormat df = DateFormat.getDateFormat( owner );
                                 if( ((CheckBox)dialogObj.findViewById( R.id.mod_after )).isChecked() ) {
@@ -794,10 +841,10 @@ public class Dialogs implements DialogInterface.OnClickListener {
                                     sp.content = cs;
                                 String bts = ((EditText)dialogObj.findViewById( R.id.edit_bigger  )).getText().toString();
                                 if( bts.length() > 0 )
-                                    sp.larger_than = Long.parseLong( bts );
+                                    sp.larger_than = Long.parseLong( bts ) * getScale( R.id.scale_bigger );
                                 String sts = ((EditText)dialogObj.findViewById( R.id.edit_smaller )).getText().toString();
                                 if( sts.length() > 0 )
-                                    sp.smaller_than = Long.parseLong( sts );
+                                    sp.smaller_than = Long.parseLong( sts ) * getScale( R.id.scale_smaller );
                                 java.text.DateFormat df = DateFormat.getDateFormat( owner.getContext() );
                                 if( ((CheckBox)dialogObj.findViewById( R.id.mod_after )).isChecked() ) {
                                     CharSequence macs = ((Button)dialogObj.findViewById( R.id.mod_after_date )).getText();

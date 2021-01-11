@@ -98,10 +98,10 @@
         <item>Windows-1251\n\t  Cyrillic</item>
         <item>Windows-1252\n\t  Western Latin</item>
         <item>Windows-1253\n\t  Greek</item>
-        <item>UTF-8\n\t   8bit Unicode</item>
-        <item>UTF-16BE\n\t  16bit big-endian</item>
-        <item>UTF-16LE\n\t  16bit little-endian</item>
-        <item>UTF-16\n\t  16bit Unicode</item>
+        <item>UTF-8\n\t  8-bit Unicode</item>
+        <item>UTF-16BE\n\t  16-bit big-endian</item>
+        <item>UTF-16LE\n\t  16-bit little-endian</item>
+        <item>UTF-16\n\t  16-bit Unicode</item>
         <item>KOI8-R\n\t  Russian UNIX</item>
         <item>Cp866\n\t  Russian DOS</item>
         <item>Shift_JIS\n\t  Japanese Shift_JIS</item>
@@ -146,5 +146,12 @@
         <item translatable="false">l</item>
         <item translatable="false">n</item>
         <item translatable="false">a</item>
+    </string-array>
+
+    <string-array name="scales">
+        <item translatable="false">B</item>
+        <item translatable="false">K</item>
+        <item translatable="false">M</item>
+        <item translatable="false">G</item>
     </string-array>
 </resources>

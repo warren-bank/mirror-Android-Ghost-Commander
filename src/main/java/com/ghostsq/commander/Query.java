@@ -140,7 +140,7 @@ public class Query implements Parcelable {
         return cards;
     }
 
-    public final boolean match( String text ) {
+    public boolean match( String text ) {
         if( text == null ) return false;
         if( getCards() != null )
             return match( text, cards );
@@ -152,28 +152,30 @@ public class Query implements Parcelable {
             return true; // any string matches
     }
 
-    public final boolean match( CommanderAdapter.Item item ) {
+    public boolean match( CommanderAdapter.Item item ) {
         if( item == null ) return false;
+        return match( item.dir, item.name, item.date != null ? item.date.getTime() : 0, item.size );
+    }
+
+    public boolean match( boolean dir, String name, long modified, long size ) {
         try {
-            boolean dir = item.dir;
             if( dir ) {
                 if( !dirs  ) return false;
             } else {
                 if( !files ) return false;
             }
-            if( item.date != null ) {
-                long modified = item.date.getTime();
-                if( mod_after  != null && modified < mod_after.getTime()  ) return false;
+            if( modified != 0 ) {
+                if( mod_after  != null && modified <  mod_after.getTime() ) return false;
                 if( mod_before != null && modified > mod_before.getTime() ) return false;
             }
-            if( item.size < larger_than || item.size > smaller_than )
+            if( size < larger_than || size > smaller_than )
                 return false;
-            if( !match( item.name ) )
-                return false;
-            return true;
+            if( name == null )
+                return true;
+            return match( name );
         }
         catch( Exception e ) {
-            Log.e( TAG, item.name, e );
+            Log.e( TAG, name, e );
         }
         return false;
     }

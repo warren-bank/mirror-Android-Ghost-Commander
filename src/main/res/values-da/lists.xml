@@ -62,5 +62,6 @@
         <item>Mørk</item>
         <item>Lys</item>
         <item>Norton</item>
+        <item>Automatisk</item>
     </string-array>
 </resources>

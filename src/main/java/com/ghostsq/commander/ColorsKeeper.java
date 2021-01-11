@@ -1,18 +1,17 @@
 package com.ghostsq.commander;
 
-import java.util.ArrayList;
-
-import com.ghostsq.commander.utils.Utils;
-
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
-import android.graphics.Color;
 import android.os.Build;
 import android.preference.PreferenceManager;
 import android.util.Log;
+
+import com.ghostsq.commander.utils.Utils;
+
+import java.util.ArrayList;
 
 public final class ColorsKeeper {
     private static final String TAG = "ColorsKeeper";
@@ -61,14 +60,16 @@ public final class ColorsKeeper {
             return false;
         }
         public final void store( SharedPreferences.Editor editor, int i ) {
-            if( colorDirty ) {
-                String pref_key = FGR_COL_pref + i;
-                editor.putInt( pref_key, color );
+            final String col_key = FGR_COL_pref + i;
+            final String msk_key = TYPES_pref + i;
+            if( !Utils.str( masks ) ) {
+                editor.remove( col_key ).remove( msk_key );
+                return;
             }
-            if( masksDirty ) {
-                String pref_key = TYPES_pref + i;
-                editor.putString( pref_key, masks );
-            }
+            if( colorDirty )
+                editor.putInt( col_key, color );
+            if( masksDirty )
+                editor.putString( msk_key, masks );
         }
 
         public final String getDefMasks( int i ) {
@@ -85,7 +86,7 @@ public final class ColorsKeeper {
                 cat = Utils.C_AUDIO;
                 break;
             case 5: return "*.htm*;*.xml;*.pdf;*.csv;*.doc*;*.xls*";
-            case 6: return "*.apk;*.zip;*.jar;*.rar";
+            case 6: return "*.apk;*.zip;*.jar;*.rar;*.7z;*.tar;*.gz";
             }
             if( cat != null ) {
                 String[] exts = Utils.getExtsByCategory( cat );
@@ -325,7 +326,7 @@ public final class ColorsKeeper {
             }
             return ftColors.size();
         } catch( Exception e ) {
-            e.printStackTrace();
+            Log.e( TAG, "", e );
         }
         return 0;
     }

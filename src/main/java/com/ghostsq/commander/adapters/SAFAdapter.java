@@ -424,7 +424,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         return null;
     }
 
-    public final ArrayList<SAFItem> getChildren( Uri dir_uri ) {
+    public final ArrayList<SAFItem> getChildren( Uri dir_uri, boolean apply_filter ) {
         Cursor c = null;
         try {
             try {
@@ -454,7 +454,8 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
                       if( "/".equals( fc ) && ".".equals( item.name.substring( 1, 2 ) ) )
                           continue;
                   }
-                  if( filter != null && !filter.isMatched( item ) ) continue;
+                  if( apply_filter && filter != null && !filter.isMatched( item ) )
+                      continue;
                   tmp_list.add( item );
               } while( c.moveToNext() );
               return tmp_list;
@@ -470,7 +471,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
 //* DOES NOT WORK!
     public final ArrayList<SAFItem> searchChildren( Uri dir_uri, SearchProps sq ) {
         if( sq == null )
-            return getChildren( dir_uri );
+            return getChildren( dir_uri, true );
         Cursor c = null;
         try {
             try {
@@ -690,10 +691,10 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             }
             String pos_to = null;
             String cur_path = getPath( uri, true );
-            if( cur_path != null ) {
+            if( Utils.str( cur_path ) ) {
                 int lsp = cur_path.lastIndexOf( '/' );
                 if( lsp >= 0 )
-                pos_to = cur_path.substring( lsp );
+                    pos_to = cur_path.substring( lsp );
             }
             commander.Navigate( uri_to_go, null, pos_to );
         }

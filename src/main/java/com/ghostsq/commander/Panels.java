@@ -1837,8 +1837,8 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             e.putInt( CP, current );
             e.putString( LU,  leftUri != null ?  leftUri.toString() : "" );
             e.putString( RU, rightUri != null ? rightUri.toString() : "" );
-            e.putString( LC,  leftCrd != null ?  leftCrd.toEncriptedString( ctx ) : "" );
-            e.putString( RC, rightCrd != null ? rightCrd.toEncriptedString( ctx ) : "" );
+            e.putString( LC,  leftCrd != null ?  leftCrd.toEncryptedString( ctx ) : "" );
+            e.putString( RC, rightCrd != null ? rightCrd.toEncryptedString( ctx ) : "" );
             e.putString( LI,  leftItem );
             e.putString( RI, rightItem );
             e.putInt( LM,     leftMode );
@@ -1856,10 +1856,10 @@ public class Panels implements AdapterView.OnItemSelectedListener,
 
             String left_crd_s = p.getString( LC, null );
             if( Utils.str( left_crd_s ) )
-                leftCrd = Credentials.fromEncriptedString( left_crd_s, ctx );
+                leftCrd = Credentials.fromEncryptedString( left_crd_s, ctx );
             String right_crd_s = p.getString( RC, null );
             if( Utils.str( right_crd_s ) )
-               rightCrd = Credentials.fromEncriptedString( right_crd_s, ctx );
+               rightCrd = Credentials.fromEncryptedString( right_crd_s, ctx );
             leftItem  = p.getString( LI, null );
             rightItem = p.getString( RI, null );
             leftMode  = p.getInt( LM, 0 );
