@@ -25,6 +25,7 @@ import android.view.ContextMenu;
 import android.widget.AdapterView;
 
 import com.ghostsq.commander.Commander;
+import com.ghostsq.commander.FilterProps;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.TextViewer;
 import com.ghostsq.commander.utils.ForwardCompat;
@@ -84,6 +85,10 @@ public class AppsAdapter extends CommanderAdapterBase {
         case SEND:
         case CHKBL:
             return true;
+        case BY_SIZE:
+        case BY_DATE:
+        case FILTER:
+            return pkgInfos != null;
         default:
             return super.hasFeature( feature );
         }
@@ -115,6 +120,19 @@ public class AppsAdapter extends CommanderAdapterBase {
                 Init( null );
                 sendProgress();
                 List<PackageInfo> all_packages = pm.getInstalledPackages( 0 );
+                FilterProps fp = AppsAdapter.this.getFilter();
+                if( fp != null ) {
+                    for( int i = all_packages.size()-1; i >= 0; i-- ) {
+                        PackageInfo pi = all_packages.get( i );
+                        ApplicationInfo ai = pi.applicationInfo;
+                        if( ai == null )
+                            continue;
+                        File asdf = new File( ai.sourceDir );
+                        if( ( ( fp.match( ai.loadLabel( pm ).toString() ) || fp.match( pi.packageName ) ) &&
+                                fp.match( false, null, asdf.lastModified(), asdf.length() ) ) != fp.include_matched )
+                            all_packages.remove( i );
+                    }
+                }
                 items_tmp = new PackageInfo[all_packages.size()];
                 all_packages.toArray( items_tmp );
                 Arrays.sort( items_tmp, new PackageInfoComparator( mode & MODE_SORTING, ( mode & MODE_CASE ) != 0, ascending ) );
@@ -134,7 +152,6 @@ public class AppsAdapter extends CommanderAdapterBase {
         if( reader instanceof ListEngine ) {
             ListEngine list_engine = (ListEngine)reader;
             pkgInfos = list_engine.getItems();
-            reSort();
             setCount( pkgInfos != null ? pkgInfos.length + 1 : 1 );
         }
     }
@@ -791,25 +808,30 @@ public class AppsAdapter extends CommanderAdapterBase {
     @Override
     public void populateContextMenu( ContextMenu menu, AdapterView.AdapterContextMenuInfo acmi, int num ) {
         try {
-            if( acmi.position > 0 ) {
-                if( pkgInfos != null ) {
-                    ApplicationInfo ai = pkgInfos[acmi.position - 1].applicationInfo;
-                    if( ai != null ) {
-                        String name = ai.loadLabel( pm ).toString();
-                        menu.add( 0, LAUNCH_CMD, 0, ctx.getString( R.string.launch ) + " \"" + name + "\"" );
-                    }
-                    menu.add( 0, MANAGE_CMD, 0, MANAGE );
-                    menu.add( 0, Commander.SEND_TO, 0, R.string.send_to );
-                } else if( resInfos != null ) {
-                    ResolveInfo ri = resInfos[acmi.position - 1];
-                    if( ri.filter != null && ri.filter.matchAction( Intent.ACTION_MAIN ) )
-                        menu.add( 0, CREATE_APP_SHORTCUT, 0, ctx.getString( R.string.shortcut ) );
+            if( acmi.position <= 0 )
+                return;
+            if( pkgInfos != null ) {
+                ApplicationInfo ai = pkgInfos[acmi.position - 1].applicationInfo;
+                if( ai != null ) {
+                    String name = ai.loadLabel( pm ).toString();
+                    menu.add( 0, LAUNCH_CMD, 0, ctx.getString( R.string.launch ) + " \"" + name + "\"" );
                 }
+                menu.add( 0, MANAGE_CMD, 0, MANAGE );
+                menu.add( 0, Commander.SEND_TO, 0, R.string.send_to );
+            } else if( resInfos != null ) {
+                ResolveInfo ri = resInfos[acmi.position - 1];
+                if( ri.filter != null && ri.filter.matchAction( Intent.ACTION_MAIN ) )
+                    menu.add( 0, CREATE_APP_SHORTCUT, 0, ctx.getString( R.string.shortcut ) );
+            } else if( intFilters != null ) {
+                IntentFilter aif = intFilters[acmi.position - 1];
+                if( aif != null )
+                    menu.add( 0, CREATE_APP_SHORTCUT, 0, ctx.getString( R.string.shortcut ) );
             }
         } catch( Exception e ) {
             Log.e( TAG, null, e );
         }
-        super.populateContextMenu( menu, acmi, num );
+        if( pkgInfos != null )
+            super.populateContextMenu( menu, acmi, num );
     }
 
     @Override
@@ -840,6 +862,22 @@ public class AppsAdapter extends CommanderAdapterBase {
                         ActivityInfo ai = rl.get( i ).activityInfo;
                         if( ai != null )
                             createDesktopShortcut( ai );
+                    }
+                    return;
+                }
+            } else if( intFilters != null ) {
+                if( CREATE_APP_SHORTCUT == command_id ) {
+                    ArrayList<IntentFilter> fl = bitsToItemsList( cis, intFilters );
+                    if( fl == null || fl.size() == 0 )
+                        return;
+                    for( int i = 0; i < fl.size(); i++ ) {
+                        IntentFilter inf = fl.get( i );
+                        String action = inf.getAction( 0 );
+                        String act_name = uri.getLastPathSegment();
+                        Intent in = new Intent( action );
+                        in.setClassName( uri.getAuthority(), act_name );
+                        Bitmap ico = ForwardCompat.getBitmap( pm.getApplicationIcon( uri.getAuthority() ) );
+                        createDesktopShortcut( in, act_name, ico );
                     }
                     return;
                 }
@@ -1011,16 +1049,18 @@ public class AppsAdapter extends CommanderAdapterBase {
             if( position >= 0 && position <= pkgInfos.length ) {
                 PackageInfo pi = pkgInfos[position - 1];
                 ApplicationInfo ai = pi.applicationInfo;
-                item.dir = false;
-                item.name = ai != null ? ai.loadLabel( pm ).toString() : pi.packageName;
                 item.sel = false;
-                File asdf = new File( ai.sourceDir );
-                item.date = new Date( asdf.lastModified() );
-                item.size = asdf.length();
-                if( ai != null )
+                item.dir = false;
+                if( ai != null ) {
+                    item.name = ai.loadLabel( pm ).toString();
+                    File asdf = new File( ai.sourceDir );
+                    item.date = new Date( asdf.lastModified() );
+                    item.size = asdf.length();
                     item.attr = ai.packageName;
-                item.setIcon( ai.loadIcon( pm ) );
-                item.origin = new File( ai.sourceDir );
+                    item.setIcon( ai.loadIcon( pm ) );
+                    item.origin = new File( ai.sourceDir );
+                } else
+                    item.name = pi.packageName;
             }
         } else if( actInfos != null ) {
             if( position <= actInfos.length ) {
@@ -1273,6 +1313,10 @@ public class AppsAdapter extends CommanderAdapterBase {
         Intent shortcutIntent = new Intent( Intent.ACTION_MAIN );
         shortcutIntent.setComponent( cn );
         shortcutIntent.setData( uri );
+        createDesktopShortcut( shortcutIntent, name, ico );
+    }
+
+    private final void createDesktopShortcut( Intent shortcutIntent, String name, Bitmap ico ) {
         if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ) {
             Parcelable ip = ForwardCompat.createIcon( ico );
             ForwardCompat.makeShortcut( ctx, shortcutIntent, name, ip );

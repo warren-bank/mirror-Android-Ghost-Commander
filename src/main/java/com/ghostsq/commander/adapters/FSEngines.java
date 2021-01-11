@@ -189,6 +189,7 @@ public final class FSEngines {
                 File[] subfiles = dir.listFiles();
                 if( subfiles == null || subfiles.length == 0 )
                     return;
+                FilterProps filter = a.getFilter();
                 final double conv = 100. / subfiles.length;
                 for( int i = 0; i < subfiles.length; i++ ) {
                     sleep( 1 );
@@ -206,17 +207,19 @@ public final class FSEngines {
                     //Log.v( TAG, "Looking at file " + f.getAbsolutePath() );
                     if( isMatched( f ) ) {
                         FileItem fi = new FileItem( f );
-                        fi.attr = f.getPath();
-                        if( fi.attr != null && fi.attr.length() > dirPathLen ) {
-                            fi.attr = fi.attr.substring( dirPathLen );
-                            int fnl = f.getName().length();
-                            if( fnl < fi.attr.length() )
-                                fi.attr = fi.attr.substring( 0, fi.attr.length() - fnl );
-                            else
-                                fi.attr = "./";
+                        if( filter == null || filter.isMatched( fi ) ) {
+                            fi.attr = f.getPath();
+                            if( fi.attr != null && fi.attr.length() > dirPathLen ) {
+                                fi.attr = fi.attr.substring( dirPathLen );
+                                int fnl = f.getName().length();
+                                if( fnl < fi.attr.length() )
+                                    fi.attr = fi.attr.substring( 0, fi.attr.length() - fnl );
+                                else
+                                    fi.attr = "./";
 
+                            }
+                            result.add( fi );
                         }
-                        result.add( fi );
                     }
                     if( !sq.olo && f.isDirectory() ) {
                         if( depth++ > 30 )
@@ -224,7 +227,6 @@ public final class FSEngines {
                         searchInFolder( f, result );
                         depth--;
                     }
-                    if( isStopReq() ) return;
                 }
             } catch( Exception e ) {
                 Log.e( TAG, "Exception on search: ", e );

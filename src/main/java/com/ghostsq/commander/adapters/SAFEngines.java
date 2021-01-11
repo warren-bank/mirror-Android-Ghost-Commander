@@ -13,6 +13,7 @@ import android.provider.DocumentsContract.Document;
 import android.util.Log;
 
 import com.ghostsq.commander.Commander;
+import com.ghostsq.commander.FilterProps;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.SearchProps;
 import com.ghostsq.commander.utils.Utils;
@@ -67,7 +68,7 @@ public final class SAFEngines {
                         Log.e( TAG, owner.getUri().toString() + " " + sq.getString( owner.ctx ), e );
                     }
                 } else {
-                    items_list = owner.getChildren( uri );
+                    items_list = owner.getChildren( uri, true );
                     if( items_list == null ) {
                         Log.e( TAG, "Can't get list of items of " + uri );
                         sendProgress( null, Commander.OPERATION_FAILED );
@@ -136,8 +137,9 @@ public final class SAFEngines {
             String in_path = owner.getPath( uri, true );
             String subpath = path == null || path.equals( in_path ) ? "" : Utils.mbAddSl( in_path.substring( path.length() + 1 ) );
 
-            ArrayList<SAFAdapter.SAFItem> children = owner.getChildren( uri );
+            ArrayList<SAFAdapter.SAFItem> children = owner.getChildren( uri, false );
             if( children == null ) return 0;
+            FilterProps filter = owner.getFilter();
             final double conv = 100. / children.size();
             int i = 0;
             for( SAFAdapter.SAFItem item : children ) {
@@ -153,7 +155,7 @@ public final class SAFEngines {
                         sendProgress( uri.getPath(), progress = np );
                     }
                 }
-                if( isMatched( item ) ) {
+                if( isMatched( item ) && ( filter == null || filter.isMatched( item ) ) ) {
                     item.setPrefix( subpath );
                     result.add( item );
                 }
@@ -247,7 +249,7 @@ public final class SAFEngines {
                     Uri dest_subdir_uri = handleDirOnReceiver( owner.commander, receiver, name );
                     if( dest_subdir_uri == null )
                         break;
-                    ArrayList<SAFAdapter.SAFItem> tmp_list = owner.getChildren( u );
+                    ArrayList<SAFAdapter.SAFItem> tmp_list = owner.getChildren( u, false );
                     SAFAdapter.SAFItem[] sub_items = new SAFAdapter.SAFItem[tmp_list.size()];
                     tmp_list.toArray( sub_items );
                     cnt += copyFiles( sub_items, dest_subdir_uri );

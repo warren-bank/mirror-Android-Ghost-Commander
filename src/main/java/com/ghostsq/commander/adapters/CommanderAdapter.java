@@ -11,6 +11,7 @@ import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.FilterProps;
 import com.ghostsq.commander.SearchProps;
 import com.ghostsq.commander.utils.Credentials;
+import com.ghostsq.commander.utils.LsItem;
 import com.ghostsq.commander.utils.Utils;
 
 import java.io.Closeable;
@@ -41,7 +42,7 @@ public interface CommanderAdapter {
         public  Date      date = null;
         public  long      size = -1;
         public  boolean   dir = false, sel = false;
-        public  String    attr = "", mime;
+        public  String    attr = "", mime, linkTarget = null;
         public  Uri       uri = null;
         public  Object    origin = null;
         private String    prefix = null;
@@ -53,7 +54,11 @@ public interface CommanderAdapter {
         public  Item() {}
         public  Item( String name_ )    { name = name_; }
         public        Uri      getUri()                   { return uri != null ? uri : ( origin instanceof Uri ? (Uri)origin : null ); }
-        public        String   getDispName()              { return getPath(); }
+        public        String   getDispName()              {
+            if( linkTarget == null )
+                return name;
+            return name + LsItem.LINK_PTR + linkTarget;
+        }
         public        void     setPrefix( String pfx )    { prefix = Utils.str( pfx ) ? Utils.mbAddSl( pfx ) : pfx; }
         public        String   getPath()  /* relative */  { return prefix == null ? name : prefix + name; }
         public  final boolean  isThumbNail()              { return thumbnail != null; }

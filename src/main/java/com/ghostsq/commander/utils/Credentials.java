@@ -4,10 +4,8 @@ package com.ghostsq.commander.utils;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Parcel;
 import android.os.Parcelable;
-import android.util.Base64;
 import android.util.Log;
 
 public class Credentials implements Parcelable {
@@ -78,24 +76,7 @@ public class Credentials implements Parcelable {
         dest.writeByteArray( enc_pw );
     }
 
-    public String toOldEncriptedString() {
-        try {
-            return Crypt.encrypt( getUserName() + ":" + getPassword(), false );
-        } catch( Exception e ) {
-            Log.e( TAG, "", e );
-        }
-        return null;
-    }
-    public static Credentials fromOldEncriptedString( String s ) {
-        try {
-            return new Credentials( Crypt.decrypt( s, false ) );
-        } catch( Exception e ) {
-            Log.e( TAG, "", e );
-        }
-        return null;
-    }
-    
-    public String toEncriptedString( Context ctx ) {
+    public String toEncryptedString( Context ctx ) {
         try {
             String toc = getUserName() + ":" + getPassword();
             return Crypt.encrypt( ctx, toc, false );
@@ -104,7 +85,7 @@ public class Credentials implements Parcelable {
         }
         return null;
     }
-    public static Credentials fromEncriptedString( String s, Context ctx ) {
+    public static Credentials fromEncryptedString( String s, Context ctx ) {
         try {
             String up = null;
             up = Crypt.decrypt( ctx, s, false );
@@ -120,7 +101,7 @@ public class Credentials implements Parcelable {
         int hash = ( getUserName() + uri.getHost() ).hashCode();
         SharedPreferences ssp = ctx.getSharedPreferences( storage, Context.MODE_PRIVATE );
         SharedPreferences.Editor edt = ssp.edit();
-        edt.putString( "" + hash, toEncriptedString( ctx ) );
+        edt.putString( "" + hash, toEncryptedString( ctx ) );
         edt.commit();
     }
 
@@ -130,7 +111,7 @@ public class Credentials implements Parcelable {
         String crd_enc_s = ssp.getString( "" + hash, null );
         if( crd_enc_s == null )
             return null;
-        return fromEncriptedString( crd_enc_s, ctx );
+        return fromEncryptedString( crd_enc_s, ctx );
     }
     
 }

@@ -1,19 +1,15 @@
 package com.ghostsq.commander.favorites;
 
-import java.util.regex.Pattern;
-
-import com.ghostsq.commander.R;
-import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.utils.Crypt;
-import com.ghostsq.commander.utils.Utils;
-
-import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
-import android.provider.Settings;
 import android.util.Log;
+
+import com.ghostsq.commander.utils.Credentials;
+import com.ghostsq.commander.utils.Utils;
+
+import java.util.regex.Pattern;
 
 public class Favorite {
     private final static String TAG = "Favorite";
@@ -90,9 +86,7 @@ public class Favorite {
                 else 
                 if( s.startsWith( "CMT=" ) ) comment = sv;
                 else
-                if( s.startsWith( "CRD=" ) ) credentials = Credentials.fromOldEncriptedString( sv ); 
-                else
-                if( s.startsWith( "CRS=" ) ) credentials = Credentials.fromEncriptedString( sv, ctx );
+                if( s.startsWith( "CRS=" ) ) credentials = Credentials.fromEncryptedString( sv, ctx );
             }
             return new Favorite( uri, credentials, comment );
         }
@@ -107,10 +101,7 @@ public class Favorite {
         if( comment != null )
             ed.putString( "CMT_" + id, comment );
         if( credentials != null ) {
-            if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2 )
-                ed.putString( "CRS_" + id, credentials.toEncriptedString( ctx ) );
-            else
-                ed.putString( "CRD_" + id, credentials.toOldEncriptedString() );
+            ed.putString( "CRS_" + id, credentials.toEncryptedString( ctx ) );
         }
     }
 
@@ -133,12 +124,7 @@ public class Favorite {
         if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2 )
             crs = sp.getString( "CRS_" + id, null );
         if( crs != null )
-            credentials = Credentials.fromEncriptedString( crs, ctx );
-        else {
-            crs = sp.getString( "CRD_" + id, null );
-            if( crs != null )
-               credentials = Credentials.fromOldEncriptedString( crs ); 
-        }
+            credentials = Credentials.fromEncryptedString( crs, ctx );
         Favorite f = new Favorite( uri, credentials, comment );
         f.setID( id );
         return f;

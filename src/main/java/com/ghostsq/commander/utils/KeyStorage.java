@@ -1,13 +1,15 @@
 package com.ghostsq.commander.utils;
+import android.content.Context;
+import android.os.Build;
+import android.security.KeyPairGeneratorSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Log;
+
 import java.math.BigInteger;
-import java.security.InvalidAlgorithmParameterException;
 import java.security.Key;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.KeyStore;
-import java.security.NoSuchAlgorithmException;
-import java.security.NoSuchProviderException;
-import java.security.interfaces.RSAPublicKey;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 
@@ -15,15 +17,6 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.security.auth.x500.X500Principal;
 
-import android.annotation.TargetApi;
-import android.content.Context;
-import android.os.Build;
-import android.security.KeyPairGeneratorSpec;
-import android.security.keystore.KeyGenParameterSpec;
-import android.security.keystore.KeyProperties;
-import android.util.Log;
-
-@TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)
 public class KeyStorage {
     private static final String TAG = "KeyStore";
     public static final String PROVIDER_ANDROID_KEYSTORE = "AndroidKeyStore";
@@ -64,7 +57,6 @@ public class KeyStorage {
     
     public static Key provideRSAKey( Context ctx, String alias, boolean private_key ) {
         try {
-
             KeyStore ks = KeyStore.getInstance( PROVIDER_ANDROID_KEYSTORE );
             ks.load( null );
             
@@ -104,12 +96,12 @@ public class KeyStorage {
             end.add( Calendar.YEAR, 20 );
             String cert_sbj = "CN=" + alias + ", O=Ghost Squared, OU=Ghost Commander";
             KeyPairGeneratorSpec params = new KeyPairGeneratorSpec.Builder( ctx )
-                            .setAlias( alias )
-                            .setSubject( new X500Principal( cert_sbj ) )
-                            .setSerialNumber( BigInteger.valueOf(5382) )
-                            .setStartDate(start.getTime())
-                            .setEndDate(end.getTime())
-                            .build();
+                .setAlias( alias )
+                .setSubject( new X500Principal( cert_sbj ) )
+                .setSerialNumber( BigInteger.valueOf(5382) )
+                .setStartDate(start.getTime())
+                .setEndDate(end.getTime())
+                .build();
 
             // Initialize a KeyPair generator using the the intended algorithm (in this example, RSA
             // and the KeyStore.  This example uses the AndroidKeyStore.

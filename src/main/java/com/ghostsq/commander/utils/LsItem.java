@@ -37,7 +37,6 @@ public class LsItem extends CommanderAdapter.Item {
     private static SimpleDateFormat format_full_date  = new SimpleDateFormat( "yyyy-MM-dd HH:mm",   Locale.ENGLISH );
     private static SimpleDateFormat format_msdos_date = new SimpleDateFormat( "MM-dd-yy  HH:mmaa",  Locale.ENGLISH );
     
-    private String  link_target_name = null;
     private boolean link = false;
     public static final String LINK_PTR = " -> ";
     public LsItem( String ls_string ) {
@@ -51,7 +50,7 @@ public class LsItem extends CommanderAdapter.Item {
                     link = true;
                     int arr_pos = name.indexOf( LINK_PTR );
                     if( arr_pos > 0 ) {
-                        link_target_name = name.substring( arr_pos + 4 );
+                        super.linkTarget = name.substring( arr_pos + 4 );
                         name = name.substring( 0, arr_pos );
                     }
                 }
@@ -86,7 +85,7 @@ public class LsItem extends CommanderAdapter.Item {
                     link = true;
                     int arr_pos = name.indexOf( LINK_PTR );
                     if( arr_pos > 0 ) {
-                        link_target_name = name.substring( arr_pos + 4 );
+                        super.linkTarget = name.substring( arr_pos + 4 );
                         name = name.substring( 0, arr_pos );
                     }
                 }
@@ -126,7 +125,7 @@ public class LsItem extends CommanderAdapter.Item {
     public String toString() {
         StringBuilder s = new StringBuilder();
         s.append( name );
-        if( link_target_name != null ) s.append( " " + LINK_PTR + " " + link_target_name );
+        if( super.linkTarget != null ) s.append( " " + LINK_PTR + " " + super.linkTarget );
         if( attr != null ) s.append( " (" + attr + ")" );
         if( dir ) s.append( " DIR" );
         if( link ) s.append( " LINK" );
@@ -134,12 +133,7 @@ public class LsItem extends CommanderAdapter.Item {
         s.append( " " + date );
         return s.toString();
     }
-    public       String getDispName() {
-        String lnk = getLinkTarget();
-        if( lnk == null )
-            return super.getDispName();
-        return super.getDispName() + LsItem.LINK_PTR + lnk;
-    }
+
     public final String getName() {
         return name;
     }
@@ -159,7 +153,7 @@ public class LsItem extends CommanderAdapter.Item {
         dir = true;
     }
     public final String getLinkTarget() {
-        return link ? link_target_name : null;
+        return link ? super.linkTarget : null;
     }
     public final String getAttr() {
         return attr;

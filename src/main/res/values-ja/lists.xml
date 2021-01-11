@@ -62,5 +62,7 @@
         <item>ダーク</item>
         <item>ライト</item>
         <item>ノートン</item>
+        <item>自動</item>
+
     </string-array>
 </resources>

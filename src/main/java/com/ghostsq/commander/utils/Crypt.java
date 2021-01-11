@@ -1,24 +1,29 @@
 package com.ghostsq.commander.utils;
 
+import android.content.Context;
+import android.util.Base64;
+
 import java.security.Key;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.SecureRandom;
+
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
-import android.content.Context;
-import android.util.Base64;
 
 public class Crypt {
     private static final String  TAG = "Crypt";
-    private static final String SEED = "5hO@%#O7&!H3#R";
+    private static String seed   = null;
     private static byte[] rawKey = null;
 
     public static byte[] getRawKey() throws Exception {
-        if( Crypt.rawKey != null ) return Crypt.rawKey;
-        Crypt.rawKey = getRawKey( SEED ); 
+        if( Crypt.rawKey != null )
+            return Crypt.rawKey;
+        if( seed == null  )
+            seed = String.valueOf( Math.random() );
+        Crypt.rawKey = getRawKey( seed );
         return Crypt.rawKey;
     }
     private static byte[] getRawKey( String seed ) throws Exception {
@@ -30,24 +35,8 @@ public class Crypt {
         byte[] raw = skey.getEncoded();
         return raw;
     }
-    
-    // symmetric, simple key
-    public static String encrypt( String cleartext, boolean base64out ) throws Exception {
-        byte[] rawKey = getRawKey();
-        byte[] result = encrypt( rawKey, cleartext.getBytes() );
-        if( base64out )
-            return Base64.encodeToString( result, Base64.DEFAULT );
-        else
-            return Utils.toHexString( result, null );
-    }
-    public static String decrypt( String encrypted, boolean base64in ) throws Exception {
-        byte[] rawKey  = getRawKey();
-        byte[] enc = base64in ? Base64.decode( encrypted, Base64.DEFAULT ) : Utils.hexStringToBytes( encrypted );
-        byte[] result = decrypt( rawKey, enc );
-        return new String( result );
-    }
-    
-    // symmetric, custom key
+
+    // symmetric
     public static byte[] encrypt( byte[/*128*/] raw_key, byte[] clear ) throws Exception {
         SecretKeySpec skeySpec = new SecretKeySpec( raw_key, "AES" );
         Cipher cipher = Cipher.getInstance( "AES" );
@@ -63,39 +52,32 @@ public class Crypt {
         return decrypted;
     }
 
-    // JellyBeans and up, symmetric, stored key
-    public static String encryptAES( Context ctx, String cleartext, boolean base64out ) throws Exception {
-        Cipher cipher = Cipher.getInstance( "AES" );
-        Key k = KeyStorage.provideAESKey( ctx, TAG + "AES" );
-        if( !(k instanceof SecretKey) )
-            return null;
-        cipher.init( Cipher.ENCRYPT_MODE, k );
-        byte[] encrypted = cipher.doFinal( cleartext.getBytes() );
-        if( base64out )
-            return Base64.encodeToString( encrypted, Base64.DEFAULT );
-        else
-            return Utils.toHexString( encrypted, null );
-    }
-    
-    public static String decryptAES( Context ctx, String encrypted, boolean base64in ) throws Exception {
-        Cipher cipher = Cipher.getInstance( "AES" );
-        Key k = KeyStorage.provideAESKey( ctx, TAG + "AES" );
-        if( !(k instanceof SecretKey) )
-            return null;
-        cipher.init( Cipher.DECRYPT_MODE, k );
-        byte[] encb = base64in ? Base64.decode( encrypted, Base64.DEFAULT ) : Utils.hexStringToBytes( encrypted );
-        byte[] decb = cipher.doFinal( encb );
-        return new String( decb );
-    }
+    // asymmetric, key pair stored in Android storage
 
-    // JellyBeans and up, asymmetric, stored key pair
-    public static String encrypt( Context ctx, String cleartext, boolean base64out ) throws Exception {
+    public static byte[] encrypt( Key k, byte[] clear ) throws Exception {
         Cipher cipher = Cipher.getInstance( "RSA/ECB/PKCS1Padding" );
-        Key k = KeyStorage.provideRSAKey( ctx, TAG, false );
+
         if( !(k instanceof PublicKey) )
             return null;
         cipher.init( Cipher.ENCRYPT_MODE, k );
-        byte[] encrypted = cipher.doFinal( cleartext.getBytes() );
+        return cipher.doFinal( clear );
+    }
+
+    public static byte[] decrypt( Key k, byte[] encb ) throws Exception {
+        // don't use the "AndroidOpenSSL" provider, it's not able to cast
+        // "AndroidKeyStoreRSAPrivateKey" to "RSAPrivateKey"
+        Cipher cipher = Cipher.getInstance( "RSA/ECB/PKCS1Padding" );
+        if( !(k instanceof PrivateKey) )
+            return null;
+        cipher.init( Cipher.DECRYPT_MODE, k );
+        return cipher.doFinal( encb );
+    }
+
+    public static String encrypt( Context ctx, String cleartext, boolean base64out ) throws Exception {
+        Key k = KeyStorage.provideRSAKey( ctx, TAG, false );
+        byte[] encrypted = encrypt( k, cleartext.getBytes() );
+        if( encrypted == null )
+            return null;
         if( base64out )
             return Base64.encodeToString( encrypted, Base64.DEFAULT );
         else
@@ -103,16 +85,13 @@ public class Crypt {
     }
     
     public static String decrypt( Context ctx, String encrypted, boolean base64in ) throws Exception {
-        // don't use the "AndroidOpenSSL" provider, it's not able to cast 
-        // "AndroidKeyStoreRSAPrivateKey" to "RSAPrivateKey" 
-        Cipher cipher = Cipher.getInstance( "RSA/ECB/PKCS1Padding" );
-        Key k = KeyStorage.provideRSAKey( ctx, TAG, true );
-        if( !(k instanceof PrivateKey) )
-            return null;
-        cipher.init( Cipher.DECRYPT_MODE, k );
         byte[] encb = base64in ? Base64.decode( encrypted, Base64.DEFAULT ) : Utils.hexStringToBytes( encrypted );
-        byte[] decb = cipher.doFinal( encb );
+        if( encb == null )
+            return null;
+        Key k = KeyStorage.provideRSAKey( ctx, TAG, true );
+        byte[] decb = decrypt( k, encb );
+        if( decb == null )
+            return null;
         return new String( decb );
     }
-
 }
