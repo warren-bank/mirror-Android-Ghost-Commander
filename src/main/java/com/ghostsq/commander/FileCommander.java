@@ -575,6 +575,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
 
     @Override
     public boolean onKeyDown( int keyCode, KeyEvent event ) {
+        on = true;
         // Log.v( TAG, "global key:" + keyCode + ", number:" + event.getNumber()
         // + ", uchar:" + event.getUnicodeChar() );
         char c = (char)event.getUnicodeChar();
@@ -615,6 +616,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
 
     @Override
     public boolean onKeyUp( int keyCode, KeyEvent event ) {
+        on = true;
         if( keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN )
             return true;
 
@@ -643,6 +645,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
 
     @SuppressLint("NewApi")
     public void dispatchCommand( int id ) {
+        on = true;
         try {
             Utils.changeLanguage( this );
             switch( id ) {
@@ -1643,7 +1646,9 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     public final boolean isPickMode() {
         if( starting_intent == null )
             return false;
-        return Intent.ACTION_GET_CONTENT.equals( starting_intent.getAction() );
+        String sia = starting_intent.getAction();
+        return Intent.ACTION_GET_CONTENT.equals( sia ) ||
+               Intent.ACTION_PICK.equals( sia );
     }
 
     // ServiceConnection implementation
