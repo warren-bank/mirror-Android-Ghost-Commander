@@ -1,13 +1,10 @@
 package com.ghostsq.commander.adapters;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.location.Address;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.CancellationSignal;
-import android.os.FileUtils;
 import android.os.Handler;
 import android.os.Message;
 import android.os.OperationCanceledException;
@@ -18,6 +15,7 @@ import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.SearchProps;
 import com.ghostsq.commander.utils.Credentials;
+import com.ghostsq.commander.utils.OSFileCopy;
 import com.ghostsq.commander.utils.Utils;
 
 import java.io.BufferedInputStream;
@@ -25,22 +23,21 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.util.concurrent.Executor;
 
 public class Engine extends Thread {
     protected final String TAG = getClass().getSimpleName();
-    protected final static int  DELAY = 300, MILLI = 1000;
+    public    final static int  DELAY = 300, MILLI = 1000;
     protected final static double PERC = 100.;
     protected static int CUT_LEN = 42;
     protected Handler thread_handler = null;
 	protected boolean stop = false;
-	protected long    progress_last_sent = System.currentTimeMillis();
-	protected int     progress = 0;
 	protected String  errMsg = null;
 	protected long    threadStartedAt = 0;
     protected int     file_exist_behaviour = Commander.UNKNOWN;
-    protected byte[] buf = null;
+    protected byte[]  buf = null;
     protected Engines.IReciever recipient = null;   // deprecated, to delete
+	public    long    progress_last_sent = System.currentTimeMillis();
+	public    int     progress = 0;
 
 
     protected Engine() {
@@ -84,7 +81,7 @@ public class Engine extends Thread {
             return false;
         }
     }
-    protected synchronized boolean isStopReq() {
+    public synchronized boolean isStopReq() {
         return stop || isInterrupted();
     }
     protected Bundle wrap( String str ) {
@@ -106,7 +103,7 @@ public class Engine extends Thread {
         b.putLong( Commander.NOTIFY_TASK, getId() );
         thread_handler.sendMessage( msg );
     }
-    protected final void sendProgress( String s, int p1, int p2, int speed ) {
+    public final void sendProgress( String s, int p1, int p2, int speed ) {
         if( BuildConfig.DEBUG ) Log.v( TAG, s + " p1=" + p1 + " p2=" + p2 + " speed=" + speed );
         if( thread_handler == null ) return;
         Message msg = null;
@@ -233,7 +230,7 @@ public class Engine extends Thread {
         threadStartedAt = 0;
         return yes;
     }
-    protected String sizeOfsize( long n, String sz_s ) {
+    public String sizeOfsize( long n, String sz_s ) {
         return "\n" + Utils.getHumanSize( n ) + "/" + sz_s;
     }
     protected final int askOnFileExist( String msg, Commander commander ) throws InterruptedException {
@@ -391,7 +388,15 @@ public class Engine extends Thread {
         progress_last_sent = System.currentTimeMillis();
         if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
             ( BuildConfig.DEBUG && name.charAt( 0 ) != 'I' )) {
-            return copyQ( ctx, is, os, name, size, rep_s, sz_s );
+            try {
+                return OSFileCopy.copy( ctx, this, is, os, name, size, rep_s, sz_s );
+            } catch( OperationCanceledException e ) {
+                error( ctx.getString( R.string.interrupted ) );
+            } catch( Exception e ) {
+                Log.e( TAG, name, e );
+                error( ctx.getString( R.string.acc_err, name, e.getMessage() ) );
+            }
+            return false;
         }
         final double conv = 100. / size;
         int n, speed = 0;
@@ -417,66 +422,6 @@ public class Engine extends Thread {
                     return false;
             }
             return true;
-        } catch( Exception e ) {
-            Log.e( TAG, name, e );
-            error( ctx.getString( R.string.acc_err, name, e.getMessage() ) );
-        }
-        return false;
-    }
-
-    @TargetApi(Build.VERSION_CODES.Q)
-    class CopyCallback implements FileUtils.ProgressListener, Executor {
-        public CancellationSignal signal = new CancellationSignal();
-        final double conv;
-        final String sz_s, rep_s;
-        long  size, copied_last_time = 0;
-        boolean done = false;
-
-        public CopyCallback( long size, String rep_s, String sz_s ) {
-            this.size = size;
-            this.conv = 100. / size;
-            this.rep_s = rep_s;
-            this.sz_s = sz_s;
-        }
-
-        @Override
-        public void onProgress( long now_copied ) {
-            if( Engine.this.stop ) {
-                signal.cancel();
-                return;
-            }
-            long time_delta = System.currentTimeMillis() - progress_last_sent;
-            done = now_copied == size;
-            if( time_delta > DELAY || done ) {
-                int speed = 0;
-                if( time_delta > 50 || copied_last_time > 0 ) {
-                    speed = (int)( MILLI * ( now_copied - copied_last_time ) / time_delta );
-                    copied_last_time = now_copied;
-                    progress_last_sent = System.currentTimeMillis();
-                }
-                Engine.this.sendProgress( rep_s + sizeOfsize( now_copied, sz_s ), Engine.this.progress, (int)( now_copied * conv ), speed );
-            }
-        }
-
-        @Override
-        public void execute( Runnable command ) {
-            if( Engine.this.stop )
-                signal.cancel();
-            command.run();
-        }
-    };
-
-    @TargetApi(Build.VERSION_CODES.Q)
-    protected boolean copyQ( Context ctx, InputStream is, OutputStream os, String name, long size, String rep_s, String sz_s ) {
-        try {
-            CopyCallback cc = new CopyCallback( size, rep_s, sz_s );
-            if( size == FileUtils.copy( is, os, cc.signal, cc, cc ) ) {
-                if( !cc.done )
-                    cc.onProgress( size );
-                return true;
-            }
-        } catch( OperationCanceledException e ) {
-            error( ctx.getString( R.string.interrupted ) );
         } catch( Exception e ) {
             Log.e( TAG, name, e );
             error( ctx.getString( R.string.acc_err, name, e.getMessage() ) );
