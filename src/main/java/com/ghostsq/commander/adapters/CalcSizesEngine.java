@@ -2,7 +2,6 @@ package com.ghostsq.commander.adapters;
 
 import android.content.Context;
 import android.os.Build;
-import android.os.StatFs;
 import android.text.format.Formatter;
 import android.util.Log;
 
@@ -95,11 +94,11 @@ public class CalcSizesEngine extends Engine {
             try {
                 if( cab instanceof FSAdapter ) {
                     result.append( "\n\n<hr/>" );
-                    StatFs stat = new StatFs( cab.toString() );
-                    long block_size = stat.getBlockSizeLong();
-                    result.append( c.getString( R.string.sz_total,
-                            Formatter.formatFileSize( cab.ctx, block_size * stat.getBlockCountLong() ),
-                            Formatter.formatFileSize( cab.ctx, block_size * stat.getAvailableBlocksLong() ) ) );
+                    result.append( ((FSAdapter)cab).getVolumeInfo( true ) );
+                } else
+                if( cab instanceof SAFAdapter ) {
+                    result.append( "\n\n<hr/>" );
+                    result.append( SAFAdapter.getVolumeInfo( c, cab.getUri(), true ) );
                 }
             } catch( Exception e ) {
             }

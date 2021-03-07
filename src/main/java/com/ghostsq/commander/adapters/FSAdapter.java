@@ -7,7 +7,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Message;
+import android.os.StatFs;
 import android.preference.PreferenceManager;
+import android.text.format.Formatter;
 import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
@@ -55,15 +57,41 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
         if( uri == null ) return "";
         String path = uri.getPath();
         if( path == null )  return "";
+        StringBuilder sb = new StringBuilder();
         if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N ) {
             String vol_name = ForwardCompat.getVolumeName( ctx, path );
-            if( Utils.str( vol_name ) ) return vol_name;
+            if( Utils.str( vol_name ) )
+                sb.append( vol_name );
         }
-        if( path.startsWith( "/storage/" ) ) {
+        else if( path.startsWith( "/storage/" ) ) {
             int nsp = path.indexOf( '/', 9 );
-            return nsp >= 0 ? path.substring( 9, nsp ) : path.substring( 9 );
+            sb.append( nsp >= 0 ? path.substring( 9, nsp ) : path.substring( 9 ) );
         }
-        return "";
+        if( sb.length() > 0 )
+            sb.append( ", " );
+        sb.append( getVolumeInfo( false ) );
+        return sb.toString();
+    }
+
+	public final String getVolumeInfo( boolean as_html ) {
+         return getVolumeInfo( ctx, uri, as_html );
+	}
+
+	public static String getVolumeInfo( Context ctx, Uri u, boolean as_html ) {
+        try {
+            StatFs stat = new StatFs( u.getPath() );
+            long block_size = stat.getBlockSizeLong();
+            String res = ctx.getString( R.string.sz_total,
+                    Formatter.formatFileSize( ctx, block_size * stat.getBlockCountLong() ),
+                    Formatter.formatFileSize( ctx, block_size * stat.getAvailableBlocksLong() ) );
+            if( !as_html ) {
+                res = res.replaceAll( "(</?\\w+?>)", "" ).replace( "\n", ", " );
+            }
+            return res;
+        } catch( Exception e ) {
+            Log.e( TAG, "URI: " + u, e );
+        }
+        return null;
     }
 
     @Override

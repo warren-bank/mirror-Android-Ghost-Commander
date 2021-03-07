@@ -15,7 +15,6 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Message;
 import android.os.ParcelFileDescriptor;
-import android.preference.PreferenceManager;
 import android.provider.DocumentsContract;
 import android.provider.DocumentsContract.Document;
 import android.system.ErrnoException;
@@ -208,6 +207,9 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             int nsp = currentPath.indexOf( '/', 9 );
             sb.append( nsp >= 0 ? currentPath.substring( 9, nsp ) : currentPath.substring( 9 ) );
         }
+        if( sb.length() > 0 )
+            sb.append( ", " );
+        sb.append( getVolumeInfo( false ) );
         return sb.toString();
     }
 
@@ -703,6 +705,9 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             if( item.dir )
                 commander.Navigate( item.uri, null, null );
             else {
+                commander.Open( item.uri, null );
+
+/*
                 SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( ctx );
                 boolean try_as_file = !shared_pref.getBoolean( "open_content", android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M ); 
                 for( int att = 0; att < 2; att++ ) {
@@ -730,6 +735,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
                     try_as_file = !try_as_file;
                 }
                 commander.showError( s( R.string.cant_open ) );
+ */
             }
         }
     }
@@ -786,7 +792,11 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
 		}
 	}
 
-	public static String getVolumeInfo( Context ctx, Uri u ) {
+	public final String getVolumeInfo( boolean as_html ) {
+         return getVolumeInfo( ctx, uri, as_html );
+	}
+
+	public static String getVolumeInfo( Context ctx, Uri u, boolean as_html ) {
         try {
             if( !DocumentsContract.isDocumentUri( ctx, u ) && isTreeUri( u ) ) {
                 u = DocumentsContract.buildDocumentUriUsingTree( u,
@@ -802,11 +812,13 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
                 Log.e( TAG, "Can't get the stats for " + u );
                 return null;
             }
-            StringBuilder sb = new StringBuilder();
-            sb.append( ctx.getString( R.string.sz_total,
+            String res = ctx.getString( R.string.sz_total,
                     Formatter.formatFileSize( ctx, stat.f_bsize * stat.f_blocks ),
-                    Formatter.formatFileSize( ctx, stat.f_bsize * stat.f_bfree ) ) );
-            return sb.toString();
+                    Formatter.formatFileSize( ctx, stat.f_bsize * stat.f_bfree ) );
+            if( !as_html ) {
+                res = res.replaceAll( "(</?\\w+?>)", "" ).replace( "\n", ", " );
+            }
+            return res;
         } catch( FileNotFoundException | ErrnoException e ) {
             Log.e( TAG, "URI: " + u, e );
         }

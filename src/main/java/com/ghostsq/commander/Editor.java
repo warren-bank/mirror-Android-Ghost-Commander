@@ -1,16 +1,5 @@
 package com.ghostsq.commander;
 
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.nio.charset.Charset;
-
-import com.ghostsq.commander.adapters.CA;
-import com.ghostsq.commander.adapters.CommanderAdapter;
-import com.ghostsq.commander.favorites.Favorite;
-import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.utils.Utils;
-
 import android.annotation.SuppressLint;
 import android.app.ActionBar;
 import android.app.AlertDialog;
@@ -35,18 +24,29 @@ import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.View.OnTouchListener;
 import android.view.ViewParent;
 import android.view.Window;
-import android.view.MenuItem;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.Scroller;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import com.ghostsq.commander.adapters.CA;
+import com.ghostsq.commander.adapters.CommanderAdapter;
+import com.ghostsq.commander.favorites.Favorite;
+import com.ghostsq.commander.utils.Credentials;
+import com.ghostsq.commander.utils.Utils;
+
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.nio.charset.Charset;
 
 public class Editor extends TextActivityBase implements TextWatcher, OnTouchListener, OnGestureListener, TextEditor.onSelectionChangedListener {
     private final static String TAG = "EditorActivity";
@@ -364,7 +364,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
             return true;
             case R.id.wrap:
                 try {
-                    EditText te = (EditText) findViewById( R.id.editor );
+                    EditText te = (EditText)findViewById( R.id.editor );
                     horScroll = horScroll ? false : true;
                     te.setHorizontallyScrolling( horScroll );
                 } catch( Exception e ) {

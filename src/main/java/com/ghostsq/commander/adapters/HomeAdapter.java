@@ -1,5 +1,6 @@
 package com.ghostsq.commander.adapters;
 
+import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -13,9 +14,7 @@ import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
-import android.os.StatFs;
 import android.preference.PreferenceManager;
-import android.text.format.Formatter;
 import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
@@ -39,6 +38,7 @@ import java.util.List;
 
 public class HomeAdapter extends CommanderAdapterBase {
     private final static String TAG = "HomeAdapter";
+    private final static String PACKAGE_PREFIX = "com.ghostsq.commander";
     public static final String DEFAULT_LOC = "home:";
     private final static int FORGET_CMD = 4945, PREFS_CMD = 4342, OPEN_SAF = 9036;
     private boolean root = false;
@@ -201,7 +201,6 @@ public class HomeAdapter extends CommanderAdapterBase {
                     if( i1.indexOf( "samba" ) > 0 ) return i2.indexOf( "sftp" ) > 0 ? 1 : -1;
                     return 0;
                 } );
-                final String package_prefix = "com.ghostsq.commander";
                 final String this_package = ctx.getPackageName();
                 PackageManager  pm = ctx.getPackageManager();
                 for( String pkgn : ghosts ) {
@@ -211,7 +210,7 @@ public class HomeAdapter extends CommanderAdapterBase {
                     String pkg_sfx = pkgn.substring( sfx_pos );
                     if( "donate".equals( pkg_sfx ) )
                         continue;
-                    if( "donate".equals( BuildConfig.FLAVOR ) && package_prefix.equals( pkgn ) )
+                    if( "donate".equals( BuildConfig.FLAVOR ) && PACKAGE_PREFIX.equals( pkgn ) )
                         continue;
                     ApplicationInfo pai = null;
                     Resources pre = null;
@@ -258,6 +257,7 @@ public class HomeAdapter extends CommanderAdapterBase {
                         item.uri = Uri.parse( pkg_sfx + ":" );
                     }
                     item.origin = pkgn;
+
                 }
             }
 //            ia.add( makeItem( PLUGINS, "pl" ) );  // ?how to show only plugins, not other apps???
@@ -271,8 +271,11 @@ public class HomeAdapter extends CommanderAdapterBase {
             
             items = new Item[ia.size()];
             ia.toArray( items );
-            
             setCount( getNumItems() );
+            if( BuildConfig.DEBUG ) {
+                for( Item item : items )
+                    Log.d( TAG, "item:" + item + ", origin:" + item.origin + ", URI:" + item.uri );
+            }
         } catch( Exception e ) {
             Log.e( TAG, "", e );
         } 
@@ -304,10 +307,7 @@ public class HomeAdapter extends CommanderAdapterBase {
             sb.append( "</b> " );
             sb.append( path );
             sb.append( "\n" );
-            StatFs stat = new StatFs( path );
-            sb.append( ctx.getString( R.string.sz_total,
-                    Formatter.formatFileSize( ctx, stat.getTotalBytes() ),
-                    Formatter.formatFileSize( ctx, stat.getAvailableBytes() ) ) );
+            sb.append( FSAdapter.getVolumeInfo( ctx, item.uri, true ) );
             sb.append( "\n" );
             notify( sb.toString(), Commander.OPERATION_COMPLETED );
             return;
@@ -327,7 +327,7 @@ public class HomeAdapter extends CommanderAdapterBase {
             sb.append( "<b>URI:</b> <small>" );
             sb.append( item.uri.toString() );
             sb.append( "</small>\n" );
-            sb.append( SAFAdapter.getVolumeInfo( ctx, item.uri ) );
+            sb.append( SAFAdapter.getVolumeInfo( ctx, item.uri, true ) );
             sb.append( "\n" );
             if( BuildConfig.DEBUG ) {
                 List<UriPermission> pups = ctx.getContentResolver().getPersistedUriPermissions();
@@ -447,6 +447,9 @@ public class HomeAdapter extends CommanderAdapterBase {
         if( item == null  ) return;
         String scheme = item.origin instanceof String ? (String)item.origin : item.uri != null ? item.uri.getScheme() : null;
         if( !Utils.str( scheme ) ) return;
+        if( scheme.startsWith( PACKAGE_PREFIX ) )
+            scheme = scheme.substring( PACKAGE_PREFIX.length() + 1 );
+
         if( scheme.startsWith( MSAdapter.ORG_SCHEME ) ) {
                  MSAdapter.populateHomeContextMenu( ctx, menu );
             ContentAdapter.populateHomeContextMenu( ctx, menu );
@@ -502,6 +505,8 @@ public class HomeAdapter extends CommanderAdapterBase {
             if( item == null  ) return;
             String scheme = item.origin instanceof String ? (String)item.origin : item.uri != null ? item.uri.getScheme() : null;
             if( !Utils.str( scheme ) ) return;
+            if( scheme.startsWith( PACKAGE_PREFIX ) )
+                scheme = scheme.substring( PACKAGE_PREFIX.length() + 1 );
             if( scheme.startsWith( MSAdapter.ORG_SCHEME ) ) {
                 Uri u = MSAdapter.getUri( command_id );
                 if( u != null ) {
@@ -523,10 +528,14 @@ public class HomeAdapter extends CommanderAdapterBase {
             }
             if( item.dir ) {
                 if( FORGET_CMD == command_id ) {
+                    if( "gdrive".equals( scheme ) ) {
+                        forgetGDrive();
+                        return;
+                    }
                     File plugin_prefs_f = getPluginPrefsFile( scheme );
                     if( plugin_prefs_f.exists() ) {
                         plugin_prefs_f.delete();
-                        //commander.dispatchCommand( R.id.exit );
+                        commander.dispatchCommand( R.id.exit );
                     }
                     return;
                 }
@@ -553,6 +562,15 @@ public class HomeAdapter extends CommanderAdapterBase {
             Log.e( TAG, "" + command_id, e );
             notify( e.getLocalizedMessage(), Commander.OPERATION_FAILED );
         }
+    }
+
+    // FIXME move to an adapter's interface!
+    private void forgetGDrive() {
+        SharedPreferences sp = ctx.getSharedPreferences( "gdrive", Activity.MODE_PRIVATE );
+        SharedPreferences.Editor spe = sp.edit();
+        spe.remove( "account" );
+        spe.remove( "acctype" );
+        spe.commit();
     }
 
     private final Item bitsToItem( SparseBooleanArray cis ) {

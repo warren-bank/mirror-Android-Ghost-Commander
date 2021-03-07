@@ -179,6 +179,7 @@ public class StreamProvider extends ContentProvider {
             Log.d( TAG, "query( " + uri + " ) " + Utils.join( fields, "," ) );
             if( !AUTHORITY.equals( uri.getAuthority() ) )
                 throw new RuntimeException( "Unsupported URI" );
+            CommanderAdapter ca = null;
             Item item = getItem( uri );
             if( item == null )
                 return null;
@@ -193,11 +194,21 @@ public class StreamProvider extends ContentProvider {
                            MediaColumns.TITLE.equals( col )) {
                     row.add( item.name );
                 } else if( MediaColumns.SIZE.equals( col ) ) {
+                    if( item.size < 0 && item.uri != null ) {
+                        if( ca == null )
+                            ca = CreateCA( item.uri );
+                        if( ca != null ) {
+                            Item real_item = ca.getItem( item.uri );
+                            if( real_item != null )
+                                item.size = real_item.size;
+                        }
+                    }
                     row.add( item.size );
                 } else if( MediaColumns.WIDTH.equals( col ) ||
                            MediaColumns.HEIGHT.equals( col ) ) {
                     if( item.height < 0 || item.width < 0 ) {
-                        CommanderAdapter ca = CreateCA( item.uri );
+                        if( ca == null )
+                            ca = CreateCA( item.uri );
                         if( ca != null ) {
                             InputStream is = ca.getContent( item.uri );
                             if( is != null ) {
@@ -375,6 +386,11 @@ public class StreamProvider extends ContentProvider {
         @Override
         public long onGetSize() throws ErrnoException {
             Log.d( TAG, Thread.currentThread().getId() + " onGetSize()" );
+            if( item.size < 0 && item.uri != null ) {
+                Item real_item = ca.getItem( item.uri );
+                if( real_item != null )
+                    item.size = real_item.size;
+            }
             return item.size;
         }
         @Override
@@ -384,10 +400,15 @@ public class StreamProvider extends ContentProvider {
                 throw new ErrnoException( "onRead", OsConstants.EINVAL );
             try {
                 if( this.is != null && offset != this.isPos ) {
-                    int d = (int)(offset - this.isPos);
-                    if( d > 0 && d < data.length ) {
+                    long d = offset - this.isPos;
+                    if( d > 0 ) {
                         Log.v( TAG, "Skipping bytes: " + d );
-                        readData( d, data );
+                        d = d - this.is.skip( d );
+                        if( d > 0 ) {
+                            byte[] tmp = new byte[(int)d];   // FIXME: break to many reads to a smaller buffer
+                            readData( (int)d, data );
+                        }
+                        //readData( d, data );
                     } else {
                         Log.d( TAG, Thread.currentThread().getId() + " closing old stream" );
                         ca.closeStream( this.is );
