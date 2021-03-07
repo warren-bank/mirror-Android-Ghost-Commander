@@ -10,7 +10,6 @@ import android.content.SharedPreferences;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.AsyncTask;
-import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.text.Editable;
@@ -45,13 +44,13 @@ import java.io.UnsupportedEncodingException;
 
 public class TextViewer extends TextActivityBase implements View.OnLayoutChangeListener {
     public  final static String TAG = "TextViewerActivity";
-    private final static String SP_ENC = "encoding";
+    private final static String SP_ENC = "encoding", SP_NOWRAP = "no_wrap";
     public  final static String STRURI = "string:";
     public  final static String STRKEY = "string";
     private ScrollView     scrollView;
     public  TextView       textView;
     public  ProgressDialog progress;
-    public  boolean        loaded;
+    public  boolean        loaded, noWrap;
     public  Uri uri;
 
     @Override
@@ -75,8 +74,7 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
             }
             super.setContentView( R.layout.textvw );
 
-            if( !ab && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 &&
-              !Utils.hasPermanentMenuKey( this ) ) {
+            if( !ab && !Utils.hasPermanentMenuKey( this ) ) {
                 ImageButton mb = (ImageButton)findViewById( R.id.menu );
                 if( mb != null ) {
                     mb.setVisibility( View.VISIBLE );
@@ -159,8 +157,10 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
     protected void onStart() {
         super.onStart();
         SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
-        if( prefs != null )
+        if( prefs != null ) {
             encoding = prefs.getString( SP_ENC, "" );
+            noWrap = prefs.getBoolean( SP_NOWRAP, true );
+        }
         Intent in = getIntent();
         uri = in.getData();
         if( uri == null || !loadData() ) {
@@ -190,6 +190,7 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
         super.onPause();
         SharedPreferences.Editor editor = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE ).edit();
         editor.putString( SP_ENC, encoding == null ? "" : encoding );
+        editor.putBoolean( SP_NOWRAP, noWrap );
         editor.commit();
     }
     
@@ -197,13 +198,16 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
     protected void onSaveInstanceState( Bundle toSaveState ) {
         Log.i( TAG, "Saving State: " + encoding );
         toSaveState.putString( SP_ENC, encoding == null ? "" : encoding );
+        toSaveState.putBoolean( SP_NOWRAP, noWrap );
         super.onSaveInstanceState( toSaveState );
     }
 
     @Override
     protected void onRestoreInstanceState( Bundle savedInstanceState ) {
-        if( savedInstanceState != null )
+        if( savedInstanceState != null ) {
             encoding = savedInstanceState.getString( SP_ENC );
+            noWrap   = savedInstanceState.getBoolean( SP_NOWRAP );
+        }
         Log.i( TAG, "Restored State " + encoding );
         super.onRestoreInstanceState( savedInstanceState );
     }
@@ -266,6 +270,8 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
     public boolean onPrepareOptionsMenu( Menu menu ) {
         MenuItem mi_en = menu.findItem( R.id.encoding );
         mi_en.setTitle( getString( R.string.encoding ) + " '" + Utils.getEncodingDescr( this, encoding, Utils.ENC_DESC_MODE_BRIEF ) + "'" );
+        MenuItem mi_wr = menu.findItem( R.id.wrap );
+        mi_wr.setTitle( ( noWrap ? "" : "~ " ) + getString( R.string.wrap ) );
         return super.onPrepareOptionsMenu( menu );
     }
 
@@ -309,15 +315,13 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
             return true;
         case R.id.wrap:
             try {
-                int maxw = -1;
-                if( android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.JELLY_BEAN )
-                    maxw = textView.getMaxWidth();
-                if( maxw == Integer.MAX_VALUE || maxw == -1 ) {
+                noWrap = !noWrap;
+                if( noWrap ) {
+                     textView.setMaxWidth( Integer.MAX_VALUE );
+                 } else {
                      int sw = scrollView.getWidth();
                      Log.d( TAG, "scroll width: " + sw );
-                    textView.setMaxWidth( sw );
-                 } else {
-                     textView.setMaxWidth( Integer.MAX_VALUE );
+                     textView.setMaxWidth( sw );
                  }
             }
             catch( Exception e ) {
@@ -333,15 +337,13 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
 
     @Override
     public void onLayoutChange( View v, int left, int top, int right, int bottom, int oldLeft, int oldTop, int oldRight, int oldBottom ) {
-        int maxw = -1;
-        if( android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.JELLY_BEAN )
-            maxw = textView.getMaxWidth();
-        if( maxw != Integer.MAX_VALUE && maxw != -1 ) {
-             int sw = scrollView.getWidth();
-             if( maxw != sw ) {
-                 Log.d( TAG, "layout has changed. New scroll width: " + sw );
-                 textView.setMaxWidth( sw );
-             }
+         if( noWrap )
+             return;
+         int maxw = textView.getMaxWidth();
+         int sw = scrollView.getWidth();
+         if( maxw != sw ) {
+             Log.d( TAG, "layout has changed. New scroll width: " + sw );
+             textView.setMaxWidth( sw );
          }
     }
 

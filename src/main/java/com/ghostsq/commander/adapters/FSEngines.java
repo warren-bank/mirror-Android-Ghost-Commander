@@ -117,6 +117,7 @@ public final class FSEngines {
                 path_length = path.length();
             }
             FilterProps filter = a.getFilter();
+            boolean deferred = android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.Q && filter == null && num_files > 100;
 
             for( int i = 0; i < num_files; i++ ) {
                 File f = files_[i];
@@ -130,7 +131,7 @@ public final class FSEngines {
                         f = new File( link_target );
                     }
                 }
-                FileItem f_item = new FileItem( f, adapter_mode );
+                FileItem f_item = new FileItem( f, adapter_mode, deferred );
                 if( dirsz && f.isDirectory() ) {
                     try {
                         f_item.size = getSizes( f );

@@ -73,9 +73,12 @@ public class FavsAdapter extends CommanderAdapterBase {
     public String toString() {
         return "favs:";
     }
-    /*
-     * CommanderAdapter implementation
-     */
+
+    @Override
+    public String getDescription( int flags ) {
+        return ctx != null ? ctx.getString( R.string.favs ) : "";
+    }
+
     @Override
     public Uri getUri() {
         return Uri.parse( toString() );
