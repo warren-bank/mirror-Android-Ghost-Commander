@@ -406,7 +406,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
 
     @Override
     public boolean onCreateOptionsMenu( Menu menu ) {
-        Log.d( TAG, "menu creating" );
+        //Log.d( TAG, "menu creating" );
         try {
             Utils.changeLanguage( this );
             // Inflate the currently selected menu XML resource.
@@ -432,7 +432,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
 
     @Override
     public boolean onPrepareOptionsMenu( Menu menu ) {
-        Log.d( TAG, "menu preparing" );
+        //Log.d( TAG, "menu preparing" );
         try {
             CommanderAdapter ca = panels.getListAdapter( true );
             int[] all_ids = Tools.getIds();

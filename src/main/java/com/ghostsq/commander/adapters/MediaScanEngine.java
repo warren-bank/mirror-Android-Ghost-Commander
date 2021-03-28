@@ -5,6 +5,7 @@ import android.content.Context;
 import android.database.Cursor;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.MediaStore;
 import android.util.Log;
 
@@ -184,7 +185,11 @@ public class MediaScanEngine extends Engine implements MediaScannerConnection.Me
     }
     
     public static void scanMedia( final Context ctx, String[] to_scan_a ) {
-        MediaScannerConnection.scanFile( ctx, to_scan_a, null, 
+        if( android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.Q ) {
+            Log.w( TAG, "Android takes care itself." );
+            return;
+        }
+        MediaScannerConnection.scanFile( ctx, to_scan_a, null,
              new MediaScannerConnection.OnScanCompletedListener() {
                 @Override
                 public void onScanCompleted( String path, final Uri uri ) {

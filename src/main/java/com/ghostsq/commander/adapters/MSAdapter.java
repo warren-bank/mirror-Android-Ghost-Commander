@@ -290,7 +290,7 @@ public class MSAdapter extends CommanderAdapterBase implements Engines.IReciever
                           else {
                               int end_pos = path.indexOf( "/", cdl );
                               if( end_pos > 0 && path.length() > end_pos ) {
-                                  String subdir = path.substring( cdl-1, end_pos );
+                                  String subdir = path.substring( cdl, end_pos );
                                   if( subdirs.indexOf( subdir ) < 0 )
                                       subdirs.add( subdir );
                                   continue;
