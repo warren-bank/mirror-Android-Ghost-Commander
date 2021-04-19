@@ -547,7 +547,8 @@ public final class FSEngines {
                         outFile.setLastModified( last_modified );
                         outFile.setWritable( true, false );
                         outFile.setReadable( true, false );
-                    }
+                    } else
+                        outFile.delete();
                 }
                 catch( SecurityException e ) {
                     Log.e( TAG, "", e );

@@ -1,5 +1,6 @@
 package com.ghostsq.commander.adapters;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Typeface;
@@ -56,6 +57,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
     public static final String SLS = File.separator;
     public static final char   SLC = File.separatorChar;
     public static final String PLS = "..";
+    @SuppressLint("ConstantLocale")
     private static final boolean long_date = Locale.getDefault().getLanguage().compareTo( "en" ) != 0;
     private java.text.DateFormat localeDateFormat;
     private java.text.DateFormat localeTimeFormat;

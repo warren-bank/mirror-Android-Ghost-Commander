@@ -637,6 +637,21 @@ public final class Utils {
         return temp_dir;
     }
 
+    public static void cleanTempDirs( Context ctx ) {
+        try {
+            File temp_dir = getTempDir( ctx );
+            File[] ff = temp_dir.listFiles();
+            for( File f : ff ) {
+                if( "gc_".equals( f.getName().substring( 0, 3 ) ) ) {
+                    deleteDirContent( f );
+                    f.deleteOnExit();
+                }
+            }
+        } catch( Exception e ) {
+            Log.e( "GC", "", e );
+        }
+    }
+
     public static Pair<Uri, String> getOpenableUri( Context ctx, CommanderAdapter ca, int pos, boolean to_open, boolean immediate ) {
         if( ca == null ) return null;
         CommanderAdapter.Item item = (CommanderAdapter.Item)((Adapter)ca).getItem( pos );

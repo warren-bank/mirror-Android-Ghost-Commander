@@ -17,8 +17,8 @@ android {
         applicationId "com.ghostsq.commander"
         minSdkVersion 19
         targetSdkVersion 29
-        versionCode 417
-        versionName "1.60.4b2"
+        versionCode 420
+        versionName "1.60.4b5"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
     lintOptions {
@@ -53,7 +53,7 @@ android {
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
-    implementation 'net.lingala.zip4j:zip4j:2.6.4'
+    implementation 'net.lingala.zip4j:zip4j:2.7.0'
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'com.android.support.test:runner:1.0.2'
     androidTestImplementation 'com.android.support.test.espresso:espresso-core:3.0.2'

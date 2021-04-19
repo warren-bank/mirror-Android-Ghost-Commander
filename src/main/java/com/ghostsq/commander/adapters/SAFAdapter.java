@@ -935,7 +935,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         if( u != null ) {
             try {
                 ContentResolver cr = ctx.getContentResolver();
-                return cr.openOutputStream( u );
+                return cr.openOutputStream( u, "rwt" );
             } catch( FileNotFoundException e ) {
                 Log.e( TAG, u.getPath(), e );
             }
