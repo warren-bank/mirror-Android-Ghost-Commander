@@ -588,7 +588,7 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
                     int lsp = name.lastIndexOf( SLC, item.dir ? name.length() - 2 : name.length() );
                     item.name = lsp > 0 ? name.substring( lsp + 1 ) : name;
                     item.size = zip_entry.getUncompressedSize();
-                    long item_time = zip_entry.getLastModifiedTime();
+                    long item_time = zip_entry.getLastModifiedTimeEpoch();
                     item.date = item_time > 0 ? new Date( item_time ) : null;
                     return item;
                 }

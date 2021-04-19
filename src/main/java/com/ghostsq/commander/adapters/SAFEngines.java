@@ -12,6 +12,7 @@ import android.provider.DocumentsContract;
 import android.provider.DocumentsContract.Document;
 import android.util.Log;
 
+import com.ghostsq.commander.BuildConfig;
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.FilterProps;
 import com.ghostsq.commander.R;
@@ -449,6 +450,7 @@ public final class SAFEngines {
                             if( isStopReq() ) {
                                 Log.d( TAG, "Interrupted!" );
                                 error( owner.ctx.getString( R.string.canceled ) );
+                                DocumentsContract.deleteDocument( cr, dest_uri );
                                 return counter;
                             }
                             long time_delta = System.currentTimeMillis() - start_time;
@@ -462,11 +464,21 @@ public final class SAFEngines {
                         os.close();
                         is = null;
                         os = null;
-                        /*
-                        ContentValues cv = new ContentValues();
-                        cv.put( Document.COLUMN_LAST_MODIFIED, file.lastModified() );
-                        cr.update( dest_uri, cv, null, null ); //throws..
-                        */
+                        try {
+/* SAF fields are read-only!
+                            ContentValues cv = new ContentValues();
+                            cv.put( Document.COLUMN_LAST_MODIFIED, file.lastModified() );
+                            cr.update( dest_uri, cv, null, null ); //throws..
+ */
+                            String dest_path = owner.getPath( dest_uri, false );
+                            if( dest_path != null )
+                                new File( dest_path ).setLastModified( file.lastModified() );
+
+                        } catch( Exception e ) {
+                             if( BuildConfig.DEBUG )
+                                 Log.e( TAG, dest_uri.toString(), e );
+                        }
+
                         if( i >= list.length-1 )
                             sendProgress( owner.ctx.getString( R.string.copied_f, fn ) + sizeOfsize( copied, sz_s ), (int)(totalBytes * conv) );
                         counter++;

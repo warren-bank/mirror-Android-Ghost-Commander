@@ -318,6 +318,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             notMan.cancelAll();
         panels.Destroy();
         unbindService( this );
+        Utils.cleanTempDirs( this );
         if( isFinishing() && exit ) {
             Log.i( TAG, "Good bye cruel world..." );
             System.exit( 0 );
@@ -359,7 +360,10 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             AdapterView.AdapterContextMenuInfo acmi = (AdapterView.AdapterContextMenuInfo)menuInfo;
             menu.setHeaderTitle( getString( R.string.operation ) );
             CommanderAdapter ca = panels.getListAdapter( true );
-            ca.populateContextMenu( menu, acmi, Utils.getCount( panels.getMultiple( true ) ) );
+            int n = Utils.getCount( panels.getMultiple( true ) );
+            if( n == 0 )
+                n = 1;
+            ca.populateContextMenu( menu, acmi, n );
         } catch( Exception e ) {
             Log.e( TAG, "onCreateContextMenu()", e );
         }
@@ -935,8 +939,8 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             if( ContentResolver.SCHEME_CONTENT.equals( scheme ) ) {
                 Intent i = new Intent( Intent.ACTION_VIEW );
                 i.setDataAndType( uri, mime );
-                i.setFlags( Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET );
-                // | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
+                i.setFlags( Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET |
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION );
                 Log.d( TAG, "Open uri " + uri.toString() + " intent: " + i.toString() );
                 startActivityForResult( i, REQUEST_CODE_OPEN );
             } else if( !Utils.str( scheme ) || "file".equals( scheme ) ) {

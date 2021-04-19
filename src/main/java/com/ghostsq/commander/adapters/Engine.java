@@ -387,7 +387,7 @@ public class Engine extends Thread {
         sendProgress( rep_s + sizeOfsize( 0, sz_s ), progress, 0, 0 );
         progress_last_sent = System.currentTimeMillis();
         if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-            ( BuildConfig.DEBUG && name.charAt( 0 ) != 'I' )) {
+            ( !BuildConfig.DEBUG || name.charAt( 0 ) != 'I' ) ) {
             try {
                 return OSFileCopy.copy( ctx, this, is, os, name, size, rep_s, sz_s );
             } catch( OperationCanceledException e ) {

@@ -58,6 +58,7 @@ public final class ZipEngines {
             try {
                 ProgressMonitor pm = zip.getProgressMonitor();
                 while( pm.getState() == ProgressMonitor.State.BUSY ) {
+                    wait( 100 );
                     if( isStopReq() ) {
                         pm.setCancelAllTasks(true);
                         error( ctx.getString( R.string.canceled ) );
@@ -216,9 +217,16 @@ public final class ZipEngines {
             try {
                 this.zip = owner.createZipFileInstance( owner.getUri() );
                 owner.setZipFile( zip );
+
                 if( zip.isEncrypted() && !owner.isPassword() ) {
                     sendLoginReq( owner.uri.toString(), owner.getCredentials(), pass_back_on_done, true );
-                    return;
+/*
+    GC gives impression to people who don't know better
+    that FILENAMES & SIZES inside encrypted zip are also
+    secret; in fact they aren't, and it can be dangerous to
+    give such impression.
+*/
+//                    return;
                 }
                 if( zip != null ) {
                     //Log.d( TAG, "Valid? " + zip.isValidZipFile() );
@@ -556,7 +564,7 @@ public final class ZipEngines {
                             to_scan.add( dest_file.getAbsolutePath() );
                     }
                     Utils.setFullPermissions( dest_file );
-                    long entry_time = entry.getLastModifiedTime();
+                    long entry_time = entry.getLastModifiedTimeEpoch();
                     if( entry_time > 0 )
                         dest_file.setLastModified( entry_time );
                     if( stop || isInterrupted() ) {
