@@ -1044,6 +1044,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             in.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION |
                          Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS );
             in.putExtra( "filename", file_name );
+            in.putExtra( "size", size );
 
             PackageManager pm = c.getPackageManager();
             List<ResolveInfo> res_infos = null;

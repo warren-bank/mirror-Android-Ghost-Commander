@@ -188,9 +188,15 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
             finish();
             return;
         }
+        long size = in.getLongExtra( "size", -1 );
         fileName = in.getStringExtra( "filename" );
         if( !Utils.str( fileName ) )
             fileName = uri.getLastPathSegment();
+        if( size > 100000 ) {
+            Toast.makeText( this, getString( R.string.too_big_file, fileName ), Toast.LENGTH_LONG ).show();
+            finish();
+            return;
+        }
         if( Utils.str( fileName ) ) {
             if( ".txt".equalsIgnoreCase( Utils.getFileExt( fileName ) ) )
                 te.setInputType( InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES );
