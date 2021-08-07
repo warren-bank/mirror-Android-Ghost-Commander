@@ -1112,7 +1112,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
                 cv.put( Document.COLUMN_LAST_MODIFIED, timestamp.getTime() );
                 return 0 < cr.update( item_uri, cv, null, null ); //throws..
             } catch( Exception e ) {
-                Log.e( TAG, item_uri.toString(), e );
+                Log.e( TAG, "Item URI: " + item_uri, e );
             }
             return false;
         }

@@ -429,6 +429,10 @@ public class Engine extends Thread {
         return false;
     }
 
+    /**
+     * Double buffering copy
+     * @return true on success
+     */
     protected boolean conveyStreamToReceiver( Context ctx, IReceiver receiver, InputStream in, String name, long size, java.util.Date ts ) {
         int fnl = name.length();
         String rep_s = ctx.getString( R.string.copying,
