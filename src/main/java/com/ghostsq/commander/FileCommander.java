@@ -992,7 +992,10 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             for( int att2 = 0; att2 < 2; att2++ ) {
                 if( use_content ) {
                     u = FileProvider.makeURI( path );
+                    i.setFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION |
+                                Intent.FLAG_GRANT_WRITE_URI_PERMISSION );
                 } else {
+                    i.setFlags( 0 );
                     if( Utils.str( scheme ) )
                         u = uri;
                     else
@@ -1011,8 +1014,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     private boolean tryOpen( Intent in, Uri u, String mime ) {
         try {
             in.setDataAndType( u, mime );
-            in.setFlags( Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET );
-            // | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
+            in.addFlags( Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET );
             Log.d( TAG, "Open uri " + u.toString() + " intent: " + in.toString() );
             startActivityForResult( in, REQUEST_CODE_OPEN );
             return true;

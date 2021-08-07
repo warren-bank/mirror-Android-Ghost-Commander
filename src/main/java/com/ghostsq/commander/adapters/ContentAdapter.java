@@ -438,7 +438,7 @@ public class ContentAdapter extends CommanderAdapterBase implements Engines.IRec
     public OutputStream saveContent( Uri u ) {
         try {
             ContentResolver cr = ctx.getContentResolver();
-            return cr.openOutputStream( u );
+            return cr.openOutputStream( u, "rwt" );
         } catch( Exception e ) {
             Log.e( TAG, u.getPath(), e );
         }

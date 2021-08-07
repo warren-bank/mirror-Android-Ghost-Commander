@@ -46,7 +46,7 @@ public class OSFileCopy implements FileUtils.ProgressListener, Executor {
                 copied_last_time = now_copied;
                 engine.progress_last_sent = System.currentTimeMillis();
             }
-            engine.sendProgress( rep_s + engine.sizeOfsize( now_copied, sz_s ), engine.progress, (int)( now_copied * conv ), speed );
+            engine.sendProgress( rep_s + engine.sizeOfsize( now_copied, sz_s ), engine.progress, size == 0 ? 100 : (int)( now_copied * conv ), speed );
         }
     }
 
@@ -61,13 +61,13 @@ public class OSFileCopy implements FileUtils.ProgressListener, Executor {
         throws OperationCanceledException, Exception
     {
         OSFileCopy cc = new OSFileCopy( engine, size, rep_s, sz_s );
-        if( size == FileUtils.copy( is, os, cc.signal, cc, cc ) ) {
+        long copied = FileUtils.copy( is, os, cc.signal, cc, cc );
+        if( size == copied || ( size == 0 && copied > 0 ) ) {
             if( !cc.done )
                 cc.onProgress( size );
             return true;
         }
         return false;
     }
-
 };
 

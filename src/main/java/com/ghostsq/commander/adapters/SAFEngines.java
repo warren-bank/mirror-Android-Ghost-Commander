@@ -211,7 +211,7 @@ public final class SAFEngines {
             try {
                 //Init( null );
                 cr = owner.ctx.getContentResolver();
-                rcp = super.substituteReceiver( owner.ctx, rcp ); // sets the recipient data memeber
+                rcp = super.substituteReceiver( owner.ctx, rcp ); // sets the recipient data member
                 int cnt = copyFiles( mList, rcp.getUri() );
                 if( recipient != null ) {
                       sendReceiveReq( new File( rcp.getUri().getPath() ), move );
