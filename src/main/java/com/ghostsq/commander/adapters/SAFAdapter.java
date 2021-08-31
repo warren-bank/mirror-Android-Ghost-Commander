@@ -1263,6 +1263,10 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     }
 
     public final static Uri makeUriFromPath( Context ctx, String path, boolean tree_only ) {
+        return makeUriFromPath( ctx, path, tree_only, true );
+    }
+
+    public final static Uri makeUriFromPath( Context ctx, String path, boolean tree_only, boolean permitted_only ) {
         if( path == null )  return null;
         String[]  ps = path.split( "/" );
         if( ps == null || ps.length < 3 || !"storage".equals( ps[1] ) )
@@ -1276,7 +1280,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             doc_id = vol_doc_id + Utils.joinEx( ps, "/", 3 );
         }
         Uri tree_uri = DocumentsContract.buildTreeDocumentUri( "com.android.externalstorage.documents", vol_doc_id );
-        if( tree_uri == null || !isPermitted( ctx, tree_uri ) )
+        if( tree_uri == null || ( permitted_only && !isPermitted( ctx, tree_uri ) ) )
             return null;
         if( tree_only )
             return tree_uri;

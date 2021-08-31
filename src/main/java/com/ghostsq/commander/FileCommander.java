@@ -689,6 +689,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 } else
                     showMessage( getString( R.string.no_items ) );
                 break;
+            case R.id.open_via_SAF:
             case R.id.SF4:
             case R.id.F7:
             case R.id.about:

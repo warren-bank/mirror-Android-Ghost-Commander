@@ -32,6 +32,7 @@ import android.widget.TextView;
 
 import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.adapters.CommanderAdapter.Feature;
+import com.ghostsq.commander.adapters.SAFAdapter;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.Utils;
 
@@ -187,6 +188,7 @@ public class Dialogs implements DialogInterface.OnClickListener {
             case R.id.F5t:
             case R.id.F6t:
             case R.id.F7:
+            case R.id.open_via_SAF:
             {
                 final View textEntryView = factory.inflate( R.layout.input, null );
                 dialogObj = build( textEntryView, " " ); 
@@ -355,6 +357,17 @@ public class Dialogs implements DialogInterface.OnClickListener {
                 }
                 break;
             }
+            case R.id.open_via_SAF:
+            {
+                dialog.setTitle( owner.getString( R.string.saf ) );
+                prompt.setText( owner.getString( R.string.saf_pick ) );
+                if( edit != null ) {
+                    edit.setWidth( owner.getWidth() - 80 );
+                    String item_name = owner.panels.getSelectedItemName( true, true );
+                    edit.setText( item_name );
+                }
+                break;
+            }
             case R.id.SF4: {
                 dialog.setTitle( R.string.newf_title );
                 if( prompt != null )
@@ -409,8 +422,7 @@ public class Dialogs implements DialogInterface.OnClickListener {
                 }
                 break;
             }
-
-            case R.id.open_zip: 
+            case R.id.open_zip:
             {
                 final String op = owner.getString( R.string.open );
                 dialog.setTitle( op );
@@ -748,7 +760,8 @@ public class Dialogs implements DialogInterface.OnClickListener {
                 case R.id.find:
                 case R.id.new_zip:
                 case R.id.new_zipt:
-                case R.id.filter: 
+                case R.id.filter:
+                case R.id.open_via_SAF:
                 case UNSELECT_DIALOG:
                 case SELECT_DIALOG:
                     EditText edit = (EditText)dialogObj.findViewById( R.id.edit_field );
@@ -778,6 +791,13 @@ public class Dialogs implements DialogInterface.OnClickListener {
                             break;
                         case R.id.F7:
                             owner.panels.createFolder( file_name );
+                            break;
+                        case R.id.open_via_SAF:
+                            Uri saf_uri = SAFAdapter.makeUriFromPath( owner, file_name, false, false );
+                            if( SAFAdapter.isPermitted( owner, saf_uri ) )
+                                owner.Navigate( saf_uri, null, null );
+                            else
+                                owner.issue( SAFAdapter.getDocTreeIntent( saf_uri ), Commander.REQUEST_OPEN_DOCUMENT_TREE );
                             break;
                         case R.id.new_zip:
                         case R.id.new_zipt:

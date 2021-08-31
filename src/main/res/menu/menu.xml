@@ -12,6 +12,9 @@
         <item android:id="@+id/favs"
          android:title="@string/favs"
          android:alphabeticShortcut="f"/>
+        <item android:id="@+id/add_fav"
+         android:title="@string/add_fav"
+         android:alphabeticShortcut="*"/>
         <item android:id="@+id/enter"
          android:title="@string/enter"
          android:alphabeticShortcut="d"/>
