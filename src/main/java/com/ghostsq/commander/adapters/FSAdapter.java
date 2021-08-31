@@ -201,7 +201,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             Item item = (Item)getItem( acmi.position );
             if( item.dir && num == 1 && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
                 String path = acmi.position == 0 ? uri.toString() : ( (FileItem)item ).f().getAbsolutePath();
-                if( path != null && SAFAdapter.makeUriFromPath( ctx, uri.getPath(), false ) != null )
+                if( path != null )
                     menu.add( 0, R.id.open_via_SAF, 0, R.string.saf );
             }
             if( acmi.position != 0 ) {
@@ -224,12 +224,6 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
         boolean item0 = cis.get( 0 );
         FileItem[] list = bitsToFilesEx( cis );
         if ( !item0 && ( list == null || list.length == 0 ) ) return;
-        if( R.id.open_via_SAF == command_id && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
-            String path = item0 ? uri.toString() : list[0].f().getAbsolutePath();
-            Uri saf_uri = SAFAdapter.makeUriFromPath( ctx, path, false );
-            commander.Navigate( saf_uri, null, null );
-            return;
-        }
         if( R.id.rescan_dir == command_id ) {
             SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( ctx );
             File path_f = item0 ? new File( uri.toString() ) : list[0].f().getAbsoluteFile();
