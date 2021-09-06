@@ -149,9 +149,20 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     }
 
     public final void setLayoutMode( boolean sxs_ ) {
+        int cur_sort = -1, oth_sort = -1;
+        CommanderAdapter cur_ca = getListAdapter( true );
+        if( cur_ca != null )
+            cur_sort = cur_ca.getMode( CommanderAdapter.MODE_SORT_DIR | CommanderAdapter.MODE_SORTING );
+        CommanderAdapter oth_ca = getListAdapter( false );
+        if( oth_ca != null )
+            oth_sort = oth_ca.getMode( CommanderAdapter.MODE_SORT_DIR | CommanderAdapter.MODE_SORTING );
         sxs = sxs_;
         SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( c );
         applySettings( shared_pref, false );
+        if( cur_sort != -1 )
+            cur_ca.setMode( CommanderAdapter.MODE_SORT_DIR | CommanderAdapter.MODE_SORTING, cur_sort );
+        if( oth_sort != -1 )
+            oth_ca.setMode( CommanderAdapter.MODE_SORT_DIR | CommanderAdapter.MODE_SORTING, oth_sort );
         scroll_back = (int)( c.getWindowManager().getDefaultDisplay().getWidth() * 2. / 10 );
         if( panelsView != null )
             panelsView.setMode( sxs_ );
