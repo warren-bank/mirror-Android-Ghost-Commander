@@ -12,13 +12,13 @@ android {
 
     signingConfigs {
     }
-    compileSdkVersion 29
+    compileSdkVersion 30
     defaultConfig {
         applicationId "com.ghostsq.commander"
         minSdkVersion 19
-        targetSdkVersion 29
+        targetSdkVersion 30
         versionCode 425
-        versionName "1.60.6b1"
+        versionName "1.60.6b2"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
     lintOptions {

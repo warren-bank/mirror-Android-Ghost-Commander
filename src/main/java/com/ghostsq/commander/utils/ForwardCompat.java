@@ -159,6 +159,7 @@ public class ForwardCompat
 
     @TargetApi(Build.VERSION_CODES.N)
     public static String getVolumeName( Context ctx, String path ) {
+        Utils.changeLanguage( ctx );
         StorageManager sm = ctx.getSystemService( StorageManager.class );
         StorageVolume volume = sm.getStorageVolume( new File( path ) );
         return volume != null ? volume.getDescription( ctx ) : null;

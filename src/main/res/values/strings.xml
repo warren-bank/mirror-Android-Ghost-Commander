@@ -462,6 +462,8 @@ Use \%# for file counter, \%## with 2 digits and so on.
 <string name="not_exported">Activity is not exported</string>
 <string name="smb_missed">Cannot load the Samba adapter: make sure the Ghost Commander SMB plugin is installed</string>
 <string name="sftp_missed">Cannot load the SFTP adapter: make sure the Ghost Commander SFTP plugin is installed.</string>
+<string name="manage_all_files">You will be redirected to the system level settings where you should allow Ghost Commander to manage all files.
+Without that the abilities of the applications will be limited.</string>
 <string name="donate">Donate</string>
 <string name="online_help">Online help</string>
 <string name="donation">A little donation will support further development.\n

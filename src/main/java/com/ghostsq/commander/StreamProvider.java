@@ -69,7 +69,7 @@ public class StreamProvider extends ContentProvider {
     }
 
     private static Integer getKey( Uri ca_uri ) {
-        return new Integer( Math.abs( ca_uri.hashCode() ) );
+        return Integer.valueOf( Math.abs( ca_uri.hashCode() ) );
     }
 
     private static void useStorage() {
@@ -164,8 +164,11 @@ public class StreamProvider extends ContentProvider {
             Log.e( TAG, "No item for " + uri );
             return null;
         }
-        Log.d( TAG, item.mime );
+        Log.d( TAG, "Requested item type: " + item.mime );
+        if( !Utils.str(item.mime) || Utils.MIME_ALL.equals( item.mime ) )
+            return  "application/octet-stream";
         return item.mime;
+
     }
 
     @Override

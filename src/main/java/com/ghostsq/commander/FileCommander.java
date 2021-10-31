@@ -4,6 +4,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.ActivityManager;
+import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.Notification;
 import android.app.NotificationManager;
@@ -13,11 +14,12 @@ import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager.NameNotFoundException;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.database.Cursor;
 import android.graphics.Bitmap;
@@ -25,6 +27,7 @@ import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Message;
@@ -32,6 +35,7 @@ import android.os.Parcelable;
 import android.os.StrictMode;
 import android.preference.PreferenceManager;
 import android.provider.OpenableColumns;
+import android.provider.Settings;
 import android.text.Html;
 import android.util.Base64;
 import android.util.Log;
@@ -79,7 +83,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     private ProgressDialog waitPopup;
     public  Panels panels;
     private boolean on = false, exit = false, dont_restore = false, sxs_auto = true, show_confirm = true, back_exits = false,
-            ab = false, start_failed = false;
+            ab = false, start_failed = false, manageAllShown = false;
     private int file_exist_resolution = Commander.UNKNOWN;
     private IBackgroundWork background_work;
     private NotificationManager notMan = null;
@@ -182,19 +186,13 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         }
 
         bindService( new Intent( this, BackgroundWork.class ), this, Context.BIND_AUTO_CREATE );
-        if( BuildConfig.DEBUG ) Log.d( TAG, "Create's done\n" );
-    }
 
-    @Override
-    protected void onStart() {
-        if( BuildConfig.DEBUG ) Log.d( TAG, "Starting\n" );
-        super.onStart();
         SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
         PackageInfo pi = null;
         try {
             pi = getPackageManager().getPackageInfo( getPackageName(), 0 );
             Log.d( TAG, "Started " + pi.versionName );
-        } catch( NameNotFoundException e ) {
+        } catch( PackageManager.NameNotFoundException e ) {
             Log.e( TAG, "Package name not found", e );
         }
         final String FT = "first_time";
@@ -208,13 +206,20 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             dh.showDialog();
         }
 
+        if( BuildConfig.DEBUG ) Log.d( TAG, "Create's done\n" );
+    }
+
+    @Override
+    protected void onStart() {
+        if( BuildConfig.DEBUG ) Log.d( TAG, "Starting\n" );
+        super.onStart();
+
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.M ) {
             doStart();
             return;
         }
 
-        if( Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q ||
-            getApplicationInfo().targetSdkVersion <= Build.VERSION_CODES.Q ) {
+        if( Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q ) {
             String[] perms = new String[]{
                     Manifest.permission.READ_EXTERNAL_STORAGE,
                     Manifest.permission.WRITE_EXTERNAL_STORAGE
@@ -222,20 +227,51 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             if( ForwardCompat.requestPermission( this, perms, 111 ) )
                 doStart();
         } else {
-            /* TODO: Use this once target is risen to 30:
-             if( Environment.isExternalStorageManager() ) {
-                // https://developer.android.com/reference/android/provider/Settings#ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION
-                issue( new Intent( ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION ) )
-             }
 
-            */
+/*
+            String[] perms = new String[]{
+                    Manifest.permission.MANAGE_EXTERNAL_STORAGE
+            };
+            if( ForwardCompat.requestPermission( this, perms, 111 ) )
+                doStart();
+*/
+
+            if( !manageAllShown && !Environment.isExternalStorageManager() ) {
+                manageAllShown = true;
+                AlertDialog ad = new AlertDialog.Builder( this )
+                        .setTitle( R.string.alert )
+                        .setMessage( R.string.manage_all_files )
+                        .setPositiveButton( R.string.dialog_ok, new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick( DialogInterface dialog, int which ) {
+                                Intent in = new Intent( Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION );
+                                in.setData( Uri.parse( "package:" + getApplicationContext().getPackageName() ) );
+                //              in.setFlags( Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS );
+                                try {
+                                    startActivity( in );
+                                } catch( Exception e ) {
+                                    Log.e( TAG, in.getDataString(), e );
+                                }
+                            }
+                        } )
+                        .setNegativeButton( R.string.dialog_cancel, null )
+                        .show();
+            }
+            doStart();
         }
         if( BuildConfig.DEBUG ) Log.d( TAG, "Start's done\n" );
     }
 
     @Override
     public void onRequestPermissionsResult( int requestCode, String[] permissions, int[] grantResults ) {
-        Log.d( TAG, "Permissions granted: " + permissions.toString() + " " + grantResults.toString() );
+        StringBuilder sb = new StringBuilder();
+        for( int i = 0; i < permissions.length; i++ ) {
+            sb.append( "Permission " ).append( permissions[i] ).append( ": " )
+              .append( grantResults[i] == PackageManager.PERMISSION_GRANTED ? "Granted" : "Denied" ).append( "\n" );
+        }
+        String s = sb.toString();
+        showMessage( s );
+        Log.d( TAG, s );
         doStart();
     }
 
