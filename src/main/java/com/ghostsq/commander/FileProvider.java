@@ -70,7 +70,10 @@ public class FileProvider extends ContentProvider {
         if( path == null )
             return null;
         String ext  = Utils.getFileExt( path );
-        return Utils.getMimeByExt( ext );
+        String mime = Utils.getMimeByExt( ext );
+        if( !Utils.str(mime) || Utils.MIME_ALL.equals( mime ) )
+            mime = "application/octet-stream";
+        return mime;
     }
 
     @Override
