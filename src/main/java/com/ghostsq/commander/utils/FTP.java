@@ -45,10 +45,11 @@ public class FTP {
     private Charset charset = null;
 
     private final boolean sendCommand( String cmd ) {
+        String out = null;
         try {
         	if( outputStream == null || cmndSocket == null || !cmndSocket.isConnected() )
         		return false;
-        	String out = cmd.startsWith( "PASS" ) ? "PASS ***" : cmd;
+        	out = cmd.startsWith( "PASS" ) ? "PASS ***" : cmd;
         	debugPrint( ">>> " + out );
         	
         	String cmd_rn = cmd + "\r\n";        	
@@ -66,7 +67,7 @@ public class FTP {
         }
         catch( IOException e ) {
             debugPrint( "connection broken" );
-            Log.e( TAG, "", e );
+            Log.e( TAG, out, e );
         }
         return false;
     }
@@ -260,9 +261,11 @@ public class FTP {
             if( cwd ) {
                 String path = u.getPath();
                 if( path != null )
-                    setCurrentDir( path );
+                    if( setCurrentDir( path ) )
+                        return WAS_IN;
             }
-            return WAS_IN;
+            else
+                return WAS_IN;  // may be not true
         }
         int port = u.getPort();
         if( port == -1 ) port = 21;
@@ -335,7 +338,8 @@ public class FTP {
     }
     
     private final synchronized boolean executeCommand( String command ) throws InterruptedException {
-        sendCommand( command );
+        if( !sendCommand( command ) )
+            return false;
         return waitForPositiveResponse();
     }
 
@@ -524,7 +528,7 @@ public class FTP {
     }
 
     public final boolean isLoggedIn() {
-        if( cmndSocket == null || !cmndSocket.isConnected() )
+        if( cmndSocket == null || !cmndSocket.isConnected() )   // ! isConnected() returns the fact it was connected before  even when now it is actually disconnected
         	loggedIn = false;
         return loggedIn;
     }

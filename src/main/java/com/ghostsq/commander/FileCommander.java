@@ -228,14 +228,6 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 doStart();
         } else {
 
-/*
-            String[] perms = new String[]{
-                    Manifest.permission.MANAGE_EXTERNAL_STORAGE
-            };
-            if( ForwardCompat.requestPermission( this, perms, 111 ) )
-                doStart();
-*/
-
             if( !manageAllShown && !Environment.isExternalStorageManager() ) {
                 manageAllShown = true;
                 AlertDialog ad = new AlertDialog.Builder( this )

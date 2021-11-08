@@ -129,33 +129,33 @@ public final class FTPEngines {
                     }
                     boolean dir_sz = ( owner.getMode() & MODE_DIRSZ ) == SHOW_DIRSZ;
                     items_tmp = ftp.getDirList( null, ( mode & CommanderAdapter.MODE_HIDDEN ) == CommanderAdapter.SHOW_MODE );
-                    path = ftp.getCurrentDir();
-                    if( path != null ) {
-                        String path_sl = Utils.mbAddSl( path );
-                        boolean need_restore_wd = false;
-                        for( LsItem lsi : items_tmp ) {
-                            String name = lsi.getName();
-                            if( name == null ) continue;
-                            if( dir_sz && lsi.isDirectory() )
-                                lsi.size = getSizes( path_sl + lsi.getName() );
-                            String lt = lsi.getLinkTarget();
-                            if( !Utils.str( lt ) ) continue;
-                            if( lt.charAt( 0 ) != '/' )
-                                lt = path_sl + lt;
-                            need_restore_wd = true;
-                            if( ftp.setCurrentDir( lt ) ) {
-                                lsi.setDirectory();
-                                if( dir_sz )
+                    if( items_tmp != null  ) {
+                        path = ftp.getCurrentDir();
+                        if( path != null ) {
+                            String path_sl = Utils.mbAddSl( path );
+                            boolean need_restore_wd = false;
+                            for( LsItem lsi : items_tmp ) {
+                                String name = lsi.getName();
+                                if( name == null ) continue;
+                                if( dir_sz && lsi.isDirectory() )
                                     lsi.size = getSizes( path_sl + lsi.getName() );
+                                String lt = lsi.getLinkTarget();
+                                if( !Utils.str( lt ) ) continue;
+                                if( lt.charAt( 0 ) != '/' )
+                                    lt = path_sl + lt;
+                                need_restore_wd = true;
+                                if( ftp.setCurrentDir( lt ) ) {
+                                    lsi.setDirectory();
+                                    if( dir_sz )
+                                        lsi.size = getSizes( path_sl + lsi.getName() );
+                                }
+                            }
+                            if( need_restore_wd )
+                                ftp.setCurrentDir( path );
+                            synchronized( uri ) {
+                                uri = uri.buildUpon().encodedPath( path ).build();
                             }
                         }
-                        if( need_restore_wd )
-                            ftp.setCurrentDir( path );
-                        synchronized( uri ) {
-                            uri = uri.buildUpon().encodedPath( path ).build();
-                        }
-                    }
-                    if( items_tmp != null  ) {
                         //Log.v( TAG, "Got the entries list" );
                         if( items_tmp.length > 0 ) {
                             ItemComparator comp = new ItemComparator( mode & CommanderAdapter.MODE_SORTING, (mode & CommanderAdapter.MODE_CASE) != 0, ascending );
@@ -165,8 +165,10 @@ public final class FTPEngines {
                         sendProgress( !dir_sz && tooLong( 8 ) ? ftp.getLog() : null, Commander.OPERATION_COMPLETED, pass_back_on_done );
                         return;
                     }
-                    else
+                    else {
                         Log.e( TAG, "Can't get the entries list" );
+                        needReconnect = true;
+                    }
                 }
                 else
                     Log.e( TAG, "Did not log in." );

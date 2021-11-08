@@ -87,8 +87,8 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
 				try {
 				    //Log.v( TAG, "FTP NOOP" );
                     ftp.heartBeat();
-                } catch( InterruptedException e ) {
-                    e.printStackTrace();
+                } catch( Exception e ) {
+                    Log.e( TAG, "NOOP", e );
                 }
 		}
     }
