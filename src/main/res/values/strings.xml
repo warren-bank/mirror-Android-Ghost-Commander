@@ -503,10 +503,12 @@ Copy or move files and folders by first choosing the target destination in one p
 </p>
 <h3>EXTERNAL CARDS AND USB OTG</h3>
 <p>
-Due to restrictions imposed by the system, direct writing access to the files on an external drive
+On devices with Android 11 (R) on newer, you will be asked to enable Ghost commander to manage all files in the system settings.
+After that\'s done, files on the external volumes (such as USB OTG) should be fully accessible in the native mode.
+On older systems, direct writing access to the files on an external drive
 is prohibited. If the OS version of your device is 5 or higher, please use the \"Storage Access Framework\"
-(SAF) mode to make changes to such locations.<br/>
-The SAF mode queries the desired location on first access and memorizes the choice
+(SAF) mode to make changes in the files on such locations.<br/>
+The SAF mode queries you the desired location on first access and memorizes the choice
 later on. To make a choice again (e.g. in case a different drive was inserted),
 tap and hold on the SAF item in the \"home:\" screen, then choose \"Open\".
 </p>
