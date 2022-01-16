@@ -168,7 +168,7 @@ public class Query implements Parcelable {
                 if( mod_after  != null && modified <  mod_after.getTime() ) return false;
                 if( mod_before != null && modified > mod_before.getTime() ) return false;
             }
-            if( size < larger_than || size > smaller_than )
+            if( size != -1L && ( size < larger_than || size > smaller_than ) )
                 return false;
             if( name == null )
                 return true;

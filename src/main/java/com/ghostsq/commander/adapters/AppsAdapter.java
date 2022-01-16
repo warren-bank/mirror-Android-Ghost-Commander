@@ -604,10 +604,13 @@ public class AppsAdapter extends CommanderAdapterBase {
                     flags = fsb.toString();
 
                     sb.append( "\n<b>" ).append( s( R.string.target_sdk ) ).append( cs ).append( "</b>" ).append( ai.targetSdkVersion );
+                    if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N )
+                        sb.append( "\n<b>" ).append( s( R.string.min_sdk ) ).append( cs ).append( "</b>" ).append( ForwardCompat.getMinSdk( ai ) );
                     sb.append( "\n<b>" ).append( "UID" ).append( cs ).append( "</b>" ).append( ai.uid );
                     if( gids != null )
                         sb.append( "\n<b>" ).append( "GIDs" ).append( cs ).append( "</b>" ).append( gids );
                     sb.append( "\n<b>" ).append( s( R.string.location ) ).append( cs ).append( "</b><small>" ).append( ai.sourceDir ).append( "</small>" );
+                    sb.append( "\n<b>" ).append( s( R.string.data_dir ) ).append( cs ).append( "</b>" ).append( ai.dataDir );
                     if( date != null )
                         sb.append( "\n<b>" ).append( s( R.string.inst_date ) ).append( cs ).append( "</b>" ).append( date );
                     if( size != null )

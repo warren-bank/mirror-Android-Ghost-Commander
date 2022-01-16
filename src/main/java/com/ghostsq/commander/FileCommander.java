@@ -262,8 +262,9 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
               .append( grantResults[i] == PackageManager.PERMISSION_GRANTED ? "Granted" : "Denied" ).append( "\n" );
         }
         String s = sb.toString();
-        showMessage( s );
         Log.d( TAG, s );
+        if( BuildConfig.DEBUG )
+            showMessage( s );
         doStart();
     }
 

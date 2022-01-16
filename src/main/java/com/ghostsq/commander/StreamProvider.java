@@ -409,9 +409,8 @@ public class StreamProvider extends ContentProvider {
                         d = d - this.is.skip( d );
                         if( d > 0 ) {
                             byte[] tmp = new byte[(int)d];   // FIXME: break to many reads to a smaller buffer
-                            readData( (int)d, data );
+                            readData( (int)d, tmp );
                         }
-                        //readData( d, data );
                     } else {
                         Log.d( TAG, Thread.currentThread().getId() + " closing old stream" );
                         ca.closeStream( this.is );
@@ -435,23 +434,27 @@ public class StreamProvider extends ContentProvider {
         }
 
         private final int readData( int size, byte[] data ) throws IOException {
-                int total_read = 0, remained = size;
-                while( true ) {
-                    int has_read = is.read( data, total_read, remained );
-                    //Log.d( TAG, "Has read: " + has_read + " of requested " + remained + ", total: " + (total_read+has_read) );
-                    if( has_read <= 0 )
-                        break;
-                    this.isPos += has_read;
-                    total_read += has_read;
-                    if( total_read == size )
-                        break;
-                    if( total_read > size ) {
-                        Log.e( TAG, "Overreading!" );
-                        break;
-                    }
-                    remained = size - total_read;
+            if( size > data.length ) {
+                Log.e( TAG, "!!!!!!!!! size " + size + " > data.length " + data.length );
+                return -1;
+            }
+            int total_read = 0, remained = size;
+            while( true ) {
+                int has_read = is.read( data, total_read, remained );
+                Log.d( TAG, "Has read: " + has_read + " of requested " + remained + ", total: " + (total_read+has_read) );
+                if( has_read <= 0 )
+                    break;
+                this.isPos += has_read;
+                total_read += has_read;
+                if( total_read == size )
+                    break;
+                if( total_read > size ) {
+                    Log.e( TAG, "Overreading!" );
+                    break;
                 }
-                return total_read;
+                remained = size - total_read;
+            }
+            return total_read;
         }
 
         @Override

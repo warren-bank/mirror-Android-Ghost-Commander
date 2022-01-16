@@ -255,6 +255,7 @@ public final class FTPEngines {
                 }
                 if( isMatched( in_path, item ) ) {
                     item.setPrefix( subpath );
+                    item.attr = "./" + subpath;
                     result.add( item );
                 }
                 if( !sq.olo && item.isDirectory() ) {

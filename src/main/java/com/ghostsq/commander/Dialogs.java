@@ -597,7 +597,8 @@ public class Dialogs implements DialogInterface.OnClickListener {
                 if( nl_pos > 0 && prompt != null ) {
                     prompt.setText( title.substring( nl_pos+1 ) );
                     title = title.substring( 0, nl_pos );
-                }
+                } else
+                    prompt.setText( "" );
                 ad.setTitle( title );
                 toShowInAlertDialog = null;
                 break;

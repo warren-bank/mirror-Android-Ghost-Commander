@@ -393,7 +393,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
                 sb.append( "stat " );
                 for( int i = 0; i < s_items.length; i++ )
                     sb.append( " " ).append( ExecEngine.prepFileName( path + s_items[i].getName() ) );
-                sb.append( " ; df" );
+                sb.append( " ; echo ; df -h" );
                 ExecEngine ee = new ExecEngine( ctx, null, sb.toString(), true,  500 );
                 ee.setHandler( new Handler() {
                         @Override
@@ -1019,7 +1019,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
                     ctv = (EditText)cdv.findViewById( R.id.command_text );
                     ctv.setText( item != null ? item.getName() : "" );
                     new AlertDialog.Builder( c )
-                        .setTitle( "Run Command" )
+                        .setTitle( R.string.run_command )
                         .setView( cdv )
                         .setPositiveButton( R.string.dialog_ok, this )
                         .setNegativeButton( R.string.dialog_cancel, this )

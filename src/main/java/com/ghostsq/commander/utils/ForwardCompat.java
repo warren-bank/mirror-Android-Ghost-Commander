@@ -7,6 +7,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
@@ -189,6 +190,11 @@ public class ForwardCompat
         sb.append( "\n<b>Removable:</b> " );
         sb.append( volume.isRemovable() ? ctx.getString( R.string.dialog_yes ) : ctx.getString( R.string.dialog_no ) );
         return sb.toString();
+    }
+
+    @TargetApi(Build.VERSION_CODES.N)
+    public static int getMinSdk( ApplicationInfo ai ) {
+        return ai.minSdkVersion;
     }
 
     @TargetApi(Build.VERSION_CODES.O)

@@ -81,7 +81,7 @@ public class Credentials implements Parcelable {
             String toc = getUserName() + ":" + getPassword();
             return Crypt.encrypt( ctx, toc, false );
         } catch( Exception e ) {
-            Log.e( TAG, "", e );
+            Log.e( TAG, "Cannot encrypt credentials, username=" + this.username , e );
         }
         return null;
     }
@@ -92,7 +92,7 @@ public class Credentials implements Parcelable {
             if( up != null )
                 return new Credentials( up );
         } catch( Exception e ) {
-            Log.e( TAG, "", e );
+            Log.e( TAG, "Cannot decrypt credentials!", e );
         }
         return null;
     }
