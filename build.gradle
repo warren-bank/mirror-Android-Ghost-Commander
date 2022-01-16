@@ -10,22 +10,14 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
 
-    signingConfigs {
-    }
     compileSdkVersion 30
     defaultConfig {
         applicationId "com.ghostsq.commander"
         minSdkVersion 19
         targetSdkVersion 30
-        versionCode 426
-        versionName "1.60.6b3"
+        versionCode 428
+        versionName "1.60.7b1"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
-    }
-    lintOptions {
-        checkReleaseBuilds false
-        // Or, if you prefer, you can continue to check for errors in release builds,
-        // but continue the build even when errors are found:
-        //abortOnError false
     }
     buildTypes {
         release {
@@ -48,6 +40,9 @@ android {
         }
     }
     dexOptions {
+    }
+    lint {
+        checkReleaseBuilds false
     }
 }
 

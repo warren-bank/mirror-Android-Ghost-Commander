@@ -45,6 +45,7 @@
   <string name="df_mus">Музыка</string>
   <string name="df_mov">Видео</string>
   <string name="local">Локальные файлы</string>
+  <string name="temp">Временная папка</string>
   <string name="external">Внешняя карта</string>
   <string name="ftp">FTP сервер</string>
   <string name="sftp">SFTP сервер</string>
@@ -58,6 +59,7 @@
   <string name="forget">Забыть аккаунт и выйти</string>
   <string name="favs_descr">Просмотр и редактирование списка закладок на часто используемые папки и сетевые ресурсы</string>
   <string name="local_descr">Работа с файлами на основном устройстве</string>
+  <string name="temp_descr">Место для временного сохранения файлов</string>
   <string name="external_descr">Файлы на внешней карте памяти. Может быть «только для чтения» на некоторых устройствах. В таком случае, используйте SAF режим.</string>
   <string name="media_descr">Медиа файлы зарегистрированые в системе.</string>
   <string name="saf_descr">Модифицировать файлы на внешнем носителе через Storage Access Framework SAF интерфейс</string>
@@ -103,15 +105,17 @@
   <string name="new_zip">Создать ZIP архив</string>
   <string name="go_button">Иди</string>
   <string name="show_size">Информация</string>
+  <string name="checksum">Контрольная сумма</string>
   <string name="send_to">Отправить&#8230;</string>
   <string name="open_with">Открыть с помощью&#8230;</string>
   <string name="open">Открыть</string>
-  <string name="open_as">Открыть как…</string>  
+  <string name="open_as">Открыть как&#8230;</string>
   <string name="copy_name">Копировать имя в буфер</string>
   <string name="fav_fld">Добавить «%s» в закладки</string>
   <string name="create_zip">Создать ZIP файл</string>
   <string name="create_zip_title">Создать ZIP</string>
   <string name="extract_zip">Распаковать ZIP</string>
+  <string name="file_name">Создай</string>
   <string name="wait">подождите&#8230;</string>
   <string name="fail"> (ошибка) </string>
   <string name="failed">Ошибка:\n</string>
@@ -146,6 +150,8 @@
   <string name="smaller_than">Меньше\nчем:</string>
   <string name="mod_after">Позднее</string>
   <string name="mod_before">Ранее</string>
+  <string name="show_matched">Показать</string>
+  <string name="hide_matched">Спрятать</string>
   <string name="launch">Запустить</string>
   <string name="operation">Операция</string>
   <string name="view_title">Просмотр</string>
@@ -157,6 +163,7 @@
   <string name="search_title">Поиск</string>
   <string name="search_prompt">Имя или маска (\'*\') файла:</string>
   <string name="rename_title">Переименование</string>
+  <string name="mult_rename_title">Переименование нескольких</string>
   <string name="copy_title">Копирование</string>
   <string name="move_title">Перемещение</string>
   <string name="send_title">Отправить через&#8230;</string>
@@ -164,20 +171,23 @@
   <string name="to_copy">Копировать</string>
   <string name="to_move">Перенести</string>
   <string name="to_rename">Переименовать</string>
-
   <string name="search">Искать (regex):</string>
   <string name="replace_to">Заменить на:</string>
   <string name="preview">Результат</string>
-<string name="mult_rename_title">Переименование нескольких</string>  
-  <string name="mult_rename_help" formatted="false">Используйте стандартные регулярные выражения
+  <string name="mult_rename_help">Используйте стандартные регулярные выражения
 для поиска подстроки в именах файлов и её замены.\n
 Подстановки:\n
 $1 - группа символов в оригинальном имени файла.
 (Группа символов маркируется круглыми скобками в строке поиска)\n
 \\$ - знак $.\n
 %# - счётчик файлов\n
-%## - счётчик файлов с ведущим нулём\n
-</string>
+%## - счётчик файлов с ведущим нулём\n</string>
+  <string name="find_str">Строка для поиска:</string>
+  <string name="regex">Регулярное выражение</string>
+  <string name="whole_words">Отдельные слова</string>
+  <string name="backwards">Назад</string>
+  <string name="case_sensitive">Учитывать регистр</string>
+  <string name="not_found">Поиск завершён.</string>
   <string name="copy_err">Нечего копировать</string>
   <string name="rename_err">Нельзя переименовать</string>
   <string name="edit_err">Не редактируемо.</string>
@@ -256,10 +266,11 @@ $1 - группа символов в оригинальном имени фай
   <string name="sz_Nbytes"><![CDATA[\n<b>Размер:</b> %1$s]]></string>
   <string name="sz_bytes">&#160;(<small>%dБ</small>)</string>
   <string name="sz_lastmod"><![CDATA[\n<b>Дата изменения:</b> ]]></string>
+  <string name="sz_created"><![CDATA[\n<b>Создан:</b> ]]></string>
+  <string name="sz_access"><![CDATA[\n<b>Доступ:</b> ]]></string>
   <string name="sz_total"><![CDATA[<b>Всего:</b> %1$s\n<b>Свободно:</b> %2$s]]></string>
   <string name="busy">Занят!</string>
   <string name="cd_title">Перейти</string>
-  <string name="cd_prompt">Сменить текущую папку на:</string>
   <string name="not_supported">Операция не поддерживается.</string>
   <string name="select_some">Не выбрано ни одного файла</string>
   <string name="select">Выбрать</string>
@@ -304,16 +315,14 @@ $1 - группа символов в оригинальном имени фай
   <string name="advanced">Дополнительнo</string>
   <string name="advanced_settings">Дополнительные настройки</string>
   <string name="summary_advanced_settings">Для опытных пользователей</string>
-  <string name="remote_open_size">Открывать файл не больше чем&#8230;</string>
+  <string name="remote_open_size">Открывать файл не больше чем…</string>
   <string name="summary_remote_open_size">Максимальный размер файла удалённой локации разрешаемый к открытию локально</string>
   <string name="compare_content">Сравнивать содержимое</string>
   <string name="summary_compare_content">Сравнивать также и содержимое фаилов с одинаковым именем и размером</string>
-  
   <string name="send_content">Посылать файлы через content:</string>
   <string name="summary_send_content">Только если приложение, выбираемое для посылки файлов, умеeт работать с content:</string>
   <string name="open_content">Открывать файлы через content:</string>
   <string name="summary_open_content">Когда приложения, выбираемые для открытия файлов, умеют работать с content:</string>
-  
   <string name="panels_mode">Две панели рядом</string>
   <string name="summary_panels_mode">Показывать обе панели разом на одном экране</string>
   <string name="two_lines">Вывод в две строки</string>
@@ -416,12 +425,6 @@ $1 - группа символов в оригинальном имени фай
   <string name="go_prev">Предыдущий</string>
   <string name="rot_right">Повернуть вправо</string>
   <string name="rot_left">Повернуть влево</string>
-  <string name="find_str">Строка для поиска:</string>
-  <string name="regex">Регулярное выражение</string>
-  <string name="whole_words">Отдельные слова</string>
-  <string name="backwards">Назад</string>
-  <string name="case_sensitive">Учитывать регистр</string>
-  <string name="not_found">Поиск завершён.</string>
   <string name="encoding">Кодировка</string>
   <string name="encoding_set">Выбрана кодировка «%1$s», перезагрузите файл. Если сохранить сейчас, то изменится исходная кодировка файла.</string>
   <string name="no_such_file">Файл «%1$s» не найден</string>
@@ -432,16 +435,18 @@ $1 - группа символов в оригинальном имени фай
   <string name="cant_open">Не могу прочитать файл.</string>
   <string name="cant_save">Не могу сохранить файл.</string>
   <string name="nav_warn">Каталог в который вы хотите перейти может быть недоступен. Продолжить?</string>
-  <string name="nav_warn_cmt">(Это предупреждение может быть отключено в настройках)</string>
   <string name="no_such_folder">Папка «%1$s» не доступна.</string>
   <string name="fav_added">«%1$s» было добавлено в закладки</string>
   <string name="no_root">Нет root прав.</string>
+  <string name="run_command">Выполнить команду</string>
   <string name="manage">Управление</string>
   <string name="shortcuts">Точки запуска</string>
   <string name="pkg_name">Имя пакета</string>
   <string name="version">Версия</string>
   <string name="version_code">Код версии</string>
   <string name="target_sdk">Версия целевой SDK</string>
+  <string name="min_sdk">Мин. версия ОС</string>
+  <string name="data_dir">Данные</string>
   <string name="inst_date">Дата</string>
   <string name="pkg_size">Размер</string>
   <string name="process">Имя процесса</string>
@@ -459,8 +464,7 @@ $1 - группа символов в оригинальном имени фай
   <string name="donation">Выразите свою благодарность и окажите поддержку 
        путем перевода разработчику любой денежной суммы через систему PayPal.\n
     </string>
-  <string name="about_text"><![CDATA[
-<h1>Ghost Commander v%1$s</h1>
+  <string name="about_text"><![CDATA[<h1>Ghost Commander v%1$s</h1>
 <h3>Файловый менеджер.</h3>
 <p>В интернете:<br/>
 <a href="https://sites.google.com/site/ghostcommander1/">Официальный сайт</a><br/>
@@ -480,10 +484,8 @@ $1 - группа символов в оригинальном имени фай
 и/или потерю информации вызванные прямо или косвенно использованием данного приложения.
 Если вы не согласны с вышеизложеным, немедленно прекратите использование
 приложения и деинсталлируйте его.<br/>
-</p> 
-]]></string>
-  <string name="keys_text"><![CDATA[
-<h3>Краткое руководство</h3>
+</p> ]]></string>
+  <string name="keys_text"><![CDATA[<h3>Краткое руководство</h3>
 <h4>Элементы интерфейса</h4>      
 <p>
 Для выделения файла или папки - коснуться правой половины строки.<br/>
@@ -506,7 +508,9 @@ ftp://имя:пароль@сервер/каталог<br/>
 </p>
 <h4>SFTP</h4>
 Должен быть инсталлировано приложение «SFTP plugin for Ghost Commander»<br/>
-Если для авторизации требуется приватный ключ, разместите его в файле /sdcard/.GhostCommander/keys/<i>точное_имя_сервера</i><br/>
+Если для авторизации требуется приватный ключ,
+необходимо загрузить его в менеджер ключей. Для его открытия надо долго коснуться пункта \"SFTP\" в списке «home:»
+<br/>
 Формат URI:<br/>
 sftp://имя:пароль@сервер/каталог<br/>
 <br/>
@@ -514,13 +518,14 @@ sftp://имя:пароль@сервер/каталог<br/>
 Для доступа к сетевой папке Windows должен быть инсталлировано приложение «SMB plugin for Ghost Commander»<br/> 
 Формат URI:<br/>
 smb://домен;имя:пароль@сервер/папка<br/>
-Возможность вывести список доступных узлов сети будет работать только при наличии WINS сервера или качественно работающего
-компьютера в режиме Master Browser
+Возможность вывести список доступных узлов сети будет работать только при наличии WINS сервера или доступного
+компьютера в режиме \"Master Browser\".
 <h4>root режим</h4>
-Для полноценной работы как root (su) необходимо установить busybox или аналог. 
+Для полноценной работы как root (su) желательно установить busybox или аналог.
 Для отображения пункта root в списке «home:» включите соответствующее разрешение в настройках.<br/>
 </p>
 <h4>Быстрые клавиши</h4>
+(Удобно для устройств с клавиатурой)
 <p>
 VolUp - Выделить текущий файл<br/>
 VolDn - Перейти на другую панель<br/>
@@ -541,5 +546,9 @@ VolDn - Перейти на другую панель<br/>
 [A-z] - Быстрый поиск файла   
 </p>
     ]]></string>
-
+  <string name="license_text"><![CDATA[<h3>Ghost Commander</h3> <p>A file manager</p> <p>Copyright © 2009-2022 Ghost Squared</p>
+<p>
+Эта программа является свободным программным обеспечением; Вы можете распространять его и/или изменить его на условиях стандартной общественной лицензии GNU, опубликованной Фондом свободного программного обеспечения; либо версии 2 лицензии, либо (по вашему выбору) любой более поздней версии. Эта программа распространяется в надежде, что она будет полезной, но без каких-либо гарантий; даже подразумеваемых гарантий товарности или пригодности для конкретной цели. GNU General Public License для получения более подробной информации см. Полная копия лицензии GNU General Public License был включен вместе с этой программой.
+Если нет см. http://www.gnu.org/licenses/</p>
+</p>]]></string>
 </resources>

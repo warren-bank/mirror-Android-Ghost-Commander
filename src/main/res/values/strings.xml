@@ -446,12 +446,15 @@ Use \%# for file counter, \%## with 2 digits and so on.
 <string name="no_such_folder">Folder \"%1$s\" is not available.</string>
 <string name="fav_added">\"%1$s\" was added to your favorites</string>
 <string name="no_root">Not root?</string>
+<string name="run_command">Run Command</string>
 <string name="manage">Manage</string>
 <string name="shortcuts">Shortcuts</string>
 <string name="pkg_name">Package name</string>
 <string name="version">Version</string>
 <string name="version_code">Version code</string>
 <string name="target_sdk">Target SDK</string>
+<string name="min_sdk">Min SDK</string>
+<string name="data_dir">Data</string>
 <string name="inst_date">Date</string>
 <string name="pkg_size">Size</string>
 <string name="process">Process name</string>
@@ -503,7 +506,7 @@ Copy or move files and folders by first choosing the target destination in one p
 </p>
 <h3>EXTERNAL CARDS AND USB OTG</h3>
 <p>
-On devices with Android 11 (R) on newer, you will be asked to enable Ghost commander to manage all files in the system settings.
+On devices with Android 11 (R) on newer, you will be asked to enable the Ghost Commander app to manage all files in the system settings.
 After that\'s done, files on the external volumes (such as USB OTG) should be fully accessible in the native mode.
 On older systems, direct writing access to the files on an external drive
 is prohibited. If the OS version of your device is 5 or higher, please use the \"Storage Access Framework\"
@@ -532,28 +535,30 @@ follows:
 - Authenticated FTP
 </p><p>
 <b>sftp://</b><i>user</i><b>:</b><i>pass</i><b>@</b><i>sftp_host</i><b>/</b><i>folder</i><br/>
-- SSH FTP<br/>
-If you have a private authentication key, enter it into the file
-<b>/sdcard/.GhostCommander/keys/</b><i>exact_host_name</i><br/>
-In this case, the password will be the passphrase to your key file.
+- SSH FTP (with plugin)<br/>
+If you have a private authentication key file, you will need to load it to the SFTP Keys Manger.
+For that, tap and hold on the SFTP item in the \"home:\" screen, then choose \"Settings\" -> \"PEM Keys manager\".
+Set your key name as the exact host name you are planning to connect to.
+In the case of the key authentication, the user password will be the passphrase to your key file.
 </p><p>
 <b>smb://</b><i>domain</i><b>;</b><i>user</i><b>:</b><i>pass</i><b>@</b><i>server</i><b>/</b><i>share</i><br/>
-- Windows share
+- Windows share (with plugin)
 </p><p>
 <b>root:/</b><i>path/to/folder</i><br/>
 - Root mode<br/>
 Using the root mode (superuser) features of Ghost
 Commander require caution, and will only work on a rooted device.
-BusyBox should be installed with its path defined in the settings.
+Also, BusyBox should be installed with its path defined in the settings.<br/>
+To show the root item in the \"home:\" screen, enable such option in the app settings.
 </p>
 <h3>PLUGINS</h3>
 <p>
 Plugins, which have to be installed separately, provide access to
-shared Windows folders, SSH File Transfer Protocol as well as
+shared Windows folders, SSH File Transfer Protocol, WebDAV, as well as
 cloud storage services: Box, Dropbox and Google Drive.
 </p>
 <h3>HOT KEYS</h3>
-<p>
+<p>(For devices with a keyboard)<br/>
 <b><i>VolumeUp</i></b> - Select files and folders<br/>
 <b><i>VolumeDn</i></b> - Toggle between the panels<br/>
 <b>+</b>, <b>-</b> - Select or unselect items in the current folder<br/>
@@ -579,7 +584,7 @@ cloud storage services: Box, Dropbox and Google Drive.
 <string name="license_text"><![CDATA[
 <h3>Ghost Commander</h3>
 <p>A file manager</p>
-<p>Copyright © 2009-2020 Ghost Squared</p>
+<p>Copyright © 2009-2022 Ghost Squared</p>
 <p>This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.</p>
 <p>This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.</p>
 <p>You should have received a copy of the GNU General Public License along with this program. If not, see http://www.gnu.org/licenses/</p>

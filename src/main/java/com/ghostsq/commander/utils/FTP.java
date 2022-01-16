@@ -545,8 +545,9 @@ public class FTP {
         loggedIn = false; 
         return quit_res;
     }
-    public final void heartBeat() throws InterruptedException {
-    	executeCommand( "NOOP" );
+
+    public final boolean heartBeat() throws InterruptedException {
+    	return executeCommand( "NOOP" );
     }
     public final synchronized boolean rename( String from, String to ) throws InterruptedException {
         if( !executeCommand( "RNFR " + from ) )

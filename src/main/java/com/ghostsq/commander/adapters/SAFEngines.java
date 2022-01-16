@@ -158,6 +158,7 @@ public final class SAFEngines {
                 }
                 if( isMatched( item ) && ( filter == null || filter.isMatched( item ) ) ) {
                     item.setPrefix( subpath );
+                    item.attr = "./" + subpath;
                     result.add( item );
                 }
                 if( !sq.olo && item.dir  ) {

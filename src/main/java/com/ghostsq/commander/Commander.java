@@ -3,13 +3,13 @@
  */
 package com.ghostsq.commander;
 
-import com.ghostsq.commander.adapters.Engine;
-import com.ghostsq.commander.utils.Credentials;
-
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Message;
+
+import com.ghostsq.commander.adapters.Engine;
+import com.ghostsq.commander.utils.Credentials;
 
 /**
  * @author Ghost Squared
@@ -83,7 +83,7 @@ public interface Commander {
 	public void    showInfo( String msg );
 
     /**
-     * @param id - the dialog id 
+     * @param dialog_id - the dialog id
      */
     public void    showDialog( int dialog_id );
 	

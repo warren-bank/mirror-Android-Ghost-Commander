@@ -22,6 +22,7 @@
   <string name="change">切り替え</string>
   <string name="tgl">切り替え</string>
   <string name="sz">情報</string>
+  <string name="dirsz">フォルダーのサイズ</string>
   <string name="refresh">更新</string>
   <string name="swap">スワップ</string>
   <string name="compare">比較</string>
@@ -44,6 +45,7 @@
   <string name="df_mus">音楽</string>
   <string name="df_mov">映画</string>
   <string name="local">ローカルストレージ</string>
+  <string name="temp">一時的なストレージ</string>
   <string name="external">外部カード</string>
   <string name="media">メディアストア</string>
   <string name="ftp">FTP サイト</string>
@@ -58,6 +60,7 @@
   <string name="forget">アカウントを忘れる (アプリを終了)</string>
   <string name="favs_descr">お気に入りフォルダとサイトのリストを表示、管理します</string>
   <string name="local_descr">プライマリファイルシステムの内容を表示、編集、更新します</string>
+  <string name="temp_descr">一時フォルダーへの直接アクセス</string>
   <string name="external_descr">挿入された SD カードのファイルにアクセスします. デバイスによっては読み取り専用です. その場合は SAF モードをご利用ください.</string>
   <string name="media_descr">メディア ファイルをシステムが見ているように参照します。</string>
   <string name="saf_descr">ストレージ アクセス フレームワーク (SAF) インターフェースを使用して、外部 SD カードまたは USB-OTG を更新します</string>
@@ -103,6 +106,7 @@
   <string name="new_zip">新規 ZIP ファイルを作成</string>
   <string name="go_button">移動</string>
   <string name="show_size">情報</string>
+  <string name="checksum">チェックサム</string>
   <string name="send_to">送る&#8230;</string>
   <string name="open_with">開く&#8230;</string>
   <string name="open">開く</string>
@@ -258,10 +262,11 @@ $ 記号は \\$ を使用します。\n
   <string name="sz_Nbytes"><![CDATA[\n<b>サイズ:</b> %1$s]]></string>
   <string name="sz_bytes">&#160;(<small>%db</small>)</string>
   <string name="sz_lastmod"><![CDATA[\n<b>最終更新:</b> ]]></string>
+  <string name="sz_created"><![CDATA[\n<b>作成:</b> ]]></string>
+  <string name="sz_access"><![CDATA[\n<b>アクセス:</b> ]]></string>
   <string name="sz_total"><![CDATA[<b>合計:</b> %1$s\n<b>空き:</b> %2$s]]></string>
   <string name="busy">実行中!</string>
   <string name="cd_title">移動</string>
-  <string name="cd_prompt">ディレクトリ変更先:</string>
   <string name="not_supported">この操作はサポートされていませｎ</string>
   <string name="select_some">選択されていません</string>
   <string name="select">選択</string>
@@ -426,7 +431,6 @@ $ 記号は \\$ を使用します。\n
   <string name="cant_open">ファイルを開くことができません</string>
   <string name="cant_save">ファイルを保存できません</string>
   <string name="nav_warn">システムフォルダーを開いています - 変更するとシステムを破損することがあります. 続けますか?</string>
-  <string name="nav_warn_cmt">\"キャンセル\" をタップして安全に /sdcard フォルダーに移動するか, \"終了\" をタップしてアプリケーションを閉じてください.</string>
   <string name="no_such_folder">\"%1$s\" のフォルダーは正しくありません!</string>
   <string name="fav_added">\"%1$s\" はお気に入りに追加されました</string>
   <string name="no_root">root でありません?</string>
@@ -446,6 +450,8 @@ $ 記号は \\$ を使用します。\n
   <string name="not_exported">アクティビティはエクスポートされていません</string>
   <string name="smb_missed">Samba アダプターをロードできません: Ghost Commander SMB プラグインがインストールされているか確認してください.</string>
   <string name="sftp_missed">SFTP アダプターをロードできません: Ghost Commander SFTP プラグインがインストールされているか確認してください.</string>
+  <string name="manage_all_files">Ghost Commander がすべてのファイルを管理できるようにするため、システムレベルの設定にリダイレクトされます。
+そうしないとアプリケーションの機能は限定されます。</string>
   <string name="donate">寄付する</string>
   <string name="online_help">オンライン・ヘルプ</string>
   <string name="donation">少しの寄付がさらに開発を支援します.\n
@@ -539,7 +545,7 @@ Ghost Commander のルートモード (スーパーユーザー) 機能を使用
 <p>
 <a href="https://sites.google.com/site/ghostcommander1/info">オンラインヘルプ…</a>
 </p>]]></string>
-<string name="license_text"><![CDATA[<h3>Ghost Commander</h3>
+  <string name="license_text"><![CDATA[<h3>Ghost Commander</h3>
 <p>ファイルマネージャー</p>
 <p>Copyright © 2009-2019 Ghost Squared</p>
 <p>This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.</p>

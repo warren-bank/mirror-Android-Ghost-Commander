@@ -80,19 +80,6 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
         return 25;
     }
     
-    class Noop extends TimerTask {
-		@Override
-		public void run() {
-			if( !noHeartBeats && reader == null && ftp.isLoggedIn() )
-				try {
-				    //Log.v( TAG, "FTP NOOP" );
-                    ftp.heartBeat();
-                } catch( Exception e ) {
-                    Log.e( TAG, "NOOP", e );
-                }
-		}
-    }
-
     @Override
     public void setCredentials( Credentials crd ) {
         theUserPass = crd != null ? new FTPCredentials( crd ) : null;
@@ -163,14 +150,11 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
         notify( ftp.getLog(), Commander.OPERATION_FAILED );
         return false;
     }
- 
+
     @Override
     protected void onReadComplete() {
         Log.v( TAG, "UI thread finishes the entries obtaining. reader=" + reader );
-        if( heartBeat == null ) {
-            heartBeat = new Timer( "FTP Heartbeat", true );
-            heartBeat.schedule( new Noop(), 120000, 40000 );
-        }
+        startHeartBeat();
         if( !(reader instanceof ListEngine) )
             return;
         ListEngine list_engine = (ListEngine)reader;
@@ -696,4 +680,37 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     public IReceiver getReceiver( Uri dir )  {
         return new FTPEngines.Receiver( ftp, dir );
     }
+
+    class Noop extends TimerTask {
+        private int hbErrCnt = 0;
+
+		@Override
+		public void run() {
+			if( !noHeartBeats && reader == null && ftp.isLoggedIn() ) {
+                try {
+                    //Log.v( TAG, "FTP NOOP" );
+                    if( !ftp.heartBeat() )
+                        if( hbErrCnt++ > 3 )
+                            FTPAdapter.this.stopHeartBeat();
+                } catch( Exception e ) {
+                    Log.e( TAG, "NOOP", e );
+                }
+            }
+		}
+    }
+
+    public synchronized void startHeartBeat() {
+        if( heartBeat != null )
+            return;
+        heartBeat = new Timer( "FTP Heartbeat", true );
+        heartBeat.schedule( new Noop(), 120000, 40000 );
+    }
+
+    public synchronized void stopHeartBeat() {
+        if( heartBeat == null )
+            return;
+        heartBeat.cancel();
+        heartBeat = null;
+    }
+
 }
