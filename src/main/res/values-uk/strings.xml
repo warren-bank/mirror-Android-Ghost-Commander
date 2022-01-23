@@ -30,6 +30,7 @@
   <string name="filter_canceled">Фільтр скасовано</string>
   <string name="enter">Змінити адресу</string>
   <string name="home">Домівка</string>
+  <string name="sdcard">/sdcard</string>
   <string name="softkbd">Клавіатура</string>
   <string name="enter_b">Адреса</string>
   <string name="add_fav">Додати в улюблені</string>
@@ -48,6 +49,7 @@
   <string name="temp">Тимчасове сховище</string>
   <string name="external">Зовнішня карта</string>
   <string name="media">Медіасховище</string>
+  <string name="saf">Storage Access Framework</string>
   <string name="ftp">FTP-сайт</string>
   <string name="sftp">SFTP-сайт</string>
   <string name="smb">Спільне Windows</string>
@@ -169,11 +171,14 @@
   <string name="move_title">Посунути</string>
   <string name="send_title">Поділитися&#8230;</string>
   <string name="open_title">Відкрити у&#8230;</string>
+  <string name="to_copy">&#160;</string>
+  <string name="to_move">&#160;</string>
+  <string name="to_rename">&#160;</string>
   <string name="search">Пошук (regex):</string>
   <string name="replace_to">Замінити на:</string>
   <string name="preview">Попередній перегляд</string>
   <string name="mult_rename_help">Використайте стандартні регулярні вирази, щоб знайти шаблон у назвах файлів і замінити знайдене.\n
-У рядку заміни, зворотне посилання $1 підставить вміст перших дужок (...) рядка-шаблона.\n
+У рядку заміни, зворотне посилання $1 підставить вміст перших дужок (. . .) рядка-шаблона.\n
 \\$ - знак $.\n
 \%# - лічильник файлів, \%## - двоцифровий тощо.</string>
   <string name="find_str">Шукати рядок:</string>
@@ -207,7 +212,7 @@
   <string name="copying">Копіювання\n\"%s\"&#8230;</string>
   <string name="copied_f">Скопійовано\n\"%s\"</string>
   <string name="deleting">Стирання\n\"%s\"&#8230;</string>
-  <string name="deleting_a">Стирання...</string>
+  <string name="deleting_a">Стирання&#8230;</string>
   <string name="fail_del">Стирання незавершеного файлу \"%1$s\"&#8230;</string>
   <string name="unpacking">Видобуток \n\"%s\"&#8230;</string>
   <string name="unpacked_p">Видобуто \n\"%s\"</string>
@@ -240,16 +245,20 @@
   <string name="unpacked">видобуто</string>
   <string name="remounted">Перемонтовано \"%1$s\" як \"%2$s\"</string>
   <string name="tried_to_exec">Спробувано виконання \"%s\"</string>
+  <string name="verb_plural_sfx">&#160;</string>
   <string name="item">шт.</string>
   <string name="items">шт.</string>
+  <string name="items24">&#160;</string>
   <string name="were">було</string>
   <string name="was">було</string>
   <string name="nothing">Нічого не</string>
   <string name="report_0"><![CDATA[ Нічого не було ]]></string>
   <string name="report_1"><![CDATA[ 1 шт. було ]]></string>
+  <string name="report_24">&#160;</string>
   <string name="report_m"><![CDATA[ %1$d шт. було ]]></string>
   <string name="sz_folder"><![CDATA[<b>Тека:</b> <small>%1$s</small>\n%2$d ф. ]]></string>
   <string name="sz_dirnum"><![CDATA[ і %1$d підтек(и)%2$s]]></string>
+  <string name="sz_dirsfx_s"></string>
   <string name="sz_dirsfx_p"></string>
   <string name="sz_file"><![CDATA[<b>Файл:</b> \"<small>%s</small>\"]]></string>
   <string name="sz_files"><![CDATA[<b>Файлів:</b> %d ]]></string>
@@ -428,12 +437,15 @@
   <string name="no_such_folder">Тека \"%1$s\" недоступна.</string>
   <string name="fav_added">\"%1$s\" додано в улюблені</string>
   <string name="no_root">Нема root?</string>
+  <string name="run_command">Виконати команду</string>
   <string name="manage">Керувати</string>
   <string name="shortcuts">Ярлики</string>
   <string name="pkg_name">Назва пакунку</string>
   <string name="version">Версія</string>
   <string name="version_code">Код версії</string>
   <string name="target_sdk">Для SDK</string>
+  <string name="min_sdk">Мін. SDK</string>
+  <string name="data_dir">Дані</string>
   <string name="inst_date">Дата</string>
   <string name="pkg_size">Вага</string>
   <string name="process">Назва процесу</string>
@@ -477,11 +489,12 @@
 </p>
 <h3>КОПІЮВАТИ ЧИ ПОСУНУТИ</h3>
 <p>
-Копіюйте чи посуньте файли й теки, спершу відкривши теку-ціль в одній панелі, а тоді прогорнувши до іншої панелі (чи натиснувши її) та обравши пункти, які слід передати. Нарешті торкніть кнопку "Коп." чи "Посун.".
+Копіюйте чи посуньте файли й теки, спершу відкривши теку-ціль в одній панелі, а тоді прогорнувши до іншої панелі (чи натиснувши її) та обравши пункти,
+які слід передати. Нарешті торкніть кнопку \"Коп.\" чи \"Посун.\".
 </p>
 <h3>ЗОВНІШНІ КАРТИ Й USB OTG</h3>
 <p>
-Системні налаштування пристрою з Android 11 (R) або новіше запитають вас, чи дозволити Ghost Commander керувати всіма файлами.
+Системні налаштування пристрою з Android 11 (R) або новіше запитають вас, чи дозволити застосунку Ghost Commander керувати всіма файлами.
 Коли погодитесь, файли зовнішніх томів (як-от USB OTG) стануть повністю доступні в рідному режимі.
 Старіші системи забороняють писати напряму файли на зовнішній носій.
 Якщо версія ОС вашого пристрою 5 чи вище, редагуйте файли за такими адресами
@@ -509,28 +522,30 @@ Ghost Commander відкриває ZIP-архіви, ніби теки.
 - ідентифікований FTP
 </p><p>
 <b>sftp://</b><i>користувач</i><b>:</b><i>пароль</i><b>@</b><i>хост</i><b>/</b><i>тека</i><br/>
-- SSH FTP<br/>
-Якщо маєте закритий ключ автентифікації, введіть його до файлу
-<b>/sdcard/.GhostCommander/keys/</b><i>точна_назва_хосту</i><br/>
-Тоді паролем буде таємна фраза вашого ключа.
+- SSH FTP (з плагіном)<br/>
+Якщо маєте файл закритого ключа автентифікації, завантажте його в SFTP Keys Manager.
+Для цього затисніть пункт SFTP домівки й оберіть Параметри -> Менеджер ключів PEM.
+Назвіть ключ точною назвою хоста, з яким плануєте з\'єднатись.
+При автентифікації ключа, пароль до вашого файлу ключа буде паролем користувача.
 </p><p>
 <b>smb://</b><i>домен</i><b>;</b><i>користувач</i><b>:</b><i>пароль</i><b>@</b><i>сервер</i><b>/</b><i>спільне</i><br/>
-- спільне Windows
+- спільне Windows (із плагіном)
 </p><p>
 <b>root:/</b><i>шлях/до/теки</i><br/>
 - Root-режим<br/>
 Використовувати можливості режиму root (суперкористувача)
 в Ghost Commander слід обачно. Для них потрібен рутований пристрій.
-Слід встановити BusyBox і вказати шлях до нього в параметрах.
+Також слід встановити BusyBox і вказати шлях до нього в параметрах.<br/>
+Для показу пункту Root у домівці, ввімкніть відповідну опцію в параметрах застосунку.
 </p>
 <h3>ПЛАГІНИ</h3>
 <p>
 Плагіни, встановлювані окремо, надають доступ до
-спільних тек Windows, протоколу SSH-передачі файлів, а також
+спільних тек Windows, протоколу SSH-передачі файлів, WebDAV, а також
 служб хмарного сховища: Box, Dropbox і Google Drive.
 </p>
 <h3>ГАРЯЧІ КЛАВІШІ</h3>
-<p>
+<p>(Для пристроїв із клавіатурою)<br/>
 <b><i>Гучніше</i></b> - обрати файл чи теку<br/>
 <b><i>Тихіше</i></b> - перемкнути панель<br/>
 <b>+</b>, <b>-</b> - обрати чи зняти вибір у поточній теці<br/>
@@ -554,7 +569,7 @@ Ghost Commander відкриває ZIP-архіви, ніби теки.
 </p>]]></string>
   <string name="license_text"><![CDATA[<h3>Ghost Commander</h3>
 <p>Менеджер файлів</p>
-<p>Copyright © 2009-2020 Ghost Squared</p>
+<p>Copyright © 2009-2022 Ghost Squared</p>
 <p>Ця програма - вільне програмне забезпечення; Ви можете розповсюджувати її та/або вносити зміни відповідно до умов Загальної Публічної Ліцензії GNU у тому вигляді, у якому вона була опублікована Фундацією Вільного Програмного Забезпечення; або 3ї версії Ліцензії, або (на Ваш розсуд) будь-якої більш пізньої версії.</p>
 <p>Ця програма розповсюджується із сподіванням, що вона виявиться корисною, але БЕЗ БУДЬ-ЯКОЇ ҐАРАНТІЇ, без навіть УЯВНОЇ ҐАРАНТІЇ КОМЕРЦІЙНОЇ ПРИДАТНОСТІ чи ВІДПОВІДНОСТІ БУДЬ-ЯКОМУ ПЕВНОМУ ЗАСТОСУВАННЮ. Зверніться до Загальної Публічної Ліцензії GNU за подробицями.</p>
 <p>Ви мали отримати копію Загальної Публічної Ліцензії GNU разом з цією програмою. Якщо ні, перегляньте http://www.gnu.org/licenses/</p>]]></string>

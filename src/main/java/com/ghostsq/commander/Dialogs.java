@@ -670,7 +670,7 @@ public class Dialogs implements DialogInterface.OnClickListener {
                         if( Utils.isHTML( toShowInAlertDialog ) ) {
                             if( toShowInAlertDialog.indexOf( "</a>", 3 ) > 0 )
                                 tv.setMovementMethod( LinkMovementMethod.getInstance() );                            
-                            tv.setText( Html.fromHtml( toShowInAlertDialog.replaceAll( "\\n", "<br/>" ) ) );
+                            tv.setText( Html.fromHtml( toShowInAlertDialog.indexOf( "<p>" ) > 0 ? toShowInAlertDialog : toShowInAlertDialog.replaceAll( "\\n", "<br/>" ) ) );
                         } else
                             tv.setText( toShowInAlertDialog );
                     } else 

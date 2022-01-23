@@ -182,7 +182,7 @@
 <string name="mult_rename_help">Use standard regular expressions to search string patterns in file names and replace what found.\n
 In the replace string use back-reference like $1 to refer to a search group marked with parenthesis.\n
 Use \\$ for the $ sign.\n
-Use \%# for file counter, \%## with 2 digits and so on.
+Use \%# for a file counter, \%## with 2 digits and so on.
 </string>
 
 <string name="find_str">Search string:</string>
