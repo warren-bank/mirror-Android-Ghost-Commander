@@ -139,6 +139,10 @@
   <string name="dialog_ignore">Игнорировать</string>
   <string name="dialog_replace_all">Заменить все</string>
   <string name="dialog_skip_all">Не заменять</string>
+  <string name="dialog_replace_old">Заменять старые</string>
+  <string name="replace_this">Заменить файл?</string>
+  <string name="source">Копируемый</string>
+  <string name="destination">Существующий</string>
   <string name="dialog_select">Пометить</string>
   <string name="dialog_unselect">Снять пометку</string>
   <string name="filemask">Маска</string>

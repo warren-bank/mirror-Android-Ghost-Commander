@@ -97,7 +97,7 @@
             android:gravity="bottom"
 		    android:orientation="horizontal">
 
-			<Button
+			<Button style="?android:attr/buttonBarButtonStyle"
                 android:id="@+id/browse"
                 android:layout_height="wrap_content"
                 android:layout_width="0dip"

@@ -55,11 +55,14 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     private String currentPath = null;
     private int failCounter = 0;
 
-    class SAFItem extends CommanderAdapter.Item implements FSEngines.IFileItem
+    static class SAFItem extends CommanderAdapter.Item implements FSEngines.IFileItem
     {
+        public Context ctx;
         @Override
         public File f() {
-            String path = SAFAdapter.this.getPath( uri, this.dir );
+            if( ctx == null )
+                return null;
+            String path = SAFAdapter.getPath( ctx, uri, this.dir );
             return new File( path );
         }
     }
@@ -188,6 +191,27 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             if( c != null ) c.close();
         }
         return -1;
+    }
+
+    public static SAFItem getItem( ContentResolver cr, Uri u ) {
+        Cursor c = null;
+        try {
+            final String[] projection = colIds();
+            c = cr.query( u, projection, null, null, null );
+            if( c.getCount() == 0 ) {
+                Log.e( TAG, "Can't query uri " + u );
+                return null;
+            }
+            c.moveToFirst();
+            int[] ii = colInds( c );
+            SAFItem item = rowToItem( c, u, ii );
+            return item;
+        } catch( Exception e ) {
+            Log.e( TAG, u != null ? u.toString() : "null", e );
+        } finally {
+            if( c != null ) c.close();
+        }
+        return null;
     }
 
     @Override
@@ -450,6 +474,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
               c.moveToFirst();
               do {
                   SAFItem item = rowToItem( c, dir_uri, ii );
+                  item.ctx = ctx;
                   if( hide ) {
                       String fc = item.name.substring( 0, 1 );
                       if( ".".equals( fc ) ) continue;
@@ -523,6 +548,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
               c.moveToFirst();
               do {
                   SAFItem item = rowToItem( c, dir_uri, ii );
+                  item.ctx = ctx;
                   if( hide ) {
                       String fc = item.name.substring( 0, 1 );
                       if( ".".equals( fc ) ) continue;
@@ -544,7 +570,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
 
  //*/
 
-    private final String[] colIds() {
+    private static String[] colIds() {
       final String[] projection = {
          Document.COLUMN_DOCUMENT_ID,
          Document.COLUMN_DISPLAY_NAME,
@@ -555,7 +581,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
       return projection;
    }
 
-    private final int[] colInds( Cursor c ) {
+    private static int[] colInds( Cursor c ) {
       int[] ii = new int[5];
       ii[0] = c.getColumnIndex( Document.COLUMN_DOCUMENT_ID );
       ii[1] = c.getColumnIndex( Document.COLUMN_DISPLAY_NAME );
@@ -565,7 +591,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
       return ii;
     }
     
-    private final SAFItem rowToItem( Cursor c, Uri u, int[] ii ) {
+    private static SAFItem rowToItem( Cursor c, Uri u, int[] ii ) {
       final int ici = ii[0];
       final int nci = ii[1];
       final int sci = ii[2];
@@ -879,42 +905,14 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     public Item getItem( Uri u ) {
         Cursor c = null;
         try {
-            final String[] projection = colIds();
-            ContentResolver cr = ctx.getContentResolver();
-            c = cr.query( u, projection, null, null, null );
-            if( c.getCount() == 0 ) {
-                Log.e( TAG, "Can't query uri " + u );
-                return null;
-            }
-            c.moveToFirst();
-            int[] ii = colInds( c );
-            SAFItem item = rowToItem( c, u, ii );
+            SAFItem item = SAFAdapter.getItem( ctx.getContentResolver(), u );
+            if( item != null ) item.ctx = ctx;
             return item;
         } catch( Exception e ) {
-        } finally {
-            if( c != null ) c.close();
+            return null;
         }
-        return null;
     }
-    
-    public Item getItem_( Uri u ) {
-        try {
-            // FIXME: found the cases where this method is called from
-            // should it return a real path on the content path?
-            File f = new File( u.getPath() );
-            if( f.exists() ) {
-                Item item = new Item( f.getName() );
-                item.size = f.length();
-                item.date = new Date( f.lastModified() );
-                item.dir = f.isDirectory();
-                return item;
-            }
-        } catch( Throwable e ) {
-            e.printStackTrace();
-        }
-        return null;
-    }
-	
+
     @Override
     public InputStream getContent( Uri u, long skip ) {
         try {
@@ -1026,7 +1024,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         return new Receiver( dir );
     }
 
-    class Receiver implements IReceiver {
+    class Receiver implements IReceiver, IDestination {
         private Uri             mDest, mLastReceived;
         private ContentResolver cr;
 
@@ -1121,6 +1119,13 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         public boolean done() {
             cr = null;
             return true;
+        }
+
+        // --- IDestination ---
+
+        @Override
+        public Item getItem( Uri item_uri ) {
+            return SAFAdapter.getItem( cr, item_uri );
         }
     }
 

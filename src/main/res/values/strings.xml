@@ -142,7 +142,11 @@
 <string name="dialog_retry">Retry</string>
 <string name="dialog_ignore">Ignore</string>
 <string name="dialog_replace_all">Replace all</string>
+<string name="dialog_replace_old">Replace old</string>
 <string name="dialog_skip_all">Skip all</string>
+<string name="replace_this">Replace this?</string>
+<string name="source">Source</string>
+<string name="destination">Destination</string>
 <string name="dialog_select">Select</string>
 <string name="dialog_unselect">Unselect</string>
 <string name="filemask">File mask:</string>
@@ -483,7 +487,7 @@ Help <a href="https://crowdin.com/project/ghost-commander">translate</a> to your
 </p>
 <p>Please email bugs/suggestions to:<br/><a href="mailto:ghost.sq2@gmail.com">ghost.sq2@gmail.com</a></p>
 %2$s
-<p>Like this app? Consider installing the <a href="market://search?q=pname:com.ghostsq.commander.donate">\"donate\" version</a>.
+<p>Like this app? Consider a <a href="market://search?q=pname:com.ghostsq.commander.donate">\"donate\" version</a>.
 %3$s
 </p>
 <h3>DISCLAIMER:</h3>

@@ -61,6 +61,10 @@ public class Dialogs implements DialogInterface.OnClickListener {
     private int which_panel = -1;
     private boolean pw_only = false;
 
+    private int allow_options = 0;
+    private Date src_date, dst_date;
+    private long src_size = -1, dst_size = -1;
+
     static ArrayList<Dialogs> createDialogsArray() {
         return new ArrayList<>( numDialogTypes );
     }
@@ -83,6 +87,14 @@ public class Dialogs implements DialogInterface.OnClickListener {
         this.crd = crd_;
         this.which_panel = which_panel_;
         this.pw_only = pw_only;
+    }
+
+    public final void setFileExistDetails( int allow_options, Date src_date, Date dst_date, long src_size, long dst_size ) {
+        this.allow_options = allow_options;
+        this.src_date = src_date;
+        this.dst_date = dst_date;
+        this.src_size = src_size;
+        this.dst_size = dst_size;
     }
 
     public final int getId() {
@@ -219,14 +231,14 @@ public class Dialogs implements DialogInterface.OnClickListener {
                     return dialogObj;
                 }
             case FILE_EXIST_DIALOG: {
-                    return dialogObj = new AlertDialog.Builder( owner )
+                    final View oc = factory.inflate( R.layout.file_exists, null );
+                    dialogObj = new AlertDialog.Builder( owner )
                             .setIcon( android.R.drawable.ic_dialog_alert )
                             .setTitle( R.string.error )
-                            .setMessage( R.string.error )
-                            .setPositiveButton( R.string.dialog_replace_all, this )
-                            .setNeutralButton( R.string.dialog_skip_all, this )
+                            .setView( oc )
                             .setNegativeButton( R.string.dialog_cancel, this )
                             .create();
+                    return dialogObj;
                 }
             case CONFIRM_DIALOG:
             case R.id.F8:
@@ -634,7 +646,7 @@ public class Dialogs implements DialogInterface.OnClickListener {
                         Log.e( TAG, "Package name not found", e );
                     }
                     String s2, s3;
-                    if( "play".equals( BuildConfig.FLAVOR ) ) {
+                    if( false && "play".equals( BuildConfig.FLAVOR ) ) {
                         s2 = "";
                         s3 = "";
                     } else {
@@ -678,7 +690,60 @@ public class Dialogs implements DialogInterface.OnClickListener {
                     toShowInAlertDialog = null;
                 }
                 break;
-            case FILE_EXIST_DIALOG:
+            case FILE_EXIST_DIALOG: {
+                TextView ms_tv = dialog.findViewById( R.id.msg_text );
+                ms_tv.setText( Html.fromHtml( toShowInAlertDialog ) );
+                TextView cd_tv = dialog.findViewById( R.id.conflict_details );
+                boolean dates_provided = src_date != null &&  dst_date != null;
+                if( dates_provided && src_size != -1 && dst_size != -1 ) {
+                    cd_tv.setVisibility( View.VISIBLE );
+                    StringBuilder sb = new StringBuilder();
+                    sb.append( "<b>" ).append( owner.getString( R.string.source ) ).append( ":</b><br/>" )
+                            .append( "&#xA0;&#xA0;" ).append( owner.getString( R.string.sz_lastmod ) ).append( "&#xA0;" ).append( Utils.formatDate( src_date, owner ) ).append( "<br/>" )
+                            .append( "&#xA0;&#xA0;" ).append( owner.getString( R.string.sz_Nbytes, String.valueOf( src_size ) ) ).append( "<br/>" );
+                    sb.append( "<b>" ).append( owner.getString( R.string.destination ) ).append( ":</b><br/>" )
+                            .append( "&#xA0;&#xA0;" ).append( owner.getString( R.string.sz_lastmod ) ).append( "&#xA0;" ).append( Utils.formatDate( dst_date, owner ) ).append( "<br/>" )
+                            .append( "&#xA0;&#xA0;" ).append( owner.getString( R.string.sz_Nbytes, String.valueOf( dst_size ) ) ).append( "<br/>" );
+                    cd_tv.setText( Html.fromHtml( sb.toString() ) );
+                } else
+                    cd_tv.setVisibility( View.GONE );
+                View.OnClickListener click_listener = new View.OnClickListener() {
+                    @Override
+                    public void onClick( View v ) {
+                        int resolution = Commander.UNKNOWN;
+                        switch( v.getId() ) {
+                            case R.id.no_skip:
+                                resolution = Commander.SKIP;
+                                break;
+                            case R.id.yes_replace:
+                                resolution = Commander.REPLACE;
+                                break;
+                            case R.id.skip_all:
+                                resolution = Commander.SKIP_ALL;
+                                break;
+                            case R.id.replace_all:
+                                resolution = Commander.REPLACE_ALL;
+                                break;
+                            case R.id.replace_old:
+                                resolution = Commander.REPLACE_OLD | Commander.APPLY_ALL;
+                                break;
+                        }
+                        owner.setResolution( resolution );
+                        Dialogs.this.dialogObj.cancel();
+                    }
+                };
+                dialog.findViewById( R.id.yes_replace ).setOnClickListener( click_listener );
+                dialog.findViewById( R.id.no_skip     ).setOnClickListener( click_listener );
+                dialog.findViewById( R.id.skip_all    ).setOnClickListener( click_listener );
+                dialog.findViewById( R.id.replace_all ).setOnClickListener( click_listener );
+                Button replace_old = dialog.findViewById( R.id.replace_old );
+                if( dates_provided && ( allow_options & Commander.REPLACE_OLD ) != 0 ) {
+                    replace_old.setVisibility( View.VISIBLE );
+                    replace_old.setOnClickListener( click_listener );
+                } else
+                    replace_old.setVisibility( View.GONE );
+                break;
+            }
             case ALERT_DIALOG:
                 if( toShowInAlertDialog != null ) {
                     AlertDialog ad = (AlertDialog)dialog;

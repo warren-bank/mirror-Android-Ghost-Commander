@@ -70,6 +70,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Date;
 
 public class FileCommander extends Activity implements Commander, ServiceConnection, View.OnClickListener {
 //    private static final Logger log = LoggerFactory.getLogger("FileCommander");    
@@ -452,7 +453,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                     list_menu.setVisible( false );
             } else
                 inflater.inflate( R.menu.menu, menu );
-            if( "donate".equals( BuildConfig.FLAVOR ) ) {
+            if( "play".equals( BuildConfig.FLAVOR ) ) {
                 MenuItem donate_item = menu.findItem( R.id.donate );
                 donate_item.setVisible( false );
             }
@@ -725,10 +726,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 showDialog( id );
                 break;
             case R.id.donate:
-                if( "play".equals( BuildConfig.FLAVOR ) ) {
-                    startViewURIActivity( R.string.donate_app_uri );
-                }
-                else if( "free".equals( BuildConfig.FLAVOR ) ) {
+                if( "free".equals( BuildConfig.FLAVOR ) ) {
                     startViewURIActivity( R.string.donate_uri );
                 }
                 break;
@@ -1462,6 +1460,11 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             case OPERATION_SUSPENDED_FILE_EXIST: {
                 dh = obtainDialogsInstance( Dialogs.FILE_EXIST_DIALOG );
                 dh.setMessageToBeShown( string, null );
+                long l_src_date = b.getLong( Commander.SRC_DATE, -1 );
+                Date   src_date = l_src_date > 0 ? new Date( l_src_date ) : null;
+                long l_dst_date = b.getLong( Commander.DST_DATE, -1 );
+                Date   dst_date = l_dst_date > 0 ? new Date( l_dst_date ) : null;
+                dh.setFileExistDetails( progress.arg1, src_date, dst_date, b.getLong( Commander.SRC_SIZE, -1 ), b.getLong( Commander.DST_SIZE, -1 ) );
                 dh.showDialog();
             }
                 return CONTINUE;

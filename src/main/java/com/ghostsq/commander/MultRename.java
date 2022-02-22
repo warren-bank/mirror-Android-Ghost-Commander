@@ -35,6 +35,7 @@ public class MultRename extends Activity implements View.OnClickListener, TextWa
             SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( this );
             Utils.setDialogTheme( this, ColorsKeeper.getTheme( this ) );
             super.onCreate( savedInstanceState );
+            setTitle( getString( R.string.mult_rename_title ) );
             setContentView( R.layout.mult_rename );
             Intent intent = getIntent();
             names = intent.getStringArrayListExtra( getPackageName() + ".TO_RENAME_LIST" );
