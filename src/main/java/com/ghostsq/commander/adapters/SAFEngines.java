@@ -259,10 +259,9 @@ public final class SAFEngines {
                     ok = true;
                 } else {
                     Uri dest_item_uri = receiver.getItemURI( name, false );    // null if does not exist
-                    int res = super.handleItemOnReceiver( owner.commander, receiver, dest_item_uri, name );
+                    int res = super.handleItemOnReceiver( owner.commander, receiver, dest_item_uri, name, item.date != null ? item.date.getTime() : -1, item.size );
                     if( res == Commander.ABORT ) break;
                     if( res == Commander.SKIP ) continue;
-
                     if( dest_is_SAF && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N ) {
                         try {
                             Uri new_uri;
@@ -389,19 +388,30 @@ public final class SAFEngines {
                         counter++;
                     }
                     else {
-                        long size_of_existed = SAFAdapter.getSize( owner.ctx, dest_uri );
-                        if( size_of_existed > 0 ) {
-                            int res = askOnFileExist( owner.ctx.getString( R.string.file_exist, fn ), owner.commander );
-                            if( res == Commander.SKIP )  continue;
-                            if( res == Commander.ABORT ) break;
-                            if( res == Commander.REPLACE ) {
-                                File dest_file = new File( owner.getPath( dest_uri, false ) );
-                                if( dest_file.equals( file ) ) {
-                                    Log.w( TAG, "Not going to copy file to itself" );
-                                    continue;
+                        CommanderAdapter.Item dest_item = owner.getItem( dest_uri );
+                        if( dest_item != null ) {
+                            long size_of_existed = dest_item.size;
+                            if( size_of_existed > 0 ) {
+                                long dest_time = dest_item.date != null ? dest_item.date.getTime() : -1;
+                                int res = askOnFileExist( owner.commander, owner.ctx.getString( R.string.file_exist, "<small>" + fn.replace( "&", "&amp;" ) + "</small>" ),
+                                        file.lastModified(), dest_time, file.length(), size_of_existed, NEW_OPTIONS );
+                                if( res == Commander.SKIP ) continue;
+                                if( res == Commander.ABORT ) break;
+                                if( res == Commander.REPLACE_OLD ) {
+                                    if( file.lastModified() > dest_time )
+                                        res = Commander.REPLACE;
+                                    else
+                                        continue;
                                 }
-                                Log.v( TAG, "Overwritting file " + fn );
-                                DocumentsContract.deleteDocument( cr, dest_uri );
+                                if( res == Commander.REPLACE ) {
+                                    File dest_file = new File( owner.getPath( dest_uri, false ) );
+                                    if( dest_file.equals( file ) ) {
+                                        Log.w( TAG, "Not going to copy file to itself" );
+                                        continue;
+                                    }
+                                    Log.v( TAG, "Overwritting file " + fn );
+                                    DocumentsContract.deleteDocument( cr, dest_uri );
+                                }
                             }
                         }
                         String mime = Utils.getMimeByExt( Utils.getFileExt( fn ) );

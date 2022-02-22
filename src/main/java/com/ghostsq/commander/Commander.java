@@ -20,7 +20,7 @@ public interface Commander {
     
 	final static int UNKNOWN = 0, GO_ON = 0,
 	                 ABORT   = 1,
-	                 REPLACE = 2, 
+	                 REPLACE = 2, REPLACE_OLD = 0X20,
 	                 SKIP    = 4,
                      APPLY_ALL   = 8,
 	                 REPLACE_ALL = 8|2,
@@ -49,7 +49,8 @@ public interface Commander {
     public final static int  OPEN = 903, OPEN_WITH = 902, SEND_TO = 236, COPY_NAME = 390, FAV_FLD = 414, SHRCT_CMD = 269;
     
     public final static String NOTIFY_COOKIE = "cookie", NOTIFY_SPEED = "speed", NOTIFY_TASK = "task", NOTIFY_CRD = "crd", 
-            NOTIFY_POSTO = "posto", NOTIFY_URI = "uri", NOTIFY_MOVE = "move";
+            NOTIFY_POSTO = "posto", NOTIFY_URI = "uri", NOTIFY_MOVE = "move",
+			SRC_DATE = "src_dt", DST_DATE = "dst_dt", SRC_SIZE = "src_sz", DST_SIZE = "dst_sz";
 
     public final static String MESSAGE_STRING  = "STRING";
     

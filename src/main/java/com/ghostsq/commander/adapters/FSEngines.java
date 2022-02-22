@@ -494,8 +494,15 @@ public final class FSEngines {
                     }
                     else {
                         if( existed = outFile.exists() ) {
-                            int res = askOnFileExist( cab.ctx.getString( R.string.file_exist, outFile.getAbsolutePath() ), cab.commander );
+                            int res = askOnFileExist( cab.commander, cab.ctx.getString( R.string.file_exist, "<small>" + outFile.getAbsolutePath().replace( "&", "&amp;" ) + "</small>" ),
+                                    file.lastModified(), outFile.lastModified(), file.length(), outFile.length(), NEW_OPTIONS );
                             if( res == Commander.SKIP )  continue;
+                            if( res == Commander.REPLACE_OLD ) {
+                                if( file.lastModified() > outFile.lastModified() )
+                                    res = Commander.REPLACE;
+                                else
+                                    continue;
+                            }
                             if( res == Commander.REPLACE ) {
                                 if( outFile.equals( file ) )
                                     continue;
@@ -591,7 +598,7 @@ public final class FSEngines {
         }
     }
 
-    public static class Receiver implements IReceiver {
+    public static class Receiver implements IReceiver, IDestination {
         private Uri     mDest;
         private File    dirFile;
 
@@ -681,6 +688,13 @@ public final class FSEngines {
         @Override
         public boolean done() {
             return true;
+        }
+
+        // --- IDestination ---
+
+        @Override
+        public CommanderAdapter.Item getItem( Uri item_uri ) {
+            return FSAdapter.getItemByUri( item_uri );
         }
     }
 }

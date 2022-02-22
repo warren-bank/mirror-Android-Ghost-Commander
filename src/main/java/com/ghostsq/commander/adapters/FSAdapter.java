@@ -406,6 +406,10 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
 	
     @Override
     public Item getItem( Uri u ) {
+        return FSAdapter.getItemByUri( u );
+    }
+
+    public static Item getItemByUri( Uri u ) {
         try {
             File f = new File( u.getPath() );
             if( f.exists() ) {
@@ -416,11 +420,11 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
                 return item;
             }
         } catch( Throwable e ) {
-            e.printStackTrace();
+            Log.e( TAG, u != null ? u.toString() : null, e );
         }
         return null;
     }
-	
+
     @Override
     public InputStream getContent( Uri u, long skip ) {
         try {
@@ -433,7 +437,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
                 return fis;
             }
         } catch( Throwable e ) {
-            e.printStackTrace();
+            Log.e( TAG, u != null ? u.toString() : null, e );
         }
         return null;
     }

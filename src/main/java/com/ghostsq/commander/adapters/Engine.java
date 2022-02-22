@@ -133,6 +133,21 @@ public class Engine extends Thread {
         thread_handler.sendMessage( msg );
     }
 
+    protected final void sendFileExist( String s, long src_date, long dst_date, long src_size, long dst_size, int allow_options ) {
+        if( thread_handler == null ) return;
+        Message msg = thread_handler.obtainMessage( Commander.OPERATION_SUSPENDED_FILE_EXIST, allow_options, -1, wrap( s ) );
+        Bundle b = msg.getData();
+        if( src_date > 0 )
+            b.putLong( Commander.SRC_DATE, src_date );
+        if( dst_date > 0 )
+            b.putLong( Commander.DST_DATE, dst_date );
+        if( src_size >= 0 )
+            b.putLong( Commander.SRC_SIZE, src_size );
+        if( dst_size >= 0 )
+            b.putLong( Commander.DST_SIZE, dst_size );
+        thread_handler.sendMessage( msg );
+    }
+
     protected final void sendLoginReq( String s, Credentials crd ) {
         sendLoginReq( s, crd, null );
     }
@@ -233,12 +248,20 @@ public class Engine extends Thread {
     public String sizeOfsize( long n, String sz_s ) {
         return "\n" + Utils.getHumanSize( n ) + "/" + sz_s;
     }
+
+    final static int OLD_OPTIONS = Commander.ABORT|Commander.REPLACE|Commander.SKIP;
+    final static int NEW_OPTIONS = OLD_OPTIONS|Commander.REPLACE_OLD;
+
     protected final int askOnFileExist( String msg, Commander commander ) throws InterruptedException {
+        return askOnFileExist( commander, msg, -1, -1, -1, -1, OLD_OPTIONS );
+    }
+
+    protected final int askOnFileExist( Commander commander, String msg, long src_date, long dst_date, long src_size, long dst_size, int allow_options ) throws InterruptedException {
         if( ( file_exist_behaviour & Commander.APPLY_ALL ) != 0 )
             return file_exist_behaviour & ~Commander.APPLY_ALL;
         int res;
         synchronized( commander ) {
-            sendProgress( msg, Commander.OPERATION_SUSPENDED_FILE_EXIST );
+            sendFileExist( msg, src_date, dst_date, src_size, dst_size, allow_options );
             while( ( res = commander.getResolution() ) == Commander.UNKNOWN )
                 commander.wait();
         }
@@ -309,10 +332,29 @@ public class Engine extends Thread {
     }
 
     protected int handleItemOnReceiver( Commander commander, IReceiver receiver, Uri dest_item_uri, String name ) {
+        return handleItemOnReceiver( commander, receiver, dest_item_uri, name, -1, -1 );
+    }
+
+    protected int handleItemOnReceiver( Commander commander, IReceiver receiver, Uri dest_item_uri, String name, long src_date, long src_size ) {
         try {
             Context ctx = commander.getContext();
             if( dest_item_uri != null ) {
-                int res = askOnFileExist( ctx.getString( R.string.file_exist, name ), commander );
+                long dest_date = -1;
+                int res = Commander.UNKNOWN;
+                if( receiver instanceof IDestination && src_date > 0 && src_size >= 0 ) {
+                    IDestination destination = (IDestination)receiver;
+                    CommanderAdapter.Item dest_item = destination.getItem( dest_item_uri );
+                    if( dest_item != null ) {
+                        if( dest_item.date != null )
+                            dest_date = dest_item.date.getTime();
+                        res = askOnFileExist( commander, ctx.getString( R.string.file_exist, "<small>" + name.replace( "&", "&amp;" ) + "</small>" ),
+                                src_date, dest_date, src_size, dest_item.size, NEW_OPTIONS );
+                    }
+                }
+                if( res == Commander.UNKNOWN )
+                    res = askOnFileExist( ctx.getString( R.string.file_exist, name ), commander );
+                if( res == Commander.REPLACE_OLD )
+                    res = src_date > dest_date ? Commander.REPLACE : Commander.SKIP;
                 if( res == Commander.REPLACE ) {
                     if( !receiver.delete( dest_item_uri ) ) {
                         error( ctx.getString( R.string.cant_del, name ) );

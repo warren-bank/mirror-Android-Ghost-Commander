@@ -22,6 +22,7 @@
   <string name="change">Змяніць панэль</string>
   <string name="tgl">Змяніць</string>
   <string name="sz">Інфармацыя</string>
+  <string name="dirsz">Памер каталогаў</string>
   <string name="refresh">Абнавіць</string>
   <string name="swap">Пераключыцца</string>
   <string name="compare">Параўнаць</string>
@@ -107,6 +108,7 @@
   <string name="new_zip">Стварыць новы файл ZIP</string>
   <string name="go_button">Перайсці</string>
   <string name="show_size">Інфармацыя</string>
+  <string name="checksum">Кантрольная сума</string>
   <string name="send_to">Адправіць у&#8230;</string>
   <string name="open_with">Адкрыць у&#8230;</string>
   <string name="open">Адкрыць</string>
@@ -263,6 +265,8 @@
   <string name="sz_Nbytes"><![CDATA[\n<b>Памер:</b> %1$s]]></string>
   <string name="sz_bytes">&#160;(<small>%dБ</small>)</string>
   <string name="sz_lastmod"><![CDATA[\n<b>Апошняя змена:</b> ]]></string>
+  <string name="sz_created"><![CDATA[\n<b>Створана:</b> ]]></string>
+  <string name="sz_access"><![CDATA[\n<b>Даступна:</b> ]]></string>
   <string name="sz_total"><![CDATA[<b>Агулам:</b> %1$s\n<b>Вольна:</b> %2$s]]></string>
   <string name="busy">Заняты!</string>
   <string name="cd_title">Перайсці</string>
@@ -433,12 +437,15 @@
   <string name="no_such_folder">Каталог \"%1$s\" недаступны.</string>
   <string name="fav_added">\"%1$s\" дададзены ва ўлюбёныя</string>
   <string name="no_root">Няма правоў root?</string>
+  <string name="run_command">Выканаць загад</string>
   <string name="manage">Кіраванне</string>
   <string name="shortcuts">Цэтлікі</string>
   <string name="pkg_name">Назва пакунка</string>
   <string name="version">Версія</string>
   <string name="version_code">Код версіі</string>
   <string name="target_sdk">Мэтавая SDK</string>
+  <string name="min_sdk">Min SDK</string>
+  <string name="data_dir">Даныя</string>
   <string name="inst_date">Дата</string>
   <string name="pkg_size">Памер</string>
   <string name="process">Назва працэсу</string>
@@ -449,6 +456,7 @@
   <string name="not_exported">Толькі для ўнутранага выкарыстання</string>
   <string name="smb_missed">Немагчыма загрузіць адаптар Samba: пераканайцеся, што ўбудова Ghost Commander SMB усталяваная</string>
   <string name="sftp_missed">Немагчыма загрузіць адаптар SFTP: пераканайцеся, што ўбудова Ghost Commander SFTP усталяваная.</string>
+  <string name="manage_all_files">Зараз праграма перанакіруе вас у сістэмныя налады, дзе патрэбна даць Ghost Commander дазвол на кіраванне файламі. Без гэтага дазволу магчымасці праграмы будуць абмежаваныя.</string>
   <string name="donate">Ахвяраваць</string>
   <string name="online_help">Сеціўная даведка</string>
   <string name="donation">Ахвяруйце на падтрымку распрацоўкі.\n
