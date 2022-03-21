@@ -26,7 +26,7 @@ import java.io.OutputStream;
 
 public class Engine extends Thread {
     protected final String TAG = getClass().getSimpleName();
-    public    final static int  DELAY = 300, MILLI = 1000;
+    public    final static int  DELAY = 1300, MILLI = 1000;
     protected final static double PERC = 100.;
     protected static int CUT_LEN = 42;
     protected Handler thread_handler = null;
@@ -440,7 +440,7 @@ public class Engine extends Thread {
             }
             return false;
         }
-        final double conv = 100. / size;
+        final double conv = PERC / size;
         int n, speed = 0;
         long copied = 0, copied_since_time = 0;
         try {
@@ -459,7 +459,7 @@ public class Engine extends Thread {
                     progress_last_sent = System.currentTimeMillis();
                     sendProgress( rep_s + sizeOfsize( copied, sz_s ), progress, (int)( copied * conv ), speed );
                 }
-                Thread.sleep( 1 );
+//                Thread.sleep( 1 );
                 if( stop )
                     return false;
             }

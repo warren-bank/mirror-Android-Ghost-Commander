@@ -421,7 +421,7 @@ public final class FTPEngines {
                     }
                     else {
                         Uri dest_item_uri = receiver.getItemURI( name, false );
-                        int res = handleItemOnReceiver( commander, receiver, dest_item_uri, name );
+                        int res = handleItemOnReceiver( commander, receiver, dest_item_uri, name, f.date != null ? f.date.getTime() : -1, f.size );
                         if( res == Commander.ABORT ) break;
                         if( res == Commander.SKIP )  continue;
                         int pnl = pathName.length();

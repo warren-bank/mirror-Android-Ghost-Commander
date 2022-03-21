@@ -811,11 +811,12 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                         Navigate( Uri.parse( path ).buildUpon().scheme( "zip" ).build(), null, null );
                 }
                 break;
-            case R.id.open_zip:
+            case R.id.open_zip: {
                 Dialogs di = obtainDialogsInstance( R.id.open_zip );
                 di.setActiveFile( panels.getSelectedItemName( true, true ) );
                 di.showDialog();
                 break;
+            }
             case R.id.extract:
                 panels.unpackZip();
                 break;
@@ -890,6 +891,15 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             case R.id.compare:
                 panels.compareItems();
                 break;
+            case R.id.touch:
+                panels.setItemsDate( new Date().getTime() );
+                break;
+            case R.id.set_date: {
+                Dialogs di = obtainDialogsInstance( id );
+                di.setTimestamp( panels.getSelectedItemTime( true ) );
+                di.showDialog();
+                break;
+            }
             default:
                 CommanderAdapter ca = panels.getListAdapter( true );
                 if( ca != null )

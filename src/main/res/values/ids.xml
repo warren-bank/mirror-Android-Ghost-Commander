@@ -54,6 +54,8 @@
   <item type="id" name="sha1" />
   <item type="id" name="sha256" />
   <item type="id" name="md5" />
+  <item type="id" name="touch" />
+  <item type="id" name="set_date" />
 </resources>
 
 
