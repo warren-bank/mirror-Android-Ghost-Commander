@@ -1160,8 +1160,10 @@ public class Panels implements AdapterView.OnItemSelectedListener,
 
     /**
      * @return 0 - nothing selected, 1 - a file, -1 - a folder, otherwise the
-     *         number public final int getNumItemsSelectedOrChecked() { int
-     *         checked = getNumItemsChecked(); return checked; }
+     *         number
+     */
+     /*  public final int getNumItemsSelectedOrChecked() { int
+              checked = getNumItemsChecked(); return checked; }
      */
     public final String getSelectedItemName( boolean touched ) {
         return getSelectedItemName( false, touched );
@@ -1170,6 +1172,13 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     public final String getSelectedItemName( boolean full, boolean touched ) {
         int pos = getSingle( touched );
         return pos < 0 ? null : getListAdapter( true ).getItemName( pos, full );
+    }
+
+    public final long getSelectedItemTime( boolean touched ) {
+        int pos = getSingle( touched );
+        if( pos <= 0 ) return -1;
+        CommanderAdapter.Item item = (CommanderAdapter.Item)( (ListAdapter)getListAdapter( true ) ).getItem( pos );
+        return item != null && item.date != null ? item.date.getTime() : -1;
     }
 
     public final void quickSearch( char ch ) {
@@ -1437,6 +1446,11 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             list[current].setSelection( lowest, 0 );
             list[current].flv.clearChoices();
         }
+    }
+
+    public final void setItemsDate( long time ) {
+        SparseBooleanArray cis = getMultiple( true );
+        getListAdapter( true ).setTimestamp( time, cis );
     }
 
     // /////////////////////////////////////////////////////////////////////////////////

@@ -109,6 +109,8 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
         case RECEIVER:
         case DIRSIZES:
             return true;
+        case TOUCH:
+            return android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.R;
         default: return super.hasFeature( feature );
         }
     }
@@ -202,16 +204,16 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             if( item.dir && num == 1 && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
                 String path = acmi.position == 0 ? uri.toString() : ( (FileItem)item ).f().getAbsolutePath();
                 if( path != null )
-                    menu.add( 0, R.id.open_via_SAF, 0, R.string.saf );
+                    menu.add( CM_NAVIGATION, R.id.open_via_SAF, CM_NAVIGATION, R.string.saf );
             }
             if( acmi.position != 0 ) {
                 if( !item.dir && ".zip".equals( Utils.getFileExt( item.name ) ) ) {
-                    menu.add( 0, R.id.open_zip, 0, R.string.open_as );
-                    menu.add( 0, R.id.extract,  0, R.string.extract_zip );
+                    menu.add( CM_OPERATION, R.id.open_zip, CM_OPERATION, R.string.open_as );
+                    menu.add( CM_OPERATION, R.id.extract,  CM_OPERATION, R.string.extract_zip );
                 }
             }
             if( item.dir && num == 1 ) {
-                menu.add( 0, R.id.rescan_dir, 0, R.string.rescan );
+                menu.add( CM_SPECIAL, R.id.rescan_dir, CM_SPECIAL, R.string.rescan );
             }
             super.populateContextMenu( menu, acmi, num );
         } catch( Exception e ) {
@@ -230,9 +232,25 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             MediaScanEngine mse = new MediaScanEngine( ctx, path_f, sp.getBoolean( "scan_all", true ), true );
             mse.setHandler( new SimpleHandler() );
             commander.startEngine( mse );
+            return;
         }
     }
-    
+
+    @Override
+    public void setTimestamp( long time, SparseBooleanArray cis ) {
+        FileItem[] list = bitsToFilesEx( cis );
+        boolean ok = true;
+        for( FileItem f : list ) {
+            try {
+                f.f().setLastModified( time );
+            } catch( Exception e ) {
+                Log.e( TAG, f.name, e );
+                ok = false;
+            }
+        }
+        notify( s( R.string.done ), ok ? Commander.OPERATION_COMPLETED_REFRESH_REQUIRED : Commander.OPERATION_FAILED_REFRESH_REQUIRED );
+    }
+
     @Override
     public void openItem( int position ) {
         if( position == 0 ) {

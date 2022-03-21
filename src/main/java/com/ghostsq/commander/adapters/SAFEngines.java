@@ -414,17 +414,16 @@ public final class SAFEngines {
                                 }
                             }
                         }
-                        String mime = Utils.getMimeByExt( Utils.getFileExt( fn ) );
+                        String ext = Utils.getFileExt( fn );
+                        String mime = Utils.getMimeByExt( ext );
+                        // sometimes SAF adds additional extension to the file name based on the mime!
+                        if( !".txt".equals( ext ) && "text/plain".equals( mime ) )
+                            mime = mime + ext;
                         dest_uri = owner.createDocument( dest, mime, escaped_name );
                         if( dest_uri == null ) {
                             error( owner.ctx.getString( R.string.cant_create, fn, "" ) );
                             break;
                         }
-/*
-                        String dest_path = dest_uri.getPath();
-                        if( dest_path.indexOf( fn ) < 0 )  // sometimes android adds extensions based on the mime!
-                            dest_uri = DocumentsContract.renameDocument( cr, dest_uri, fn );
-*/
                         is = new FileInputStream( file );
                         os = cr.openOutputStream( dest_uri );
                         long copied = 0, size  = file.length();

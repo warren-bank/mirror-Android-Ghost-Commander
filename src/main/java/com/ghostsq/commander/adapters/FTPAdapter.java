@@ -247,7 +247,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
         try {
             super.populateContextMenu( menu, acmi, num );
             if( acmi.position > 0 )
-                menu.add( 0, CHMOD_CMD, 0, R.string.permissions );
+                menu.add( CM_OPERATION, CHMOD_CMD, CM_OPERATION, R.string.permissions );
         } catch( Exception e ) {
             Log.e( TAG, null, e );
         }

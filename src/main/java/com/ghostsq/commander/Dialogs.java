@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.app.Dialog;
+import android.app.TimePickerDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
@@ -25,10 +26,12 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.DatePicker;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.RadioButton;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.TimePicker;
 
 import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.adapters.CommanderAdapter.Feature;
@@ -36,6 +39,8 @@ import com.ghostsq.commander.adapters.SAFAdapter;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.Utils;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -63,7 +68,7 @@ public class Dialogs implements DialogInterface.OnClickListener {
 
     private int allow_options = 0;
     private Date src_date, dst_date;
-    private long src_size = -1, dst_size = -1;
+    private long src_size = -1, dst_size = -1, timestamp = -1;
 
     static ArrayList<Dialogs> createDialogsArray() {
         return new ArrayList<>( numDialogTypes );
@@ -191,6 +196,12 @@ public class Dialogs implements DialogInterface.OnClickListener {
                 final View newArchiveView = factory.inflate( R.layout.new_archive, null );
                 dialogObj = build( newArchiveView, " " ); 
                 return dialogObj; 
+            }
+            case R.id.set_date:
+            {
+                final View timestampView = factory.inflate( R.layout.timestamp, null );
+                dialogObj = build( timestampView, owner.getString( R.string.set_date ) );
+                return dialogObj;
             }
             case R.id.F2:
             case R.id.F2t:
@@ -515,6 +526,70 @@ public class Dialogs implements DialogInterface.OnClickListener {
                 
                 break;
             }
+            case R.id.set_date:
+            {
+                if( timestamp <= 0 )
+                    timestamp = new Date().getTime();
+                java.text.DateFormat df = DateFormat.getDateFormat( owner );
+                EditText edit_date = dialog.findViewById( R.id.edit_date );
+                edit_date.setText( df.format( timestamp ) );
+                ImageButton date_but = dialog.findViewById( R.id.set_date );
+                date_but.setOnClickListener( new View.OnClickListener() {
+                    @Override
+                    public void onClick( View v ) {
+                        Date dt = null;
+                        try {
+                            dt = df.parse( edit_date.getText().toString() );
+                        } catch( ParseException e ) {
+                            Log.e( TAG, edit_date.getText().toString(), e );
+                        }
+                        if( dt == null ) dt = new Date();
+                        Calendar cal = Calendar.getInstance();
+                        cal.setTime( dt );
+                        new DatePickerDialog( owner, new DatePickerDialog.OnDateSetListener() {
+                            @Override
+                            public void onDateSet( DatePicker vw, int y, int m, int d ) {
+                                cal.set( y, m, d );
+                                timestamp = cal.getTimeInMillis();
+                                edit_date.setText( df.format( timestamp ) );
+                            }
+                        }, cal.get( Calendar.YEAR ) ,
+                           cal.get( Calendar.MONTH ),
+                           cal.get( Calendar.DAY_OF_MONTH ) ).show();
+                    }
+                } );
+                @SuppressLint("SimpleDateFormat")
+                SimpleDateFormat tf = new SimpleDateFormat("HH:mm");
+                EditText edit_time = dialog.findViewById( R.id.edit_time );
+                edit_time.setText( tf.format( timestamp ) );
+                ImageButton time_but = dialog.findViewById( R.id.set_time );
+                time_but.setOnClickListener( new View.OnClickListener() {
+                    @Override
+                    public void onClick( View v ) {
+                        Date dt = null;
+                        try {
+                            dt = tf.parse( edit_time.getText().toString() );
+                        } catch( ParseException e ) {
+                            Log.e( TAG, edit_time.getText().toString(), e );
+                        }
+                        if( dt == null ) dt = new Date();
+                        Calendar cal = Calendar.getInstance();
+                        cal.setTime( dt );
+                        new TimePickerDialog( owner, new TimePickerDialog.OnTimeSetListener() {
+                            @Override
+                            public void onTimeSet( TimePicker vw, int h, int m ) {
+                                cal.set( Calendar.HOUR_OF_DAY, h );
+                                cal.set( Calendar.MINUTE, m );
+                                timestamp = cal.getTimeInMillis();
+                                edit_time.setText( tf.format( timestamp ) );
+                            }
+                        }, cal.get( Calendar.HOUR_OF_DAY ),
+                           cal.get( Calendar.MINUTE ), true ).show();
+                    }
+                } );
+
+                break;
+            }
             case R.id.F7: 
             {
                 dialog.setTitle( R.string.mkdir_title );
@@ -808,6 +883,9 @@ public class Dialogs implements DialogInterface.OnClickListener {
         toShowInAlertDialog = string;
         cookie = cookie_;
     }
+    public void setTimestamp( long t ) {
+        this.timestamp = t;
+    }
     @Override
     public void onClick( DialogInterface idialog, int whichButton ) {
         if( dialogObj == null )
@@ -882,7 +960,7 @@ public class Dialogs implements DialogInterface.OnClickListener {
                                 owner.panels.createZip( file_name.trim(), R.id.new_zipt == dialogId, password, encoding );
                             }
                             break;
-                        case R.id.filter: 
+                        case R.id.filter:
                             if( file_name.length() == 0 ) break;
                             try {
                                 FilterProps filter = new FilterProps();
@@ -978,6 +1056,26 @@ public class Dialogs implements DialogInterface.OnClickListener {
                 case R.id.F8t:
                     owner.panels.deleteItems( R.id.F8t == dialogId );
                     break;
+                case R.id.set_date: {
+                    java.text.DateFormat df = DateFormat.getDateFormat( owner );
+                    EditText edit_date = dialogObj.findViewById( R.id.edit_date );
+                    SimpleDateFormat tf = new SimpleDateFormat("HH:mm");
+                    EditText edit_time = dialogObj.findViewById( R.id.edit_time );
+                    try {
+                        Date d = df.parse( edit_date.getText().toString() );
+                        Date t = tf.parse( edit_time.getText().toString() );
+                        Calendar cal = Calendar.getInstance();
+                        cal.setTime( d );
+                        Calendar calt = Calendar.getInstance();
+                        calt.setTime( t );
+                        cal.set( Calendar.HOUR_OF_DAY, calt.get( Calendar.HOUR_OF_DAY ) );
+                        cal.set( Calendar.MINUTE, calt.get( Calendar.MINUTE ) );
+                        owner.panels.setItemsDate( cal.getTime().getTime() );
+                    } catch( ParseException e ) {
+                        Log.e( TAG, edit_time.getText().toString(), e );
+                    }
+                    break;
+                }
                 case LOGIN_DIALOG: {
                         EditText name_edit = (EditText)dialogObj.findViewById( R.id.username_edit );
                         EditText pass_edit = (EditText)dialogObj.findViewById( R.id.password_edit );

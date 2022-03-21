@@ -105,8 +105,10 @@ public final class Utils {
             { ".mpeg", "video/mpeg", C_VIDEO }, 
             { ".mpg",  "video/mpeg", C_VIDEO }, 
             { ".odex", "application/octet-stream", C_DROID },
-            { ".ods",  "application/vnd.oasis.opendocument.spreadsheet", C_OFFICE }, 
-            { ".odt",  "application/vnd.oasis.opendocument.text", C_OFFICE }, 
+            { ".odg",  "application/vnd.oasis.opendocument.graphics", C_OFFICE },
+            { ".odi",  "application/vnd.oasis.opendocument.image", C_OFFICE },
+            { ".ods",  "application/vnd.oasis.opendocument.spreadsheet", C_OFFICE },
+            { ".odt",  "application/vnd.oasis.opendocument.text", C_OFFICE },
             { ".oga",  "audio/ogg", C_AUDIO }, 
             { ".ogg",  "audio/ogg", C_AUDIO },    // RFC 5334 
             { ".ogv",  "video/ogg", C_VIDEO },    // RFC 5334 

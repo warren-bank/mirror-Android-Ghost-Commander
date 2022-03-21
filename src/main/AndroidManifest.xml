@@ -5,7 +5,6 @@
       android:label="@string/app_name"
       android:sharedUserId="com.ghostsq.commander.userId"
       android:installLocation="auto">
-    
     <supports-screens
           android:largeScreens="true"
           android:normalScreens="true"

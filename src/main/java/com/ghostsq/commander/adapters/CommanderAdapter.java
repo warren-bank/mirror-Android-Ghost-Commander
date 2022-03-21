@@ -178,6 +178,10 @@ public interface CommanderAdapter {
      */
     public void populateContextMenu( ContextMenu menu, AdapterView.AdapterContextMenuInfo acmi, int num );
 
+    /**
+     * To be used in the gropu parameter of ContextMenu.add()
+     */
+    public final static int CM_INFO = 1, CM_OPERATION = 2, CM_SPECIAL = 3, CM_INTEGRATION = 4, CM_INTERACTION = 5, CM_NAVIGATION = 6;
     
     /**
      *  features to be probed by calling the {@code hasFeature()} 
@@ -226,7 +230,8 @@ public interface CommanderAdapter {
         FILTER,         // can filter
         RECEIVER,       // implements the new receiver 
         DIRSIZES,       // can show directory sizes
-        MKZIP           // can make a zip
+        MKZIP,          // can make a zip
+        TOUCH           // can change a timestamp
     }
     
     /**
@@ -427,4 +432,13 @@ public interface CommanderAdapter {
     public void cancelFilter();
 
     public SearchProps getSearch();
+
+    /**
+     * set the specifed time to the selected items
+     * @param time time to set
+     * @param cis - selected or checked entries to work with
+     *            see Feature.TOUCH
+     */
+    public void setTimestamp( long time, SparseBooleanArray cis );
+
 }

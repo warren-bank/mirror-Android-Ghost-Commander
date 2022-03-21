@@ -433,8 +433,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                     if( long_date ) {
                         date = getLocalDateTimeStr( item.date );
                     } else {
-        	            String dateFormat;
-    	            	dateFormat = item.date.getYear() + 1900 == Calendar.getInstance().get( Calendar.YEAR ) ?
+        	            String dateFormat = item.date.getYear() + 1900 == Calendar.getInstance().get( Calendar.YEAR ) ?
     	                        MDHM_date_frm : "MMM dd yyyy ";
         	            date = (String)DateFormat.format( dateFormat, item.date );
                     }
@@ -808,46 +807,51 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
             Item item = (Item)getItem( acmi.position );
             boolean file = !item.dir && acmi.position != 0;
             if( acmi.position == 0 ) {
-                menu.add( 0, R.id.eq, 0, R.string.oth_sh_this );
+                menu.add( CM_NAVIGATION, R.id.eq, CM_NAVIGATION, R.string.oth_sh_this );
                 return;
             }
             if( hasFeature( Feature.SZ ) )
-                menu.add( 0, R.id.szt, 0, R.string.show_size );
+                menu.add( CM_INFO, R.id.szt, CM_INFO, R.string.show_size );
 
             if( hasFeature( Feature.REAL ) && file && num == 1 ) {
-                Menu cssm = android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1 ? menu.addSubMenu( R.string.checksum ) : menu;
-                cssm.add( 0, R.id.sha1,   0, "SHA1" );
-                cssm.add( 0, R.id.sha256, 0, "SHA256" );
-                cssm.add( 0, R.id.md5,    0, "MD5" );
+                Menu cssm = android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1 ? menu.addSubMenu( CM_INFO, Menu.NONE, CM_INFO, R.string.checksum ) : menu;
+                cssm.add( CM_INFO, R.id.sha1,   CM_INFO, "SHA1" );
+                cssm.add( CM_INFO, R.id.sha256, CM_INFO, "SHA256" );
+                cssm.add( CM_INFO, R.id.md5,    CM_INFO, "MD5" );
             }
             if( num <= 1 ) {
                 if( hasFeature( Feature.F2 ) )
-                    menu.add( 0, R.id.F2t, 0, R.string.rename_title );
+                    menu.add( CM_OPERATION, R.id.F2t, CM_OPERATION, R.string.rename_title );
                 if( file ) {
                     if( hasFeature( Feature.F3 ) )
-                        menu.add( 0, R.id.F3t, 0, R.string.view_title );
+                        menu.add( CM_OPERATION, R.id.F3t, CM_OPERATION, R.string.view_title );
                     if( hasFeature( Feature.F4 ) )
-                        menu.add( 0, R.id.F4t, 0, R.string.edit_title );
+                        menu.add( CM_OPERATION, R.id.F4t, CM_OPERATION, R.string.edit_title );
                 }
             }
             if( hasFeature( Feature.F5 ) )
-                menu.add( 0, R.id.F5t, 0, R.string.copy_title );
+                menu.add( CM_OPERATION, R.id.F5t, CM_OPERATION, R.string.copy_title );
             if( hasFeature( Feature.F6 ) )
-                menu.add( 0, R.id.F6t, 0, R.string.move_title );
+                menu.add( CM_OPERATION, R.id.F6t, CM_OPERATION, R.string.move_title );
             if( hasFeature( Feature.F8 ) )
-                menu.add( 0, R.id.F8t, 0, R.string.delete_title );
+                menu.add( CM_OPERATION, R.id.F8t, CM_OPERATION, R.string.delete_title );
             if( hasFeature( Feature.LOCAL ) && file && num <= 1 )
-                    menu.add( 0, Commander.OPEN_WITH, 0, R.string.open_with );
+                menu.add( CM_INTEGRATION, Commander.OPEN_WITH, CM_INTEGRATION, R.string.open_with );
             if( hasFeature( Feature.SEND ) && file )
-                menu.add( 0, Commander.SEND_TO, 0, R.string.send_to );
-            menu.add( 0, R.id.new_zip, 0, R.string.new_zip );
+                menu.add( CM_INTEGRATION, Commander.SEND_TO, CM_INTEGRATION, R.string.send_to );
+            menu.add( CM_SPECIAL, R.id.new_zip, CM_SPECIAL, R.string.new_zip );
             if( num <= 1 ) {
-                menu.add( 0, Commander.COPY_NAME, 0, R.string.copy_name );
-                menu.add( 0, Commander.SHRCT_CMD, 0, R.string.shortcut );
+                menu.add( CM_INTERACTION, Commander.COPY_NAME, CM_INTERACTION, R.string.copy_name );
+                menu.add( CM_INTERACTION, Commander.SHRCT_CMD, CM_INTERACTION, R.string.shortcut );
             }
             if( acmi.position != 0 && item.dir && num == 1 ) {
-                menu.add( 0, Commander.FAV_FLD, 0, ctx.getString( R.string.fav_fld, item.name ) );
-                menu.add( 0, R.id.eq_dir, 0, ctx.getString( R.string.oth_sh_dir, item.name ) );
+                menu.add( CM_INTERACTION, Commander.FAV_FLD, CM_INTERACTION, ctx.getString( R.string.fav_fld, item.name ) );
+                menu.add( CM_INTERACTION, R.id.eq_dir, CM_INTERACTION, ctx.getString( R.string.oth_sh_dir, item.name ) );
+            }
+            if( acmi.position != 0 && hasFeature( Feature.TOUCH ) ) {
+                Menu cdsm = android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1 ? menu.addSubMenu( CM_SPECIAL, Menu.NONE, CM_SPECIAL, R.string.set_date ) : menu;
+                cdsm.add( CM_SPECIAL, R.id.touch, CM_SPECIAL, R.string.touch );
+                cdsm.add( CM_SPECIAL, R.id.set_date, CM_SPECIAL, R.string.set_date );
             }
 
         } catch( Exception e ) {
@@ -865,7 +869,10 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
 
     @Override
     public void doIt( int command_id, SparseBooleanArray cis ) {
-        // to be implemented in derived classes
+    }
+
+    @Override
+    public void setTimestamp( long time, SparseBooleanArray cis ) {
     }
 
     @Override

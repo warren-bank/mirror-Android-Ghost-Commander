@@ -52,6 +52,7 @@ import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 
 public class RootAdapter extends CommanderAdapterBase implements IReciever {
     private final static String TAG = "RootAdapter";
@@ -917,8 +918,9 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
     public void populateContextMenu( ContextMenu menu, AdapterView.AdapterContextMenuInfo acmi, int num ) {
         try {
             if( acmi.position > 0 )
-                menu.add( 0, CHMOD_CMD, 0, R.string.perms_label );
-            menu.add( 0, CMD_CMD, 0, commander.getContext().getString( R.string.execute_command ) ); 
+                menu.add( CM_OPERATION, CHMOD_CMD, CM_OPERATION, R.string.perms_label );
+            menu.add( CM_INTERACTION, CMD_CMD, CM_INTERACTION, commander.getContext().getString( R.string.execute_command ) );
+            menu.add( CM_OPERATION, R.id.touch, CM_OPERATION, R.string.touch );
             super.populateContextMenu( menu, acmi, num );
         } catch( Exception e ) {
             Log.e( TAG, null, e );
@@ -960,6 +962,17 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
                 execute( "reboot", false );
             } else if( RECOVERY == command_id ) {
                 execute( "reboot recovery", false );
+            } else if( R.id.touch == command_id ) {
+                long time = new Date().getTime();
+                LsItem[] list = bitsToLsItems( cis );
+                if( list == null ) return;
+                StringBuilder sb = new StringBuilder( list.length * 20 );
+                for( LsItem item : list ) {
+                    sb.append( "touch " );
+                    sb.append( item.getPath() );
+                    sb.append( " ; " );
+                }
+                execute( sb.toString(), false );
             }
         } catch( Exception e ) {
             Log.e( TAG, "Can't do the command " + command_id, e );
