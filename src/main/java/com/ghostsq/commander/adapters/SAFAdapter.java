@@ -678,11 +678,15 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             if( acmi.position != 0 ) {
                 Item item = (Item)getItem( acmi.position );
                 if( !item.dir && ".zip".equals( Utils.getFileExt( item.name ) ) ) {
-                    menu.add( 0, R.id.open, 0, R.string.open );
+                    menu.add( CM_OPERATION, R.id.open, CM_OPERATION, R.string.open );
 // FIXME                    menu.add( 0, R.id.extract, 0, R.string.extract_zip );
                 }
-                if( item.dir && num == 1 && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.FROYO )
-                    menu.add( 0, R.id.rescan_dir, 0, R.string.rescan );
+                if( item.dir && num == 1 ) {
+                    menu.add( CM_SPECIAL, R.id.rescan_dir, CM_SPECIAL, R.string.rescan );
+                }
+            }
+            if( num == 1 && ( acmi.position == 0 || ((Item)getItem( acmi.position )).dir ) ) {
+                menu.add( CM_NAVIGATION, R.id.open_native, CM_NAVIGATION, R.string.open_native );
             }
             super.populateContextMenu( menu, acmi, num );
         } catch( Exception e ) {
@@ -692,6 +696,15 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
 
     @Override
     public void doIt( int command_id, SparseBooleanArray cis ) {
+        boolean item0 = cis.get( 0 );
+        SAFItem[] items = bitsToSAFItems( cis );
+        if( items == null || items.length == 0 )
+            return;
+        if( R.id.open_native == command_id ) {
+            Uri.Builder ub = new Uri.Builder();
+            ub.encodedPath( items[0].f().getPath() );
+            commander.Navigate( ub.build(), null, null );
+        }
     }
     
     @Override
@@ -709,10 +722,20 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
                 //0000-0000:folder%2Fsubfolder
                 uri_to_go = getParent( uri );
                 if( !isPermitted( ctx, uri_to_go ) ) {
-                    if( uri_to_go != null ) Log.w( TAG, "Not permitted: " + uri_to_go.toString() );
-                    SAFAdapter.saveURI( ctx, null );    // forget
-                    commander.issue( SAFAdapter.getDocTreeIntent(), Commander.REQUEST_OPEN_DOCUMENT_TREE );
-                    return;
+                    if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ) {
+                        String parent_path = getPath( uri_to_go, true );
+                        if( parent_path != null ) {
+                            Uri.Builder ub = new Uri.Builder();
+                            ub.appendPath( parent_path );
+                            uri_to_go = ub.build();
+                        }
+                    } else {
+                        if( uri_to_go != null )
+                            Log.w( TAG, "Not permitted: " + uri_to_go.toString() );
+                        SAFAdapter.saveURI( ctx, null );    // forget
+                        commander.issue( SAFAdapter.getDocTreeIntent(), Commander.REQUEST_OPEN_DOCUMENT_TREE );
+                        return;
+                    }
                 }
                 if( uri_to_go == null )
                     uri_to_go = Uri.parse( HomeAdapter.DEFAULT_LOC );

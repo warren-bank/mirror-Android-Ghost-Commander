@@ -3,6 +3,7 @@ package com.ghostsq.commander.adapters;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -106,6 +107,16 @@ final public class CA {
         return null;
     }
 
+    public static String getPackageName( Context ctx, String scheme ) {
+        String[] pkgs = getInstalled( ctx );
+        for( String pkg : pkgs ) {
+            if( pkg.indexOf( scheme ) > 0 ) {
+                return pkg;
+            }
+        }
+        return null;
+    }
+
     /**
      * @param ctx - current context
      * @param scheme - the suffix of the plugin's package name
@@ -116,13 +127,7 @@ final public class CA {
     private static CommanderAdapter CreateExternalAdapter( Context ctx, String scheme, String pkg_name, ClassLoader pcl ) {
         try {
             if( pkg_name == null ) {
-                String[] pkgs = getInstalled( ctx );
-                for( String pkg : pkgs ) {
-                    if( pkg.indexOf( scheme ) > 0 ) {
-                        pkg_name = pkg;
-                        break;
-                    }
-                }
+                pkg_name = getPackageName( ctx, scheme );
             }
             if( pkg_name == null )
                 return null;
@@ -180,7 +185,7 @@ final public class CA {
         return null;
     }    
 
-    public final static int getDrawableIconId( String scheme ) {
+    public static int getDrawableIconId( String scheme ) {
         if( !Utils.str( scheme ) ) return R.drawable.folder;
         final int scheme_h = scheme.hashCode();
 
@@ -194,5 +199,19 @@ final public class CA {
         if(    mnt_schema_h == scheme_h )  return R.drawable.mount;
         if(   apps_schema_h == scheme_h )  return R.drawable.android;
         return R.drawable.folder;
+    }
+
+    public static Drawable getDrawable( Context ctx, String scheme ) {
+        try {
+            String pkg_name = getPackageName( ctx, scheme );
+            if( pkg_name == null )
+                return null;
+            PackageManager  pm = ctx.getPackageManager();
+            ApplicationInfo pai = pm.getApplicationInfo( pkg_name, 0 );
+            return pai.logo == 0 ? null : pm.getApplicationLogo( pai );
+        } catch( PackageManager.NameNotFoundException e ) {
+            Log.e( TAG, scheme, e );
+        }
+        return null;
     }
 }
