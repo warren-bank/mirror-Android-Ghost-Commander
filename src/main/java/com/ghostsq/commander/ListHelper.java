@@ -500,7 +500,7 @@ public class ListHelper {
     public final SparseBooleanArray getMultiple( boolean touched ) {
         int pos = getSelected();
         SparseBooleanArray cis = flv.getCheckedItemPositions();
-        if( AdapterView.INVALID_POSITION == pos || pos == 0 )
+        if( AdapterView.INVALID_POSITION == pos /*|| pos == 0*/ )
             return cis;
         for( int i = 0; i < cis.size(); i++ )
             if( cis.valueAt( i ) && ( !touched || cis.keyAt( i ) == pos ) )
@@ -573,7 +573,7 @@ public class ListHelper {
                     }
             }
         } catch( Exception e ) {
-            Log.e( TAG, "storeChoosedItems()", e );
+            Log.e( TAG, "storeChosenItems()", e );
         }
     }
 
@@ -601,7 +601,7 @@ public class ListHelper {
                     setSelection( currentPosition, 0 );
             }
         } catch( Exception e ) {
-            Log.e( TAG, "reStoreChoosedItems()", e );
+            Log.e( TAG, "reStoreChosenItems()", e );
         }
         finally {
             listOfItemsChecked = null;

@@ -261,7 +261,11 @@ public class FavsAdapter extends CommanderAdapterBase {
                     item.sel = false;
                     item.date = null;
                     item.attr = Utils.str( name ) ? uri_s : null;
-                    item.icon_id = CA.getDrawableIconId( item.uri != null ? item.uri.getScheme() : "" );
+                    String scheme = item.uri != null ? item.uri.getScheme() : "";
+                    item.icon_id = CA.getDrawableIconId( scheme );
+                    if( item.icon_id == R.drawable.folder && Utils.str( scheme ) ) {
+                        item.setIcon( CA.getDrawable( ctx, scheme ) );
+                    }
                 }
             }
         }

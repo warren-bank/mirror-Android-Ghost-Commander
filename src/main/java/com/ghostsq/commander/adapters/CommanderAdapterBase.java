@@ -829,12 +829,13 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                         menu.add( CM_OPERATION, R.id.F4t, CM_OPERATION, R.string.edit_title );
                 }
             }
+            Menu opsm = android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1 ? menu.addSubMenu( CM_OPERATION, Menu.NONE, CM_OPERATION, R.string.operation ) : menu;
             if( hasFeature( Feature.F5 ) )
-                menu.add( CM_OPERATION, R.id.F5t, CM_OPERATION, R.string.copy_title );
+                opsm.add( CM_OPERATION, R.id.F5t, CM_OPERATION, R.string.copy_title );
             if( hasFeature( Feature.F6 ) )
-                menu.add( CM_OPERATION, R.id.F6t, CM_OPERATION, R.string.move_title );
+                opsm.add( CM_OPERATION, R.id.F6t, CM_OPERATION, R.string.move_title );
             if( hasFeature( Feature.F8 ) )
-                menu.add( CM_OPERATION, R.id.F8t, CM_OPERATION, R.string.delete_title );
+                opsm.add( CM_OPERATION, R.id.F8t, CM_OPERATION, R.string.delete_title );
             if( hasFeature( Feature.LOCAL ) && file && num <= 1 )
                 menu.add( CM_INTEGRATION, Commander.OPEN_WITH, CM_INTEGRATION, R.string.open_with );
             if( hasFeature( Feature.SEND ) && file )

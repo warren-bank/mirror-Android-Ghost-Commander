@@ -53,6 +53,7 @@ import com.ghostsq.commander.adapters.CommanderAdapterBase;
 import com.ghostsq.commander.adapters.FSAdapter;
 import com.ghostsq.commander.adapters.FavsAdapter;
 import com.ghostsq.commander.adapters.HomeAdapter;
+import com.ghostsq.commander.adapters.SAFAdapter;
 import com.ghostsq.commander.adapters.ZipAdapter;
 import com.ghostsq.commander.favorites.Favorite;
 import com.ghostsq.commander.favorites.Favorites;
@@ -697,6 +698,16 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 warnOnRoot = android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.P;
                 if( rootOnRoot )
                     uri = uri.buildUpon().scheme( "root" ).build();
+                else if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
+                    String path = uri.getPath();
+                    if( path != null && path.contains( "/Android" ) ) {
+                        Uri saf_uri = SAFAdapter.makeUriFromPath( c, path, false, false );
+                        if( SAFAdapter.isPermitted( c, saf_uri ) )
+                            c.Navigate( saf_uri, null, null );
+                        else
+                            c.issue( SAFAdapter.getDocTreeIntent( saf_uri ), Commander.REQUEST_OPEN_DOCUMENT_TREE );
+                    }
+                }
                 NavigateInternal( which, uri, null, posTo );
             } else if( whichButton == DialogInterface.BUTTON_NEUTRAL ) {
                 uri = Uri.parse( Utils.str( old_path ) ? old_path : DEFAULT_LOC );

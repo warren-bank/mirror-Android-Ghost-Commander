@@ -181,7 +181,7 @@ public interface CommanderAdapter {
     /**
      * To be used in the gropu parameter of ContextMenu.add()
      */
-    public final static int CM_INFO = 1, CM_OPERATION = 2, CM_SPECIAL = 3, CM_INTEGRATION = 4, CM_INTERACTION = 5, CM_NAVIGATION = 6;
+    public final static int CM_NAVIGATION = 0, CM_INFO = 1, CM_OPERATION = 2, CM_SPECIAL = 3, CM_INTEGRATION = 4, CM_INTERACTION = 5;
     
     /**
      *  features to be probed by calling the {@code hasFeature()} 

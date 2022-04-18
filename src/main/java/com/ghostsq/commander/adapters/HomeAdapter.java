@@ -216,10 +216,8 @@ public class HomeAdapter extends CommanderAdapterBase {
                     Resources pre = null;
                     try {
                         pai = pm.getApplicationInfo( pkgn, 0 );
-                        if( pai == null ) continue;
                         pre = pm.getResourcesForApplication( pai );
-                        if( pre == null ) continue;
-                    } catch( Exception e ) { 
+                    } catch( Exception e ) {
                         continue; //  v4.4
                     }
                     Item item = new Item();

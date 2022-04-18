@@ -111,6 +111,7 @@
                   android:paddingRight="1dp"
                   android:drawSelectorOnTop="false"
 			      android:clickable="true"
+                  android:focusable="true"
 			      android:longClickable="true"/>
             <View
                   android:id="@+id/divider"
@@ -166,6 +167,7 @@
                   android:paddingLeft="1dp"
                   android:paddingRight="1dp"
                   android:clickable="true"
+                  android:focusable="true"
   		          android:longClickable="true"/>
       </com.ghostsq.commander.PanelsView>
     </com.ghostsq.commander.LockableScrollView>

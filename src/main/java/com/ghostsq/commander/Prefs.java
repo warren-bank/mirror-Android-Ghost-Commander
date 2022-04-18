@@ -235,6 +235,10 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
                     savePrefs( sp_dir, f );
                     break;
                 case R.id.rest_prefs:
+                    if( !f.exists() ) {
+                        Toast.makeText( this, getString( R.string.not_accs, f.getAbsolutePath() ), Toast.LENGTH_LONG ).show();
+                        return false;
+                    }
                     restPrefs( f, sp_dir );
                     ck.restore();
                     setResult( RESULT_OK, new Intent( FileCommander.PREF_RESTORE_ACTION ) );
