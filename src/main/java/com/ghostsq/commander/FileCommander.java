@@ -873,8 +873,10 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 panels.faveSelectedFolder();
                 break;
             case R.id.softkbd:
-                InputMethodManager imm = (InputMethodManager)getSystemService( Context.INPUT_METHOD_SERVICE );
-                imm.toggleSoftInput( 0, 0 );
+                panels.panelsView.postDelayed( () -> {
+                    InputMethodManager imm = (InputMethodManager)getSystemService( Context.INPUT_METHOD_SERVICE );
+                    imm.toggleSoftInput( InputMethodManager.SHOW_FORCED , 0 );
+                }, 100 );
                 break;
             case R.id.hidden:
                 panels.toggleHidden();
