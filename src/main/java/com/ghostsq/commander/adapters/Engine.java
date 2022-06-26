@@ -20,12 +20,14 @@ import com.ghostsq.commander.utils.Utils;
 
 import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
 public class Engine extends Thread {
-    protected final String TAG = getClass().getSimpleName();
+    protected final String TAG = getClass().getName();
     public    final static int  DELAY = 1300, MILLI = 1000;
     protected final static double PERC = 100.;
     protected static int CUT_LEN = 42;
@@ -429,7 +431,7 @@ public class Engine extends Thread {
         sendProgress( rep_s + sizeOfsize( 0, sz_s ), progress, 0, 0 );
         progress_last_sent = System.currentTimeMillis();
         if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-            ( !BuildConfig.DEBUG || name.charAt( 0 ) != 'I' ) ) {
+            is instanceof FileInputStream && os instanceof FileOutputStream ) {
             try {
                 return OSFileCopy.copy( ctx, this, is, os, name, size, rep_s, sz_s );
             } catch( OperationCanceledException e ) {
@@ -444,8 +446,12 @@ public class Engine extends Thread {
         int n, speed = 0;
         long copied = 0, copied_since_time = 0;
         try {
-            if( this.buf == null )
-                this.buf = new byte[65536];
+            if( this.buf == null ) {
+                long free = Runtime.getRuntime().freeMemory();
+                int buf_sz = Math.min( (int)(free / 8), 65536 );
+                Log.d( TAG, "Buffer size: " + buf_sz + ", free=" + free );
+                this.buf = new byte[buf_sz];
+            }
             while( true ) {
                 n = is.read( buf );
                 if( n < 0 ) break;
