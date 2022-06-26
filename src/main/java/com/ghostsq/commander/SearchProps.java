@@ -118,6 +118,8 @@ public class SearchProps extends Query
 
     public static SearchProps parseSearchQueryParams( Context ctx, Uri uri ) {
         try {
+            if( uri == null || uri.isOpaque() )
+                return null;
             SearchProps sp = null;
             String query = uri.getQueryParameter( QUERY );
             sp = new SearchProps( query );
