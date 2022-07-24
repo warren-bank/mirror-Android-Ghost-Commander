@@ -1,17 +1,17 @@
 package com.ghostsq.commander;
 
-import com.ghostsq.commander.adapters.CommanderAdapter;
-import com.ghostsq.commander.adapters.Engine;
-import com.ghostsq.commander.adapters.Engines;
-
-import android.content.Intent;
 import android.app.Service;
+import android.content.Intent;
 import android.os.Binder;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Message;
 import android.util.Log;
+
+import com.ghostsq.commander.adapters.CommanderAdapter;
+import com.ghostsq.commander.adapters.Engine;
+import com.ghostsq.commander.adapters.Engines;
 
 public class BackgroundWork extends Service implements IBackgroundWork {
     private final static String TAG = "BackgroundWork";
@@ -22,6 +22,7 @@ public class BackgroundWork extends Service implements IBackgroundWork {
     private class BackgroundWorkBinder extends Binder implements IBackgroundWorkBinder {
         public IBackgroundWork init( Commander c ) {
             commander = c;
+            workerHandler.SetCommander( c );
             return BackgroundWork.this;
         }
     }
@@ -32,7 +33,7 @@ public class BackgroundWork extends Service implements IBackgroundWork {
     public void onCreate() {
         super.onCreate();
         engines = new Engines();
-        workerHandler = new WorkerHandler();
+        workerHandler = new WorkerHandler( commander, engines );
     }
 
     @Override
@@ -52,7 +53,18 @@ public class BackgroundWork extends Service implements IBackgroundWork {
         return binder;
     }
 
-    protected class WorkerHandler extends Handler {
+    protected static class WorkerHandler extends Handler {
+        private Commander commander;
+        private Engines engines;
+
+        public WorkerHandler( Commander commander, Engines engines ) {
+            this.engines = engines;
+        }
+
+        public void SetCommander( Commander commander ) {
+            this.commander = commander;
+        }
+
         @Override
         public void handleMessage( Message msg ) {
             Bundle b = msg.getData();
@@ -60,7 +72,7 @@ public class BackgroundWork extends Service implements IBackgroundWork {
             try {
                 String[] items = b.getStringArray( Engines.IReciever.NOTIFY_ITEMS_TO_RECEIVE );
                 if( items != null ) {
-                    Engine eng = engines.get( id ); 
+                    Engine eng = engines.get( id );
                     if( eng != null ) {
                         Engines.IReciever recipient = eng.getReciever();
                         if( recipient != null ) {
@@ -74,8 +86,8 @@ public class BackgroundWork extends Service implements IBackgroundWork {
             } catch( Exception e ) {
                 Log.e( TAG, "Task id:" + id, e );
             }
-            if( BackgroundWork.this.commander == null || BackgroundWork.this.commander.notifyMe( msg ) ) {
-                BackgroundWork.this.engines.remove( id );
+            if( commander == null || commander.notifyMe( msg ) ) {
+                engines.remove( id );
             }
         }
     };

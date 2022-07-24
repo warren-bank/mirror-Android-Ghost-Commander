@@ -52,7 +52,7 @@ class ThumbnailsThread extends Thread {
     private int thumb_sz;
     private final static int apk_h = ".apk".hashCode();
 
-    private class Thumbnail {
+    private static class Thumbnail {
         private SoftReference<Drawable> srd;
         private int h, w;
         Thumbnail( Drawable d ) {
@@ -241,6 +241,8 @@ class ThumbnailsThread extends Thread {
             }
         } catch( Exception e ) {
             // Log.e( TAG, "ThumbnailsThread.run()", e );
+        } finally {
+            buf = null;
         }
     }
 

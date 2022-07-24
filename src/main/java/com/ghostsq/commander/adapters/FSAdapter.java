@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.os.StatFs;
 import android.preference.PreferenceManager;
@@ -35,6 +36,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.Objects;
 
 public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever {
     private   final static String TAG = "FSAdapter";
@@ -184,15 +186,23 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
         startThumbnailCreation();
     }
 
+    private static class ThumbnailsThreadHandler extends Handler {
+        private FSAdapter owner;
+        public ThumbnailsThreadHandler( FSAdapter owner ) {
+            super( Objects.requireNonNull( Looper.myLooper() ) );
+            this.owner = owner;
+        }
+        public void handleMessage( Message msg ) {
+            owner.notifyDataSetChanged();
+        }
+    }
+
     protected void startThumbnailCreation() {
         if( thumbnail_size_perc > 0 ) {
             //Log.i( TAG, "thumbnails " + thumbnail_size_perc );
             if( tht != null )
                 tht.interrupt();
-            tht = new ThumbnailsThread( this, new Handler() {
-                public void handleMessage( Message msg ) {
-                    notifyDataSetChanged();
-                } }, uri.getPath(), items );
+            tht = new ThumbnailsThread( this, new ThumbnailsThreadHandler( this ), uri.getPath(), items );
             tht.start();
         }
     }
@@ -562,8 +572,10 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
     @Override
 	public void prepareToDestroy() {
         super.prepareToDestroy();
-        if( tht != null )
+        if( tht != null ) {
             tht.interrupt();
+            tht = null;
+        }
 		items = null;
 	}
 
