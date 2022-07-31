@@ -13,6 +13,7 @@ import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.root.MountAdapter;
 import com.ghostsq.commander.root.RootAdapter;
+import com.ghostsq.commander.smb.SMBAdapter;
 import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.Utils;
 
@@ -77,6 +78,7 @@ final public class CA {
         if(   home_schema_h == scheme_h ) return new HomeAdapter( ctx );
         if(    zip_schema_h == scheme_h ) return new ZipAdapter( ctx );
         if(    ftp_schema_h == scheme_h ) return new FTPAdapter( ctx );
+        if(    smb_schema_h == scheme_h ) return new SMBAdapter( ctx );
         if(   root_schema_h == scheme_h ) return new RootAdapter( ctx );
         if(    mnt_schema_h == scheme_h ) return new MountAdapter( ctx );
         if(   apps_schema_h == scheme_h ) return new AppsAdapter( ctx );
@@ -90,8 +92,6 @@ final public class CA {
         }
         CommanderAdapter ca = null;
         ca = CreateExternalAdapter( ctx, scheme, null, pcl );
-        if( ca == null && "smb".equals( scheme ) )
-            ca = CreateExternalAdapter( ctx, scheme, "com.ghostsq.commander.samba", pcl );
         return ca == null ? new FSAdapter( ctx ) : ca;
     }
 

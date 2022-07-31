@@ -49,6 +49,7 @@ public class HomeAdapter extends CommanderAdapterBase {
     private static final int[] MEDIA    = { R.string.media,   R.string.media_descr,   R.drawable.ms      };
     private static final int[] SAF      = { R.string.saf  ,   R.string.saf_descr,     R.drawable.saf     };
     private static final int[] FTP      = { R.string.ftp,     R.string.ftp_descr,     R.drawable.ftp     };
+    private static final int[] SMB      = { R.string.smb,     R.string.smb_descr,     R.drawable.smb     };
     private static final int[] PLUGINS  = { R.string.plugins, R.string.plugins_descr, R.drawable.plugins };
     private static final int[] ROOT     = { R.string.root,    R.string.root_descr,    R.drawable.root    };
     private static final int[] MOUNT    = { R.string.mount,   R.string.mount_descr,   R.drawable.mount   };
@@ -191,7 +192,8 @@ public class HomeAdapter extends CommanderAdapterBase {
             }
             
             ia.add( makeItem( FTP, Uri.parse( "ftp:" ) ) );
-            
+            ia.add( makeItem( SMB, Uri.parse( "smb:" ) ) );
+
             Utils.changeLanguage( ctx );            
 
             String[] ghosts = CA.getInstalled( ctx );
@@ -220,15 +222,10 @@ public class HomeAdapter extends CommanderAdapterBase {
                     } catch( Exception e ) {
                         continue; //  v4.4
                     }
+                    if( "samba".equals( pkg_sfx ) ||  "smb".equals( pkg_sfx ) )
+                        continue;
                     Item item = new Item();
                     ia.add( item );
-                    if( "samba".equals( pkg_sfx ) ||  "smb".equals( pkg_sfx ) ) {
-                        item.name = s( R.string.smb );
-                        item.attr = s( R.string.smb_descr );
-                        item.icon_id = R.drawable.smb;
-                        item.dir = "smb".equals( pkg_sfx );
-                        item.uri = Uri.parse( "smb:" );
-                    } else
                     if( "sftp".equals( pkg_sfx ) ) {
                         item.name = s( R.string.sftp );
                         item.attr = s( R.string.sftp_descr );
@@ -464,6 +461,10 @@ public class HomeAdapter extends CommanderAdapterBase {
             menu.add( 0, R.id.szt,   0, R.string.show_size );
             return;
         }
+        if( scheme.startsWith( "smb" ) ) {
+            menu.add( 0, PREFS_CMD, 0, R.string.prefs );
+            return;
+        }
         if( item.dir ) {
             File plugin_prefs_f = getPluginPrefsFile( item.uri.getScheme() );
             if( plugin_prefs_f.exists() )
@@ -524,7 +525,7 @@ public class HomeAdapter extends CommanderAdapterBase {
                 notify( ctx.getString( R.string.saf_pick ), Commander.OPERATION_COMPLETED_REFRESH_REQUIRED );
                 return;
             }
-            if( item.dir ) {
+            if( item.dir ) {    // a plugin
                 if( FORGET_CMD == command_id ) {
                     if( "gdrive".equals( scheme ) ) {
                         forgetGDrive();
@@ -544,6 +545,15 @@ public class HomeAdapter extends CommanderAdapterBase {
                     commander.issue( intent, 0 );
                     return;
                 }
+            }
+            if( PREFS_CMD == command_id && scheme.startsWith( "smb" ) ) {
+                Intent intent = new Intent();
+                intent.setClassName( ctx, "com.ghostsq.commander.smb.Prefs" );
+                SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( ctx );
+                intent.putExtra( "theme", ColorsKeeper.getTheme( ctx ) );
+                intent.putExtra( "language", sp.getString( "language", "" ) );
+                commander.issue( intent, 0 );
+                return;
             }
             if( RootAdapter.DEFAULT_LOC.startsWith( scheme ) ) {
                 RootAdapter ra = new RootAdapter( ctx );
