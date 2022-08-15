@@ -13,8 +13,8 @@ android {
         applicationId "com.ghostsq.commander"
         minSdkVersion 19
         targetSdkVersion 30
-        versionCode 436
-        versionName "1.61b6"
+        versionCode 437
+        versionName "1.61b7"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -46,11 +46,18 @@ dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation 'net.lingala.zip4j:zip4j:2.7.0'
 
+    // SMB
     // https://mvnrepository.com/artifact/eu.agno3.jcifs/jcifs-ng
     //noinspection GradleDependency - 2.1.5 is the last version which shows the WORKGROUP list of nodes. see https://github.com/AgNO3/jcifs-ng/issues/314
     implementation group: 'eu.agno3.jcifs', name: 'jcifs-ng', version: '2.1.5'
     implementation group: 'org.slf4j', name: 'slf4j-android', version: '1.7.30'
 
+    
+    // SFTP
+    // https://mvnrepository.com/artifact/com.github.mwiede/jsch
+    implementation group: 'com.github.mwiede', name: 'jsch', version: '0.2.1'
+    
+    
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'com.android.support.test:runner:1.0.2'
     androidTestImplementation 'com.android.support.test.espresso:espresso-core:3.0.2'

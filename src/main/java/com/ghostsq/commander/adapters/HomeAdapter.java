@@ -49,6 +49,7 @@ public class HomeAdapter extends CommanderAdapterBase {
     private static final int[] MEDIA    = { R.string.media,   R.string.media_descr,   R.drawable.ms      };
     private static final int[] SAF      = { R.string.saf  ,   R.string.saf_descr,     R.drawable.saf     };
     private static final int[] FTP      = { R.string.ftp,     R.string.ftp_descr,     R.drawable.ftp     };
+    private static final int[] SFTP     = { R.string.sftp,     R.string.sftp_descr,     R.drawable.sftp     };
     private static final int[] SMB      = { R.string.smb,     R.string.smb_descr,     R.drawable.smb     };
     private static final int[] PLUGINS  = { R.string.plugins, R.string.plugins_descr, R.drawable.plugins };
     private static final int[] ROOT     = { R.string.root,    R.string.root_descr,    R.drawable.root    };
@@ -192,6 +193,7 @@ public class HomeAdapter extends CommanderAdapterBase {
             }
             
             ia.add( makeItem( FTP, Uri.parse( "ftp:" ) ) );
+            ia.add( makeItem( SFTP,Uri.parse( "sftp:" ) ) );
             ia.add( makeItem( SMB, Uri.parse( "smb:" ) ) );
 
             Utils.changeLanguage( ctx );            
@@ -222,7 +224,7 @@ public class HomeAdapter extends CommanderAdapterBase {
                     } catch( Exception e ) {
                         continue; //  v4.4
                     }
-                    if( "samba".equals( pkg_sfx ) ||  "smb".equals( pkg_sfx ) )
+                    if( "samba".equals( pkg_sfx ) || "smb".equals( pkg_sfx ) || "sftp".equals( pkg_sfx ) )
                         continue;
                     Item item = new Item();
                     ia.add( item );
@@ -465,6 +467,10 @@ public class HomeAdapter extends CommanderAdapterBase {
             menu.add( 0, PREFS_CMD, 0, R.string.prefs );
             return;
         }
+        if( scheme.startsWith( "sftp" ) ) {
+            menu.add( 0, PREFS_CMD, 0, R.string.prefs );
+            return;
+        }
         if( item.dir ) {
             File plugin_prefs_f = getPluginPrefsFile( item.uri.getScheme() );
             if( plugin_prefs_f.exists() )
@@ -548,7 +554,16 @@ public class HomeAdapter extends CommanderAdapterBase {
             }
             if( PREFS_CMD == command_id && scheme.startsWith( "smb" ) ) {
                 Intent intent = new Intent();
-                intent.setClassName( ctx, "com.ghostsq.commander.smb.Prefs" );
+                intent.setClass( ctx, com.ghostsq.commander.smb.Prefs.class );
+                SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( ctx );
+                intent.putExtra( "theme", ColorsKeeper.getTheme( ctx ) );
+                intent.putExtra( "language", sp.getString( "language", "" ) );
+                commander.issue( intent, 0 );
+                return;
+            }
+            if( PREFS_CMD == command_id && scheme.startsWith( "sftp" ) ) {
+                Intent intent = new Intent();
+                intent.setClass( ctx, com.ghostsq.commander.sftp.Prefs.class );
                 SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( ctx );
                 intent.putExtra( "theme", ColorsKeeper.getTheme( ctx ) );
                 intent.putExtra( "language", sp.getString( "language", "" ) );

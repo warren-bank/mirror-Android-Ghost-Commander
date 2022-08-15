@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Ghost Commander - SMB-Plugin</string>
-    <string name="app_descr">Verbinden Sie sich mit freigegebenen Ordnern eines Windows-Computers.</string>
     <string name="nothing_read">Nichts gefunden</string>
     <string name="nothing_returned">Samba-Freigabe: %s\n kann nicht geöffnet werden</string>
     <string name="malformed_url">Ungültige URL: \n%s</string>
