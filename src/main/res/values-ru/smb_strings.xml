@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Ghost Commander - SMB plugin</string>
-    <string name="app_descr">Подключение к компьютерам локальной сети</string>
     <string name="nothing_read">Нет ничего</string>
     <string name="nothing_returned">Не могу открыть сетевую папку %1$s</string>
     <string name="malformed_url">Неправильный URL: \n%s</string>

@@ -134,6 +134,8 @@
             android:name="com.ghostsq.commander.smb.Prefs"
             android:label="@string/prefs_label">
         </activity>
+        <activity android:name="com.ghostsq.commander.sftp.Prefs"> </activity>
+        <activity android:name="com.ghostsq.commander.sftp.KeysActivity" android:label="@string/keys_manager"> </activity>        
         <activity
             android:name=".FileTypes"
             android:label="@string/filetypes_label"
