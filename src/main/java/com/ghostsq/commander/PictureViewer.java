@@ -23,6 +23,7 @@ import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.preference.PreferenceManager;
 import android.provider.MediaStore.Images;
@@ -71,7 +72,7 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
     private CommanderStub     stub;
     private Uri       uri = null;
     public  int       ca_pos = -1;
-    public  Handler   h = new Handler();
+    public  Handler   h = new Handler( Looper.getMainLooper() );
     public  ProgressDialog pd; 
     private PointF    last;
     private String    temp_file_path, file_name;
@@ -188,13 +189,13 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
             ca.setUri( parent_uri );
             Log.d( TAG, "do read list" );
             if( true || android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.Q )
-                new LoaderThread( uri, file_name ).start();
+                new LoaderThread( this, uri, file_name ).start();
             else
                 stub.reload_after_dir_read_done = true;
             ca.readSource( null, null );
         }
         else
-            new LoaderThread( uri, file_name ).start();
+            new LoaderThread( this, uri, file_name ).start();
     }
     
     @Override
@@ -375,15 +376,16 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
         pd = null;
     }
     
-    private class LoaderThread extends Thread {
-        private Context ctx;
-        private byte[]  buf;
+    private static class LoaderThread extends Thread {
         private Uri     u;
         private Bitmap  bmp;
         private String  name_to_show = null;
+        WeakReference<PictureViewer> pv_ref;
+        CommanderAdapter  ca;
 
-        LoaderThread( Uri u_, String name_ ) {
-            ctx = PictureViewer.this;
+        LoaderThread( PictureViewer owner, Uri u_, String name_ ) {
+            pv_ref = new  WeakReference<PictureViewer>( owner );
+            ca = owner.ca;
             u = u_;
             name_to_show = name_;
             setName( "PictureLoader" );
@@ -392,10 +394,11 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
         @Override
         public void run() {
             try {
-                final int BUF_SIZE = 100*1024; 
-                buf = new byte[BUF_SIZE];
+                final int BUF_SIZE = 100*1024;
+                byte[] buf = new byte[BUF_SIZE];
                 String scheme = u.getScheme();
-                if( PictureViewer.this.ca == null ) {
+
+                if( ca == null ) {
                     Log.e( TAG, "No adapter instance!" );
                     return;
                 }
@@ -404,12 +407,12 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
                     options.inTempStorage = buf;
                     InputStream is = null;
                     ContentResolver cr = ( ca == null && ContentResolver.SCHEME_CONTENT.equals( scheme ) )
-                            ? getContentResolver() : null;
+                            ? pv_ref.get().getContentResolver() : null;
                     for( int b = 1; b < 0x80000; b <<= 1 ) {
                         try {
                             options.inSampleSize = b;
                             if( ca != null )
-                                is = PictureViewer.this.ca.getContent( u );
+                                is = ca.getContent( u );
                             else if( cr != null )
                                 is = cr.openInputStream( u );
                             if( is == null ) {
@@ -428,17 +431,23 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
                                         bmp = rbmp;
                                 }
                             }
-                            PictureViewer.this.h.post( new Runnable() {
+                            PictureViewer picture_viewer = pv_ref.get();
+                            if( picture_viewer == null ) {
+                                Log.w( TAG, "Activity is gone ");
+                                return;
+                            }
+                            picture_viewer.h.post( new Runnable() {
                                   @Override
                                   public void run() {
-                                    PictureViewer.this.setBitmapToView( bmp, name_to_show );
+                                    picture_viewer.setBitmapToView( bmp, name_to_show );
                                   }
                               });                
                             return;
                         } catch( Throwable e ) {
+                            Log.e( TAG, "", e );
                         } finally {
                             if( is != null )
-                                PictureViewer.this.ca.closeStream( is );
+                                ca.closeStream( is );
                         }
                         Log.w( TAG, "Cant decode stream to bitmap. b=" + b );
                     }
@@ -452,24 +461,29 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
                         FileOutputStream fos = null;
                         InputStream is = null;
                         try {
-                            PictureViewer.this.h.post(new Runnable() {
+                            PictureViewer picture_viewer = pv_ref.get();
+                            if( picture_viewer == null ) {
+                                Log.w( TAG, "Activity is gone ");
+                                return;
+                            }
+                            picture_viewer.h.post(new Runnable() {
                                   @Override
                                   public void run() {
-                                    PictureViewer.this.showWait();
+                                    picture_viewer.showWait();
                                   }
                               });                
                             // output - temporary file
-                            File pictvw_f = ctx.getDir( "pictvw", Context.MODE_PRIVATE );
+                            File pictvw_f = picture_viewer.getApplicationContext().getDir( "pictvw", Context.MODE_PRIVATE );
                             if( pictvw_f == null ) return;
                             
                             String fn = u.getLastPathSegment();
                             if( !Utils.str( fn ) )
-                                fn = getIntent().getType().replace( '/', '_' );
+                                fn = picture_viewer.getIntent().getType().replace( '/', '_' );
                             f = new File( pictvw_f, fn );
-                            PictureViewer.this.temp_file_path = f.getAbsolutePath();
+                            picture_viewer.temp_file_path = f.getAbsolutePath();
                             fos = new FileOutputStream( f );
                             // input - the content from adapter
-                            is = PictureViewer.this.ca.getContent( u );
+                            is = ca.getContent( u );
                             if( is == null ) return;
                             int n;
                             boolean available_supported = is.available() > 0;
@@ -489,12 +503,12 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
                         } catch( Throwable e ) {
                             throw e;
                         } finally {
-                            if( PictureViewer.this.ca != null && is != null ) 
-                                PictureViewer.this.ca.closeStream( is );
+                            if( ca != null && is != null )
+                                ca.closeStream( is );
                             if( fos != null ) fos.close();
                         }
                     }
-                    if( f != null && f.exists() && f.isFile() ) {
+                    if( f.exists() && f.isFile() ) {
                         BitmapFactory.Options options = new BitmapFactory.Options();
                         options.inTempStorage = buf;
                         for( int b = 1; b < 0x80000; b <<= 1 ) {
@@ -515,10 +529,15 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
                             if( !local )
                                 f.deleteOnExit();
                             final String name = name_to_show;
-                            PictureViewer.this.h.post(new Runnable() {
+                            PictureViewer picture_viewer = pv_ref.get();
+                            if( picture_viewer == null ) {
+                                Log.w( TAG, "Activity is gone ");
+                                return;
+                            }
+                            picture_viewer.h.post(new Runnable() {
                                   @Override
                                   public void run() {
-                                    PictureViewer.this.setBitmapToView( bmp, name );
+                                    picture_viewer.setBitmapToView( bmp, name );
                                   }
                               });                
                             return;
@@ -528,19 +547,29 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
             } catch( Throwable e ) {
                 Log.e( TAG, u != null ? u.toString() : null, e );
                 final String msgText = e.getLocalizedMessage();
-                PictureViewer.this.h.post(new Runnable() {
+                PictureViewer picture_viewer = pv_ref.get();
+                if( picture_viewer == null ) {
+                    Log.w( TAG, "Activity is gone ");
+                    return;
+                }
+                picture_viewer.h.post(new Runnable() {
                       @Override
                       public void run() {
-                        hideWait();
-                        Toast.makeText( PictureViewer.this, msgText != null ? msgText : ctx.getString( R.string.error ), 
+                        picture_viewer.hideWait();
+                        Toast.makeText( picture_viewer, msgText != null ? msgText : picture_viewer.getString( R.string.error ),
                                Toast.LENGTH_LONG ).show();
                       }
                   });                
             } finally {
-                PictureViewer.this.h.post(new Runnable() {
+                PictureViewer picture_viewer = pv_ref.get();
+                if( picture_viewer == null ) {
+                    Log.w( TAG, "Activity is gone ");
+                    return;
+                }
+                picture_viewer.h.post(new Runnable() {
                       @Override
                       public void run() {
-                        hideWait();
+                        picture_viewer.hideWait();
                       }
                   });                
             }
@@ -652,7 +681,7 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
                 Log.d( TAG, "new pos=" + ca_pos );
                 name_view.setTextColor( Color.GRAY );
                 name_view.setText( getString( R.string.wait ) );
-                new LoaderThread( pos_uri, name ).start();
+                new LoaderThread( this, pos_uri, name ).start();
                 return;
             }
             if( dir == 0 )
@@ -880,7 +909,7 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
         }
         @Override
         public boolean startEngine( Engine e ) {
-            e.setHandler( new Handler() {
+            e.setHandler( new Handler( Looper.getMainLooper() ) {
                 @Override
                 public void handleMessage( Message msg ) {
                     if( msg.what == OPERATION_COMPLETED_REFRESH_REQUIRED ) {
@@ -888,7 +917,6 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
                         reload_after_dir_read_done = true;
                         ca.readSource( null, null );
                         notifyMe( msg );
-                        return;
                     }
                 }
             });

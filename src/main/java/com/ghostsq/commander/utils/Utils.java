@@ -1025,7 +1025,8 @@ public final class Utils {
         failed(R.string.failed),
         ftp_connected(R.string.ftp_connected),
         rtexcept(R.string.rtexcept),
-        permissions(R.string.permissions)
+        permissions(R.string.permissions),
+        cant_cd(R.string.cant_cd)
         ;
         private int r;
 

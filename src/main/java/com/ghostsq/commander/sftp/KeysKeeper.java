@@ -294,6 +294,8 @@ public final class KeysKeeper {
 
     public static boolean checkMigrateKeys( Context ctx ) {
         File app_key_dir = getKeyDir( ctx );
+        if( !app_key_dir.exists() )
+            app_key_dir.mkdir();
         File[] key_files = app_key_dir.listFiles();
         if( key_files != null && key_files.length > 0 )
             return true;

@@ -60,7 +60,7 @@ public class SMBAdapter extends CommanderAdapterBase implements Engines.IRecieve
     private Resources smb_res;
     private static Properties prop = null;
     private CIFSContext baseContext, baseContext1, authContext;
-    private boolean   as_guest;
+    private boolean   as_guest = true;
     private Uri       uri = null;
     private Credentials credentials;
     private SmbItem[] items;
@@ -80,7 +80,8 @@ public class SMBAdapter extends CommanderAdapterBase implements Engines.IRecieve
 
         SharedPreferences psp = PreferenceManager.getDefaultSharedPreferences( ctx );
         boolean p = psp != null;
-        if( p ) as_guest = psp.getBoolean( "as_guest", false );
+        // see https://github.com/AgNO3/jcifs-ng/issues/186#issuecomment-674384275
+        if( p ) as_guest = psp.getBoolean( "as_guest", true );
 
         prop = new Properties();
         prop.putAll(System.getProperties());
