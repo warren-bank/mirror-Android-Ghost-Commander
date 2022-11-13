@@ -3,6 +3,7 @@ package com.ghostsq.commander.sftp;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.os.Environment;
 import android.preference.PreferenceManager;
 import android.util.Base64;
 import android.util.Log;
@@ -26,6 +27,7 @@ import com.jcraft.jsch.HostKey;
 import com.jcraft.jsch.HostKeyRepository;
 import com.jcraft.jsch.JSch;
 import com.jcraft.jsch.Logger;
+import com.jcraft.jsch.OpenSSHConfig;
 import com.jcraft.jsch.Session;
 import com.jcraft.jsch.SftpATTRS;
 import com.jcraft.jsch.jce.SHA256;
@@ -37,6 +39,7 @@ import java.io.OutputStream;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.Hashtable;
+import java.util.List;
 
 // see https://epaul.github.io/jsch-documentation/javadoc/index.html
 
@@ -75,7 +78,6 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
                     Log.println( all, "JSch", message );
             }
         } );
-        JSch.setConfig( "MaxAuthTries", "1" );
     }
 
     public SFTPAdapter(Context ctx_) {
@@ -86,7 +88,12 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
                 File f_kh = new File( f_base_dir, "known_hosts" );
                 if( !f_kh.exists() )
                     f_kh.createNewFile();
-                        jsch.setKnownHosts( f_kh.getAbsolutePath() );
+                jsch.setKnownHosts( f_kh.getAbsolutePath() );
+                File f_sc = new File( Environment.getExternalStorageDirectory(), ".GhostCommander/ssh_config" );
+                if( f_sc.exists() ) {
+                    OpenSSHConfig sc = OpenSSHConfig.parseFile( f_sc.getAbsolutePath() );
+                    jsch.setConfigRepository( sc );
+                }
             } catch( Exception e ) {
                 Log.e( TAG, f_base_dir.toString(), e );
             }
@@ -346,17 +353,17 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
                 return;
             }
             if( uri != null && parentLink != SLS ) {
-                String path = uri.getPath();
-                int len_ = path.length() - 1;
-                if( len_ > 0 ) {
-                    if( path.charAt( len_ ) == SLC )
-                        path = path.substring( 0, len_ );
-                    path = path.substring( 0, path.lastIndexOf( SLC ) );
-                    if( path.length() == 0 )
-                        path = SLS;
-                    // passing null instead of credentials keeps the current
-                    // authentication session
-                    commander.Navigate( uri.buildUpon().path( path ).build(), null, uri.getLastPathSegment() );
+                List<String> ps = uri.getPathSegments();
+                if( ps != null && ps.size() > 0 ) {
+                    int li = ps.size() - 1;
+                    String lps = ps.get( li );
+                    StringBuilder sb = new StringBuilder();
+                    for( int i = 0; i < li; i++ ) {
+                        sb.append( SLS );
+                        sb.append( Utils.escapePath( ps.get( i ) ) );
+                    }
+                    Uri p_uri = uri.buildUpon().encodedPath( sb.toString() ).build();
+                    commander.Navigate( p_uri, null, lps );
                 }
             }
             return;
@@ -371,7 +378,7 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
                 cur = SLS;
             else if( cur.charAt( cur.length() - 1 ) != SLC )
                 cur += SLS;
-            Uri item_uri = uri.buildUpon().appendPath( item.name ).build();
+            Uri item_uri = uri.buildUpon().appendEncodedPath( Utils.escapePath( item.name ) ).build();
             commander.Navigate( item_uri, null, null );
         } else {
             Uri auth_item_uri = getUri().buildUpon().appendEncodedPath( item.name ).build();

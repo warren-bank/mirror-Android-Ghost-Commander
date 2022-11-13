@@ -36,10 +36,12 @@
             android:title="@string/disable_DFS"
             android:summary="@string/disable_DFS_summary"
             android:defaultValue="true"/>
+        <!-- see https://github.com/AgNO3/jcifs-ng/issues/186#issuecomment-674384275 
         <CheckBoxPreference
             android:key="as_guest"
             android:title="@string/use_guest"
             android:summary="@string/use_guest_summary"
-            android:defaultValue="false"/>
+            android:defaultValue="true"/>
+        -->
     </PreferenceCategory>
 </PreferenceScreen>

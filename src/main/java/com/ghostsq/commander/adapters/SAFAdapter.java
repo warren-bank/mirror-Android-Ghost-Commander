@@ -13,6 +13,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.os.ParcelFileDescriptor;
 import android.provider.DocumentsContract;
@@ -664,7 +665,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         if( currentPath == null || currentPath.charAt( 0 ) != '/' ) return;
         if( tht != null )
             tht.interrupt();
-        Handler h = new Handler() {
+        Handler h = new Handler( Looper.getMainLooper() ) {
             public void handleMessage( Message msg ) {
                 notifyDataSetChanged();
             } };            

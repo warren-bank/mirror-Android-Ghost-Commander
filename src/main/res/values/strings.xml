@@ -270,7 +270,7 @@ Use \%# for a file counter, \%## with 2 digits and so on.
 <string name="report_24">&#xA0;</string>
 <string name="report_m" ><![CDATA[ %1$d items were ]]></string>
 
-<string name="sz_folder"><![CDATA[<b>Folder:</b> <small>%1$s</small>\n%2$d files ]]></string>
+<string name="sz_folder"><![CDATA[<b>Folder:</b> \"<small>%1$s</small>\"\n%2$d files ]]></string>
 <string name="sz_dirnum"><![CDATA[ in %1$d sub-folder%2$s]]></string>
 <string name="sz_dirsfx_s"></string>
 <string name="sz_dirsfx_p">s</string>
@@ -542,11 +542,14 @@ follows:
 - Authenticated FTP
 </p><p>
 <b>sftp://</b><i>user</i><b>:</b><i>pass</i><b>@</b><i>sftp_host</i><b>/</b><i>folder</i><br/>
-- SSH FTP (with plugin)<br/>
+- SSH FTP <br/>
 If you have a private authentication key file, you will need to load it to the SFTP Keys Manger.
 For that, tap and hold on the SFTP item in the \"home:\" screen, then choose \"Settings\" -> \"PEM Keys manager\".
 Set your key name as the exact host name you are planning to connect to.
 In the case of the key authentication, the user password will be the passphrase to your key file.
+</p><p>
+A standard ssh_config file could be used for fine tuning the sftp. If the file /sdcard/.GhostCommander/ssh_config exists
+its lines will be parsed and applied to the client configuration.
 </p><p>
 <b>smb://</b><i>domain</i><b>;</b><i>user</i><b>:</b><i>pass</i><b>@</b><i>server</i><b>/</b><i>share</i><br/>
 - Windows share (with plugin)
