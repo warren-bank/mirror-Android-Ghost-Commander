@@ -548,8 +548,10 @@ For that, tap and hold on the SFTP item in the \"home:\" screen, then choose \"S
 Set your key name as the exact host name you are planning to connect to.
 In the case of the key authentication, the user password will be the passphrase to your key file.
 </p><p>
-A standard ssh_config file could be used for fine tuning the sftp. If the file /sdcard/.GhostCommander/ssh_config exists
+A standard <a href="https://www.man7.org/linux/man-pages/man5/ssh_config.5.html">ssh_config</a>
+ file could be used for fine tuning the sftp. If the file /sdcard/.GhostCommander/ssh_config exists
 its lines will be parsed and applied to the client configuration.
+(However, not all options are supported)
 </p><p>
 <b>smb://</b><i>domain</i><b>;</b><i>user</i><b>:</b><i>pass</i><b>@</b><i>server</i><b>/</b><i>share</i><br/>
 - Windows share (with plugin)

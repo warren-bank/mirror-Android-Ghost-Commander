@@ -486,19 +486,9 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
                             is = ca.getContent( u );
                             if( is == null ) return;
                             int n;
-                            boolean available_supported = is.available() > 0;
                             while( ( n = is.read( buf ) ) != -1 ) {
                                 Thread.sleep( 1 );
                                 fos.write( buf, 0, n );
-                                if( available_supported ) {
-                                    for( int i = 1; i <= 10; i++ ) {
-                                        if( is.available() > 0 ) break;
-                                        Thread.sleep( 20 * i );
-                                    }
-                                    if( is.available() == 0 ) {
-                                        break;
-                                    }
-                                }
                             }
                         } catch( Throwable e ) {
                             throw e;
