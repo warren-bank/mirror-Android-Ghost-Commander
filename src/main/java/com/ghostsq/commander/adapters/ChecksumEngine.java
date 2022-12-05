@@ -44,6 +44,7 @@ public class ChecksumEngine extends Engine {
                     break;
             }
             sendProgress( null, Commander.OPERATION_STARTED );
+            long progress_last_sent = System.currentTimeMillis();
             if( algorithm == null ) {
                 sendProgress( "Unknown sum type", Commander.OPERATION_FAILED );
                 return;
@@ -72,7 +73,10 @@ public class ChecksumEngine extends Engine {
                 long cur_time = System.currentTimeMillis();
                 long time_delta = cur_time - start_time;
                 int speed = time_delta > 0 ? (int)(n * MILLI / time_delta ) : 0;
-                sendProgress( algorithm, (int)( loaded * conv ), -1, speed );
+                if( cur_time - progress_last_sent > DELAY ) {
+                    sendProgress( algorithm, (int)( loaded * conv ), -1, speed );
+                    progress_last_sent = cur_time;
+                }
                 start_time = cur_time;
                 if( isStopReq() ) {
                     sendProgress( ctx.getString( R.string.canceled ), Commander.OPERATION_FAILED );
