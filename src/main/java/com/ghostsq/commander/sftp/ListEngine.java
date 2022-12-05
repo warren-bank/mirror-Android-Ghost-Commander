@@ -282,7 +282,7 @@ class ListEngine extends Engine implements ChannelSftp.LsEntrySelector {
             if( fp == null || fp.match( item ) ) {
                 if( sq != null ) {
                     if( curPath.length() > pathLen ) {
-                        String pfx =  curPath.substring( pathLen );
+                        String pfx = curPath.substring( pathLen );
                         item.setPrefix( pfx );
                         item.attr = pfx;
                     }

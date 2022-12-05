@@ -890,9 +890,9 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
                 else if( m.obj instanceof String ) {
                     s = (String)m.obj;
                 }
-                if( Utils.str( s ) ) {
+                if( Utils.str( s ) && s.charAt( 0 ) != '/' ) {
                     boolean html = Utils.isHTML( s );
-                    Toast.makeText( PictureViewer.this, html ? Html.fromHtml( s ) : s, Toast.LENGTH_LONG ).show();
+                    Toast.makeText( PictureViewer.this, html ? Html.fromHtml( s ) : s, Toast.LENGTH_SHORT ).show();
                 }
             }
             return false;

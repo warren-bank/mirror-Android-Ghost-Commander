@@ -614,6 +614,7 @@ public final class FSEngines {
         @Override
         public OutputStream receive( String fn ) {
             try {
+                if( fn == null ) return null;
                 File new_file = new File( dirFile, fn );
                 return new FileOutputStream( new_file );
             } catch( FileNotFoundException e ) {
