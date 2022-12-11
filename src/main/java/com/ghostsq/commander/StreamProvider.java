@@ -158,13 +158,13 @@ public class StreamProvider extends ContentProvider {
 
     @Override
     public String getType( Uri uri ) {
-        Log.d( TAG, "getType( " + uri + " ) " );
+        if( BuildConfig.DEBUG ) Log.d( TAG, "getType( " + uri + " ) " );
         Item item = getItem( uri );
         if( item == null ) {
             Log.e( TAG, "No item for " + uri );
             return null;
         }
-        Log.d( TAG, "Requested item type: " + item.mime );
+        if( BuildConfig.DEBUG ) Log.d( TAG, "Requested item type: " + item.mime );
         if( !Utils.str(item.mime) || Utils.MIME_ALL.equals( item.mime ) )
             return  "application/octet-stream";
         return item.mime;
@@ -179,7 +179,7 @@ public class StreamProvider extends ContentProvider {
     @Override
     public Cursor query( Uri uri, String[] fields, String sel, String[] sel_args, String sort, CancellationSignal cancellation ) {
         try {
-            Log.d( TAG, "query( " + uri + " ) " + Utils.join( fields, "," ) );
+            if( BuildConfig.DEBUG ) Log.d( TAG, "query( " + uri + " ) " + Utils.join( fields, "," ) );
             if( !AUTHORITY.equals( uri.getAuthority() ) )
                 throw new RuntimeException( "Unsupported URI" );
             CommanderAdapter ca = null;
@@ -227,8 +227,7 @@ public class StreamProvider extends ContentProvider {
                         }
                     }
                     row.add( MediaColumns.WIDTH.equals( col ) ? item.width : item.height );
-                    Log.d( TAG, "img w:" + item.width );
-                    Log.d( TAG, "img h:" + item.height );
+                    if( BuildConfig.DEBUG ) Log.d( TAG, "img w:" + item.width + ", img h:" + item.height );
                 } else {
                     // Unsupported or unknown columns are filled up with null
                     row.add(null);
@@ -303,11 +302,11 @@ public class StreamProvider extends ContentProvider {
             final int MAX_CHUNK = 131072;
             byte[] buf = new byte[MAX_CHUNK];
             int len = 0, has_read;
-            Log.d( StreamProvider.TAG, "Transfer Thread is running" );
+            if( BuildConfig.DEBUG ) Log.d( StreamProvider.TAG, "Transfer Thread is running" );
             try {
                 int chunk = 10240;
                 while( (has_read = is.read( buf, 0, chunk )) > 0 ) {
-                    //Log.d( TAG, "Transfer Thread has read " + has_read + " bytes" );
+                    //if( BuildConfig.DEBUG ) Log.d( TAG, "Transfer Thread has read " + has_read + " bytes" );
                     if( out != null )
                         out.checkError();
                     os.write( buf, 0, has_read );
@@ -319,7 +318,7 @@ public class StreamProvider extends ContentProvider {
                     if( chunk < MAX_CHUNK ) chunk *= 2;
                     if( chunk > MAX_CHUNK ) chunk = MAX_CHUNK;
                 }
-                Log.d( StreamProvider.TAG, "Bytes read: " + len );
+                if( BuildConfig.DEBUG ) Log.d( StreamProvider.TAG, "Bytes read: " + len );
                 os.flush();
             } catch( IOException e ) {
                 Log.e( StreamProvider.TAG, "Exception transferring file. Were able to read bytes " + len, e );
@@ -388,37 +387,45 @@ public class StreamProvider extends ContentProvider {
         }
         @Override
         public long onGetSize() throws ErrnoException {
-            Log.d( TAG, Thread.currentThread().getId() + " onGetSize()" );
+            if( BuildConfig.DEBUG ) Log.d( TAG, Thread.currentThread().getId() + " onGetSize()" );
             if( item.size < 0 && item.uri != null ) {
                 Item real_item = ca.getItem( item.uri );
-                if( real_item != null )
+                if( real_item != null ) {
                     item.size = real_item.size;
+                    if( BuildConfig.DEBUG ) Log.d( TAG, "Obtained item size: " + item.size );
+                }
             }
+            else
+                if( BuildConfig.DEBUG ) Log.d( TAG, "Known item size: " + item.size );
             return item.size;
         }
         @Override
         public int onRead( long offset, int size, byte[] data ) throws ErrnoException {
-            //Log.d( TAG, Thread.currentThread().getId() + " onRead(" + offset + ", " + size + ", " + data.length + ") cur pos=" + isPos );
+            //if( BuildConfig.DEBUG ) Log.d( TAG, Thread.currentThread().getId() + " onRead(" + offset + ", " + size + ", " + data.length + ") cur pos=" + isPos );
             if( ( mode & ParcelFileDescriptor.MODE_READ_ONLY ) == 0 )
                 throw new ErrnoException( "onRead", OsConstants.EINVAL );
             try {
                 if( this.is != null && offset != this.isPos ) {
+                    if( BuildConfig.DEBUG ) Log.v( TAG, "Offset: " + offset + ", pos: " + this.isPos );
                     long d = offset - this.isPos;
                     if( d > 0 ) {
-                        Log.v( TAG, "Skipping bytes: " + d );
-                        d = d - this.is.skip( d );
+                        if( BuildConfig.DEBUG ) Log.v( TAG, "Skipping bytes: " + d );
+                        long skipped = this.is.skip( d );
+                        this.isPos += skipped;
+                        if( BuildConfig.DEBUG ) Log.v( TAG, "Skipped bytes: " + skipped );
+                        d = d - skipped;
                         if( d > 0 ) {
                             byte[] tmp = new byte[(int)d];   // FIXME: break to many reads to a smaller buffer
                             readData( (int)d, tmp );
                         }
                     } else {
-                        Log.d( TAG, Thread.currentThread().getId() + " closing old stream" );
+                        if( BuildConfig.DEBUG ) Log.d( TAG, Thread.currentThread().getId() + " closing old stream" );
                         ca.closeStream( this.is );
                         this.is = null;
                     }
                 }
                 if( this.is == null ) {
-                    Log.d( TAG, Thread.currentThread().getId() + " creating a new stream" );
+                    if( BuildConfig.DEBUG ) Log.d( TAG, Thread.currentThread().getId() + " creating a new stream" );
                     this.is = ca.getContent( item.uri, offset );
                     this.isPos = offset;
                 }
@@ -441,7 +448,7 @@ public class StreamProvider extends ContentProvider {
             int total_read = 0, remained = size;
             while( true ) {
                 int has_read = is.read( data, total_read, remained );
-                Log.d( TAG, "Has read: " + has_read + " of requested " + remained + ", total: " + (total_read+has_read) );
+                if( BuildConfig.DEBUG ) Log.d( TAG, "Has read: " + has_read + " of requested " + remained + ", total: " + (total_read+has_read) );
                 if( has_read <= 0 )
                     break;
                 this.isPos += has_read;
@@ -459,12 +466,12 @@ public class StreamProvider extends ContentProvider {
 
         @Override
         public int onWrite(long offset, int size, byte[] data) throws ErrnoException {
-            Log.d( TAG, Thread.currentThread().getId() + " onWrite(" + offset + ", " + size + ", " + data.length + ") cur pos=" + isPos );
+            if( BuildConfig.DEBUG ) Log.d( TAG, Thread.currentThread().getId() + " onWrite(" + offset + ", " + size + ", " + data.length + ") cur pos=" + isPos );
             if( ( mode & ParcelFileDescriptor.MODE_WRITE_ONLY ) == 0 )
                 throw new ErrnoException( "onWrite", OsConstants.EINVAL );
             try {
                 if( this.os == null ) {
-                    Log.d( TAG, "creating a new stream" );
+                    if( BuildConfig.DEBUG ) Log.d( TAG, "creating a new stream" );
                     this.os = ca.saveContent( item.uri );
                 }
                 if( this.os == null ) {
@@ -492,7 +499,7 @@ public class StreamProvider extends ContentProvider {
         }
         @Override
         public void onRelease() {
-            Log.d( TAG, "onRelease()" );
+            if( BuildConfig.DEBUG ) Log.d( TAG, "onRelease()" );
             if( this.is != null  ) {
                 ca.closeStream( this.is );
                 this.is = null;
@@ -539,7 +546,7 @@ public class StreamProvider extends ContentProvider {
     
     @TargetApi(Build.VERSION_CODES.O)
     private final ParcelFileDescriptor openProxy( Uri uri, String access_mode ) throws FileNotFoundException {
-        Log.v( TAG, "openProxy( " + uri + " ) " + access_mode );
+        if( BuildConfig.DEBUG ) Log.v( TAG, "openProxy( " + uri + " ) " + access_mode );
         try {
             LooperThread lt = new LooperThread();
             lt.start();
@@ -565,22 +572,22 @@ public class StreamProvider extends ContentProvider {
     }
 
     private final ParcelFileDescriptor openPipe( Uri uri, String access_mode, CancellationSignal cancellation ) throws FileNotFoundException {
-        Log.v( TAG, "openFile( " + uri + " ) " + access_mode + (cancellation != null ? " with" : " without") + " cancellation" );
+        if( BuildConfig.DEBUG ) Log.v( TAG, "openFile( " + uri + " ) " + access_mode + (cancellation != null ? " with" : " without") + " cancellation" );
         Uri ca_uri = getUri( uri );
         String scheme = ca_uri.getScheme();
         if( !Utils.str(scheme) || "file".equals( scheme ) )
             return openLocalFile( ca_uri, access_mode );
         try {
-            Log.d( TAG, "Creating a pipe" );
+            if( BuildConfig.DEBUG ) Log.d( TAG, "Creating a pipe" );
 //            ParcelFileDescriptor[] pipe = ParcelFileDescriptor.createReliablePipe();
             ParcelFileDescriptor[] pipe = ParcelFileDescriptor.createReliableSocketPair();
             if( "r".equals( access_mode ) ) {
                 new TransferThread( ca_uri, pipe[1], cancellation ).start();
-                Log.d( TAG, "Transfer Thread has been started" );
+                if( BuildConfig.DEBUG ) Log.d( TAG, "Transfer Thread has been started" );
                 return pipe[0];
             }
             if( "w".equals( access_mode ) ) {
-                Log.d( TAG, "Transfer Thread has been started" );
+                if( BuildConfig.DEBUG ) Log.d( TAG, "Transfer Thread has been started" );
                 new TransferThread( pipe[0], ca_uri, cancellation ).start();
                 return pipe[1];
             }
