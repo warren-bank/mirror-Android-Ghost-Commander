@@ -110,6 +110,7 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
         SharedPreferences psp = PreferenceManager.getDefaultSharedPreferences( ctx );
         if( psp != null ) {
             showDigestAs = psp.getString( "show_digest_as", "MD5" );
+            JSch.setConfig( "FingerprintHash", showDigestAs );
         }
 
         KeysKeeper.checkMigrateKeys( ctx );
@@ -250,7 +251,7 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
                 return SFTPConnection.LOGGED_IN;
             }
         } catch( Exception e ) {
-            Log.e( TAG, uri.toString(), e );
+            Log.e( TAG, uri != null ? uri.toString() : null, e );
             if( "Auth fail".equals( e.getMessage() ) ) {
                 lastHostKey = session.getHostKey();
                 disconnect();
@@ -290,7 +291,8 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
                 return null;
         }
         if( "MD5".equals( showDigestAs ) ) {
-            return lastHostKey.getFingerPrint( jsch );
+            JSch.setConfig( "FingerprintHash", showDigestAs );
+            return lastHostKey.getFingerPrint( jsch );  // it's hardcoded to out as HEX
         }
         if( "SHA256".equals( showDigestAs ) ) {
             try {

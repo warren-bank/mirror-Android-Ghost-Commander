@@ -8,6 +8,7 @@ import android.content.res.Resources;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
+import android.text.Html;
 import android.text.InputType;
 import android.text.method.PasswordTransformationMethod;
 import android.util.Log;
@@ -161,7 +162,11 @@ class UserInteractHandler extends Handler {
     private void ask( Bundle data ) {
         LinearLayout ll = new LinearLayout( ctx );
         TextView tv = new TextView( ctx );
-        tv.setText( data.getString( PROMPT ) );
+        String prompt = data.getString( PROMPT );
+        if( prompt != null && prompt.contains( "<small>" ) )
+            tv.setText( Html.fromHtml( prompt ) );
+        else
+            tv.setText( prompt );
         final EditText et = new EditText( ctx );
         et.setSingleLine();
         et.setInputType( InputType.TYPE_TEXT_VARIATION_PASSWORD | InputType.TYPE_CLASS_TEXT );
