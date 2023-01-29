@@ -113,11 +113,14 @@
   <string name="open_with">Öffnen mit&#8230;</string>
   <string name="open">Öffnen</string>
   <string name="open_as">Öffnen als&#8230;</string>
+  <string name="open_native">Nativ öffnen</string>
   <string name="copy_name">Namen in die Zwischenablage kopieren</string>
   <string name="fav_fld">\"%s\" als Favorit</string>
   <string name="create_zip">Neue ZIP-Datei anlegen</string>
   <string name="create_zip_title">ZIP-Datei erstellen</string>
   <string name="extract_zip">ZIP-Datei entpacken</string>
+  <string name="touch">Berühren</string>
+  <string name="set_date">Datum ändern</string>
   <string name="file_name">Datei</string>
   <string name="wait">Bitte warten&#8230;</string>
   <string name="fail">FEHLGESCHLAGEN</string>
@@ -141,7 +144,11 @@
   <string name="dialog_retry">Wiederholen</string>
   <string name="dialog_ignore">Ignorieren</string>
   <string name="dialog_replace_all">Alles ersetzen</string>
+  <string name="dialog_replace_old">Alte ersetzen</string>
   <string name="dialog_skip_all">Alles überspringen</string>
+  <string name="replace_this">Dies ersetzen?</string>
+  <string name="source">Quelle</string>
+  <string name="destination">Ziel</string>
   <string name="dialog_select">Auswählen</string>
   <string name="dialog_unselect">Abwählen</string>
   <string name="filemask">Dateimaske:</string>
@@ -226,7 +233,7 @@ Verwenden Sie %# für einen Dateizähler, %## für einen mit 2 Stellen usw.     
   <string name="oom_err">Nicht genügend Arbeitsspeicher</string>
   <string name="unkn_err">Unbekannter Fehler</string>
   <string name="cant_md">Verzeichnis \"%s\" konnte nicht erstellt werden</string>
-  <string name="cant_cd">Verzeichnisinhalt von \"%s\" kann nicht angezeigt werden</string>
+  <string name="cant_cd">Inhalt des Ordners \"%s\" kann nicht angezeigt werden</string>
   <string name="file_exist">Datei \"%s\" existiert bereits</string>
   <string name="sec_err">Sicherheitsproblem\n%s</string>
   <string name="not_accs">Kein Zugriff auf Datei\n%s</string>
@@ -399,14 +406,14 @@ Verwenden Sie %# für einen Dateizähler, %## für einen mit 2 Stellen usw.     
   <string name="language">Sprache</string>
   <string name="summary_language">Andere Sprache als die Systemsprache einstellen</string>
   <string name="restart_to_apply_lang">Bitte Ghost Commander neu starten, um die neue Spracheinstellung zu übernehmen.</string>
-  <string name="editor_activity">Texteditor-Activity</string>
-  <string name="summary_editor_activity">Activity-Name des Texteditors angeben. Paketname=Klassennamenpräfix</string>
+  <string name="editor_activity">Eigener Texteditor</string>
+  <string name="summary_editor_activity">Activity-Namen des externen Texteditors angeben. Paketname=Klassennamenpräfix</string>
   <string name="busybox_location">Pfad zu BusyBox</string>
   <string name="summary_busybox_location">Zur Nutzung der Root-Funktionen wird BusyBox benötigt</string>
   <string name="su_location">su-Pfad</string>
   <string name="summary_su_location">Pfad zum su-Befehl einstellen</string>
   <string name="cpmv_err_ign">Berechtigungsfehler beim Kopieren/Verschieben ignorieren</string>
-  <string name="summary_cpmv_err_ign">Unterdrücken Sie Root-Modus-Fehler, wenn eine Datei in ein Dateisystem kopiert wird, das die Berechtigungen nicht unterstützt.</string>
+  <string name="summary_cpmv_err_ign">Root-Modus-Fehler unterdrücken, wenn eine Datei in ein Dateisystem kopiert wird, das keine Berechtigungen erhält.</string>
   <string name="scan_all">Alle Dateien durchsuchen</string>
   <string name="summary_scan_all">Deaktivieren, um nur Medien-Dateien zu durchsuchen</string>
   <string name="execute_command">Einen Befehl ausführen</string>

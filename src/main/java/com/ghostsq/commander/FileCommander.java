@@ -1498,7 +1498,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 if( string != null ) {
                     dh = obtainDialogsInstance( Dialogs.LOGIN_DIALOG );
                     if( b != null ) {
-                        boolean pw_only = b.getBoolean( "PW_ONLY" );
+                        boolean pw_only = b.getBoolean( "PW_ONLY", true );
                         Parcelable crd_p = b.getParcelable( NOTIFY_CRD );
                         Credentials crd = crd_p != null && crd_p instanceof Credentials ? (Credentials)crd_p : null;
                         int panel_idx = Utils.str( cookie ) ? cookie.charAt( 0 ) == '1' ? 1 : 0 : -1;

@@ -31,6 +31,9 @@ class UserProxy implements UserInfo, UIKeyboardInteractive {
         Credentials crd = a.getCredentials();
         if( pwAttCount++ == 0 && crd != null && crd.getPassword() != null )
             return true;
+        String fp = a.getFingerPrint();
+        if( Utils.str( fp ) )
+            message = "<small>" + a.getAlgorithm() + " " + fp + "</small><br/><br/>" + message;
         String pass = uih.askString( message );
         updateCredentials( pass );
         return pass != null;
@@ -91,6 +94,14 @@ class UserProxy implements UserInfo, UIKeyboardInteractive {
             }
         }
         StringBuilder sb = new StringBuilder();
+        String fp = a.getFingerPrint();
+        if( Utils.str( fp ) ) {
+            sb.append( "<small>" );
+            sb.append( a.getAlgorithm() );
+            sb.append( " " );
+            sb.append( fp );
+            sb.append( "</small><br/><br/>" );
+        }
         if( Utils.str( destination ) ) sb.append( destination ).append( "\n" );
         if( Utils.str( name ) ) sb.append( name ).append( "\n" );
         if( Utils.str( instruction ) ) sb.append( instruction ).append( "\n" );

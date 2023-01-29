@@ -60,7 +60,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:visibility="gone"
-        android:background="@android:drawable/ic_media_play"
+        android:background="@android:drawable/ic_menu_save"
         android:tooltipText="@string/save"
         />
     <EditText
