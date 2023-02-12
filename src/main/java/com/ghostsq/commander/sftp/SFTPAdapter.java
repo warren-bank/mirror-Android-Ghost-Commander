@@ -227,7 +227,7 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
                     if( crd == null ) {
                         String ui = u.getUserInfo();
                         if( ui == null ) {
-                            Log.w( TAG, "No credentials provided" );
+                            Log.w( TAG, "No credentials provided!" );
                             return SFTPConnection.NO_LOGIN;
                         }
                         crd = new Credentials( ui );
@@ -238,7 +238,7 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
                         up.setPrivateKeyFileUsed( pkf );
                         jsch.addIdentity( pkf.getAbsolutePath() );
                     }
-                    session = jsch.getSession( crd.getUserName(), host, port );
+                    session = jsch.getSession( crd != null ? crd.getUserName() : null, host, port );
 
                     session.setUserInfo( up );
                 }

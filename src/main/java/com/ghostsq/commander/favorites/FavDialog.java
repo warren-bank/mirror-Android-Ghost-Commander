@@ -1,9 +1,5 @@
 package com.ghostsq.commander.favorites;
 
-import com.ghostsq.commander.R;
-import com.ghostsq.commander.adapters.FavsAdapter;
-import com.ghostsq.commander.utils.Utils;
-
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -16,6 +12,10 @@ import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
+
+import com.ghostsq.commander.R;
+import com.ghostsq.commander.adapters.FavsAdapter;
+import com.ghostsq.commander.utils.Utils;
 
 public class FavDialog implements OnClickListener {
     public final static String TAG = "FavDialog";
@@ -158,7 +158,8 @@ public class FavDialog implements OnClickListener {
                 f.setCredentials( domain.length() > 0 ? domain + ";" + usernm : usernm, we.getText().toString().trim() );
             }
             else {
-                f.setUri( uri.buildUpon().encodedPath( Utils.escapePath( path ) ).build() );
+                //f.setUri( uri.buildUpon().encodedPath( Utils.escapePath( path ) ).build() );
+                f.setUri( Uri.parse( path ) );
             }
 
             owner.invalidate();

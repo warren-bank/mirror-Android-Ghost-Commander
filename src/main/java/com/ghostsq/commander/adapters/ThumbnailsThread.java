@@ -12,11 +12,13 @@ import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.pdf.PdfRenderer;
 import android.media.ThumbnailUtils;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Message;
+import android.os.ParcelFileDescriptor;
 import android.provider.BaseColumns;
 import android.provider.MediaStore;
 import android.provider.MediaStore.Images;
@@ -41,11 +43,11 @@ import java.lang.ref.SoftReference;
 class ThumbnailsThread extends Thread {
     private final static String TAG = "ThumbnailsThread";
     private final static int NOTIFY_THUMBNAIL_CHANGED = 653;
-    private CommanderAdapterBase owner;
-    private ContentResolver cr;
-    private Handler thread_handler;
-    private String base_path;
-    private Item[] list;
+    private final CommanderAdapterBase owner;
+    private final ContentResolver cr;
+    private final Handler thread_handler;
+    private final String base_path;
+    private final Item[] list;
     private BitmapFactory.Options options;
     private Resources res;
     private byte[] buf;
@@ -191,7 +193,9 @@ class ThumbnailsThread extends Thread {
                         item.thumb_is_icon = true;
                     if( !item.isThumbNail() ) {
                         Thumbnail t = null;
-                        if( ext.equals( ".apk" ) ) {
+                        if( ext.equals( ".pdf" ) ) {
+                            t = getPDFpreview( fn );
+                        } else if( ext.equals( ".apk" ) ) {
                             t = getApkIcon( fn );
                         } else {
                             String type_cat = Utils.getCategoryByExt( ext );
@@ -463,7 +467,7 @@ class ThumbnailsThread extends Thread {
         return null;
     }    
     
-    private final Thumbnail getApkIcon( String fn ) {
+    private Thumbnail getApkIcon( String fn ) {
         try {
             Drawable icon = null;
             PackageManager pm = owner.ctx.getPackageManager();
@@ -501,8 +505,29 @@ class ThumbnailsThread extends Thread {
         }
         return null;
     }
+
+    private Thumbnail getPDFpreview( String fn ) {
+        try {
+            ParcelFileDescriptor pfd = ParcelFileDescriptor.open( new File( fn ), ParcelFileDescriptor.MODE_READ_ONLY );
+            if( pfd == null )
+                return null;
+            PdfRenderer pr = new PdfRenderer( pfd );
+            PdfRenderer.Page p = pr.openPage( 0 );
+            int w = p.getWidth(), h = p.getHeight();
+            Bitmap bitmap = Bitmap.createBitmap( w, h, Bitmap.Config.ARGB_8888 );
+            p.render( bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY );
+            p.close();
+            pr.close();
+            pfd.close();
+            BitmapDrawable drawable = new BitmapDrawable( res, bitmap );
+            return new Thumbnail( drawable, w, h );
+        } catch( Exception e ) {
+            Log.e( TAG, fn, e );
+        }
+        return null;
+    }
     
-    private final int getSampleSize( int greatest ) {
+    private int getSampleSize( int greatest ) {
         int factor = greatest / thumb_sz;
         int b;
         for( b = 0x8000000; b > 0; b >>= 1 )

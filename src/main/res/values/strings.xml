@@ -566,8 +566,7 @@ To show the root item in the \"home:\" screen, enable such option in the app set
 <h3>PLUGINS</h3>
 <p>
 Plugins, which have to be installed separately, provide access to
-shared Windows folders, SSH File Transfer Protocol, WebDAV, as well as
-cloud storage services: Box, Dropbox and Google Drive.
+Box, Dropbox as well as any cloud service via WebDAV.
 </p>
 <h3>HOT KEYS</h3>
 <p>(For devices with a keyboard)<br/>

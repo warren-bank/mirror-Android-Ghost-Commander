@@ -54,18 +54,17 @@ class ListEngine extends Engine implements ChannelSftp.LsEntrySelector {
             Credentials crd = adapter.getCredentials();
             int cl_res = adapter.connectAndLogin();
             Log.d( TAG, "connectAndLogin() returned " + cl_res );
+            String descr = adapter.getHost(), algrm = adapter.getAlgorithm(), fngpr = adapter.getFingerPrint();
+            if( algrm != null || fngpr != null )
+                descr += ",\n<small>\"" + algrm + " " + fngpr + "</small>";
             if( cl_res < 0 ) {
                 if( cl_res == SFTPConnection.NO_LOGIN ) {
-                    String descr = adapter.getHost() + "\n" + adapter.getAlgorithm() + "\n" + adapter.getFingerPrint();
                     sendLoginReq( descr, crd, passBackOnDone );
                 } else
                     sendProgress( null, Commander.OPERATION_FAILED, passBackOnDone );
                 return;
             }
             if( cl_res == SFTPConnection.LOGGED_IN /*&& !adapter.isHostKnown()*/ ) {
-                String descr = adapter.getHost() + "\"", algrm = adapter.getAlgorithm(), fngpr = adapter.getFingerPrint();
-                if( algrm != null || fngpr != null )
-                    descr += ",\n<small>\"" + algrm + " " + fngpr + "</small>";
                 sendProgress( adapter.ctx.getString( Utils.RR.ftp_connected.r(), descr, crd.getUserName() ), Commander.OPERATION_STARTED );
             }
             sftp = adapter.getChannel();
