@@ -15,6 +15,7 @@ class UserProxy implements UserInfo, UIKeyboardInteractive {
     private UserInteractHandler uih;
     private File pkf;
     private int pwAttCount = 0, ppAttCount = 0;
+    private static String lastMessage;
 
     public UserProxy( SFTPAdapter a, UserInteractHandler uih ) {
         this.a = a;
@@ -80,7 +81,10 @@ class UserProxy implements UserInfo, UIKeyboardInteractive {
     @Override
     public void showMessage( String message ) {
         Log.d( TAG, message );
-        uih.show( message );
+        if( lastMessage == null || !lastMessage.equals( message ) ) {
+            uih.show( message );
+            lastMessage = message;
+        }
     }
 
     @Override

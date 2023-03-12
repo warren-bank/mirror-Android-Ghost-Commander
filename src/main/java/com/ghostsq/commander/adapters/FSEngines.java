@@ -1,6 +1,9 @@
 package com.ghostsq.commander.adapters;
 
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -25,6 +28,7 @@ import java.io.OutputStream;
 import java.nio.channels.ClosedByInterruptException;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import static com.ghostsq.commander.adapters.CommanderAdapter.HIDE_MODE;
 import static com.ghostsq.commander.adapters.CommanderAdapter.MODE_DIRSZ;
@@ -85,6 +89,11 @@ public final class FSEngines {
                 dir = new File( dir_name );
                 files = dir.listFiles();
                 if( files != null ) break;
+                if( android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.S &&
+                    Utils.mbAddSl( dir_name ).endsWith( "Android/data/" ) ) {
+                    files = SimulateAndroidDataContent( dir_name );
+                    if( files != null ) break;
+                }
                 if( err_msg == null )
                     err_msg = a.ctx.getString( R.string.no_such_folder, dir_name );
                 dir_name = dir.getParent();
@@ -101,6 +110,25 @@ public final class FSEngines {
                sendReport( err_msg );
             }
             sendProgress( null, Commander.OPERATION_COMPLETED, pass_back_on_done );
+        }
+
+        private File[] SimulateAndroidDataContent( String base ) {
+            try {
+                PackageManager pm = ctx != null ? ctx.getPackageManager() : null;
+                if( pm == null ) return null;
+                Intent in = new Intent( Intent.ACTION_MAIN ).addCategory( Intent.CATEGORY_LAUNCHER );
+                List<ResolveInfo> res = pm.queryIntentActivities( in, 0 );
+                ArrayList<File> al = new ArrayList<>( res.size() );
+                for( ResolveInfo r : res ) {
+                    File dir = new File( base, r.activityInfo.packageName );
+                    if( dir.exists() )
+                        al.add( dir );
+                }
+                return al.toArray( new File[0] );
+            } catch( Exception e ) {
+                Log.e( TAG, base, e );
+            }
+            return null;
         }
 
         protected FileItem[] filesToItems( File[] files_ ) {
