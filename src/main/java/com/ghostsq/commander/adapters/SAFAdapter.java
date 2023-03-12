@@ -251,7 +251,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         return getPath( ctx, u, dir );
     }
     
-    public final static String getPath( Context ctx, Uri u, boolean dir ) {
+    public static String getPath( Context ctx, Uri u, boolean dir ) {
         try {
             String fd_path = null;
             ContentResolver cr = ctx.getContentResolver();
@@ -265,7 +265,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             if( pfd != null ) {
                 fd_path = getFdPath( pfd );
                 if( BuildConfig.DEBUG ) Log.d( TAG, "Got path: " + fd_path );
-                if( Utils.str( fd_path ) && fd_path.indexOf( "media_rw" ) < 0 )
+                if( Utils.str( fd_path ) && !fd_path.contains( "media_rw" ) )
                     return fd_path;
             }
             
@@ -278,29 +278,34 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
                 return path_part;   // what better can we get ?
             }
             String volume, path_root = null, sub_path, full_path;
-            volume = paths.get( 1 );
+            volume = path_part.substring( 0, col_pos );
             sub_path = path_part.substring( col_pos+1 );
-            
+//            volume = paths.get( 1 );
+            if( BuildConfig.DEBUG )
+                Log.d( TAG, "volume: " + volume + ", path: " + sub_path );
+
             if( volume.startsWith( "primary" ) )
                 return Environment.getExternalStorageDirectory().getAbsolutePath() + "/" + sub_path;
             else {
                 try {
                     File probe;
-                    volume = volume.substring( 0, volume.length()-1 );
+  //                  volume = volume.substring( 0, volume.length()-1 );
                     if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ) {
-                        full_path = "/storage/" + volume + "/" + sub_path;
-                        probe = new File( full_path );
-                        if( dir ? probe.isDirectory() : probe.isFile() ) return full_path;  
-                        
-                        full_path = "/mnt/media_rw/" + volume + "/" + sub_path;
-                        probe = new File( full_path );
-                        if( dir ? probe.isDirectory() : probe.isFile() ) return full_path;  
+                        String base_path = "/storage/" + volume;
+                        probe = new File( base_path );
+                        if( probe.exists() )
+                            return base_path + "/" + sub_path;
+                        base_path = "/mnt/media_rw/" + volume;
+                        probe = new File( base_path );
+                        if( probe.exists() )
+                            return base_path + "/" + sub_path;
                     } else {
                         path_root = Utils.getSecondaryStorage();
                         if( path_root != null ) {
                             full_path = Utils.mbAddSl( path_root ) + sub_path;
                             probe = new File( full_path );
-                            if( dir ? probe.isDirectory() : probe.isFile() ) return full_path;
+                            if( probe.exists() && dir ? probe.isDirectory() : probe.isFile() )
+                                return full_path;
                         }
                     }
                 } catch( Exception e ) {

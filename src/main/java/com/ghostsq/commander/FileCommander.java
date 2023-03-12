@@ -1404,7 +1404,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 }
                 return CONTINUE;
             }
-            long task_id = b.getLong( Commander.NOTIFY_TASK );
+            long task_id = b != null ? b.getLong( Commander.NOTIFY_TASK ) : -1;
             //Log.v( TAG, "Msg: " + progress.what + " from " + task_id + " txt:" + string + " p1:" + progress.arg1 + " p2:" + progress.arg2 );
             Dialogs dh = null;
             if( progress.what == OPERATION_IN_PROGRESS ) {
@@ -1412,28 +1412,26 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                     boolean id_found = false;
                     if( on ) {
                         dh = obtainDialogsInstance( Dialogs.PROGRESS_DIALOG );
-                        if( dh != null ) {
-                            if( task_id == dh.getTaskId() ) {
+                        if( task_id == dh.getTaskId() ) {
+                            dh.showDialog();
+                            dh.setProgress( string, progress.arg1, progress.arg2, b != null ? b.getInt( NOTIFY_SPEED, -1 ) : 0 );
+                            remBgNotifId( task_id );
+                            return CONTINUE;
+                        }
+                        for( NotificationId bg_id : bg_ids ) {
+                            if( bg_id.is( task_id ) ) {
+                                id_found = true;
+                                break;
+                            }
+                        }
+                        if( !id_found ) {
+                            Dialog dlg = dh.getDialog();
+                            if( dlg == null || !dlg.isShowing() ) {
+                                dh.setTaskId( task_id );
                                 dh.showDialog();
-                                dh.setProgress( string, progress.arg1, progress.arg2, b != null ? b.getInt( NOTIFY_SPEED, -1 ) : 0 );
-                                remBgNotifId( task_id );
+                                dh.setProgress( string, progress.arg1, progress.arg2, b != null ? b.getInt( NOTIFY_SPEED, -1 )
+                                        : 0 );
                                 return CONTINUE;
-                            }
-                            for( NotificationId bg_id : bg_ids ) {
-                                if( bg_id.is( task_id ) ) {
-                                    id_found = true;
-                                    break;
-                                }
-                            }
-                            if( !id_found ) {
-                                Dialog dlg = dh.getDialog();
-                                if( dlg == null || !dlg.isShowing() ) {
-                                    dh.setTaskId( task_id );
-                                    dh.showDialog();
-                                    dh.setProgress( string, progress.arg1, progress.arg2, b != null ? b.getInt( NOTIFY_SPEED, -1 )
-                                            : 0 );
-                                    return CONTINUE;
-                                }
                             }
                         }
                     }
@@ -1560,7 +1558,9 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         intent.putExtra( TASK_ID, task_id );
         if( parcel != null )
             intent.putExtra( PARCEL, parcel );
-        return PendingIntent.getActivity( this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT );
+        int pe_flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ) pe_flags |= PendingIntent.FLAG_IMMUTABLE;
+        return PendingIntent.getActivity( this, 0, intent, pe_flags );
     }
 
     private void setSystemOngoingNotification( int id, String str, int p ) {
@@ -1624,7 +1624,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         Bitmap large_icon = BitmapFactory.decodeResource( ctx.getResources(), R.drawable.icon );
         return nb.setContentTitle( title )
                  .setContentText( text )
-                 .setSmallIcon( Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ? R.drawable.not_icon : R.drawable.icon )
+                 .setSmallIcon( R.drawable.not_icon )
                  .setLargeIcon( large_icon )
                  .setContentIntent( pi )
                  .build();
@@ -1679,7 +1679,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         startActivity( i );
     }
 
-    private final boolean getRotMode() {
+    private boolean getRotMode() {
         boolean sideXside = false;
         try {
             Display disp = getWindowManager().getDefaultDisplay();

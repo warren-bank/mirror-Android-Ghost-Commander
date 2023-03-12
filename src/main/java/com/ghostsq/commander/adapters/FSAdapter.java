@@ -160,7 +160,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             reader = new ListEngine( this, search, readerHandler, pass_back_on_done );
             return commander.startEngine( reader );
         } catch( Exception e ) {
-            Log.e( TAG, "readSource() excception", e );
+            Log.e( TAG, "readSource() exception", e );
         } catch( OutOfMemoryError err ) {
             Log.e( TAG, "Out Of Memory", err );
             notify( s( R.string.oom_err ), Commander.OPERATION_FAILED );

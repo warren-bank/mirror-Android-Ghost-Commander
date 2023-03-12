@@ -724,6 +724,10 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         if( rootOnRoot ) return path.length() > 1;
         if( android.os.Build.VERSION.SDK_INT <= Build.VERSION_CODES.P )
             return path.startsWith( DEFAULT_LOC ) || path.startsWith( "/sdcard" ) || path.startsWith( "/mnt/" );
+        else
+        if( android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.S &&
+            Utils.mbAddSl( path ).endsWith( "Android/data/" ) )
+            return true;
         else {
             File fp = new File( path );
             if( !fp.canRead() ) return false;

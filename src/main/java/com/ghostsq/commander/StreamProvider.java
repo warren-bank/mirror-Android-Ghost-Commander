@@ -373,7 +373,7 @@ public class StreamProvider extends ContentProvider {
     }
 
     @TargetApi(Build.VERSION_CODES.O)
-    class DataProxy extends ProxyFileDescriptorCallback {
+    static class DataProxy extends ProxyFileDescriptorCallback {
         private CommanderAdapter ca;
         private Item             item;
         private int              mode = 0;
@@ -415,8 +415,12 @@ public class StreamProvider extends ContentProvider {
                         if( BuildConfig.DEBUG ) Log.v( TAG, "Skipped bytes: " + skipped );
                         d = d - skipped;
                         if( d > 0 ) {
-                            byte[] tmp = new byte[(int)d];   // FIXME: break to many reads to a smaller buffer
-                            readData( (int)d, tmp );
+                            final long CHUNK = 1000000;
+                            byte[] tmp = new byte[(int)Math.min(d, CHUNK)];
+                            for( long c = 0; c < d; c += CHUNK ) {
+                                long dd = Math.min( d - c, CHUNK );
+                                readData( (int)dd, tmp );
+                            }
                         }
                     } else {
                         if( BuildConfig.DEBUG ) Log.d( TAG, Thread.currentThread().getId() + " closing old stream" );
