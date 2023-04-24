@@ -22,8 +22,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.database.Cursor;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
+import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -162,7 +161,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             StrictMode.VmPolicy.Builder builder = new StrictMode.VmPolicy.Builder();
             StrictMode.setVmPolicy( builder.build() );
         }
-        ab = Utils.setActionBar( this, true );
+        ab = Utils.setActionBar( this, true, false );
         if( !ab ) {
             requestWindowFeature( Window.FEATURE_NO_TITLE );
         }
@@ -180,9 +179,9 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         setConfirmMode( shared_pref );
         notMan = (NotificationManager)getSystemService( Context.NOTIFICATION_SERVICE );
         if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ) {
-            ForwardCompat.createNotificationChannel( notMan, ONGOING_CHANNEL, "ONGOING_CHANNEL", "ONGOING_CHANNEL descr",
+            ForwardCompat.createNotificationChannel( notMan, ONGOING_CHANNEL, getString( R.string.progress ), getString( R.string.inprogress ),
                     NotificationManager.IMPORTANCE_LOW );
-            ForwardCompat.createNotificationChannel( notMan, ATTENTION_CHANNEL, "ATTENTION_CHANNEL", "ATTENTION_CHANNEL descr",
+            ForwardCompat.createNotificationChannel( notMan, ATTENTION_CHANNEL, getString( R.string.alert ), getString( R.string.alert ),
                     NotificationManager.IMPORTANCE_HIGH );
         }
 
@@ -1091,7 +1090,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             if( crd != null ) {
                 String username = crd.getUserName();
                 StreamProvider.storeCredentials( this, crd, uri );
-                ca_uri = Utils.updateUserInfo( uri, username );
+                ca_uri = Utils.updateUserInfo( uri, Uri.encode(username) );
             }
             Uri cu = StreamProvider.put( ca_uri, path, mime, -1 );
             Intent in = new Intent( Intent.ACTION_VIEW );
@@ -1563,6 +1562,8 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         return PendingIntent.getActivity( this, 0, intent, pe_flags );
     }
 
+    private Notification notification;
+
     private void setSystemOngoingNotification( int id, String str, int p ) {
         if( notMan == null || str == null )
             return;
@@ -1577,8 +1578,17 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         if( n_id.last + 1000 > cur_time )
             return;
         n_id.last = cur_time;
-        String title = getString( R.string.inprogress );
-        Notification notification = buildNotification( this, title, "", getPendingIntent( id, null ), ONGOING_CHANNEL );
+        if( notification == null ) {
+            Notification.Builder nb = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ?
+                new Notification.Builder( this, ONGOING_CHANNEL ) :
+                new Notification.Builder( this );
+            notification = nb
+                .setContentTitle( getString( R.string.inprogress ) )
+                .setContentText( str )
+                .setSmallIcon( R.drawable.not_icon )
+                .setContentIntent( getPendingIntent( id, null ) )
+                .build();
+        }
         notification.flags |= Notification.FLAG_ONGOING_EVENT;
         RemoteViews not_view = new RemoteViews( getPackageName(), R.layout.progress );
         not_view.setTextViewText( R.id.text, str);//.replace( "\n", " " ) );
@@ -1603,8 +1613,17 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             Log.w( TAG, "No title in notification" );
             return;
         }
-
-        Notification notification = buildNotification( this, "", str, getPendingIntent( id, msg ), ATTENTION_CHANNEL );
+        Notification.Builder nb;
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ) {
+            nb = new Notification.Builder( this, ATTENTION_CHANNEL );
+            nb.setLargeIcon( Icon.createWithResource( this, R.mipmap.icon ) );
+        } else
+            nb = new Notification.Builder( this );
+        Notification notification = nb
+            .setContentText( Html.fromHtml( str ) )
+            .setSmallIcon( R.drawable.not_icon )
+            .setContentIntent( getPendingIntent( id, msg ) )
+            .build();
         if( msg.what == OPERATION_SUSPENDED_FILE_EXIST ) {
             notification.flags |= Notification.FLAG_SHOW_LIGHTS;
             notification.defaults |= Notification.DEFAULT_VIBRATE;
@@ -1613,21 +1632,6 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             notification.ledOffMS = 1000;
         }
         notMan.notify( id, notification );
-    }
-
-    private static Notification buildNotification( Context ctx, String title, String text, PendingIntent pi, String ch_id ) {
-        Notification.Builder nb;
-        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.O )
-            nb = new Notification.Builder( ctx, ch_id );
-        else
-            nb = new Notification.Builder( ctx );
-        Bitmap large_icon = BitmapFactory.decodeResource( ctx.getResources(), R.drawable.icon );
-        return nb.setContentTitle( title )
-                 .setContentText( text )
-                 .setSmallIcon( R.drawable.not_icon )
-                 .setLargeIcon( large_icon )
-                 .setContentIntent( pi )
-                 .build();
     }
 
     public void setResolution( int r ) {

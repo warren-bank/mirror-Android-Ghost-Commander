@@ -16,6 +16,7 @@ import android.util.SparseBooleanArray;
 import android.view.Display;
 import android.view.View;
 import android.widget.AdapterView;
+import android.widget.ImageView;
 import android.widget.ListAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -181,7 +182,7 @@ public class ListHelper {
         }
         final float  pb = Utils.getBrightness( ck.bgrColor );
         final float  sb = pb < 0.2 ? pb + 0.08f : pb - 0.08f;
-        View status_parent = (View)status.getParent();
+        View status_parent = (View)sorting.getParent();
         status_parent.setBackgroundColor( Utils.setBrightness( ck.bgrColor, sb ) );
         status.setTextColor( ck.fgrColor );
         location.setTextColor( ck.fgrColor );
@@ -210,7 +211,7 @@ public class ListHelper {
             ca.setMode( CommanderAdapter.SET_FONT_SIZE, p.fnt_sz );
               status.setTextSize( p.fnt_sz * 0.66f );
             location.setTextSize( p.fnt_sz * 0.75f );
-             sorting.setTextSize( p.fnt_sz * 0.7f );
+             sorting.setTextSize( p.fnt_sz * 0.75f );
 
             String sfx = p.sxs ? "_SbS" : "_Ovr";
             boolean detail_mode = sharedPref.getBoolean( which == Panels.LEFT ? "left_detailed" + sfx : "right_detailed" + sfx, true );
@@ -246,6 +247,8 @@ public class ListHelper {
             if( show_icons && sharedPref.getBoolean( "show_thumbnails", true ) )
                 thubnails_size = Integer.parseInt( sharedPref.getString( "thumbnails_size", "200" ) );
             ca.setMode( CommanderAdapter.SET_TBN_SIZE, thubnails_size );
+
+            ca.setMode( CommanderAdapter.MODE_OPSM, sharedPref.getBoolean( "show_toolbar", true ) ? CommanderAdapter.OP_AS_SM : CommanderAdapter.OPSM_FLAT );
 
             if( ca instanceof HomeAdapter )
                 ca.setMode( CommanderAdapter.MODE_ROOT, sharedPref.getBoolean( "show_root", false ) ? CommanderAdapter.ROOT_MODE
@@ -314,11 +317,6 @@ public class ListHelper {
             CommanderAdapter ca = (CommanderAdapter)flv.getAdapter();
             if( ca == null )
                 return;
-
-
-
-
-
             storeChosenItems();
             flv.clearChoices();
             String cookie = "" + which;
@@ -633,6 +631,16 @@ public class ListHelper {
                 }
                 if( ( sort_bits & CommanderAdapter.SORT_DSC  ) != 0 ) ss += "\u2191"; else ss += "\u2193";
             }
+            ImageView icon  = p.c.findViewById( which == Panels.LEFT ? R.id.left_icon : R.id.right_icon );
+            if( icon != null ) {
+                String scheme = ca.getScheme();
+                int icon_id = CA.getDrawableIconId( scheme );
+                if( icon_id == R.drawable.folder && Utils.str( scheme ) )
+                    icon.setImageDrawable( CA.getDrawable( p.c, scheme ) );
+                else
+                    icon.setImageResource( icon_id );
+            }
+
         }
         sorting.setText( ss );
     }

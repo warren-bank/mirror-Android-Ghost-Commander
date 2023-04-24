@@ -5,12 +5,9 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
-import android.text.Editable;
 import android.text.Spannable;
-import android.text.Spanned;
 import android.text.style.BackgroundColorSpan;
 import android.text.style.ForegroundColorSpan;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
@@ -23,7 +20,7 @@ import com.ghostsq.commander.utils.TextSearcher;
 
 public abstract class TextActivityBase extends Activity implements DialogInterface.OnClickListener, TextSearcher.SearchSink {
     public  final static String TAG = TextActivityBase.class.getSimpleName();
-    public  String encoding;
+    protected String encoding;
     protected boolean ab;
     protected ColorsKeeper ck;
     protected Dialog searchDialog;

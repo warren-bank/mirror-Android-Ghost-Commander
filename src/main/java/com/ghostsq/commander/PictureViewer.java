@@ -84,7 +84,7 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
         Utils.setTheme( this, ColorsKeeper.getTheme( this ) );
         super.onCreate( savedInstanceState );
         try {
-          boolean ab = Utils.setActionBar( this, true );
+          boolean ab = Utils.setActionBar( this, true, false );
           if( !ab )
               requestWindowFeature( Window.FEATURE_NO_TITLE );
           FrameLayout fl = new FrameLayout( this );

@@ -52,7 +52,7 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
             SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( this );
             Utils.setTheme( this, ColorsKeeper.getTheme( this ) );
             Utils.changeLanguage( this );
-            boolean ab = Utils.setActionBar( this, false );
+            boolean ab = Utils.setActionBar( this, false, true );
             super.onCreate( savedInstanceState );
             ck = new ColorsKeeper( this );
 

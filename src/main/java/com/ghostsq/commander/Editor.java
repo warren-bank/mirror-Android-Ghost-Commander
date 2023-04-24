@@ -9,7 +9,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.AsyncTask;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
@@ -94,7 +93,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
             ck = new ColorsKeeper( this );
             ck.restore();
             if( ab ) {
-                ab = Utils.setActionBar( this, false );
+                ab = Utils.setActionBar( this, false, false );
                 ActionBar actionbar = getActionBar();
                 actionbar.setDisplayOptions( ActionBar.DISPLAY_SHOW_CUSTOM );
                 actionbar.setCustomView( R.layout.atitle );
@@ -104,8 +103,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
                 ct_enabled = requestWindowFeature( Window.FEATURE_CUSTOM_TITLE );
             }
             setContentView( R.layout.editor );
-            if( !ab && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 &&
-                    !Utils.hasPermanentMenuKey( this ) ) {
+            if( !ab && !Utils.hasPermanentMenuKey( this ) ) {
                 ImageButton mb = (ImageButton) findViewById( R.id.menu );
                 if( mb != null ) {
                     mb.setVisibility( View.VISIBLE );

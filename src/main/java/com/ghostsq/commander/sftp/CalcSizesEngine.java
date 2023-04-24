@@ -1,14 +1,14 @@
 package com.ghostsq.commander.sftp;
 
-import java.util.Date;
-import java.util.Locale;
-
 import android.text.format.DateFormat;
 import android.text.format.Formatter;
 
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.adapters.CommanderAdapter.Item;
 import com.ghostsq.commander.utils.Utils;
+
+import java.util.Date;
+import java.util.Locale;
 
 class CalcSizesEngine extends SFTPEngineBase {
     private int num = 0, dirs = 0, depth = 0;
@@ -71,7 +71,7 @@ class CalcSizesEngine extends SFTPEngineBase {
             if( skip( f ) ) continue;
             String full_fn = path + f.name;
             if( f.dir ) {
-                sendProgress( f.name, (int)(i * 100. / list.length) );
+                sendProgress( full_fn, (int)(i * 100. / list.length) );
                 dirs++;
                 if( depth++ > 20 )
                     throw new Exception( ctx.getString( Utils.RR.too_deep_hierarchy.r() ) );

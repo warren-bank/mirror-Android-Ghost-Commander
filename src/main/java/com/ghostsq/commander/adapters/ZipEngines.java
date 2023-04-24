@@ -500,6 +500,9 @@ public final class ZipEngines {
             super.run();
         }
 
+        
+        // FIXME: folder could be ref-cycled which causes a stack overflow!!!! check the depth? or check a loop?
+        
         private final int copyFiles( FileHeader[] list, String path ) {
             int counter = 0;
             try {

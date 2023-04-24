@@ -197,6 +197,11 @@ public class ForwardCompat
         return ai.minSdkVersion;
     }
 
+    @TargetApi(Build.VERSION_CODES.N)
+    public static void setIcon( Context ctx, Notification.Builder nb ) {
+        nb.setLargeIcon( Icon.createWithResource( ctx, R.mipmap.icon ) );
+    }
+
     @TargetApi(Build.VERSION_CODES.O)
     public  static void createNotificationChannel( NotificationManager n_m, String c_id, String ch_name, String  ch_descr, int ch_importance ) {
         NotificationChannel channel = new NotificationChannel( c_id, ch_name, ch_importance );

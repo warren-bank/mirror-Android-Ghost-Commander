@@ -1,8 +1,8 @@
 package com.ghostsq.commander.root;
 
-import android.os.Handler;
 import android.content.Context;
 import android.net.Uri;
+import android.os.Handler;
 import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
@@ -12,11 +12,8 @@ import android.widget.AdapterView;
 
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.R;
-import com.ghostsq.commander.adapters.CA;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.adapters.CommanderAdapterBase;
-import com.ghostsq.commander.adapters.Engines.IReciever;
-import com.ghostsq.commander.root.MountsListEngine;
 import com.ghostsq.commander.root.MountsListEngine.MountItem;
 
 public class MountAdapter extends CommanderAdapterBase {
@@ -235,7 +232,7 @@ public class MountAdapter extends CommanderAdapterBase {
             item = new Item();
             item.name = parentLink;
             item.dir = true;
-            item.icon_id = R.drawable.icon;
+            item.icon_id = R.mipmap.icon;
         }
         else {
             item.name = "???";

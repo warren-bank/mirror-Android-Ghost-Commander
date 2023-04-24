@@ -8,13 +8,13 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
 
-    compileSdkVersion 31
+    compileSdkVersion 33
     defaultConfig {
         applicationId "com.ghostsq.commander"
         minSdkVersion 21
-        targetSdkVersion 31
-        versionCode 442
-        versionName "1.62.2b1"
+        targetSdkVersion 33
+        versionCode 444
+        versionName "1.62.3b1"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
     buildTypes {

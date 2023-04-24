@@ -964,28 +964,26 @@ public final class Utils {
         return ab;
     }    
     
-    public static boolean setActionBar( Activity a, boolean no_title_on_small) {
-        boolean ab = false;
+    public static boolean setActionBar( Activity a, boolean no_title_on_small, boolean back ) {
+        boolean nab = false;
         try {
-            ab = needActionBar( a );
-            if( ab ) {
-                ab = a.getWindow().requestFeature( Window.FEATURE_ACTION_BAR );
-                if( no_title_on_small )
-                    setupActionBar( a );
+            nab = needActionBar( a );
+            if( nab ) {
+                nab = a.getWindow().requestFeature( Window.FEATURE_ACTION_BAR );
+                ActionBar ab = a.getActionBar();
+                if( ab == null ) return false;
+                ab.setDisplayHomeAsUpEnabled( back );
+                if( no_title_on_small ) {
+                    final int size_class = ( a.getResources().getConfiguration().screenLayout & Configuration.SCREENLAYOUT_SIZE_MASK );
+                    if( size_class <= Configuration.SCREENLAYOUT_SIZE_LARGE )
+                        ab.setDisplayShowTitleEnabled( false );
+                }
             }
         } catch( Exception e ) {
             e.printStackTrace();
         }
-        return ab;
+        return nab;
     }    
-
-    private static void setupActionBar( Activity a ) {
-        ActionBar ab = a.getActionBar();
-        if( ab == null ) return;
-        final int size_class = ( a.getResources().getConfiguration().screenLayout & Configuration.SCREENLAYOUT_SIZE_MASK );
-        if( size_class <= Configuration.SCREENLAYOUT_SIZE_LARGE )
-            ab.setDisplayShowTitleEnabled( false );
-    }
 
     public static void putStringSet( SharedPreferences.Editor ed, String key, Set<String> vs ) {
         ed.putStringSet( key, vs );
