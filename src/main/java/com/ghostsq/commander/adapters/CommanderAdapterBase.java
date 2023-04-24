@@ -829,7 +829,8 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                         menu.add( CM_OPERATION, R.id.F4t, CM_OPERATION, R.string.edit_title );
                 }
             }
-            Menu opsm = android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1 ? menu.addSubMenu( CM_OPERATION, Menu.NONE, CM_OPERATION, R.string.operation ) : menu;
+            Menu opsm = android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1 && ( mode & MODE_OPSM ) != 0 ?
+                    menu.addSubMenu( CM_OPERATION, Menu.NONE, CM_OPERATION, R.string.operation ) : menu;
             if( hasFeature( Feature.F5 ) )
                 opsm.add( CM_OPERATION, R.id.F5t, CM_OPERATION, R.string.copy_title );
             if( hasFeature( Feature.F6 ) )

@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="fill_parent"
-    android:layout_height="100sp"
+    android:layout_height="80sp"
     android:padding="10dp">
 
     <TextView 
         android:id="@+id/text"
         android:layout_height="wrap_content"
         android:layout_width="fill_parent"
-        android:layout_marginLeft="12dip"
-        android:layout_marginRight="10dip"
+        android:layout_marginStart="12dip"
+        android:layout_marginEnd="10dip"
         android:gravity="start"
-        android:textSize="12sp"
+        android:textSize="11sp"
         android:textColor="#888"
-        android:singleLine="false"
+        android:singleLine="true"
         android:ellipsize="start"
         />
             
@@ -32,7 +32,7 @@
         android:layout_alignParentLeft="true"
         android:layout_height="wrap_content"
         android:layout_width="wrap_content"
-        android:gravity="left"
+        android:gravity="start"
         android:text="@string/zero_percent"
         android:textSize="8sp"
         android:textColor="#888"
@@ -43,7 +43,7 @@
         android:layout_alignParentRight="true"
         android:layout_height="wrap_content"
         android:layout_width="wrap_content"
-        android:gravity="right"
+        android:gravity="end"
         android:textColor="#888"
         />
 </RelativeLayout>                

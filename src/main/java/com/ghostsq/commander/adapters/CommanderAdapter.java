@@ -133,6 +133,7 @@ public interface CommanderAdapter {
                             LIST_STATE = 0x10000,  STATE_IDLE = 0x00000,    STATE_BUSY = 0x10000,
                             MODE_CLONE = 0x20000, NORMAL_MODE = 0x00000,    CLONE_MODE = 0x20000,
                             MODE_DIRSZ = 0x40000,    NO_DIRSZ = 0x00000,    SHOW_DIRSZ = 0x40000,
+                             MODE_OPSM = 0x80000,   OPSM_FLAT = 0x00000,      OP_AS_SM = 0x80000,
                           SET_TBN_SIZE = 0x01000000,
                          SET_FONT_SIZE = 0x02000000;
 
@@ -150,7 +151,8 @@ public interface CommanderAdapter {
      *  <p>     {@code MODE_ATTR}     to show additional attributes  
      *  <p>     {@code MODE_ROOT}     to show the root and mount in the home adapter  
      *  <p>     {@code MODE_ICONS}    to show the file icons  
-     *  <p>     {@code LIST_STATE}    set the current state taken from {@link AbsListView.OnScrollListener#onScrollStateChanged}  
+     *  <p>     {@code MODE_OPSM}     file operations as a submenu of the context menu
+     *  <p>     {@code LIST_STATE}    set the current state taken from {@link AbsListView.OnScrollListener#onScrollStateChanged}
      *  <p>     {@code SET_TBN_SIZE}  to pass the integer - the size of the thubnails  
      *  <p>     {@code SET_FONT_SIZE} to pass the font size     
      * @param mode - the real value. See the bits above 

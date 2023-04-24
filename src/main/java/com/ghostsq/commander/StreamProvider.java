@@ -374,8 +374,8 @@ public class StreamProvider extends ContentProvider {
 
     @TargetApi(Build.VERSION_CODES.O)
     static class DataProxy extends ProxyFileDescriptorCallback {
-        private CommanderAdapter ca;
-        private Item             item;
+        private final CommanderAdapter ca;
+        private final Item             item;
         private int              mode = 0;
         private InputStream      is;
         private OutputStream     os;

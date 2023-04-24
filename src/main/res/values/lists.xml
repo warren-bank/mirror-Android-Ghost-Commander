@@ -43,31 +43,31 @@
         <item translatable="false">64</item>
     </string-array>
     <string-array name="language">
-        <item>Default</item>
-        <item>Čeština</item>
-        <item>Dansk</item>
-        <item>Deutsch</item>
-        <item>English</item>
-        <item>Español</item>
-        <item>Filipino</item>
-        <item>Français</item>
-        <item>Italiano</item>
-        <item>Magyar</item>
-        <item>Polski</item>
-        <item>Português</item>
-        <item>Slovenščina</item>
-        <item>Svenska</item>
-        <item>Türkçe</item>
-        <item>Беларуская</item>
-        <item>Български</item>
-        <item>Русский</item>
-        <item>Српски</item>
-        <item>Українська</item>
-        <item>Ελληνική</item>
-        <item>한국어</item>
-        <item>简体中文</item>
-        <item>繁體中文</item>
-        <item>日本語</item>
+        <item translatable="false">Default</item>
+        <item translatable="false">Čeština</item>
+        <item translatable="false">Dansk</item>
+        <item translatable="false">Deutsch</item>
+        <item translatable="false">English</item>
+        <item translatable="false">Español</item>
+        <item translatable="false">Filipino</item>
+        <item translatable="false">Français</item>
+        <item translatable="false">Italiano</item>
+        <item translatable="false">Magyar</item>
+        <item translatable="false">Polski</item>
+        <item translatable="false">Português</item>
+        <item translatable="false">Slovenščina</item>
+        <item translatable="false">Svenska</item>
+        <item translatable="false">Türkçe</item>
+        <item translatable="false">Беларуская</item>
+        <item translatable="false">Български</item>
+        <item translatable="false">Русский</item>
+        <item translatable="false">Српски</item>
+        <item translatable="false">Українська</item>
+        <item translatable="false">Ελληνική</item>
+        <item translatable="false">한국어</item>
+        <item translatable="false">简体中文</item>
+        <item translatable="false">繁體中文</item>
+        <item translatable="false">日本語</item>
         </string-array>
     <string-array name="language_vals" translatable="false">
         <item translatable="false"></item>

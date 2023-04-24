@@ -3,7 +3,6 @@ package com.ghostsq.commander;
 import android.content.Context;
 import android.util.AttributeSet;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -49,9 +48,7 @@ public class PanelsView extends ViewGroup {
     @Override
     protected void onMeasure( int widthMeasureSpec, int heightMeasureSpec ) {
         //Log.v( TAG, "w:" + MeasureSpec.toString( widthMeasureSpec ) + " h:" + MeasureSpec.toString( heightMeasureSpec ) );
-
         int av_h = MeasureSpec.getSize( heightMeasureSpec );
-        
         panel_width = wm.getDefaultDisplay().getWidth();
         if( sxs ) {
             panel_width /= 2;

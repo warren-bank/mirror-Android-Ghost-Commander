@@ -69,7 +69,7 @@ class ListEngine extends Engine implements ChannelSftp.LsEntrySelector {
             }
             sftp = adapter.getChannel();
             if( sftp == null )
-                throw new Exception( "No channel?" );
+                throw new Exception( "No SFTP channel" );
 
             Uri u = adapter.getUri();
             path = Utils.mbAddSl( u.getPath() );
