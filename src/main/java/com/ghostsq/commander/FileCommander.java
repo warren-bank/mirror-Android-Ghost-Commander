@@ -38,6 +38,7 @@ import android.provider.Settings;
 import android.text.Html;
 import android.util.Base64;
 import android.util.Log;
+import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
 import android.view.ContextMenu.ContextMenuInfo;
 import android.view.Display;
@@ -386,12 +387,27 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         try {
             super.onCreateContextMenu( menu, v, menuInfo );
             Utils.changeLanguage( this );
+            int n = 1;
             AdapterView.AdapterContextMenuInfo acmi = (AdapterView.AdapterContextMenuInfo)menuInfo;
-            menu.setHeaderTitle( getString( R.string.operation ) );
             CommanderAdapter ca = panels.getListAdapter( true );
-            int n = Utils.getCount( panels.getMultiple( true ) );
-            if( n == 0 )
-                n = 1;
+            String title = ca.getItemName( acmi.position, false );
+            SparseBooleanArray cis = panels.getMultiple( false );
+            if( cis != null ) {
+                boolean one_of_checked = false;
+                int cnt = 0;
+                for( int i = 0; i < cis.size(); i++ ) {
+                    if( cis.valueAt( i ) ) {
+                        cnt++;
+                        if( cis.keyAt( i ) == acmi.position )
+                            one_of_checked = true;
+                    }
+                }
+                if( one_of_checked ) {
+                    title = Utils.getNItems( this, cnt );
+                    n = cnt;
+                }
+            }
+            menu.setHeaderTitle( title );
             ca.populateContextMenu( menu, acmi, n );
         } catch( Exception e ) {
             Log.e( TAG, "onCreateContextMenu()", e );
