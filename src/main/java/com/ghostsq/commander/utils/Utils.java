@@ -360,6 +360,15 @@ public final class Utils {
         return null;
     }
 
+    public static String getNItems( Context ctx, int counter ) {
+        String items = null;
+        if( counter < 5 && counter > 1 )
+            items = ctx.getString( R.string.items24 );
+        if( items == null || items.length() == 0 || "\u00A0".equals( items ) )
+            items = ctx.getString( R.string.items );
+        return  "" + counter + " " + items;
+    }
+
     static final char[] spaces = { '\u00A0', '\u00A0', '\u00A0', '\u00A0', '\u00A0', '\u00A0', '\u00A0', '\u00A0' }; 
     
     public static String getHumanSize( long sz ) {
