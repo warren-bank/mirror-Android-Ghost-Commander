@@ -390,6 +390,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             int n = 1;
             AdapterView.AdapterContextMenuInfo acmi = (AdapterView.AdapterContextMenuInfo)menuInfo;
             CommanderAdapter ca = panels.getListAdapter( true );
+            panels.setSelection( acmi.position );
             String title = ca.getItemName( acmi.position, false );
             SparseBooleanArray cis = panels.getMultiple( false );
             if( cis != null ) {
@@ -402,12 +403,13 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                             one_of_checked = true;
                     }
                 }
-                if( one_of_checked ) {
+                if( one_of_checked && cnt > 1 ) {
                     title = Utils.getNItems( this, cnt );
                     n = cnt;
                 }
             }
             menu.setHeaderTitle( title );
+            Log.d( TAG, "Menu for position: " + acmi.position );
             ca.populateContextMenu( menu, acmi, n );
         } catch( Exception e ) {
             Log.e( TAG, "onCreateContextMenu()", e );
@@ -417,15 +419,20 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     @Override
     public boolean onContextItemSelected( MenuItem item ) {
         try {
-            panels.resetQuickSearch();
-            AdapterView.AdapterContextMenuInfo info;
-            info = (AdapterView.AdapterContextMenuInfo)item.getMenuInfo();
-            if( info == null )
-                return false;
-            panels.setSelection( info.position );
             int item_id = item.getItemId();
+            panels.resetQuickSearch();
+            AdapterView.AdapterContextMenuInfo acmi;
+            acmi = (AdapterView.AdapterContextMenuInfo)item.getMenuInfo();
+            if( acmi == null )
+                return false;
+            Log.d( TAG, "Selected position: " + acmi.position );
+            panels.setSelection( acmi.position );
+            if( item_id == 0 ) {
+                Log.w( TAG, "No menu item id!" );
+                return false;
+            }
             if( OPEN == item_id )
-                panels.openItem( info.position );
+                panels.openItem( acmi.position );
             else
                 dispatchCommand( item_id );
             return true;
