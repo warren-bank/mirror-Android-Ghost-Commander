@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="ic_gc_body">#2856B5</color>
+    <color name="ic_gc_outl">#FAFAFA</color>
     <color name="black">#000</color>
     <color name="darkGray">#FF2A2A2A</color>
 
