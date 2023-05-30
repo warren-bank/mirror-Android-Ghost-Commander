@@ -616,7 +616,6 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         case REQUEST_OPEN_DOCUMENT_TREE:
             if( data != null ) {
                 Uri uri = data.getData();
-                SAFAdapter.saveURI( this, uri );
                 Navigate( uri, null, null );
             }
             break;
@@ -745,6 +744,13 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             case R.id.SF4:
             case R.id.F7:
             case R.id.about:
+                if( id == R.id.F7 ) {
+                    CommanderAdapter ca = panels.getListAdapter( true );
+                    if( ca instanceof SAFAdapter && ((SAFAdapter)ca).showingPUPs() ) {
+                        panels.createFolder( null );
+                        return;
+                    }
+                }
                 showDialog( id );
                 break;
             case R.id.donate:

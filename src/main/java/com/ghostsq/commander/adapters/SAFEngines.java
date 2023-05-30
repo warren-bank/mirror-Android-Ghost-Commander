@@ -3,6 +3,7 @@ package com.ghostsq.commander.adapters;
 import android.annotation.SuppressLint;
 import android.content.ContentResolver;
 import android.content.Context;
+import android.content.UriPermission;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
@@ -26,9 +27,11 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import static com.ghostsq.commander.adapters.CommanderAdapter.MODE_DIRSZ;
 import static com.ghostsq.commander.adapters.CommanderAdapter.SHOW_DIRSZ;
+import static com.ghostsq.commander.adapters.SAFAdapter.getDocTreeIntent;
 
 @SuppressLint("NewApi")
 public final class SAFEngines {
@@ -69,19 +72,38 @@ public final class SAFEngines {
                         Log.e( TAG, owner.getUri().toString() + " " + sq.getString( owner.ctx ), e );
                     }
                 } else {
-                    items_list = owner.getChildren( uri, true );
-                    if( items_list == null ) {
-                        Log.e( TAG, "Can't get list of items of " + uri );
-                        sendProgress( null, Commander.OPERATION_FAILED );
-                        return;
-                    }
-                    if( ( owner.getMode() & MODE_DIRSZ ) == SHOW_DIRSZ ) {
-                        for( SAFAdapter.SAFItem item : items_list ) {
-                            if( item.dir && item.origin instanceof String ) {
-                                try {
-                                    item.size = getSizes( uri, (String)item.origin );
-                                } catch( Exception e ) {
-                                    Log.e( TAG, uri.toString(), e );
+                    if( SAFAdapter.ENT_URI.equals( uri ) ) {
+                        List<UriPermission> uriPermissions = owner.ctx.getContentResolver().getPersistedUriPermissions();
+                        if( uriPermissions.size() == 0 ) {
+                            owner.commander.issue( getDocTreeIntent(), Commander.REQUEST_OPEN_DOCUMENT_TREE );
+                            return;
+                        }
+                        for( UriPermission p : uriPermissions ) {
+                            Uri u = p.getUri();
+                            Uri doc_uri = DocumentsContract.buildDocumentUriUsingTree( u, DocumentsContract.getTreeDocumentId( u ) );
+                            String path = owner.getPath( doc_uri, true );
+                            SAFAdapter.SAFItem item = new SAFAdapter.SAFItem();
+                            item.uri = u;
+                            item.dir = true;
+                            item.name = path == null ? u.toString() : path;
+                            item.icon_id = R.drawable.saf;
+                            items_list.add( item );
+                        }
+                    } else {
+                        items_list = owner.getChildren( uri, true );
+                        if( items_list == null ) {
+                            Log.e( TAG, "Can't get list of items of " + uri );
+                            sendProgress( null, Commander.OPERATION_FAILED );
+                            return;
+                        }
+                        if( ( owner.getMode() & MODE_DIRSZ ) == SHOW_DIRSZ ) {
+                            for( SAFAdapter.SAFItem item : items_list ) {
+                                if( item.dir && item.origin instanceof String ) {
+                                    try {
+                                        item.size = getSizes( uri, (String)item.origin );
+                                    } catch( Exception e ) {
+                                        Log.e( TAG, uri.toString(), e );
+                                    }
                                 }
                             }
                         }
@@ -98,11 +120,11 @@ public final class SAFEngines {
             }
         }
 
-      final String[] projection = {
-         Document.COLUMN_DOCUMENT_ID,   // 0
-         Document.COLUMN_MIME_TYPE,     // 1
-         Document.COLUMN_SIZE           // 2
-      };
+        final String[] projection = {
+            Document.COLUMN_DOCUMENT_ID,   // 0
+            Document.COLUMN_MIME_TYPE,     // 1
+            Document.COLUMN_SIZE           // 2
+        };
 
         protected final long getSizes( Uri tree_uri, String dir_doc_id ) throws Exception {
             if( tree_uri == null || dir_doc_id == null )

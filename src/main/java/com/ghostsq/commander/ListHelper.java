@@ -393,6 +393,7 @@ public class ListHelper {
     }
 
     public final void setSelection( String name ) {
+        if( name == null ) return;
         CommanderAdapter ca = (CommanderAdapter)flv.getAdapter();
         if( ca != null ) {
             int i, num = ( (ListAdapter)ca ).getCount();
