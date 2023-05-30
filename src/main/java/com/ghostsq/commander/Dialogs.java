@@ -937,11 +937,8 @@ public class Dialogs implements DialogInterface.OnClickListener {
                             owner.panels.createFolder( file_name );
                             break;
                         case R.id.open_via_SAF:
-                            Uri saf_uri = SAFAdapter.makeUriFromPath( owner, file_name, false, false );
-                            if( SAFAdapter.isPermitted( owner, saf_uri ) )
-                                owner.Navigate( saf_uri, null, null );
-                            else
-                                owner.issue( SAFAdapter.getDocTreeIntent( saf_uri ), Commander.REQUEST_OPEN_DOCUMENT_TREE );
+                            Uri saf_uri = SAFAdapter.getBestUri( owner, file_name );
+                            owner.Navigate( saf_uri, null, null );
                             break;
                         case R.id.new_zip:
                         case R.id.new_zipt:

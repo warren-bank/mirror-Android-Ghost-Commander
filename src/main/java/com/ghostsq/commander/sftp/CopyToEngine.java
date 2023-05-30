@@ -124,7 +124,7 @@ class CopyToEngine extends SFTPEngineBase // From a local fs to SFTP
                         break;
                     }
                 }
-                //new_file.setLastModified( f.lastModified() ); // TODO
+                sftp.setMtime( sftp_fn, (int)(f.lastModified() / 1000) );
                 counter++;
                 if( !stop && move && !f.delete() ) {
                     error( ctx.getString( Utils.RR.cant_del.r(), f.getCanonicalPath() ) );

@@ -48,6 +48,7 @@ final public class CA {
     protected static final int    file_schema_h =   "file".hashCode();
     protected static final int      ms_schema_h =     "ms".hashCode();
     protected static final int content_schema_h ="content".hashCode();
+    protected static final int     saf_schema_h =    "saf".hashCode();
 
     public final static boolean isLocal( String scheme ) {
         return scheme == null || scheme.length() == 0 || "file".equals( scheme );
@@ -86,8 +87,9 @@ final public class CA {
         if(   apps_schema_h == scheme_h ) return new AppsAdapter( ctx );
         if(   favs_schema_h == scheme_h ) return new FavsAdapter( ctx );
         if(     ms_schema_h == scheme_h ) return new MSAdapter( ctx );
+        if(    saf_schema_h == scheme_h ) return new SAFAdapter( ctx );
         if(content_schema_h == scheme_h ) {
-            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && SAFAdapter.isTreeUri( uri ) )
+            if( SAFAdapter.isTreeUri( uri ) )
                 return new SAFAdapter( ctx );
             else
                 return new ContentAdapter( ctx );

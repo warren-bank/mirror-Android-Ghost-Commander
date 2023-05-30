@@ -695,20 +695,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         @Override
         public void onClick( DialogInterface idialog, int whichButton ) {
             if( whichButton == DialogInterface.BUTTON_POSITIVE ) {
-                warnOnRoot = android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.P;
-                if( rootOnRoot )
-                    uri = uri.buildUpon().scheme( "root" ).build();
-                else if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
-                    String path = uri.getPath();
-                    if( path != null && path.contains( "/Android" ) ) {
-                        Uri saf_uri = SAFAdapter.makeUriFromPath( c, path, false, false );
-                        if( SAFAdapter.isPermitted( c, saf_uri ) )
-                            c.Navigate( saf_uri, null, null );
-                        else
-                            c.issue( SAFAdapter.getDocTreeIntent( saf_uri ), Commander.REQUEST_OPEN_DOCUMENT_TREE );
-                    }
-                }
-                NavigateInternal( which, uri, null, posTo );
+                proceedToRestricted( which, uri, posTo );
             } else if( whichButton == DialogInterface.BUTTON_NEUTRAL ) {
                 uri = Uri.parse( Utils.str( old_path ) ? old_path : DEFAULT_LOC );
                 NavigateInternal( which, uri, null, null );
@@ -720,13 +707,32 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         }
     }
 
+    protected final void proceedToRestricted( int which, Uri uri, String posTo ) {
+        try {
+//            warnOnRoot = Build.VERSION.SDK_INT > Build.VERSION_CODES.P;
+            if( rootOnRoot )
+                uri = uri.buildUpon().scheme( "root" ).build();
+            else {  // SAF
+                String path = uri.getPath();
+                if( path != null && path.contains( "/Android" ) ) {
+                    Uri saf_uri = SAFAdapter.getBestUri( c, path );
+                    c.Navigate( saf_uri, null, null );
+                    return;
+                }
+            }
+            NavigateInternal( which, uri, null, posTo );
+        } catch( Exception e ) {
+            Log.e( TAG, "URI: " + uri, e );
+        }
+    }
+
     protected final boolean isSafeLocation( String path ) {
         if( rootOnRoot ) return path.length() > 1;
         if( android.os.Build.VERSION.SDK_INT <= Build.VERSION_CODES.P )
             return path.startsWith( DEFAULT_LOC ) || path.startsWith( "/sdcard" ) || path.startsWith( "/mnt/" );
         else
         if( android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.S &&
-            Utils.mbAddSl( path ).endsWith( "Android/data/" ) )
+                Utils.mbAddSl( path ).endsWith( "Android/data/" ) ) // simulation by enumerating apps
             return true;
         else {
             File fp = new File( path );
@@ -740,24 +746,25 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             return;
         String scheme = uri.getScheme(), path = uri.getPath();
 
-        if( ( scheme == null || scheme.equals( "file" ) ) && ( path == null || !isSafeLocation( path ) ) ) {
-            if( warnOnRoot ) {
-                CommanderAdapter ca = list[which].getListAdapter();
-                if( ca != null && ca.hasFeature( Feature.FS ) ) {
-                    String cur_path = ca.toString();
-                    if( cur_path != null && isSafeLocation( cur_path ) ) {
-                        try {
-                            new NavDialog( c, which, uri, posTo, cur_path );
-                        } catch( Exception e ) {
-                            Log.e( TAG, "Navigate()", e );
-                        }
-                        return;
-                    }
-                }
-            } else if( rootOnRoot )
-                uri = uri.buildUpon().scheme( "root" ).build();
+        if( !( ( scheme == null || scheme.equals( "file" ) ) && ( path == null || !isSafeLocation( path ) ) ) ) {
+            NavigateInternal( which, uri, crd, posTo );
+            return;
         }
-        NavigateInternal( which, uri, crd, posTo );
+        if( warnOnRoot ) {
+            CommanderAdapter ca = list[which].getListAdapter();
+            if( ca != null && ca.hasFeature( Feature.FS ) ) {
+                String cur_path = ca.toString();
+                if( cur_path != null && isSafeLocation( cur_path ) ) {
+                    try {
+                        new NavDialog( c, which, uri, posTo, cur_path );
+                    } catch( Exception e ) {
+                        Log.e( TAG, "Navigate()", e );
+                    }
+                    return;
+                }
+            }
+        } else
+            proceedToRestricted( which, uri, posTo );
     }
 
     private final void NavigateInternal( int which, Uri uri, Credentials crd, String posTo ) {
