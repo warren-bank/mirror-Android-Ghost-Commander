@@ -546,7 +546,10 @@ follows:
 If you have a private authentication key file, you will need to load it to the SFTP Keys Manger.
 For that, tap and hold on the SFTP item in the \"home:\" screen, then choose \"Settings\" -> \"PEM Keys manager\".
 Set your key name as the exact host name you are planning to connect to.
-In the case of the key authentication, the user password will be the passphrase to your key file.
+In the case of the key authentication, the user password will be the passphrase to your key file.<br/>
+If you need to login to the same server as two or more different users, set the key name
+in the format user@host<br/>
+Having more than one key per an account is not supported.
 </p><p>
 A standard <a href="https://www.man7.org/linux/man-pages/man5/ssh_config.5.html">ssh_config</a>
  file could be used for fine tuning the sftp. If the file /sdcard/.GhostCommander/ssh_config exists
@@ -554,7 +557,7 @@ its lines will be parsed and applied to the client configuration.
 (However, not all options are supported)
 </p><p>
 <b>smb://</b><i>domain</i><b>;</b><i>user</i><b>:</b><i>pass</i><b>@</b><i>server</i><b>/</b><i>share</i><br/>
-- Windows share (with plugin)
+- Windows share
 </p><p>
 <b>root:/</b><i>path/to/folder</i><br/>
 - Root mode<br/>
@@ -566,7 +569,7 @@ To show the root item in the \"home:\" screen, enable such option in the app set
 <h3>PLUGINS</h3>
 <p>
 Plugins, which have to be installed separately, provide access to
-Box, Dropbox as well as any cloud service via WebDAV.
+Box, Dropbox as well as any cloud service which supports WebDAV.
 </p>
 <h3>HOT KEYS</h3>
 <p>(For devices with a keyboard)<br/>

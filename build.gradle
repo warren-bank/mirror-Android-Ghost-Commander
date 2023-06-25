@@ -13,8 +13,8 @@ android {
         applicationId "com.ghostsq.commander"
         minSdkVersion 21
         targetSdkVersion 33
-        versionCode 445
-        versionName "1.62.3b3"
+        versionCode 446
+        versionName "1.62.3b4"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -64,7 +64,7 @@ dependencies {
 
     // SFTP
     // https://mvnrepository.com/artifact/com.github.mwiede/jsch
-    implementation group: 'com.github.mwiede', name: 'jsch', version: '0.2.1'
+    implementation group: 'com.github.mwiede', name: 'jsch', version: '0.2.9'           // was 0.2.1
 
     
     testImplementation 'junit:junit:4.13.2'

@@ -192,6 +192,19 @@ public final class KeysKeeper {
             return null;
         }
 
+        public final String getComment() {
+            try {
+                if( keyPair == null )
+                    keyPair = KeyPair.load( jsch, file.getAbsolutePath() );
+                if( keyPair == null )
+                    return null;
+                return keyPair.getPublicKeyComment();
+            } catch( Exception e ) {
+                Log.e( TAG, this.host, e );
+            }
+            return null;
+        }
+
         public final boolean check( String passphrase ) {
             try {
                 if( keyPair == null )
@@ -199,7 +212,8 @@ public final class KeysKeeper {
                 if( keyPair == null )
                     return false;
                 boolean ok = keyPair.decrypt( passphrase );
-                keyPair = null;
+                if( !ok )
+                    keyPair = null;
                 return ok;
             } catch( Exception e ) {
                 Log.e( TAG, this.host, e );
@@ -249,9 +263,15 @@ public final class KeysKeeper {
         return new File( f_base_dir, KEYS_SUBDIR );
     }
 
-    public static File getPrivateKeyFile( Context ctx, String host ) {
+    public static File getPrivateKeyFile( Context ctx, String user, String host ) {
         File keys_dir = getKeyDir( ctx );
-        return new File( keys_dir, host );
+        File hf = new File( keys_dir, host );
+        if( hf.exists() )
+            return hf;
+        File uhf = new File( keys_dir, user + "@" + host );
+        if( uhf.exists() )
+            return uhf;
+        return null;
     }
 
     public final int scan() {

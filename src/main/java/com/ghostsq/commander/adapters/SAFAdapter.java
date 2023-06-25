@@ -862,7 +862,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         if( full ) {
             return getPath( item.uri, item.dir );
         } else
-            return item.name != null ? item.name.replace( "/", "" ) : null;
+            return item.name != null ? showingPUPs() ? item.name : item.name.replace( "/", "" ) : null;
     }
 
     @Override

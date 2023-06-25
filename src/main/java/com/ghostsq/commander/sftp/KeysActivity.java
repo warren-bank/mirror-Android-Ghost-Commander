@@ -299,7 +299,11 @@ public class KeysActivity extends Activity implements OnClickListener, View.OnFo
                         @Override
                         public void onClick( DialogInterface dialog, int which ) {
                             boolean ok = hk.check( _input.getText().toString() );
-                            String res = getString( ok ? android.R.string.ok : R.string.wrong );
+                            String res;
+                            if( ok ) {
+                                res = getString( android.R.string.ok ) + "\n" +  hk.getFingerprint();
+                            } else
+                                res = getString( R.string.wrong );
                             Toast toast = Toast.makeText( KeysActivity.this, res, Toast.LENGTH_LONG );
                             toast.setGravity( Gravity.CENTER_VERTICAL | Gravity.CENTER_HORIZONTAL, 0, 0 );
                             toast.show();

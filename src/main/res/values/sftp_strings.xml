@@ -4,7 +4,7 @@
     <string name="keys_manager_summary">Manage the authentication keys</string>
     <string name="digest">Show digest as…</string>
     <string name="digest_summary">Server fingerprint displaying format</string>
-    <string name="host_name">Exact host name:</string>
+    <string name="host_name">Exact host name ([user@]host):</string>
     <string name="pick_file">Pick a PEM file</string>
     <string name="add">Add new</string>
     <string name="delete">Delete</string>
