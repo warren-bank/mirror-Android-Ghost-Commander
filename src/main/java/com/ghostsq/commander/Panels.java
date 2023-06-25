@@ -1172,8 +1172,12 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         return in;
     }
 
+    public final String getActiveItemsSummary( boolean touched, ArrayList<String> names ) {
+        return list[current].getActiveItemsSummary( touched, names );
+    }
+
     public final String getActiveItemsSummary( boolean touched ) {
-        return list[current].getActiveItemsSummary( touched );
+        return list[current].getActiveItemsSummary( touched, null );
     }
 
     public final SparseBooleanArray getMultiple( boolean touch ) {

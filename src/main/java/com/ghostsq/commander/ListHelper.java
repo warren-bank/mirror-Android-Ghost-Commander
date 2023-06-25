@@ -30,6 +30,8 @@ import com.ghostsq.commander.adapters.HomeAdapter;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.Utils;
 
+import java.util.ArrayList;
+
 
 public class ListHelper {
     private final String TAG;
@@ -427,24 +429,32 @@ public class ListHelper {
         }
         return filter_info.length() > 0 ? filter_info.toString() : null;
     }
-
-    public final String getActiveItemsSummary( boolean touched ) {
-        CommanderAdapter adapter = (CommanderAdapter)flv.getAdapter();
+    public final String getActiveItemsSummary( boolean touched, ArrayList<String> names ) {
+        ListAdapter la = flv.getAdapter();
+        CommanderAdapter ca = (CommanderAdapter)la;
         SparseBooleanArray cis = getMultiple( touched );
         int counter = Utils.getCount( cis );
         long total_size = 0;
         for( int i = 0; i < cis.size(); i++ ) {
             if( cis.valueAt( i ) ) {
                 int pos = cis.keyAt( i );
+                Object o = la.getItem( pos );
+                String item_name;
+                if( o instanceof CommanderAdapter.Item ) {
+                    CommanderAdapter.Item item = (CommanderAdapter.Item)o;
+                    item_name = item.name + (item.dir ? "/" : "");
+                } else
+                    item_name = ca.getItemName( pos, false );
+                if( names != null )
+                    names.add( item_name );
                 if( counter == 1 ) {
-                    String item_name = adapter.getItemName( pos, false );
                     if( !Utils.str( item_name ) )
-                        item_name = adapter.getItemName( pos, true );   // when that works?
+                        item_name = ca.getItemName( pos, true );   // when that works?
                     if( item_name == null ) item_name = "";
                     return item_name;
                 }
-                if( adapter instanceof FSAdapter ) {
-                    Item item = adapter.getItem( adapter.getItemUri( pos ) );
+                if( ca instanceof FSAdapter ) {
+                    Item item = ca.getItem( ca.getItemUri( pos ) );
                     if( item != null && !item.dir )
                         total_size += item.size;
                 }
@@ -605,7 +615,7 @@ public class ListHelper {
     public void updateStatus() {
         if( status == null ) return;
         String fss = getFilterSearchSummary();
-        String ais = getActiveItemsSummary( false );
+        String ais = getActiveItemsSummary( false, null );
         String stt = ( fss != null ? fss + " " : "" ) + ( ais == null ? "" : ais );
         status.setText( stt );
     }

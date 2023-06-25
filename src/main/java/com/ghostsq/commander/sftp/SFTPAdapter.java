@@ -217,6 +217,8 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
                 port = 22;
 
             String host = u.getHost();
+            if( host == null )
+                return SFTPConnection.NO_CONNECT;
             synchronized( jsch ) {
                 if( up == null )
                     Init( null );
@@ -233,7 +235,7 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
                         crd = new Credentials( ui );
                     }
                     jsch.removeAllIdentity();   // TODO: is there a way to add it only once???
-                    File pkf = KeysKeeper.getPrivateKeyFile( ctx, uri.getHost() );
+                    File pkf = KeysKeeper.getPrivateKeyFile( ctx, crd.getUserName(), host );
                     if( pkf != null && pkf.exists() ) {
                         up.setPrivateKeyFileUsed( pkf );
                         jsch.addIdentity( pkf.getAbsolutePath() );

@@ -48,9 +48,9 @@ import java.util.GregorianCalendar;
 
 public class Dialogs implements DialogInterface.OnClickListener {
     private final static String TAG = "Dialogs";
-    public final static int ARI_DIALOG = 148, ALERT_DIALOG = 193, CONFIRM_DIALOG = 396, INPUT_DIALOG = 860, PROGRESS_DIALOG = 493,
+    public final static int ARI_DIALOG = 148, ALERT_DIALOG = 193, INPUT_DIALOG = 860, PROGRESS_DIALOG = 493,
             INFO_DIALOG = 864, LOGIN_DIALOG = 995, SELECT_DIALOG = 239, UNSELECT_DIALOG = 762,
-            FILE_EXIST_DIALOG = 328, SMB_PLG_DIALOG = 275, SFTP_PLG_DIALOG = 245;
+            FILE_EXIST_DIALOG = 328, aSMB_PLG_DIALOG = 275, aSFTP_PLG_DIALOG = 245;
 
     private final static int numDialogTypes = 7;
     protected String toShowInAlertDialog = null, cookie = null, activeFileName, toAppend = null;
@@ -242,63 +242,53 @@ public class Dialogs implements DialogInterface.OnClickListener {
                     return dialogObj;
                 }
             case FILE_EXIST_DIALOG: {
-                    final View oc = factory.inflate( R.layout.file_exists, null );
-                    dialogObj = new AlertDialog.Builder( owner )
-                            .setIcon( android.R.drawable.ic_dialog_alert )
-                            .setTitle( R.string.error )
-                            .setView( oc )
-                            .setNegativeButton( R.string.dialog_cancel, this )
-                            .create();
-                    return dialogObj;
-                }
-            case CONFIRM_DIALOG:
-            case R.id.F8:
-            case R.id.F8t:
-            case R.id.donate:
-            case SMB_PLG_DIALOG:
-            case SFTP_PLG_DIALOG:
-            {
-                    return dialogObj = new AlertDialog.Builder( owner )
+                final View oc = factory.inflate( R.layout.file_exists, null );
+                dialogObj = new AlertDialog.Builder( owner )
                         .setIcon( android.R.drawable.ic_dialog_alert )
-                        .setTitle( R.string.confirm )
-                        .setMessage( "" )
-                        .setPositiveButton( R.string.dialog_ok, this )
+                        .setTitle( R.string.error )
+                        .setView( oc )
                         .setNegativeButton( R.string.dialog_cancel, this )
                         .create();
-                }
+                return dialogObj;
+            }
+            case R.id.F8:
+            case R.id.F8t: {
+                final View deleteView = factory.inflate( R.layout.delete, null );
+                return dialogObj = build( deleteView, owner.getString( R.string.delete_title ) );
+            }
             case PROGRESS_DIALOG: {
-                    final View progressView = factory.inflate( R.layout.progress, null );
-                    return dialogObj = new AlertDialog.Builder( owner )
+                final View progressView = factory.inflate( R.layout.progress, null );
+                return dialogObj = new AlertDialog.Builder( owner )
                         .setView( progressView )
                         .setTitle( R.string.progress )
                         .setPositiveButton( R.string.dialog_close, this )
                         .setNegativeButton( R.string.dialog_cancel, this )
                         .setCancelable( false )
                         .create();
-                }
+            }
             case ALERT_DIALOG: {
-                    return dialogObj = new AlertDialog.Builder( owner )
+                return dialogObj = new AlertDialog.Builder( owner )
                         .setIcon( android.R.drawable.ic_dialog_alert )
                         .setTitle( R.string.alert )
                         .setMessage( "" )
                         .setPositiveButton( R.string.dialog_ok, this )
                         .create();
-                }
+            }
             case R.id.about:
             case INFO_DIALOG: {
-                    AlertDialog.Builder adb = new AlertDialog.Builder( owner )
+                AlertDialog.Builder adb = new AlertDialog.Builder( owner )
                         .setIcon( android.R.drawable.ic_dialog_info )
                         .setTitle( R.string.info )
                         .setPositiveButton( R.string.dialog_ok, this );
-                    View tvs = factory.inflate( R.layout.info, null );
-                    if( tvs != null ) {
-                        tvs.setPadding( 0, 20, 0, 0 );
-                        adb.setView( tvs );
-                    } else
-                        adb.setMessage( "" );
-                    return dialogObj = adb.create();
-                }
+                View tvs = factory.inflate( R.layout.info, null );
+                if( tvs != null ) {
+                    tvs.setPadding( 0, 20, 0, 0 );
+                    adb.setView( tvs );
+                } else
+                    adb.setMessage( "" );
+                return dialogObj = adb.create();
             }
+        }
         } catch( Exception e ) {
             Log.e( TAG, "id=" + id, e );
         } finally {
@@ -695,23 +685,36 @@ public class Dialogs implements DialogInterface.OnClickListener {
             {
                 AlertDialog ad = (AlertDialog)dialog;
                 ad.setTitle( R.string.delete_title );
-                String str, summ = owner.panels.getActiveItemsSummary( R.id.F8t == id );
+                ArrayList<String> names = new ArrayList<String>();
+                String str, summ = owner.panels.getActiveItemsSummary( R.id.F8t == id, names );
                 if( summ == null ) {
                     str = owner.getString( R.string.no_items );
                     dialog.cancel();
                 } else
                     str = owner.getString( R.string.delete_q, summ );
-                ad.setMessage( str );
+                ((TextView)ad.findViewById( R.id.summary )).setText( str );
+                int n = names.size();
+                boolean show_preview = n > 1;
+                View pvb = ad.findViewById( R.id.preview_btn );
+                pvb.setVisibility( show_preview ? View.VISIBLE : View.GONE );
+                final View pvc = ad.findViewById( R.id.preview_ctr );
+                pvc.setVisibility( View.GONE );
+                pvb.setOnClickListener( v -> {
+                    pvc.setVisibility( View.VISIBLE );
+                    StringBuilder sb = new StringBuilder( n * 20 );
+                    for( String name : names ) {
+                        boolean dir = name.indexOf( "/" ) > 0;
+                        if( dir ) sb.append( "<b>" );
+                        sb.append( name );
+                        if( dir ) sb.append( "</b>" );
+                        sb.append( "<br/>" );
+                    }
+                    ((TextView)ad.findViewById( R.id.preview )).setText( Html.fromHtml( sb.toString() ) );
+                } );
                 break;
             }
             case R.id.donate:
                 ( (AlertDialog)dialog ).setMessage( owner.getString( R.string.donation ) );
-                break;
-            case SMB_PLG_DIALOG:
-                ( (AlertDialog)dialog ).setMessage( owner.getString( R.string.smb_missed ) );
-                break;
-            case SFTP_PLG_DIALOG:
-                ( (AlertDialog)dialog ).setMessage( owner.getString( R.string.sftp_missed ) );
                 break;
             case R.id.about: {
                     PackageInfo pi = null;
@@ -1083,12 +1086,6 @@ public class Dialogs implements DialogInterface.OnClickListener {
                     break;
                 case R.id.donate:
                         owner.startViewURIActivity( R.string.donate_uri );
-                        break;
-                case SMB_PLG_DIALOG:
-                        owner.startViewURIActivity( R.string.smb_app_uri );
-                        break;
-                case SFTP_PLG_DIALOG:
-                        owner.startViewURIActivity( R.string.sftp_app_uri );
                         break;
                 case FILE_EXIST_DIALOG:
                     owner.setResolution( Commander.REPLACE_ALL );
