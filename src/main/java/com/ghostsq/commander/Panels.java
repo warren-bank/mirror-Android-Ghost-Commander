@@ -695,6 +695,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         @Override
         public void onClick( DialogInterface idialog, int whichButton ) {
             if( whichButton == DialogInterface.BUTTON_POSITIVE ) {
+                Panels.this.warnOnRoot = false;
                 proceedToRestricted( which, uri, posTo );
             } else if( whichButton == DialogInterface.BUTTON_NEUTRAL ) {
                 uri = Uri.parse( Utils.str( old_path ) ? old_path : DEFAULT_LOC );
@@ -709,7 +710,6 @@ public class Panels implements AdapterView.OnItemSelectedListener,
 
     protected final void proceedToRestricted( int which, Uri uri, String posTo ) {
         try {
-//            warnOnRoot = Build.VERSION.SDK_INT > Build.VERSION_CODES.P;
             if( rootOnRoot )
                 uri = uri.buildUpon().scheme( "root" ).build();
             else {  // SAF
