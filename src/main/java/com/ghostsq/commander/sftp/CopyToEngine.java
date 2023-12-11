@@ -3,6 +3,7 @@ package com.ghostsq.commander.sftp;
 import android.content.Context;
 import android.net.wifi.WifiManager;
 import android.net.wifi.WifiManager.WifiLock;
+import android.os.PowerManager;
 import android.util.Log;
 
 import com.ghostsq.commander.Commander;
@@ -20,7 +21,8 @@ class CopyToEngine extends SFTPEngineBase // From a local fs to SFTP
     private   boolean move = false;
     private   boolean del_src_dir = false;
     private   WifiLock  wifiLock;
-    
+    private   PowerManager.WakeLock wakeLock;
+
     CopyToEngine( Commander c, SFTPAdapter a, File[] list, int move_mode_ ) {
         super( a, null );
         commander = c;
@@ -30,6 +32,9 @@ class CopyToEngine extends SFTPEngineBase // From a local fs to SFTP
         WifiManager manager = (WifiManager)ctx.getSystemService( Context.WIFI_SERVICE );
         wifiLock = manager.createWifiLock( WifiManager.WIFI_MODE_FULL_HIGH_PERF, TAG );
         wifiLock.setReferenceCounted( false );
+        PowerManager pm = (PowerManager)ctx.getSystemService( Context.POWER_SERVICE );
+        wakeLock = pm.newWakeLock( PowerManager.PARTIAL_WAKE_LOCK, "GC:CopyToSFTP" );
+        wakeLock.setReferenceCounted( false );
     }
 
     @Override
@@ -47,6 +52,7 @@ class CopyToEngine extends SFTPEngineBase // From a local fs to SFTP
                 sendProgress( null, Commander.OPERATION_FAILED );
                 return;
             }
+            wakeLock.acquire( 3600000 );
             wifiLock.acquire();
             String dest_path = Utils.mbAddSl(adapter.getUri().getPath() );
             if( !Utils.str( dest_path ) )
@@ -66,6 +72,7 @@ class CopyToEngine extends SFTPEngineBase // From a local fs to SFTP
             if( del_src_dir )
                 deleteDir( mList[0].getParentFile() );
             wifiLock.release();
+            wakeLock.release();
         }
     }
 

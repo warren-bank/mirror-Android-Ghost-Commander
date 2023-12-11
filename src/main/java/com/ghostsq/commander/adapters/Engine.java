@@ -79,7 +79,7 @@ public class Engine extends Thread {
             return true;
         }
         else {
-            Log.i( getClass().getName(), "Engine thread is not alive" );
+            Log.w( getClass().getName(), "Engine thread is not alive" );
             return false;
         }
     }

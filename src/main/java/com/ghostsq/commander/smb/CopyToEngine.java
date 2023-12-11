@@ -50,7 +50,7 @@ class CopyToEngine extends Engine // From a local fs to SMB share
         wifiLock = wm.createWifiLock( WifiManager.WIFI_MODE_FULL, TAG );
         wifiLock.setReferenceCounted( false );
         PowerManager pm = (PowerManager)ctx.getSystemService( Context.POWER_SERVICE );
-        wakeLock = pm.newWakeLock( PowerManager.PARTIAL_WAKE_LOCK, TAG );
+        wakeLock = pm.newWakeLock( PowerManager.PARTIAL_WAKE_LOCK, "GC:CopyToSMB" );
         wakeLock.setReferenceCounted( false );
     }
 

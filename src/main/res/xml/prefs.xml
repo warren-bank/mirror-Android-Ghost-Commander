@@ -307,6 +307,11 @@
                 android:title="@string/scan_all"
                 android:summary="@string/summary_scan_all"
                 android:defaultValue="true"/>
+		    <CheckBoxPreference
+                android:key="foreground_service"
+                android:title="@string/foreground_service"
+                android:summary="@string/summary_foreground_service"
+                android:defaultValue="false"/>
 		    </PreferenceScreen>
     </PreferenceCategory>
 </PreferenceScreen>

@@ -10,6 +10,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.text.format.DateFormat;
 import android.util.DisplayMetrics;
@@ -116,6 +117,9 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
     }
 
     protected class ReaderHandler extends Handler {
+        public ReaderHandler() {
+            super( Looper.getMainLooper() );
+        }
         @Override
         public void handleMessage( Message msg ) {
             try {
@@ -138,6 +142,9 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
     };
 
     protected class SimpleHandler extends Handler {
+        public SimpleHandler() {
+            super( Looper.getMainLooper() );
+        }
         @Override
         public void handleMessage( Message msg ) {
             commander.notifyMe( msg );

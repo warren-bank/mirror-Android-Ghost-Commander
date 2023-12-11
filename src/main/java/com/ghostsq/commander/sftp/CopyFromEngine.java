@@ -4,6 +4,7 @@ import android.content.Context;
 import android.net.Uri;
 import android.net.wifi.WifiManager;
 import android.net.wifi.WifiManager.WifiLock;
+import android.os.PowerManager;
 import android.util.Log;
 
 import com.ghostsq.commander.Commander;
@@ -26,6 +27,7 @@ class CopyFromEngine extends SFTPEngineBase
     private   CommanderAdapter rcp;
     private   boolean       move;
     protected WifiLock      wifiLock;
+    private   PowerManager.WakeLock wakeLock;
 
     CopyFromEngine( Commander c, SFTPAdapter a, Item[] list, boolean move_, CommanderAdapter rcp ) {
         super( a, list );
@@ -38,6 +40,9 @@ class CopyFromEngine extends SFTPEngineBase
         WifiManager manager = (WifiManager)ctx.getApplicationContext().getSystemService( Context.WIFI_SERVICE );
         wifiLock = manager.createWifiLock( WifiManager.WIFI_MODE_FULL, TAG );
         wifiLock.setReferenceCounted( false );
+        PowerManager pm = (PowerManager)ctx.getSystemService( Context.POWER_SERVICE );
+        wakeLock = pm.newWakeLock( PowerManager.PARTIAL_WAKE_LOCK, "GC:CopyToSFTP" );
+        wakeLock.setReferenceCounted( false );
     }
     @Override
     public void run() {
@@ -54,6 +59,7 @@ class CopyFromEngine extends SFTPEngineBase
                 recipient = null;
 
             wifiLock.acquire();
+            wakeLock.acquire( 3600000 );
             int total = copyFiles( mList, "", rcp.getUri() );
             if( recipient != null ) {
                   sendReceiveReq( new File( rcp.getUri().getPath() ), move );
@@ -69,6 +75,7 @@ class CopyFromEngine extends SFTPEngineBase
         } finally {
             finalize();
             wifiLock.release();
+            wakeLock.release();
         }
     }
     

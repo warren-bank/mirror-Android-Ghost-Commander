@@ -80,6 +80,7 @@ class ListEngine extends Engine implements ChannelSftp.LsEntrySelector {
             boolean dirsz = ( mode & CommanderAdapter.MODE_DIRSZ  ) == CommanderAdapter.SHOW_DIRSZ;
             resList = new ArrayList<Item>();
             if( sq == null ) {
+                Log.d( TAG, "ls " + path );
                 sftp.ls( path, this );
             } else {
                 searchInDirectory( path );

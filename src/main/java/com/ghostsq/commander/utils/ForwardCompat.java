@@ -203,7 +203,7 @@ public class ForwardCompat
     }
 
     @TargetApi(Build.VERSION_CODES.O)
-    public  static void createNotificationChannel( NotificationManager n_m, String c_id, String ch_name, String  ch_descr, int ch_importance ) {
+    public  static void createNotificationChannel( NotificationManager n_m, String c_id, String ch_name, String ch_descr, int ch_importance ) {
         NotificationChannel channel = new NotificationChannel( c_id, ch_name, ch_importance );
         channel.setDescription( ch_descr );
         if( ch_importance > NotificationManager.IMPORTANCE_DEFAULT )

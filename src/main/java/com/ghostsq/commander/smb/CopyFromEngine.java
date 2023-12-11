@@ -51,7 +51,7 @@ class CopyFromEngine extends Engine // From a SMB share to receiver
         wifiLock = manager.createWifiLock( WifiManager.WIFI_MODE_FULL_HIGH_PERF, TAG );
         wifiLock.setReferenceCounted( false );
         PowerManager pm = (PowerManager)ctx.getSystemService( Context.POWER_SERVICE );
-        wakeLock = pm.newWakeLock( PowerManager.PARTIAL_WAKE_LOCK, TAG );
+        wakeLock = pm.newWakeLock( PowerManager.PARTIAL_WAKE_LOCK, "GC:CopyFromSMB" );
         wakeLock.setReferenceCounted( false );
     }
     @Override
