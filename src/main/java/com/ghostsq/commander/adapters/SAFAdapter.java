@@ -405,8 +405,9 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         if( doc_col_pos < 0 ) { // not a system storage
             int last_sl_pos = doc_segm.lastIndexOf( '/' );
             if( last_sl_pos < 0 )
-                return null;
-            doc_segm = doc_segm.substring( 0, last_sl_pos );
+                Log.w( TAG, "No slash in doc segment: " + doc_segm );
+            else
+                doc_segm = doc_segm.substring( 0, last_sl_pos );
             return u.buildUpon().path( null ).appendPath( paths.get( 0 ) ).appendPath( paths.get( 1 ) ).appendPath( paths.get( 2 ) ).appendPath( doc_segm ).build();
         }
         if( doc_col_pos == doc_segm.length() - 1 )
@@ -713,18 +714,17 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     @Override
     public void populateContextMenu( ContextMenu menu, AdapterView.AdapterContextMenuInfo acmi, int num ) {
         try {
+            Item item = (Item)getItem( acmi.position );
             if( acmi.position != 0 ) {
-                Item item = (Item)getItem( acmi.position );
                 if( !item.dir && ".zip".equals( Utils.getFileExt( item.name ) ) ) {
                     menu.add( CM_OPERATION, R.id.open, CM_OPERATION, R.string.open );
 // FIXME                    menu.add( 0, R.id.extract, 0, R.string.extract_zip );
                 }
                 if( item.dir && num == 1 ) {
                     menu.add( CM_SPECIAL, R.id.rescan_dir, CM_SPECIAL, R.string.rescan );
+                    if( item instanceof FileItem && ((FileItem)item).f() != null )
+                        menu.add( CM_NAVIGATION, R.id.open_native, CM_NAVIGATION, R.string.open_native );
                 }
-            }
-            if( num == 1 && ( acmi.position == 0 || ( (Item)getItem( acmi.position ) ).dir ) ) {
-                menu.add( CM_NAVIGATION, R.id.open_native, CM_NAVIGATION, R.string.open_native );
             }
             super.populateContextMenu( menu, acmi, num );
         } catch( Exception e ) {

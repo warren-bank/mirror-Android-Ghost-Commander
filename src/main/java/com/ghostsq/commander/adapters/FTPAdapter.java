@@ -347,28 +347,27 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
         return false;
     }
 
-    
     @Override
     public Uri getItemUri( int position ) {
         Uri u = getUri();
         if( u == null ) return null;
         return u.buildUpon().appendEncodedPath( getItemName( position, false ) ).build();
     }
+
     @Override
     public String getItemName( int position, boolean full ) {
-        if( items != null && position > 0 && position <= items.length ) {
-            if( full ) {
-                String path = toString();
-                if( path != null && path.length() > 0 ) {
-                    if( path.charAt( path.length() - 1 ) != SLC )
-                        path += SLS;
-                    return path + items[position-1].getName();
-                }
-            }
-            return items[position-1].getName();
-        }
-        return null;
+        if( items == null || position <= 0 || position > items.length )
+            return null;
+        if( !full )
+            return items[position - 1].name;
+        String path = toString();
+        if( path.length() == 0 )
+            return null;
+        if( path.charAt( path.length() - 1 ) != SLC )
+            path += SLS;
+        return path + items[position - 1].name;
     }
+
     @Override
     public void openItem( int position ) {
         if( position == 0 ) { // ..

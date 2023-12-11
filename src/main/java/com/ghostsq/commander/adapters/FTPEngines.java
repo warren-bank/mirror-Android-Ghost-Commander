@@ -237,7 +237,6 @@ public final class FTPEngines {
             int i = 0;
             for( LsItem item : subitems ) {
                 i++;
-                yield();
                 if( isStopReq() ) return 0;
                 int np = (int)(i * conv);
                 if( np - conv + 1 >= progress ) {

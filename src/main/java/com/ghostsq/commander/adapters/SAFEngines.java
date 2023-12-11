@@ -167,7 +167,6 @@ public final class SAFEngines {
             int i = 0;
             for( SAFAdapter.SAFItem item : children ) {
                 i++;
-                yield();
                 if( isStopReq() )
                     throw new Exception( owner.ctx.getString( R.string.interrupted ) );
                 int np = (int)(i * conv);

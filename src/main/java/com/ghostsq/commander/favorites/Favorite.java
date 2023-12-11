@@ -105,14 +105,14 @@ public class Favorite {
         }
     }
 
-    public final static void erasePrefs( String id, SharedPreferences.Editor ed ) {
+    public static void erasePrefs( String id, SharedPreferences.Editor ed ) {
         ed.remove( "URI_" + id );
         ed.remove( "CMT_" + id );
         ed.remove( "CRS_" + id );
         ed.remove( "CRD_" + id );
     }
     
-    public final static Favorite restore( Context ctx, String id, SharedPreferences sp ) {
+    public static Favorite restore( Context ctx, String id, SharedPreferences sp ) {
         String sv = sp.getString( "URI_" + id, null );
         if( sv == null ) return null;
         Uri uri = null;

@@ -77,8 +77,9 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     private final static String TAG = "GhostCommanderActivity";
     public final static int REQUEST_CODE_PREFERENCES = 1, REQUEST_CODE_SRV_FORM = 2, REQUEST_CODE_OPEN = 3, REQUEST_CODE_MULT_RENAME = 4;
     public final static String PREF_RESTORE_ACTION = "com.ghostsq.commander.PREF_RESTORE";
-    private final static String ONGOING_CHANNEL  = "com.ghostsq.commander.channel.ONGOING";
-    private final static String ATTENTION_CHANNEL= "com.ghostsq.commander.channel.ATTENTION";
+    public final static String FOREGROUND_CHANNEL  = "com.ghostsq.commander.channel.FOREGROUND";
+    public final static String ONGOING_CHANNEL  = "com.ghostsq.commander.channel.ONGOING";
+    public final static String ATTENTION_CHANNEL= "com.ghostsq.commander.channel.ATTENTION";
 
     private ArrayList<Dialogs> dialogs;
     private ProgressDialog waitPopup;
@@ -156,7 +157,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         super.onCreate( savedInstanceState );
         SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( this );
         // a hack to let the file path be exposed on newer systems
-        if( android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.M &&
+        if( Build.VERSION.SDK_INT > Build.VERSION_CODES.M &&
                ( !shared_pref.getBoolean( "open_content", true ) || 
                  !shared_pref.getBoolean( "send_content", true ) ) ) {
             StrictMode.VmPolicy.Builder builder = new StrictMode.VmPolicy.Builder();
@@ -186,7 +187,14 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                     NotificationManager.IMPORTANCE_HIGH );
         }
 
-        bindService( new Intent( this, BackgroundWork.class ), this, Context.BIND_AUTO_CREATE );
+        Intent start_svc = new Intent( this, BackgroundWork.class );
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && shared_pref.getBoolean( "foreground_service", false ) ) {
+            ForwardCompat.createNotificationChannel( notMan, FOREGROUND_CHANNEL, getString( R.string.foreground_service ), "",
+                    NotificationManager.IMPORTANCE_LOW );
+            startForegroundService( start_svc );
+            bindService( start_svc, this, BIND_IMPORTANT  );
+        } else
+            bindService( start_svc, this, BIND_AUTO_CREATE | BIND_IMPORTANT );
 
         SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
         PackageInfo pi = null;
@@ -348,6 +356,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             notMan.cancelAll();
         panels.Destroy();
         unbindService( this );
+        stopService( new Intent( this, BackgroundWork.class ) );
         Utils.cleanTempDirs( this );
         if( isFinishing() && exit ) {
             Log.i( TAG, "Good bye cruel world..." );

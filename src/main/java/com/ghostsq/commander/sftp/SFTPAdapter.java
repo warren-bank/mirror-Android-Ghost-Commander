@@ -403,18 +403,16 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
 
     @Override
     public String getItemName( int position, boolean full ) {
-        if( items != null && position > 0 && position <= items.length ) {
-            if( full ) {
-                String path = toString();
-                if( path != null && path.length() > 0 ) {
-                    if( path.charAt( path.length() - 1 ) != SLC )
-                        path += SLS;
-                    return path + items[position - 1].name;
-                }
-            }
+        if( items == null || position <= 0 || position > items.length )
+            return null;
+        if( !full )
             return items[position - 1].name;
-        }
-        return null;
+        String path = toString();
+        if( path.length() == 0 )
+            return null;
+        if( path.charAt( path.length() - 1 ) != SLC )
+            path += SLS;
+        return path + items[position - 1].name;
     }
 
     @Override

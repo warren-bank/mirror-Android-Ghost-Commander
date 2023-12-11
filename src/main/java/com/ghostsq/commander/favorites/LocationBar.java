@@ -1,20 +1,7 @@
 package com.ghostsq.commander.favorites;
 
-import java.lang.String;
-import java.util.NoSuchElementException;
-import java.util.ArrayList;
-
-import com.ghostsq.commander.FileCommander;
-import com.ghostsq.commander.Panels;
-import com.ghostsq.commander.R;
-import com.ghostsq.commander.adapters.SAFAdapter;
-import com.ghostsq.commander.utils.Credentials;
-import com.ghostsq.commander.utils.Utils;
-
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.content.res.Resources;
-import android.content.res.Resources.NotFoundException;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
@@ -25,9 +12,9 @@ import android.util.TypedValue;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.View.OnClickListener;
 import android.view.View.OnKeyListener;
+import android.view.ViewGroup;
 import android.widget.AutoCompleteTextView;
 import android.widget.BaseAdapter;
 import android.widget.Button;
@@ -36,6 +23,13 @@ import android.widget.Filter;
 import android.widget.Filterable;
 import android.widget.ListView;
 import android.widget.TextView;
+
+import com.ghostsq.commander.FileCommander;
+import com.ghostsq.commander.Panels;
+import com.ghostsq.commander.R;
+import com.ghostsq.commander.adapters.SAFAdapter;
+import com.ghostsq.commander.utils.Credentials;
+import com.ghostsq.commander.utils.Utils;
 
 public class LocationBar extends BaseAdapter implements Filterable, OnKeyListener, OnClickListener, TextWatcher {
     private final String TAG = getClass().getName();
@@ -180,6 +174,7 @@ public class LocationBar extends BaseAdapter implements Filterable, OnKeyListene
 			if( edit != null ) {
 				edit.setText( Favorite.screenPwd( uri ) );
 				edit.showDropDown();
+				edit.setSelection( edit.length() );
 				edit.requestFocus();
 			}
 			CheckBox star = (CheckBox)c.findViewById( R.id.star );

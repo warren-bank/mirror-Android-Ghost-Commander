@@ -247,8 +247,7 @@ public class StreamServer extends Service {
                 }
                   
                 OutputStreamWriter osw = new OutputStreamWriter( os );
-                yield();
-                
+
                 is = data_socket.getInputStream();
                 if( is == null ) {
                     Log.e( TAG, "Can't get the input stream" );

@@ -247,4 +247,13 @@ public class Favorites extends ArrayList<Favorite>
         ed.clear();
         ed.commit();
     }
+
+    public final Favorite get( String id ) {
+        if( id == null ) return null;
+        for( Favorite f : this ) {
+            if( id.equals( f.getID() ) )
+                return f;
+        }
+        return null;
+    }
 }

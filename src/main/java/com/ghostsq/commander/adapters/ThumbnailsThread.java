@@ -144,7 +144,6 @@ class ThumbnailsThread extends Thread {
                     else
                         i--;
                     if( !proc_visible ) {
-                        yield();
                         sleep( 10 );
                     }
 
@@ -230,7 +229,6 @@ class ThumbnailsThread extends Thread {
                         // Log.v( TAG, "Time to refresh!" );
                         Message msg = thread_handler.obtainMessage( NOTIFY_THUMBNAIL_CHANGED );
                         msg.sendToTarget();
-                        yield();
                         proc_visible = false;
                         need_update = false;
                         processed = 0;
