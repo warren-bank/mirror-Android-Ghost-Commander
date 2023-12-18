@@ -312,6 +312,11 @@
                 android:title="@string/foreground_service"
                 android:summary="@string/summary_foreground_service"
                 android:defaultValue="false"/>
+		    <CheckBoxPreference
+                android:key="show_scrollbars"
+                android:title="@string/show_scrollbars"
+                android:summary="@string/summary_show_scrollbars"
+                android:defaultValue="true"/>
 		    </PreferenceScreen>
     </PreferenceCategory>
 </PreferenceScreen>

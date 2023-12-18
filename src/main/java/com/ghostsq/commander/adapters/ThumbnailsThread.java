@@ -25,7 +25,7 @@ import android.provider.MediaStore.Images;
 import android.provider.MediaStore.Images.Media;
 import android.provider.MediaStore.Video;
 import android.util.Log;
-import android.util.SparseArray;
+import android.util.LruCache;
 
 import com.ghostsq.commander.PictureViewer;
 import com.ghostsq.commander.adapters.CommanderAdapter.Item;
@@ -82,11 +82,9 @@ class ThumbnailsThread extends Thread {
             return d;
         }
     }
-    /*
-    @SuppressLint("NewApi")
-    public static final LruCache<Integer, Thumbnail> thumbnailCache = new LruCache(100); 
-    */
-    public static final SparseArray<Thumbnail> thumbnailCache = new SparseArray<Thumbnail>();
+    public static final LruCache<Integer, Thumbnail> thumbnailCache = new LruCache<>(100);
+
+    //public static final SparseArray<Thumbnail> thumbnailCache = new SparseArray<Thumbnail>();
 
     ThumbnailsThread( CommanderAdapterBase owner, Handler thread_handler, String base_path, Item[] list ) {
         this.owner = owner;
