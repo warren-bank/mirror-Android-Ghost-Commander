@@ -212,6 +212,8 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
         try {
             Log.v( TAG, "connectAndLogin() is called in thread " + Thread.currentThread().getId() );
             Uri u = uri;
+            if( u == null )
+                return SFTPConnection.NO_CONNECT;
             int port = u.getPort();
             if( port == -1 )
                 port = 22;

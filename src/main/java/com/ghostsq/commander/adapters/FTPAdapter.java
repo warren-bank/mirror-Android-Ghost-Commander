@@ -575,22 +575,33 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     @Override
     public Item getItem( Uri u ) {
         try {
+            List<String> segs = u.getPathSegments();
+            if( segs.size() == 0 ) {
+                Item item = new Item( "/" );
+                item.dir = true;
+                return item;
+            }
+            if( items != null && uri != null ) {
+                int i_last = segs.size() - 1;
+                String name = segs.get( i_last );
+                StringBuilder sb = new StringBuilder();
+                for( int i = 0; i < i_last; i++ )
+                    sb.append( "/" ).append( segs.get( i ) );
+                String dir_path = sb.toString();
+                if( Utils.mbAddSl( uri.getPath() ).equals( Utils.mbAddSl( dir_path ) ) ) {
+                    for( Item item : items ) {
+                        if( item.name.equals( name ) ) {
+                            Log.d( TAG, "Found item: " + item );
+                            return item;
+                        }
+                    }
+                }
+            }
             setFTPMode( u );
             if( theUserPass == null || theUserPass.isNotSet() )
                 theUserPass = new FTPCredentials( u.getUserInfo() );
             if( ftp.connectAndLogin( u, theUserPass.getUserName(), theUserPass.getPassword(), false ) > 0 ) {
-                List<String> segs = u.getPathSegments();
-                if( segs.size() == 0 ) {
-                    Item item = new Item( "/" );
-                    item.dir = true;
-                    return item;
-                }
                 String prt_path = "";
-                /*
-                for( int i = 0; i < segs.size()-1; i++ ) {
-                    prt_path += "/" + segs.get( i );
-                }
-                */
                 prt_path = u.getPath();
                 LsItem[] subItems = ftp.getDirList( prt_path, true );
                 if( subItems == null ) {
@@ -636,7 +647,7 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
             if( ftp.isLoggedIn() )
                 return ftp.prepRetr( u.getPath(), skip );
         } catch( Exception e ) {
-            Log.e( TAG, u.getPath(), e );
+            Log.e( TAG, u != null ? u.getPath() : null, e );
         }
         return null;
     }

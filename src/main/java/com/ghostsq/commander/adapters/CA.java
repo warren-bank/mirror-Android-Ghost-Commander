@@ -36,32 +36,32 @@ final public class CA {
     public static final String TAG = "CA";
 
     // URI schemes hash codes
-    protected static final int    home_schema_h =   "home".hashCode();
-    protected static final int     zip_schema_h =    "zip".hashCode();
-    protected static final int     ftp_schema_h =    "ftp".hashCode();
-    protected static final int    sftp_schema_h =   "sftp".hashCode();
-    protected static final int     smb_schema_h =    "smb".hashCode();
-    protected static final int    root_schema_h =   "root".hashCode();
-    protected static final int     mnt_schema_h =  "mount".hashCode();
-    protected static final int    apps_schema_h =   "apps".hashCode();
-    protected static final int    favs_schema_h =   "favs".hashCode();
-    protected static final int    file_schema_h =   "file".hashCode();
-    protected static final int      ms_schema_h =     "ms".hashCode();
-    protected static final int content_schema_h ="content".hashCode();
-    protected static final int     saf_schema_h =    "saf".hashCode();
+     public static final int    home_schema_h =   "home".hashCode();
+     public static final int     zip_schema_h =    "zip".hashCode();
+     public static final int     ftp_schema_h =    "ftp".hashCode();
+     public static final int    sftp_schema_h =   "sftp".hashCode();
+     public static final int     smb_schema_h =    "smb".hashCode();
+     public static final int    root_schema_h =   "root".hashCode();
+     public static final int     mnt_schema_h =  "mount".hashCode();
+     public static final int    apps_schema_h =   "apps".hashCode();
+     public static final int    favs_schema_h =   "favs".hashCode();
+     public static final int    file_schema_h =   "file".hashCode();
+     public static final int      ms_schema_h =     "ms".hashCode();
+     public static final int content_schema_h ="content".hashCode();
+     public static final int     saf_schema_h =    "saf".hashCode();
 
     public final static boolean isLocal( String scheme ) {
         return scheme == null || scheme.length() == 0 || "file".equals( scheme );
     }
 
-    public final static CommanderAdapter CreateAdapter( Uri uri, Commander c ) {
+    public static CommanderAdapter CreateAdapter( Uri uri, Commander c ) {
         CommanderAdapter ca = CreateAdapterInstance( uri, c.getContext() );
         if( ca != null )
             ca.Init( c );
         return ca;
     }
 
-    public final static CommanderAdapter CreateAdapterInstance( Uri uri, Context c ) {
+    public static CommanderAdapter CreateAdapterInstance( Uri uri, Context c ) {
         return CreateAdapterInstance( uri, c, null );
     }
 
@@ -72,7 +72,7 @@ final public class CA {
      * @return an instance of the adapter.
      *   ??? should it return FSAdapter or null on a failure???
      */
-    public final static CommanderAdapter CreateAdapterInstance( Uri uri, Context ctx, ClassLoader pcl ) {
+    public static CommanderAdapter CreateAdapterInstance( Uri uri, Context ctx, ClassLoader pcl ) {
         String scheme = uri.getScheme();
         if( !Utils.str( scheme ) ) return new FSAdapter( ctx );
         final int scheme_h = scheme.hashCode();

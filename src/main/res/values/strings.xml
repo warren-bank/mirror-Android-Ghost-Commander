@@ -423,6 +423,8 @@ Use \%# for a file counter, \%## with 2 digits and so on.
 <string name="summary_cpmv_err_ign">Suppress root mode errors when a file is copied to a file system which does not support permissions.</string>
 <string name="foreground_service">Runs file operations in a foreground service</string>
 <string name="summary_foreground_service">If when the device\'s sleep breaks a file operation, try to check this option on. A notification icon will be shown all the time the app is active.</string>
+<string name="show_scrollbars">File panels have scrollbar</string>
+<string name="summary_show_scrollbars">Uncheck to disable the file panels scroll bars.</string>
 <string name="scan_all">Scan all files</string>
 <string name="summary_scan_all">Untick to scan only media files</string>
 <string name="execute_command">Execute a command</string>

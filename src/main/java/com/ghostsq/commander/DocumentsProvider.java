@@ -17,7 +17,7 @@ import android.os.storage.StorageManager;
 import android.provider.DocumentsContract;
 import android.provider.DocumentsContract.Root;
 import android.util.Log;
-import android.util.SparseBooleanArray;
+import android.util.LruCache;
 import android.widget.ListAdapter;
 import android.widget.Toast;
 
@@ -33,6 +33,7 @@ import com.ghostsq.commander.utils.Utils;
 
 import java.io.FileNotFoundException;
 import java.util.Calendar;
+import java.util.Date;
 
 import static android.provider.DocumentsContract.Document;
 
@@ -76,17 +77,30 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
     public Cursor queryRoots( String[] projection ) throws FileNotFoundException {
         final MatrixCursor c = new MatrixCursor( projection != null ? projection : DEFAULT_ROOT_PROJECTION );
         for( Favorite f : favorites ) {
+            Uri fu = f.getUri();
+            String scheme = fu.getScheme();
+            if( !Utils.str( scheme ) ) continue;
+            int scheme_h = scheme.hashCode();
+            if( CA.zip_schema_h != scheme_h &&
+                CA.ftp_schema_h != scheme_h &&
+               CA.sftp_schema_h != scheme_h &&
+                CA.smb_schema_h != scheme_h )
+                continue;
+            Credentials crd = f.getCredentials();
+            if( crd == null )
+                continue;
+            if( crd.getPassword() == null )
+                continue;
             DocID did = new DocID();
-            did.setFID( f.getID() );
+            did.setFID( f.getID() ).setPath( "" );
             String s_uri = f.getUriString( true ), comment = f.getComment();
             final MatrixCursor.RowBuilder row = c.newRow();
             row.add( Root.COLUMN_ROOT_ID, f.getID() );
             row.add( Root.COLUMN_TITLE,  comment == null ? s_uri : comment  );
             row.add( Root.COLUMN_SUMMARY,comment == null ?  null : s_uri  );
-            row.add( Root.COLUMN_FLAGS, Root.FLAG_SUPPORTS_IS_CHILD );
+            row.add( Root.COLUMN_FLAGS, Root.FLAG_SUPPORTS_CREATE );
             row.add( Root.COLUMN_DOCUMENT_ID, did.compose() );
-            Uri fu = f.getUri();
-            row.add( Root.COLUMN_ICON, fu != null ? CA.getDrawableIconId( fu.getScheme() ) : R.mipmap.icon );
+            row.add( Root.COLUMN_ICON, CA.getDrawableIconId( scheme ) );
         }
         return c;
     }
@@ -109,14 +123,15 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
         RootCommander rc = getRootCom( did );
         if( rc == null ) return null;
         final MatrixCursor c = new MatrixCursor( projection != null ? projection : DEFAULT_CHILD_PROJECTION );
-        if( did.getPath() == null && did.getPos() == null ) {
+        if( !Utils.str( did.getPath() ) ) {
+            Log.d( TAG, "Root doc: " + doc_id );
             rc.toRow( doc_id, c.newRow() );
             return c;
         }
         Item item = rc.getItem( did );
         if( item == null )
             throw new FileNotFoundException( "No item for " + doc_id );
-        rc.itemToRow( doc_id, item, c.newRow() );
+        rc.itemToRow( did, item, c.newRow(), false );
         return c;
     }
 
@@ -147,13 +162,13 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
                 ctr_uri = fav_uri.buildUpon().path( id_path ).build();
             } else
                 ctr_uri = fav_uri;
-            Uri ready_uri = DocumentsContract.buildChildDocumentsUri( DOCUMENTS_AUTHORITY, ctr_id );
+            Uri ready_uri = DocumentsContract.buildChildDocumentsUri( DOCUMENTS_AUTHORITY, ctr_did.compose() );
             rc.setPendingListOperation( ready_uri );
             rc.ca.readSource( ctr_uri, null );
             c.setNotificationUri( cr, ready_uri );
             return c;
         } else {
-            Log.d( TAG, "ready? " );
+            Log.d( TAG, "ready? " + rc.status );
             String base_path = Utils.mbAddSl( rc.f.getUri().getPath() );
             Uri ca_uri = rc.ca.getUri();
             int uri_hash = ca_uri.hashCode();
@@ -182,8 +197,8 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
                 } else
                     id_path = item_path;
                 DocID item_did = new DocID();
-                item_did.setFID( ctr_did.getFID() ).setPos( i ).setPath( id_path ).setParentHash( uri_hash );
-                rc.itemToRow( item_did.compose(), item, c.newRow() );
+                item_did.setFID( ctr_did.getFID() ).setPath( id_path );//.setParentHash( uri_hash ).setPos( i );
+                rc.itemToRow( item_did, item, c.newRow(), true );
             }
             rc.status = 0;
             return c;
@@ -220,7 +235,7 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
         }
         return null;
     }
-
+/*
     public String renameDocument( String doc_id, String name ) throws FileNotFoundException {
         DocID did = new DocID( doc_id );
         RootCommander rc = getRootCom( did );
@@ -244,25 +259,36 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
         cis.append( did.getPos(), true );
         rc.ca.deleteItems( cis );
     }
-
+*/
     public String createDocument( String ctr_id, String mime, String name ) throws FileNotFoundException {
-        if( !DocumentsContract.Document.MIME_TYPE_DIR.equals( mime ) )
-            throw new UnsupportedOperationException( "Only folder create is supported" );
+        Log.d( TAG, "createDocument " + ctr_id + " " + name );
         DocID ctr_did = new DocID( ctr_id );
         RootCommander rc = getRootCom( ctr_did );
         if( rc == null )
             throw new FileNotFoundException( "Invalid root" );
-        rc.ca.createFolder( name );
+        Item item = new Item();
+        item.name = name;
+        if( DocumentsContract.Document.MIME_TYPE_DIR.equals( mime ) ) {
+            rc.ca.createFolder( name );
+            item.dir = true;
+        } else {
+            rc.ca.createFile( name );
+            item.size = 0;
+        }
 
         // TODO: review and optimize this:
         Uri new_uri = rc.ca.getUri().buildUpon().appendPath( name ).build();
         String new_path = new_uri.getPath();
         String base_path = Utils.mbAddSl( rc.f.getUri().getPath() );
-        String id_path = null;
+        String id_path;
         if( base_path != null && new_path.startsWith( base_path ) ) {
             id_path = new_path.substring( base_path.length() );
         } else
             id_path = new_path;
+        item.uri = new_uri;
+        item.date = new Date();
+        rc.cacheItem( id_path, item );
+
         DocID new_did = new DocID();
         new_did.setFID( ctr_did.getFID() ).setPath( id_path );
         return new_did.compose();
@@ -299,9 +325,11 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
         public CommanderAdapter ca;
         public int status = 0;
         private Uri readyUri;
+        private LruCache<String, Item> cache;
 
         public RootCommander( Favorite f ) {
             this.f = f;
+            cache = new LruCache<>( 1000 );
         }
 
         @Override
@@ -355,8 +383,8 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
             }
             if( m.what == OPERATION_COMPLETED_REFRESH_REQUIRED ) {
                 Log.d( TAG, "Operation completed, user need to refresh " );
-                status = OPERATION_COMPLETED;
-                    showInfo( getContext().getString( R.string.refresh ) );
+                status = 0;
+                showInfo( getContext().getString( R.string.refresh ) );
                 return false;
             }
             if( m.what == OPERATION_FAILED || m.what == OPERATION_FAILED_LOGIN_REQUIRED ) {
@@ -383,53 +411,48 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
             readyUri = ready_uri;
         }
 
-        public boolean verifyFolderContext( DocID did ) throws FileNotFoundException {
-            Integer i_ph = did.getParentHash();
-            if( ca == null )
-                throw new FileNotFoundException( "No adapter" );
-            if( i_ph == null )
-                throw new FileNotFoundException( "No parent hash" );
-            Uri ca_uri = ca.getUri();
-            if( ca_uri == null || ca_uri.hashCode() != i_ph )
-                throw new FileNotFoundException( "Wrong folder" );
-            Integer i_pos = did.getPos();
-            if( i_pos == null )
-                throw new FileNotFoundException( "Unknown position" );
-            return true;
-        }
-
         public Item getItem( DocID did ) {
-            if( ca == null ) {
-                Log.e( TAG, "No adapter for " + did );
+            if( did == null )
                 return null;
-            }
-            if( did.getPos() != null ) {
-                // TODO: verify that we still in the same location
-                Item item = (Item)((ListAdapter)ca).getItem( did.getPos() );
+            String id_path = did.getPath();
+            Item item = cache.get( id_path );
+            if( item != null ) {
+                Log.v( TAG, "Item from cache: " + did );
                 if( item.uri == null )
-                    item.uri = ca.getUri().buildUpon().appendPath( item.name ).build();
-                return item;
+                    item.uri = getItemUri( id_path );
             } else {
-                String id_path = did.getPath();
-                if( Utils.str( id_path ) && id_path.charAt( 0 ) != '/' )
-                    id_path = Utils.mbAddSl( f.getUri().getPath() ) + id_path;
-                Uri ca_uri = ca.getUri();
-                Uri item_uri = ca_uri.buildUpon().path( id_path ).build();
-                Item item = ca.getItem( item_uri );
+                if( ca == null ) {
+                    Log.e( TAG, "No adapter for " + did );
+                    return null;
+                }
+                Uri item_uri = getItemUri( id_path );
+                item = ca.getItem( item_uri );
+                if( item == null ) {
+                    Log.e( TAG, "No item for " + did );
+                    return null;
+                }
+                cache.put( id_path, item );
                 if( item.uri == null )
                     item.uri = item_uri;
-                return item;
             }
+            return item;
         }
 
-        public void itemToRow( String doc_id, Item item, MatrixCursor.RowBuilder row ) {
-            if( item == null ) {
-                Log.e( TAG, "No item!" );
-                return;
-            }
+        public Uri getItemUri( String id_path ) {
+            String full_path = id_path;
+            if( Utils.str( full_path ) && id_path.charAt( 0 ) != '/' )
+                full_path = Utils.mbAddSl( f.getUri().getPath() ) + id_path;
+            return f.getUri().buildUpon().path( full_path ).build();
+        }
+
+        public void itemToRow( DocID did, Item item, MatrixCursor.RowBuilder row, boolean to_cache ) throws FileNotFoundException {
+            if( item == null )
+                throw new FileNotFoundException( "No item!" );
+            if( BuildConfig.DEBUG )
+                Log.v( TAG, did.compose() + " Item: " + item.name );
             Calendar cal = Calendar.getInstance();
             if( item.date != null ) cal.setTime( item.date );
-            row.add( Document.COLUMN_DOCUMENT_ID, doc_id );
+            row.add( Document.COLUMN_DOCUMENT_ID, did.compose() );
             row.add( Document.COLUMN_DISPLAY_NAME, item.name );
             row.add( Document.COLUMN_SIZE, item.size );
             row.add( Document.COLUMN_LAST_MODIFIED, cal.getTimeInMillis() );
@@ -437,11 +460,15 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
             row.add( Document.COLUMN_ICON, item.icon_id );
             int flags = 0;
             if( ca != null ) {
-                if( ca.hasFeature( CommanderAdapter.Feature.F7 ) && item.dir ) flags |= Document.FLAG_DIR_SUPPORTS_CREATE;
-                if( ca.hasFeature( CommanderAdapter.Feature.F2 ) )             flags |= Document.FLAG_SUPPORTS_RENAME;
-                if( ca.hasFeature( CommanderAdapter.Feature.F8 ) )             flags |= Document.FLAG_SUPPORTS_DELETE;
+                Uri ca_uri = ca.getUri();
+                if( ca.hasFeature( CommanderAdapter.Feature.F7 ) && item.dir )              flags |= Document.FLAG_DIR_SUPPORTS_CREATE;
+//              if( ca.hasFeature( CommanderAdapter.Feature.F2 ) && child_of_current_dir )  flags |= Document.FLAG_SUPPORTS_RENAME;
+//              if( ca.hasFeature( CommanderAdapter.Feature.F8 ) && child_of_current_dir )  flags |= Document.FLAG_SUPPORTS_DELETE;
+                if( ca.hasFeature( CommanderAdapter.Feature.REAL ) )                        flags |= Document.FLAG_SUPPORTS_WRITE;
             }
             row.add( Document.COLUMN_FLAGS, flags );
+            if( to_cache )
+                cache.put( did.getPath(), item );
         }
 
         public void toRow( String doc_id, MatrixCursor.RowBuilder row ) {
@@ -450,19 +477,21 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
             row.add( Document.COLUMN_MIME_TYPE, DocumentsContract.Document.MIME_TYPE_DIR );
             row.add( Document.COLUMN_FLAGS, Document.FLAG_DIR_SUPPORTS_CREATE );
         }
+
+        public void cacheItem( String id_path, Item item ) {
+            if( id_path == null || item == null ) return;
+            cache.put( id_path, item );
+        }
     }
 
     static class DocID {
-        static final String FID = "f", PATH = "p", POS = "n", HASH = "h";
-        private String fid, path;
-        private Integer pos, parentHash;
-        private Uri u;
+        private String str, fid, path;
 
         public DocID() {
         }
 
         public DocID( String s ) {
-            u = Uri.parse( s );
+            str = s;
         }
 
         public String toString() {
@@ -470,80 +499,50 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
         }
 
         public String compose() {
-            Uri.Builder ub = new Uri.Builder();
-            if( fid  == null ) getFID();
-            if( path == null ) getPath();
-            if( pos  == null ) getPos();
-            if( fid  != null ) ub.appendQueryParameter( FID, fid );
-            if( path != null ) ub.appendQueryParameter( PATH, path );
-            if( pos  != null ) ub.appendQueryParameter( POS, String.valueOf( pos ) );
-            if( parentHash != null ) ub.appendQueryParameter( HASH, Integer.toHexString( parentHash ) );
-            return ub.build().toString();
+            if( str != null )
+                return str;
+            return getFID() + ":" + getPath();
         }
 
         public DocID setFID( String fid ) {
+            if( str != null ) {
+                parse();
+                str = null;
+            }
             this.fid = fid;
             return this;
         }
 
         public DocID setPath( String path ) {
+            if( str != null ) {
+                parse();
+                str = null;
+            }
             this.path = path;
             return this;
         }
 
-        public DocID setPos( int pos ) {
-            this.pos = pos;
-            return this;
-        }
-
-        public DocID setParentHash( int hash ) {
-            this.parentHash = hash;
-            return this;
+        public boolean parse() {
+            if( str == null )
+                return false;
+            String[] pp = str.split( ":" );
+            if( pp.length < 1 )
+                return false;
+            fid = pp[0];
+            path = pp.length > 1 ? pp[1] : "";
+            return true;
         }
 
         public String getFID() {
-            if( fid  == null )
-                fid = get( FID );
+            if( fid == null && !parse() )
+                return null;
             return fid;
         }
 
         public String getPath() {
-            if( path == null )
-                path = get( PATH );
-            return path;
-        }
-
-        public Integer getPos() {
-            if( pos == null ) {
-                String s_pos = get( POS );
-                try {
-                    if( s_pos != null )
-                        pos = Integer.parseInt( s_pos );
-                } catch( Exception ex ) {
-                    Log.e( TAG, "Invalid pos: " + s_pos, ex );
-                }
-            }
-            return pos;
-        }
-
-        public Integer getParentHash() {
-            if( parentHash == null ) {
-                String s_hash = get( HASH );
-                try {
-                    if( s_hash != null ) {
-                        parentHash = (int)Long.parseLong( s_hash, 16 );
-                    }
-                } catch( Exception ex ) {
-                    Log.e( TAG, "Invalid hash: " + s_hash, ex );
-                }
-            }
-            return parentHash;
-        }
-
-        public String get( String what ) {
-            if( u == null )
+            if( path == null && !parse() )
                 return null;
-            return u.getQueryParameter( what );
+            return path;
         }
     }
 }
