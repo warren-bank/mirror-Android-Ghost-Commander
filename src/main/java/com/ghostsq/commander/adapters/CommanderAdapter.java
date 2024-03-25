@@ -233,7 +233,8 @@ public interface CommanderAdapter {
         RECEIVER,       // implements the new receiver 
         DIRSIZES,       // can show directory sizes
         MKZIP,          // can make a zip
-        TOUCH           // can change a timestamp
+        TOUCH,          // can change a timestamp
+        SHOWS_PERM      // shows UNIX style file permission
     }
     
     /**

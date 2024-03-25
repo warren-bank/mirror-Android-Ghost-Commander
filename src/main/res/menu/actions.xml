@@ -58,6 +58,10 @@
                    android:title="@string/unselect_b"
                   android:icon="@drawable/ic_menu_unmark"
                   />
+              <item android:id="@+id/sel_between"
+                   android:title="@string/select_between"
+                  android:icon="@drawable/ic_menu_between"
+                  />
               <item android:id="@id/compare"
                     android:title="@string/compare"
                   android:icon="@drawable/compare"

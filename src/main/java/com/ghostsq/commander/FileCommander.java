@@ -884,6 +884,9 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             case R.id.uns_all:
                 showDialog( Dialogs.UNSELECT_DIALOG );
                 break;
+            case R.id.sel_between:
+                panels.checkBetween();
+                break;
             case R.id.filter:
                 if( !panels.cancelFilter() )
                     showDialog( R.id.filter );

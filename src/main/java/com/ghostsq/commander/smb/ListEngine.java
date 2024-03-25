@@ -109,7 +109,7 @@ class ListEngine extends Engine {
                     cifs_ctx = owner.getCIFSContext( !was_smb1, true );
                     continue;
                 } catch( SmbAuthException ae ) {
-                    Log.w( TAG, "SMB Auth exception." );
+                    Log.w( TAG, "SMB Auth exception: " + ae.getNtStatus() + " " + ae );
                     jcifs.Credentials crd = cifs_ctx.getCredentials();
                     boolean was_with_auth = crd != null && !crd.isAnonymous() && !crd.isGuest();
                     if( was_with_auth ) {

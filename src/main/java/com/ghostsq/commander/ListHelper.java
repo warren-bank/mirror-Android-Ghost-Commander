@@ -353,17 +353,41 @@ public class ListHelper {
 
     public final void checkItem( boolean next ) {
         final int pos = getSelected();
-        if( pos > 0 ) {
-            SparseBooleanArray cis = flv.getCheckedItemPositions();
-            flv.setItemChecked( pos, !cis.get( pos ) );
-            if( next )
-                flv.setSelectionFromTop( pos + 1, flv.getHeight() / 2 );
+        if( pos <= 0 ) return;
+        SparseBooleanArray cis = flv.getCheckedItemPositions();
+        flv.setItemChecked( pos, !cis.get( pos ) );
+        if( next )
+            flv.setSelectionFromTop( pos + 1, flv.getHeight() / 2 );
+    }
+
+    public final boolean checkItemsBetween() {
+        SparseBooleanArray cis = flv.getCheckedItemPositions();
+        int first = -1, last = -1;
+        for( int i = 0; i < cis.size(); i++ ) {
+            if( cis.valueAt( i ) ) {
+                first = cis.keyAt( i );
+                break;
+            }
         }
+        for( int i = cis.size()-1; i >= 0; i-- ) {
+            if( cis.valueAt( i ) ) {
+                last = cis.keyAt( i );
+                break;
+            }
+        }
+        if( first < 0 || last < 0 || first == last ) {
+            Log.e( TAG, "No checked items bracket" );
+            return false;
+        }
+        for( int i = first; i <= last; i++ )
+            flv.setItemChecked( i, true );
+        updateStatus();
+        return true;
     }
 
     public final void checkItems( boolean set, String mask, boolean dir, boolean file ) {
         try {
-            if( false == dir && false == file ) return;   // should it issue a warning?
+            if( !dir && !file ) return;   // should it issue a warning?
             String[] cards = Query.prepareWildcard( mask );
             ListAdapter la = flv.getAdapter();
             CommanderAdapter ca = (CommanderAdapter)la;

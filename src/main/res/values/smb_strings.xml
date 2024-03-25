@@ -25,4 +25,8 @@
     <string name="disable_DFS_summary">Disabled Distributed File System feature may help access Win10 shares with MS account.</string>
     <string name="use_guest">Use GUEST as anonymous</string>
     <string name="use_guest_summary">If no credentials provided, the name GUEST with empty password will be used.</string>
+    <string name="use_raw_NTLM">Use raw NTLM</string>
+    <string name="use_raw_NTLM_summary">Use raw NTLMSSP tokens instead of SPNEGO wrapped ones.</string>
+    <string name="disable_Spnego_Integrity">Disable SPNEGO integrity</string>
+    <string name="disable_Spnego_Integrity_summary">Disable sending/verifying SPNEGO mechanismListMIC.</string>
 </resources>

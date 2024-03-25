@@ -49,6 +49,7 @@ final public class CA {
      public static final int      ms_schema_h =     "ms".hashCode();
      public static final int content_schema_h ="content".hashCode();
      public static final int     saf_schema_h =    "saf".hashCode();
+     public static final int     dav_schema_h =  "https".hashCode();
 
     public final static boolean isLocal( String scheme ) {
         return scheme == null || scheme.length() == 0 || "file".equals( scheme );

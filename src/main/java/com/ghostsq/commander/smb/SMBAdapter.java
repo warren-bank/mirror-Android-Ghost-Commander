@@ -145,6 +145,9 @@ public class SMBAdapter extends CommanderAdapterBase implements Engines.IRecieve
         // this is needed to allow connection to MacOS 10.12.5 and higher according to https://github.com/IdentityAutomation/vfs-jcifs-ng/blob/master/src/test/java/net/idauto/oss/jcifsng/vfs2/provider/SmbProviderTestCase.java
         // prop.put("jcifs.smb.client.signingEnforced", "true");
 
+        prop.put("jcifs.smb.useRawNTLM", String.valueOf( !p || psp.getBoolean( "use_raw_NTLM", false ) ) );
+        prop.put("jcifs.smb.client.disableSpnegoIntegrity", String.valueOf( !p || psp.getBoolean( "disable_Spnego_Integrity", false ) ) );
+
         PropertyConfiguration propertyConfiguration = null;
         try {
             propertyConfiguration = new PropertyConfiguration(prop);

@@ -173,6 +173,7 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
         case SEARCH:
         case FILTER:
         case DIRSIZES:
+        case SHOWS_PERM:
             return true;
         default:
             return super.hasFeature( feature );
