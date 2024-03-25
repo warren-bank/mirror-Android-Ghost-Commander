@@ -31,17 +31,32 @@
             android:singleLine="true"
             android:title="@string/WINS_server"
             android:summary="@string/WINS_server_summary"/>
-        <CheckBoxPreference
-            android:key="disable_DFS"
-            android:title="@string/disable_DFS"
-            android:summary="@string/disable_DFS_summary"
-            android:defaultValue="true"/>
-        <!-- see https://github.com/AgNO3/jcifs-ng/issues/186#issuecomment-674384275 
-        <CheckBoxPreference
-            android:key="as_guest"
-            android:title="@string/use_guest"
-            android:summary="@string/use_guest_summary"
-            android:defaultValue="true"/>
-        -->
+
+       <PreferenceScreen
+            android:title="@string/advanced"
+            android:summary="@string/summary_advanced_settings">
+            <CheckBoxPreference
+                android:key="disable_DFS"
+                android:title="@string/disable_DFS"
+                android:summary="@string/disable_DFS_summary"
+                android:defaultValue="true"/>
+            <CheckBoxPreference
+                android:key="use_raw_NTLM"
+                android:title="@string/use_raw_NTLM"
+                android:summary="@string/use_raw_NTLM_summary"
+                android:defaultValue="false"/>
+            <CheckBoxPreference
+                android:key="disable_Spnego_Integrity"
+                android:title="@string/disable_Spnego_Integrity"
+                android:summary="@string/disable_Spnego_Integrity_summary"
+                android:defaultValue="false"/>
+            <!-- see https://github.com/AgNO3/jcifs-ng/issues/186#issuecomment-674384275
+            <CheckBoxPreference
+                android:key="as_guest"
+                android:title="@string/use_guest"
+                android:summary="@string/use_guest_summary"
+                android:defaultValue="true"/>
+            -->
+        </PreferenceScreen>
     </PreferenceCategory>
 </PreferenceScreen>

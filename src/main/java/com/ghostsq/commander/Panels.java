@@ -488,17 +488,20 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         }
     }
 
-    public void changeSorting( int sort_mode ) {
+    public void changeSorting( int new_mode ) {
         CommanderAdapter ca = getListAdapter( true );
 
         int cur_mode = ca.getMode();
         boolean asc = ( cur_mode & CommanderAdapter.MODE_SORT_DIR ) == CommanderAdapter.SORT_ASC;
         int sorted = cur_mode & CommanderAdapter.MODE_SORTING;
         storeChosenItems();
-        if( sorted == sort_mode )
+        if( sorted == new_mode )
             ca.setMode( CommanderAdapter.MODE_SORT_DIR, asc ? CommanderAdapter.SORT_DSC : CommanderAdapter.SORT_ASC );
-        else
-            ca.setMode( CommanderAdapter.MODE_SORTING | CommanderAdapter.MODE_SORT_DIR, sort_mode | CommanderAdapter.SORT_ASC );
+        else {
+            int dir = new_mode == CommanderAdapter.SORT_SIZE || new_mode == CommanderAdapter.SORT_DATE ?
+                    CommanderAdapter.SORT_DSC : CommanderAdapter.SORT_ASC;
+            ca.setMode( CommanderAdapter.MODE_SORTING | CommanderAdapter.MODE_SORT_DIR, new_mode | dir );
+        }
         reStoreChosenItems();
         list[current].adapterMode = ca.getMode() & ( CommanderAdapter.MODE_SORTING | CommanderAdapter.MODE_SORT_DIR );
         refreshPanelTitles();
@@ -672,6 +675,11 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         list[current].checkItems( set, mask, dir, file );
     }
 
+    public final void checkBetween() {
+        if( !list[current].checkItemsBetween() )
+            c.showError( c.getString( R.string.select2 ) );
+    }
+
     class NavDialog implements OnClickListener {
         protected int which;
         protected String posTo, old_path;
@@ -729,7 +737,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     protected final boolean isSafeLocation( String path ) {
         if( rootOnRoot ) return path.length() > 1;
         if( android.os.Build.VERSION.SDK_INT <= Build.VERSION_CODES.P )
-            return path.startsWith( DEFAULT_LOC ) || path.startsWith( "/sdcard" ) || path.startsWith( "/mnt/" );
+            return path.startsWith( DEFAULT_LOC ) || path.startsWith( "/sdcard/" ) || path.startsWith( "/mnt/" ) || path.startsWith( "/storage/" );
         else
         if( android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.S &&
                 Utils.mbAddSl( path ).endsWith( "Android/data/" ) ) // simulation by enumerating apps

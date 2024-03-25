@@ -211,7 +211,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
     public void populateContextMenu( ContextMenu menu, AdapterView.AdapterContextMenuInfo acmi, int num ) {
         try {
             Item item = (Item)getItem( acmi.position );
-            if( item.dir && num == 1 && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
+            if( item.dir && num == 1 ) {
                 String path = acmi.position == 0 ? uri.toString() : ( (FileItem)item ).f().getAbsolutePath();
                 if( path != null )
                     menu.add( CM_NAVIGATION, R.id.open_via_SAF, CM_NAVIGATION, R.string.saf );

@@ -153,6 +153,10 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         if( initial != null && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.O )
             in.putExtra( DocumentsContract.EXTRA_INITIAL_URI, initial );
         in.putExtra( "android.provider.extra.SHOW_ADVANCED", true );
+        in.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION
+                   | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                   | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+                   | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
         return in;
     }
 
@@ -684,7 +688,14 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
         SAFEngines.ListEngine le = (SAFEngines.ListEngine)reader;
         items = le.getItems();
         if( items == null && failCounter++ < 1 ) {
-            commander.issue( SAFAdapter.getDocTreeIntent( uri ), Commander.REQUEST_OPEN_DOCUMENT_TREE );
+            Intent in = null;
+            if( android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q ) {
+                List<String> segms = uri.getPathSegments();
+                in = ForwardCompat.getDocTreeIntent( ctx, segms.get(3) );
+            }
+            if( in == null )
+                in = SAFAdapter.getDocTreeIntent( uri );
+            commander.issue( in, Commander.REQUEST_OPEN_DOCUMENT_TREE );
             Log.e( TAG, uri.toString() );
             return;
         }
@@ -830,7 +841,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             Item item = items[position - 1];
             if( try_as_file ) {
                 String full_name = getItemName( position, true );
-                if( full_name != null && full_name.charAt( 0 ) == '/' && full_name.indexOf( "media_rw" ) < 0 ) {
+                if( full_name != null && full_name.charAt( 0 ) == '/' && !full_name.contains( "media_rw" ) ) {
                     Uri.Builder ub = new Uri.Builder();
                     ub.scheme( "file" ).encodedPath( full_name );
                     return ub.build();

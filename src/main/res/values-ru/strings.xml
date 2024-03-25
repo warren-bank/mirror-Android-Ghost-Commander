@@ -91,6 +91,8 @@
   <string name="unselect_all">- Снять пометку</string>
   <string name="select_b">Пометить</string>
   <string name="unselect_b">Снять</string>
+  <string name="select_between">Пометить все между</string>
+  <string name="select2">Сначала надо пометить 2 файла</string>
   <string name="toggle_panels_mode">Изменить режим панелей</string>
   <string name="prefs">Настройки</string>
   <string name="save_prefs">Сохранить настройки</string>

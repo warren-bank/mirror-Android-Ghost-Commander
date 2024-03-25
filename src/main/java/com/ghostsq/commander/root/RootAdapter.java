@@ -90,6 +90,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
         case MOUNT:
         case REMOUNT:
         case SEARCH:
+        case SHOWS_PERM:
             return true;
         default: return super.hasFeature( feature );
         }

@@ -471,7 +471,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                             if( al > 0 ) {
                                 char[] dummy = new char[al];
                                 Arrays.fill( dummy, 'c');
-                                if( this instanceof RootAdapter ) {  // hack, redesign
+                                if( this.hasFeature( Feature.SHOWS_PERM ) ) {
                                     attrView.setTypeface( Typeface.create( "monospace", Typeface.NORMAL ) );
                                     attrView.setTextSize( fnt_sz_rdc * 0.9f );
                                 }
@@ -491,6 +491,11 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                             else
                                 attrWidth = 0;
                         }
+                    }
+                } else {
+                    if( this.hasFeature( Feature.SHOWS_PERM ) ) {
+                        attrView.setTypeface( Typeface.create( "monospace", Typeface.NORMAL ) );
+                        attrView.setTextSize( fnt_sz_rdc * 0.9f );
                     }
                 }
             }

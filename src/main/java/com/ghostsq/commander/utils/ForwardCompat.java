@@ -26,6 +26,7 @@ import android.os.Environment;
 import android.os.Parcelable;
 import android.os.storage.StorageManager;
 import android.os.storage.StorageVolume;
+import android.provider.DocumentsContract;
 import android.system.ErrnoException;
 import android.system.Os;
 import android.system.OsConstants;
@@ -314,5 +315,24 @@ public class ForwardCompat
             Log.e( "GC.ForwardCompat", file.toString(), e );
         }
         return false;
+    }
+
+    @TargetApi(Build.VERSION_CODES.Q)
+    public static Intent getDocTreeIntent( Context ctx, String doc_id ) {
+        final String TAG = "getDocTreeIntent";
+        StorageManager sm = (StorageManager)ctx.getSystemService( Context.STORAGE_SERVICE );
+        Intent in = sm.getPrimaryStorageVolume().createOpenDocumentTreeIntent();
+
+        Uri uri = in.getParcelableExtra( DocumentsContract.EXTRA_INITIAL_URI );
+        if( uri == null )
+            return null;
+        uri = uri.buildUpon().path( null ).appendPath( "document" ).appendPath( doc_id ).build();
+        in.putExtra( DocumentsContract.EXTRA_INITIAL_URI, uri );
+        Log.d( TAG, "uri: " + uri.toString() );
+        in.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION
+                   | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                   | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+                   | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+        return in;
     }
 }
