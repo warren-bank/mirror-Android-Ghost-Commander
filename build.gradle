@@ -8,13 +8,13 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
 
-    compileSdkVersion 33
+    compileSdkVersion 34
     defaultConfig {
         applicationId "com.ghostsq.commander"
         minSdkVersion 21
-        targetSdkVersion 33
+        targetSdkVersion 34
         versionCode 452
-        versionName "1.63b4"
+        versionName "1.63b5"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -46,6 +46,7 @@ android {
     lint {
         checkReleaseBuilds false
     }
+    namespace 'com.ghostsq.commander'
 }
 
 dependencies {
@@ -53,7 +54,8 @@ dependencies {
     implementation 'net.lingala.zip4j:zip4j:2.7.0'
 
     // SMB
-    implementation group: 'eu.agno3.jcifs', name: 'jcifs-ng', version: '2.1.9'
+    // https://mvnrepository.com/artifact/eu.agno3.jcifs/jcifs-ng
+    implementation group: 'eu.agno3.jcifs', name: 'jcifs-ng', version: '2.1.10'
     implementation group: 'org.slf4j', name: 'slf4j-android', version: '1.7.30'
 
 // jcifs as source requires:
@@ -64,12 +66,10 @@ dependencies {
     // https://mvnrepository.com/artifact/javax.servlet/javax.servlet-api
 //    implementation group: 'javax.servlet', name: 'javax.servlet-api', version: '3.1.0'
 
-
     // SFTP
     // https://mvnrepository.com/artifact/com.github.mwiede/jsch
-    implementation group: 'com.github.mwiede', name: 'jsch', version: '0.2.9'           // was 0.2.1
+    implementation group: 'com.github.mwiede', name: 'jsch', version: '0.2.18'           // was 0.2.9
 
-    
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'com.android.support.test:runner:1.0.2'
     androidTestImplementation 'com.android.support.test.espresso:espresso-core:3.0.2'

@@ -24,6 +24,7 @@ import android.widget.Toast;
 import com.ghostsq.commander.adapters.CA;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.adapters.CommanderAdapter.Item;
+import com.ghostsq.commander.adapters.CommanderAdapterBase;
 import com.ghostsq.commander.adapters.Engine;
 import com.ghostsq.commander.favorites.Favorite;
 import com.ghostsq.commander.favorites.Favorites;
@@ -56,8 +57,6 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
         if( ctx == null ) return false;
         cr = ctx.getContentResolver();
         if( cr == null ) return false;
-        if( BuildConfig.DEBUG )
-            cr.notifyChange( DocumentsContract.buildRootsUri( DOCUMENTS_AUTHORITY ), null );
         favorites = new Favorites( getContext() );
         favorites.restore();
         return favorites.size() > 0;
@@ -122,17 +121,25 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
         DocID did = new DocID( doc_id );
         RootCommander rc = getRootCom( did );
         if( rc == null ) return null;
-        final MatrixCursor c = new MatrixCursor( projection != null ? projection : DEFAULT_CHILD_PROJECTION );
+        final MatrixCursor cursor = new MatrixCursor( projection != null ? projection : DEFAULT_CHILD_PROJECTION );
         if( !Utils.str( did.getPath() ) ) {
             Log.d( TAG, "Root doc: " + doc_id );
-            rc.toRow( doc_id, c.newRow() );
-            return c;
+            rc.toRow( doc_id, cursor.newRow() );
+            return cursor;
         }
         Item item = rc.getItem( did );
         if( item == null )
             throw new FileNotFoundException( "No item for " + doc_id );
-        rc.itemToRow( did, item, c.newRow(), false );
-        return c;
+        // FIXME: How to make it to refresh ?????? Followed recommendations from this site, does not work.
+        // https://stackoverflow.com/questions/24465999/content-resolver-notifychange-not-working/27583807#27583807
+        if( item.origin instanceof Uri ) {
+            Uri iu = (Uri)(item.origin);
+            Log.d( TAG, "Synthetic item, Parent URI: " + iu );
+            if( DOCUMENTS_AUTHORITY.equals( iu.getAuthority() ) )
+                cursor.setNotificationUri( cr, iu );
+        }
+        rc.itemToRow( did, item, cursor.newRow(), false );
+        return cursor;
     }
 
     @Override
@@ -141,19 +148,23 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
         DocID ctr_did = new DocID( ctr_id );
         RootCommander rc = getRootCom( ctr_did );
         if( rc == null ) return null;
-        if( rc.status == Commander.OPERATION_STARTED ) {
-            Log.e( TAG, "Previous request still in progress" );
-            return null;
-        }
         if( rc.status != Commander.OPERATION_COMPLETED  ) {
-            MatrixCursor c = new MatrixCursor( projection != null ? projection : DEFAULT_CHILD_PROJECTION ) {
+            Log.d( TAG, "Preparing for queryChildDocuments " + ctr_id );
+            Uri ready_uri = DocumentsContract.buildDocumentUri( DOCUMENTS_AUTHORITY, ctr_did.compose() );
+            MatrixCursor cursor = new MatrixCursor( projection != null ? projection : DEFAULT_CHILD_PROJECTION ) {
                 @Override
                 public Bundle getExtras() {
+                    Log.v( TAG, "getExtras()" );
                     Bundle bundle = new Bundle();
                     bundle.putBoolean( DocumentsContract.EXTRA_LOADING, true );
                     return bundle;
                 }
             };
+            if( rc.status == Commander.OPERATION_STARTED ) {
+                Log.e( TAG, "Previous request still in progress" );
+                cursor.setNotificationUri( cr, ready_uri );
+                return cursor;
+            }
             Uri ctr_uri = null, fav_uri = rc.f.getUri();
             String id_path = ctr_did.getPath();
             if( Utils.str( id_path ) ) {
@@ -162,11 +173,20 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
                 ctr_uri = fav_uri.buildUpon().path( id_path ).build();
             } else
                 ctr_uri = fav_uri;
-            Uri ready_uri = DocumentsContract.buildChildDocumentsUri( DOCUMENTS_AUTHORITY, ctr_did.compose() );
             rc.setPendingListOperation( ready_uri );
+            if( sortOrder != null ) {
+                int so = 0;
+                if( sortOrder.contains( Document.COLUMN_DISPLAY_NAME ) ) so = CommanderAdapter.SORT_NAME; else
+                if( sortOrder.contains( Document.COLUMN_SIZE         ) ) so = CommanderAdapter.SORT_SIZE; else
+                if( sortOrder.contains( Document.COLUMN_LAST_MODIFIED) ) so = CommanderAdapter.SORT_DATE;
+                if( sortOrder.contains( " ASC" ) ) so |= CommanderAdapter.SORT_ASC; else
+                if( sortOrder.contains( " DESC") ) so |= CommanderAdapter.SORT_DSC;
+                rc.ca.setMode( CommanderAdapter.MODE_SORTING | CommanderAdapter.MODE_SORT_DIR, so );
+            }
             rc.ca.readSource( ctr_uri, null );
-            c.setNotificationUri( cr, ready_uri );
-            return c;
+            Log.d( TAG, "Deffered, URI: " + ready_uri );
+            cursor.setNotificationUri( cr, ready_uri );
+            return cursor;
         } else {
             Log.d( TAG, "ready? " + rc.status );
             String base_path = Utils.mbAddSl( rc.f.getUri().getPath() );
@@ -263,11 +283,14 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
     public String createDocument( String ctr_id, String mime, String name ) throws FileNotFoundException {
         Log.d( TAG, "createDocument " + ctr_id + " " + name );
         DocID ctr_did = new DocID( ctr_id );
+        Uri ready_uri = DocumentsContract.buildDocumentUri( DOCUMENTS_AUTHORITY, ctr_did.compose() );
         RootCommander rc = getRootCom( ctr_did );
         if( rc == null )
             throw new FileNotFoundException( "Invalid root" );
         Item item = new Item();
+        item.origin = ready_uri;
         item.name = name;
+        rc.setPendingOperation( ready_uri );
         if( DocumentsContract.Document.MIME_TYPE_DIR.equals( mime ) ) {
             rc.ca.createFolder( name );
             item.dir = true;
@@ -275,6 +298,7 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
             rc.ca.createFile( name );
             item.size = 0;
         }
+        DocumentsProvider.this.cr.notifyChange( ready_uri, null, false );
 
         // TODO: review and optimize this:
         Uri new_uri = rc.ca.getUri().buildUpon().appendPath( name ).build();
@@ -382,8 +406,12 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
                 return false;
             }
             if( m.what == OPERATION_COMPLETED_REFRESH_REQUIRED ) {
-                Log.d( TAG, "Operation completed, user need to refresh " );
+                Log.d( TAG, "Operation completed, user need to refresh " + readyUri );
                 status = 0;
+                if( readyUri != null ) {
+                    DocumentsProvider.this.cr.notifyChange( readyUri, null );
+                    readyUri = null;
+                }
                 showInfo( getContext().getString( R.string.refresh ) );
                 return false;
             }
@@ -391,6 +419,7 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
                 Log.d( TAG, "Operation failed " + readyUri );
                 status = OPERATION_FAILED;
                 showError( getContext().getString( R.string.failed ) + string );
+                readyUri = null;
                 return false;
             }
             return false;
@@ -398,12 +427,17 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
         @Override
         public boolean startEngine( Engine e ) {
             Log.d( TAG, "startEngine() " + e );
+            e.setHandler( ((CommanderAdapterBase)ca).simpleHandler );
             e.start();
             return true;
         }
         @Override
         public boolean stopEngine( long task_id ) {
             return false;
+        }
+
+        public void setPendingOperation( Uri ready_uri ) {
+            readyUri = ready_uri;
         }
 
         public void setPendingListOperation( Uri ready_uri ) {
@@ -448,8 +482,7 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
         public void itemToRow( DocID did, Item item, MatrixCursor.RowBuilder row, boolean to_cache ) throws FileNotFoundException {
             if( item == null )
                 throw new FileNotFoundException( "No item!" );
-            if( BuildConfig.DEBUG )
-                Log.v( TAG, did.compose() + " Item: " + item.name );
+            //if( BuildConfig.DEBUG ) Log.v( TAG, did.compose() + " Item: " + item.name );
             Calendar cal = Calendar.getInstance();
             if( item.date != null ) cal.setTime( item.date );
             row.add( Document.COLUMN_DOCUMENT_ID, did.compose() );

@@ -116,23 +116,25 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
     protected void onReadComplete() {
     }
 
-    protected class ReaderHandler extends Handler {
-        public ReaderHandler() {
+    protected static class ReaderHandler extends Handler {
+        CommanderAdapterBase owner;
+        public ReaderHandler( CommanderAdapterBase owner ) {
             super( Looper.getMainLooper() );
+            this.owner = owner;
         }
         @Override
         public void handleMessage( Message msg ) {
             try {
                 if( msg.what <= Commander.OPERATION_FAILED ) {
-                    onReadComplete();
-                    reader = null;
+                    owner.onReadComplete();
+                    owner.reader = null;
                 }
-                if( commander.notifyMe( msg ) ) {
+                if( owner.commander.notifyMe( msg ) ) {
                     Bundle b = msg.getData();
                     if( b != null ) {
                         long task_id = b.getLong( Commander.NOTIFY_TASK );
                         if( task_id != 0 )
-                            commander.stopEngine( task_id );
+                            owner.commander.stopEngine( task_id );
                     }
                 }
             } catch( Exception e ) {
@@ -141,20 +143,21 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
         }
     };
 
-    protected class SimpleHandler extends Handler {
-        public SimpleHandler() {
+    public static class SimpleHandler extends Handler {
+        Commander commander;
+        public SimpleHandler( Commander commander ) {
             super( Looper.getMainLooper() );
+            this.commander = commander;
         }
         @Override
         public void handleMessage( Message msg ) {
             commander.notifyMe( msg );
         }
     };
-    
-    
+
     protected Engine reader = null;
     protected ReaderHandler readerHandler = null;
-    protected SimpleHandler simpleHandler = null;
+    public    SimpleHandler simpleHandler = null;
 
     // the Init( c ) method to be called after the constructor
     protected CommanderAdapterBase() {
@@ -173,8 +176,8 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
     public void Init( Commander c ) {
         if( c != null ) {
             commander = c;
-            readerHandler = new ReaderHandler();
-            simpleHandler = new SimpleHandler();
+            readerHandler = new ReaderHandler( this );
+            simpleHandler = new SimpleHandler( c );
             if( ctx == null )
                 ctx = c.getContext();
             mInflater = (LayoutInflater)ctx.getSystemService( Context.LAYOUT_INFLATER_SERVICE );

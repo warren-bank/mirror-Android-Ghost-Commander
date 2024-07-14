@@ -683,13 +683,13 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     class NavDialog implements OnClickListener {
         protected int which;
         protected String posTo, old_path;
-        protected Uri uri;
+        protected Uri uri, old_uri;
 
-        NavDialog(Context c, int which_, Uri uri_, String posTo_, String old_path_ ) {
+        NavDialog(Context c, int which_, Uri uri_, String posTo_, Uri old_uri_ ) {
             which = which_;
             uri = uri_;
             posTo = posTo_;
-            old_path = old_path_;
+            old_uri = old_uri_;
             LayoutInflater factory = LayoutInflater.from( c );
             new AlertDialog.Builder( c ).setIcon( android.R.drawable.ic_dialog_alert )
                     .setTitle( R.string.confirm )
@@ -706,8 +706,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 Panels.this.warnOnRoot = false;
                 proceedToRestricted( which, uri, posTo );
             } else if( whichButton == DialogInterface.BUTTON_NEUTRAL ) {
-                uri = Uri.parse( Utils.str( old_path ) ? old_path : DEFAULT_LOC );
-                NavigateInternal( which, uri, null, null );
+                NavigateInternal( which, old_uri, null, null );
             } else {
                 uri = Uri.parse( HomeAdapter.DEFAULT_LOC );
                 NavigateInternal( which, uri, null, null );
@@ -724,6 +723,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 String path = uri.getPath();
                 if( path != null && path.contains( "/Android" ) ) {
                     Uri saf_uri = SAFAdapter.getBestUri( c, path );
+                    if( saf_uri == null ) Uri.parse( HomeAdapter.DEFAULT_LOC );
                     c.Navigate( saf_uri, null, null );
                     return;
                 }
@@ -760,17 +760,13 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         }
         if( warnOnRoot ) {
             CommanderAdapter ca = list[which].getListAdapter();
-            if( ca != null && ca.hasFeature( Feature.FS ) ) {
-                String cur_path = ca.toString();
-                if( cur_path != null && isSafeLocation( cur_path ) ) {
-                    try {
-                        new NavDialog( c, which, uri, posTo, cur_path );
-                    } catch( Exception e ) {
-                        Log.e( TAG, "Navigate()", e );
-                    }
-                    return;
-                }
+            Uri cur_uri = ca.getUri();
+            try {
+                new NavDialog( c, which, uri, posTo, cur_uri );
+            } catch( Exception e ) {
+                Log.e( TAG, "Navigate()", e );
             }
+            return;
         } else
             proceedToRestricted( which, uri, posTo );
     }
