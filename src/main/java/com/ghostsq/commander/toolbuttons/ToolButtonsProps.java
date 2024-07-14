@@ -15,7 +15,6 @@ import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.commonsware.cwac.tlv.TouchListView;
 import com.ghostsq.commander.ColorsKeeper;
@@ -52,8 +51,8 @@ public class ToolButtonsProps extends ListActivity
                         row = inflater.inflate( R.layout.butrow, parent, false ); // null ?
                         final ViewHolder viewHolder$ = new ViewHolder();
                         viewHolder$.tb = tb;
-                        viewHolder$.label = (TextView)row.findViewById( R.id.tb_label );
-                        viewHolder$.caped = (EditText)row.findViewById( R.id.tb_caption );
+                        viewHolder$.label = row.findViewById( R.id.tb_label );
+                        viewHolder$.caped = row.findViewById( R.id.tb_caption );
                         viewHolder$.caped.addTextChangedListener( new TextWatcher() {
                                 @Override
                                 public void beforeTextChanged(CharSequence s, int start, int count, int after) {

@@ -240,7 +240,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( ctx );
             File path_f = item0 ? new File( uri.toString() ) : list[0].f().getAbsoluteFile();
             MediaScanEngine mse = new MediaScanEngine( ctx, path_f, sp.getBoolean( "scan_all", true ), true );
-            mse.setHandler( new SimpleHandler() );
+            mse.setHandler( new SimpleHandler( commander ) );
             commander.startEngine( mse );
             return;
         }

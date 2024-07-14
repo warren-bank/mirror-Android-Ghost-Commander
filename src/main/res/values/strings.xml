@@ -462,6 +462,8 @@ Use \%# for a file counter, \%## with 2 digits and so on.
 <string name="manage">Manage</string>
 <string name="shortcuts">Shortcuts</string>
 <string name="pkg_name">Package name</string>
+<string name="cert_subj">Certificate Subject</string>
+<string name="cert_auth">Certificate Issuer</string>
 <string name="version">Version</string>
 <string name="version_code">Version code</string>
 <string name="target_sdk">Target SDK</string>

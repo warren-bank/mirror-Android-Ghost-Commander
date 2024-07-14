@@ -773,11 +773,8 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
                 if( !isPermitted( ctx, uri_to_go ) ) {
                     if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ) {
                         String parent_path = getPath( uri_to_go, true );
-                        if( parent_path != null ) {
-                            Uri.Builder ub = new Uri.Builder();
-                            ub.appendPath( parent_path );
-                            uri_to_go = ub.build();
-                        }
+                        if( parent_path != null )
+                            uri_to_go = Uri.parse( parent_path );
                     } else {
                         if( uri_to_go != null )
                             Log.w( TAG, "Not permitted: " + uri_to_go.toString() );

@@ -13,6 +13,7 @@ import android.content.pm.PathPermission;
 import android.content.pm.ProviderInfo;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
+import android.content.pm.Signature;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
@@ -32,10 +33,14 @@ import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.MnfUtils;
 import com.ghostsq.commander.utils.Utils;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
+import java.security.cert.Certificate;
+import java.security.cert.CertificateFactory;
+import java.security.cert.X509Certificate;
 import java.sql.Date;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -554,7 +559,7 @@ public class AppsAdapter extends CommanderAdapterBase {
         for( int i = 0; i < pl.size(); i++ ) {
             try {
                 PackageInfo pi = pm.getPackageInfo( pl.get( i ).packageName, PackageManager.GET_GIDS
-                        | PackageManager.GET_PERMISSIONS ); // PackageManager.GET_SIGNATURES
+                        | PackageManager.GET_PERMISSIONS | PackageManager.GET_SIGNATURES );
                 if( pi == null )
                     continue;
                 String v = null;
@@ -587,6 +592,22 @@ public class AppsAdapter extends CommanderAdapterBase {
                     sb.append( "\n<b>" ).append( s( R.string.version ) ).append( cs ).append( "</b>" ).append( v );
                 if( vc > 0 )
                     sb.append( "\n<b>" ).append( s( R.string.version_code ) ).append( cs ).append( "</b>" ).append( vc );
+
+                Signature[] ss = pi.signatures;
+                if( ss != null && ss.length > 0 ) {
+                    try( ByteArrayInputStream bais = new ByteArrayInputStream(ss[0].toByteArray()) ) {
+                        CertificateFactory sf = CertificateFactory.getInstance( "X509" );
+                        Certificate c = sf.generateCertificate(bais);
+                        if( c != null ) {
+                            X509Certificate x509 = (X509Certificate)c;
+                            sb.append( "\n<b>" ).append( s( R.string.cert_subj ) ).append( cs ).append( "</b><small>" ).append( x509.getSubjectX500Principal().getName() ).append( "</small>" );
+                            sb.append( "\n<b>" ).append( s( R.string.cert_auth ) ).append( cs ).append( "</b><small>" ).append( x509.getIssuerX500Principal().getName()  ).append( "</small>" );
+                        }
+                    } catch( Exception e ) {
+                        Log.e( TAG, "", e );
+                    }
+                }
+
                 if( ai != null ) {
                     File asdf = new File( ai.sourceDir );
                     date = getLocalDateTimeStr( new Date( asdf.lastModified() ) );
@@ -610,6 +631,8 @@ public class AppsAdapter extends CommanderAdapterBase {
                     if( gids != null )
                         sb.append( "\n<b>" ).append( "GIDs" ).append( cs ).append( "</b>" ).append( gids );
                     sb.append( "\n<b>" ).append( s( R.string.location ) ).append( cs ).append( "</b><small>" ).append( ai.sourceDir ).append( "</small>" );
+                    if( ai.publicSourceDir != null && !ai.sourceDir.equals( ai.publicSourceDir ) )
+                        sb.append( "\n<small>" ).append( ai.sourceDir ).append( "</small>" );
                     sb.append( "\n<b>" ).append( s( R.string.data_dir ) ).append( cs ).append( "</b>" ).append( ai.dataDir );
                     if( date != null )
                         sb.append( "\n<b>" ).append( s( R.string.inst_date ) ).append( cs ).append( "</b>" ).append( date );
@@ -646,15 +669,6 @@ public class AppsAdapter extends CommanderAdapterBase {
                 if( flags != null )
                     sb.append( "\n\n<b>" ).append( s( R.string.flags ) ).append( cs ).append( "</b><small>" ).append( flags ).append( "</small>" );
                 sb.append( "\n" );
-                if( pi.signatures != null ) {
-                    sb.append( "\n<b>Signatures:</b>\n" );
-                    for( int si = 0; si < pi.signatures.length; si++ ) {
-                        if( si > 0 )
-                            sb.append( ", " );
-                        sb.append( pi.signatures[si].toCharsString() );
-                    }
-                }
-                sb.append( "\n\n" );
             } catch( Exception e ) {
                 e.printStackTrace();
             }
@@ -1158,6 +1172,8 @@ public class AppsAdapter extends CommanderAdapterBase {
                 item.attr = sb.toString();
             }
         } else {
+            if( compItems == null )
+                return null;
             if( position <= compItems.length )
                 return compItems[position - 1];
         }

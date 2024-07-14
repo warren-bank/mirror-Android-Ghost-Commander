@@ -149,7 +149,7 @@ public final class Utils {
             { ".tmd",  "application/x-tmd", C_OFFICE },   //      TextMaker Document
             { ".txt",  "text/plain", C_TEXT },
             { ".vcf",  "text/x-vcard", C_OFFICE }, 
-            { ".wav",  "audio/wav", C_AUDIO }, 
+            { ".wav",  "audio/x-wav", C_AUDIO },
             { ".weba", "audio/webm", C_AUDIO },
             { ".webm", "video/webm", C_VIDEO },
             { ".webp", "image/webp", C_IMAGE },
