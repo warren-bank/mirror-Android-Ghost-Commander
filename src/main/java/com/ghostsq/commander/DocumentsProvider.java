@@ -26,6 +26,7 @@ import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.adapters.CommanderAdapter.Item;
 import com.ghostsq.commander.adapters.CommanderAdapterBase;
 import com.ghostsq.commander.adapters.Engine;
+import com.ghostsq.commander.adapters.Manipulator;
 import com.ghostsq.commander.favorites.Favorite;
 import com.ghostsq.commander.favorites.Favorites;
 import com.ghostsq.commander.utils.Credentials;
@@ -86,10 +87,13 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
                 CA.smb_schema_h != scheme_h )
                 continue;
             Credentials crd = f.getCredentials();
-            if( crd == null )
-                continue;
-            if( crd.getPassword() == null )
-                continue;
+            if( CA.smb_schema_h != scheme_h &&
+                CA.zip_schema_h != scheme_h ) {
+                if( crd == null )
+                    continue;
+                if( crd.getPassword() == null )
+                    continue;
+            }
             DocID did = new DocID();
             did.setFID( f.getID() ).setPath( "" );
             String s_uri = f.getUriString( true ), comment = f.getComment();
@@ -130,7 +134,7 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
         Item item = rc.getItem( did );
         if( item == null )
             throw new FileNotFoundException( "No item for " + doc_id );
-        // FIXME: How to make it to refresh ?????? Followed recommendations from this site, does not work.
+        // FIXME: How to make it to refresh ?????? recommendations from this post do not work.
         // https://stackoverflow.com/questions/24465999/content-resolver-notifychange-not-working/27583807#27583807
         if( item.origin instanceof Uri ) {
             Uri iu = (Uri)(item.origin);
@@ -227,7 +231,7 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
 
     @Override
     public ParcelFileDescriptor openDocument( String doc_id, String s_mode, CancellationSignal signal ) throws FileNotFoundException {
-        if( BuildConfig.DEBUG ) Log.v( TAG, "openProxy( " + doc_id + " ) " + s_mode );
+        if( BuildConfig.DEBUG ) Log.v( TAG, "openDocument( " + doc_id + " ) " + s_mode );
         DocID did = new DocID( doc_id );
         RootCommander rc = getRootCom( did );
         if( rc == null )
@@ -255,17 +259,33 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
         }
         return null;
     }
-/*
+
     public String renameDocument( String doc_id, String name ) throws FileNotFoundException {
         DocID did = new DocID( doc_id );
         RootCommander rc = getRootCom( did );
         if( rc == null )
             throw new FileNotFoundException( "Invalid root" );
-        if( !rc.verifyFolderContext( did ) )
-            throw new FileNotFoundException( "Invalid context" );
-        rc.ca.renameItem( did.getPos(), name, false );
-        did.setPath( null );
-        return did.compose();
+        if( !( rc.ca instanceof Manipulator ) )
+            throw new FileNotFoundException( "Not supported" );
+        Item item = rc.getItem( did );
+        if( item == null )
+            throw new FileNotFoundException( "No such item" );
+        try {
+            Manipulator m = (Manipulator)rc.ca;
+            if( m.renameItem( item, name, false ) ) {
+                String p = did.getPath();
+                int lsp = p.lastIndexOf( '/' );
+                if( lsp >= 0 )
+                    p = p.substring( 0, lsp + 1 ) + name;
+                else
+                    p = name;
+                did.setPath( p );
+                return did.compose();
+            }
+        } catch( Exception e ) {
+            Log.e( TAG, doc_id, e );
+        }
+        return null;
     }
 
     public void deleteDocument( String doc_id ) throws FileNotFoundException {
@@ -273,13 +293,25 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
         RootCommander rc = getRootCom( did );
         if( rc == null )
             throw new FileNotFoundException( "Invalid root" );
-        if( !rc.verifyFolderContext( did ) )
-            throw new FileNotFoundException( "Invalid context" );
-        SparseBooleanArray cis = new SparseBooleanArray();
-        cis.append( did.getPos(), true );
-        rc.ca.deleteItems( cis );
+        if( !( rc.ca instanceof Manipulator ) )
+            throw new FileNotFoundException( "Not supported" );
+        Item item = rc.getItem( did );
+        if( item == null )
+            throw new FileNotFoundException( "No such item" );
+        try {
+            Manipulator m = (Manipulator)rc.ca;
+            if( m.deleteItem( item ) ) {
+                DocID ctr_did = did.getParent();
+                if( ctr_did == null )
+                    return;
+                Uri ready_uri = DocumentsContract.buildDocumentUri( DOCUMENTS_AUTHORITY, ctr_did.compose() );
+                rc.setPendingOperation( ready_uri );
+            }
+        } catch( Exception e ) {
+            Log.e( TAG, doc_id, e );
+        }
     }
-*/
+
     public String createDocument( String ctr_id, String mime, String name ) throws FileNotFoundException {
         Log.d( TAG, "createDocument " + ctr_id + " " + name );
         DocID ctr_did = new DocID( ctr_id );
@@ -349,7 +381,7 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
         public CommanderAdapter ca;
         public int status = 0;
         private Uri readyUri;
-        private LruCache<String, Item> cache;
+        private final LruCache<String, Item> cache;
 
         public RootCommander( Favorite f ) {
             this.f = f;
@@ -494,10 +526,10 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
             int flags = 0;
             if( ca != null ) {
                 Uri ca_uri = ca.getUri();
-                if( ca.hasFeature( CommanderAdapter.Feature.F7 ) && item.dir )              flags |= Document.FLAG_DIR_SUPPORTS_CREATE;
-//              if( ca.hasFeature( CommanderAdapter.Feature.F2 ) && child_of_current_dir )  flags |= Document.FLAG_SUPPORTS_RENAME;
-//              if( ca.hasFeature( CommanderAdapter.Feature.F8 ) && child_of_current_dir )  flags |= Document.FLAG_SUPPORTS_DELETE;
-                if( ca.hasFeature( CommanderAdapter.Feature.REAL ) )                        flags |= Document.FLAG_SUPPORTS_WRITE;
+                if( ca.hasFeature( CommanderAdapter.Feature.F7 ) && item.dir ) flags |= Document.FLAG_DIR_SUPPORTS_CREATE;
+                if( ca.hasFeature( CommanderAdapter.Feature.RENAME ) )         flags |= Document.FLAG_SUPPORTS_RENAME;
+                if( ca.hasFeature( CommanderAdapter.Feature.DELETE ) )         flags |= Document.FLAG_SUPPORTS_DELETE;
+                if( ca.hasFeature( CommanderAdapter.Feature.REAL ) )           flags |= Document.FLAG_SUPPORTS_WRITE;
             }
             row.add( Document.COLUMN_FLAGS, flags );
             if( to_cache )
@@ -576,6 +608,20 @@ public class DocumentsProvider extends android.provider.DocumentsProvider {
             if( path == null && !parse() )
                 return null;
             return path;
+        }
+
+        public DocID getParent() {
+            if( str != null ) {
+                parse();
+                str = null;
+            }
+            if( path == null || path.length() == 0 )
+                return null;
+            int lsp = path.lastIndexOf( '/', path.length() - 2 );
+            String pp = lsp < 0 ? "" : path.substring( 0, lsp );
+            DocID pdid = new DocID();
+            pdid.setFID( fid ).setPath( pp );
+            return pdid;
         }
     }
 }

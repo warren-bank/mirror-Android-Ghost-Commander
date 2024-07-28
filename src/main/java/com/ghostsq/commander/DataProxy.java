@@ -51,7 +51,7 @@ class DataProxy extends ProxyFileDescriptorCallback {
 
     @Override
     public int onRead( long offset, int size, byte[] data ) throws ErrnoException {
-        //if( BuildConfig.DEBUG ) Log.d( TAG, Thread.currentThread().getId() + " onRead(" + offset + ", " + size + ", " + data.length + ") cur pos=" + isPos );
+        if( BuildConfig.DEBUG ) Log.d( TAG, Thread.currentThread().getId() + " onRead(" + offset + ", " + size + ", " + data.length + ") cur pos=" + isPos );
         if( ( mode & ParcelFileDescriptor.MODE_READ_ONLY ) == 0 )
             throw new ErrnoException( "onRead", OsConstants.EINVAL );
         try {

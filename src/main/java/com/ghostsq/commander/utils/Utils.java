@@ -537,7 +537,7 @@ public final class Utils {
             String lang = sharedPref.getString( "language", "" );
 
             Locale locale;
-            if( lang == null || lang.length() == 0 ) {
+            if( lang.length() == 0 ) {
                 locale = new Locale( systemLocaleLang );
             } else {
                 String country = lang.length() > 3 ? lang.substring( 3 ) : null;

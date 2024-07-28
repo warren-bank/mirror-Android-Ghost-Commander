@@ -234,7 +234,9 @@ public interface CommanderAdapter {
         DIRSIZES,       // can show directory sizes
         MKZIP,          // can make a zip
         TOUCH,          // can change a timestamp
-        SHOWS_PERM      // shows UNIX style file permission
+        SHOWS_PERM,     // shows UNIX style file permission
+        RENAME,         // item rename
+        DELETE          // item delete
     }
     
     /**

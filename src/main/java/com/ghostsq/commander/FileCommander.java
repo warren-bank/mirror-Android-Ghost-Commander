@@ -1718,10 +1718,11 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     }
 
     public final void startViewURIActivity( int res_id ) {
-        Intent i = new Intent( Intent.ACTION_VIEW );
-        i.setData( Uri.parse( getString( res_id ) ) );
-        Log.d( TAG, "Issuing an intent: " + i.toString() );
-        startActivity( i );
+        Intent in = new Intent( Intent.ACTION_VIEW );
+        in.addFlags( Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RETAIN_IN_RECENTS );
+        in.setData( Uri.parse( getString( res_id ) ) );
+        Log.d( TAG, "Issuing an intent: " + in.toString() );
+        startActivity( in );
     }
 
     private boolean getRotMode() {

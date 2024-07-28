@@ -219,8 +219,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 tb_holder.removeAllViews();
                 SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences( c );
 
-                boolean keyboard = sharedPref.getBoolean( "show_hotkeys", true )
-                        || c.getResources().getConfiguration().keyboard != Configuration.KEYBOARD_NOKEYS;
+                boolean keyboard = sharedPref.getBoolean( "show_hotkeys", true );
 
                 Utils.changeLanguage( c );
                 ToolButtons tba = new ToolButtons();
@@ -1293,54 +1292,60 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                     return;
                 }
             }
-
-            CommanderAdapter oth_adapter = getListAdapter( false );
-            Uri oth_uri = null;
-            boolean create_new_adapter = false;
-            if( oth_adapter == null )
-                create_new_adapter = true;
-            else {
-                oth_uri = oth_adapter.getUri();
-                create_new_adapter = oth_uri == null ||
-                      !Utils.equals( oth_uri.getScheme(), dest_uri.getScheme() ) ||
-                      !Utils.equals( oth_uri.getHost(),   dest_uri.getHost() )   ||
-                      !Utils.equals( Utils.mbAddSl( oth_uri.getPath() ), Utils.mbAddSl( dest_uri.getPath() ) );
-            }
-            if( create_new_adapter ) {
-                if( "..".equals( dest ) ) {
-                    oth_adapter = CA.CreateAdapter( cur_adapter.getUri(), c );
-                    Uri cur_uri = cur_adapter.getUri();
-                    String p = cur_uri.getEncodedPath();
-                    if( !Utils.str( p ) || "/".equals( p ) ) {
-                        c.showError( c.getString( R.string.inv_dest ) );
-                        return;
-                    }
-                    int len_ = p.length()-1;
-                    if( p.charAt( len_ ) == SLC )
-                        p = p.substring( 0, len_ );
-                    p = p.substring( 0, p.lastIndexOf( SLC ) );
-                    if( p.length() == 0 )
-                        p = "/";
-                    oth_adapter.setUri( cur_uri.buildUpon().encodedPath( p ).build() );
-                    oth_adapter.setCredentials( cur_adapter.getCredentials() );
-                } else {
-                    if( dest_uri == null ) {
-                        c.showError( c.getString( R.string.inv_dest ) );
-                        return;
-                    }
-                    oth_adapter = CA.CreateAdapter( dest_uri, c );
-                    if( oth_adapter == null ) {
-                        c.showError( c.getString( R.string.inv_dest ) );
-                        return;
-                    }
-                    if( oth_uri != null ) {
-                        oth_adapter.setUri( oth_uri );  // let FTP adapter to copy the additional parameters
-                        oth_adapter.setMode( CommanderAdapter.MODE_CLONE, CommanderAdapter.CLONE_MODE );
-                    }
-                    oth_adapter.setUri( dest_uri );
+            if( dest.charAt( 0 ) != SLC && dest.indexOf( ':' ) < 0 ) {
+                // TODO: use the source adapter as dest
+                Log.d( TAG, "copy to a subdir: " + dest );
+                c.showError( c.getContext().getString( R.string.not_supported ) );
+                return;
+            } else {
+                CommanderAdapter oth_adapter = getListAdapter( false );
+                Uri oth_uri = null;
+                boolean create_new_adapter = false;
+                if( oth_adapter == null )
+                    create_new_adapter = true;
+                else {
+                    oth_uri = oth_adapter.getUri();
+                    create_new_adapter = oth_uri == null ||
+                            !Utils.equals( oth_uri.getScheme(), dest_uri.getScheme() ) ||
+                            !Utils.equals( oth_uri.getHost(), dest_uri.getHost() ) ||
+                            !Utils.equals( Utils.mbAddSl( oth_uri.getPath() ), Utils.mbAddSl( dest_uri.getPath() ) );
                 }
+                if( create_new_adapter ) {
+                    if( "..".equals( dest ) ) {
+                        oth_adapter = CA.CreateAdapter( cur_adapter.getUri(), c );
+                        Uri cur_uri = cur_adapter.getUri();
+                        String p = cur_uri.getEncodedPath();
+                        if( !Utils.str( p ) || "/".equals( p ) ) {
+                            c.showError( c.getString( R.string.inv_dest ) );
+                            return;
+                        }
+                        int len_ = p.length() - 1;
+                        if( p.charAt( len_ ) == SLC )
+                            p = p.substring( 0, len_ );
+                        p = p.substring( 0, p.lastIndexOf( SLC ) );
+                        if( p.length() == 0 )
+                            p = "/";
+                        oth_adapter.setUri( cur_uri.buildUpon().encodedPath( p ).build() );
+                        oth_adapter.setCredentials( cur_adapter.getCredentials() );
+                    } else {
+                        if( dest_uri == null ) {
+                            c.showError( c.getString( R.string.inv_dest ) );
+                            return;
+                        }
+                        oth_adapter = CA.CreateAdapter( dest_uri, c );
+                        if( oth_adapter == null ) {
+                            c.showError( c.getString( R.string.inv_dest ) );
+                            return;
+                        }
+                        if( oth_uri != null ) {
+                            oth_adapter.setUri( oth_uri );  // let FTP adapter to copy the additional parameters
+                            oth_adapter.setMode( CommanderAdapter.MODE_CLONE, CommanderAdapter.CLONE_MODE );
+                        }
+                        oth_adapter.setUri( dest_uri );
+                    }
+                }
+                destAdapter = oth_adapter;
             }
-            destAdapter = oth_adapter;
             if( destAdapter == null || !destAdapter.hasFeature( Feature.REAL ) ) {
                 c.showError( c.getString( R.string.canceled ) );
                 return;

@@ -18,6 +18,7 @@ import com.ghostsq.commander.adapters.Engines;
 import com.ghostsq.commander.adapters.Engines.IReciever;
 import com.ghostsq.commander.adapters.IReceiver;
 import com.ghostsq.commander.adapters.ItemComparator;
+import com.ghostsq.commander.adapters.Manipulator;
 import com.ghostsq.commander.favorites.Favorite;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.Utils;
@@ -43,7 +44,7 @@ import java.util.List;
 
 // see https://epaul.github.io/jsch-documentation/javadoc/index.html
 
-public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciever {
+public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciever, Manipulator {
     private final static String TAG = "SFTPAdapter";
     private JSch jsch = new JSch();
     private Session session;
@@ -174,6 +175,9 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
         case FILTER:
         case DIRSIZES:
         case SHOWS_PERM:
+        case MULT_RENAME:
+        case RENAME:
+        case DELETE:
             return true;
         default:
             return super.hasFeature( feature );
@@ -420,17 +424,31 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
 
     @Override
     public boolean renameItem( int position, String newName, boolean copy ) {
-        if( position <= 0 || position > items.length )
-            return false;
+        return renameItem( items[position - 1], newName, copy );
+    }
+
+    public boolean renameItem( CommanderAdapter.Item item, String newName, boolean copy ) {
         if( copy ) {
             notify( s( Utils.RR.not_supported.r() ), Commander.OPERATION_FAILED );
             return false;
         }
         notify( Commander.OPERATION_STARTED );
         Item[] list = new Item[1];
-        list[0] = items[position - 1]; 
+        list[0] = item;
         commander.startEngine( new RenEngine( commander, this, list, newName ) );
         return true;
+    }
+
+    @Override
+    public boolean renameItems( SparseBooleanArray cis, String pattern_str, String replace_to ) {
+        Item[] subItems = bitsToItems( cis );
+        try {
+            MultRenEngine re = new MultRenEngine( ctx, this, subItems, pattern_str, replace_to );
+            commander.startEngine( re );
+        } catch( Exception e ) {
+            Log.e( TAG, "Can't rename to " + replace_to + " with pattern " + pattern_str, e );
+        }
+        return false;
     }
 
     @Override
@@ -442,7 +460,7 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
                 notify( s( Utils.RR.copy_err.r() ), Commander.OPERATION_FAILED );
                 return false;
             }
-            if( move && to.getClass().getName().indexOf( "SFTPAdapter" ) >= 0 ) {
+            if( move && to.getClass().getName().contains( "SFTPAdapter" ) ) {
                 Uri dest_uri = to.getUri();
                 if( uri.getHost().equals( dest_uri.getHost() ) ) { 
                     String new_path = Utils.mbAddSl( dest_uri.getPath() );
@@ -503,12 +521,22 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
     }
 
     @Override
+    public boolean deleteItem( Item item  ) {
+        Item[] list = new Item[1];
+        list[0] = item;
+        return deleteItems( list );
+    }
+
+    @Override
     public boolean deleteItems( SparseBooleanArray cis ) {
+        return deleteItems( bitsToItems( cis ) );
+    }
+
+    private boolean deleteItems( Item[] to_del ) {
         try {
-            Item[] subItems = bitsToItems( cis );
-            if( subItems != null ) {
+            if( to_del != null ) {
                 notify( Commander.OPERATION_STARTED );
-                return commander.startEngine( new DelEngine( this, subItems ) );
+                return commander.startEngine( new DelEngine( this, to_del ) );
             }
         } catch( Exception e ) {
             commander.showError( "Exception: " + e.getMessage() );
