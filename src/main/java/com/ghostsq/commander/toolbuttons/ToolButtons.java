@@ -1,12 +1,12 @@
 package com.ghostsq.commander.toolbuttons;
 
-import java.util.ArrayList;
+import android.content.Context;
+import android.content.SharedPreferences;
 
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.Tools;
 
-import android.content.Context;
-import android.content.SharedPreferences;
+import java.util.ArrayList;
 
 public class ToolButtons extends ArrayList<ToolButton> 
 {
@@ -18,15 +18,15 @@ public class ToolButtons extends ArrayList<ToolButton>
         String bcns = shared_pref.getString( pref_key, null );
         if( bcns != null && bcns.length() > 0 ) {
             // add new introduced buttons here like below:
-            if( bcns.indexOf( "search") < 0 ) bcns += ",search";
-            if( bcns.indexOf( "menu"  ) < 0 ) bcns += ",menu";
-            if( bcns.indexOf( "totop" ) < 0 ) bcns += ",totop";
-            if( bcns.indexOf( "tobot" ) < 0 ) bcns += ",tobot";
-            if( bcns.indexOf( "go_up" ) < 0 ) bcns += ",go_up";
-            if( bcns.indexOf( "swap"  ) < 0 ) bcns += ",swap";
-            if( bcns.indexOf( "compare")< 0 ) bcns += ",compare";
-            if( bcns.indexOf( "filter") < 0 ) bcns += ",filter";
-            if( bcns.indexOf( "dirsz" ) < 0 ) bcns += ",dirsz";
+            if( !bcns.contains( "search" ) ) bcns += ",search";
+            if( !bcns.contains( "menu"   ) ) bcns += ",menu";
+            if( !bcns.contains( "totop"  ) ) bcns += ",totop";
+            if( !bcns.contains( "tobot"  ) ) bcns += ",tobot";
+            if( !bcns.contains( "go_up"  ) ) bcns += ",go_up";
+            if( !bcns.contains( "swap"   ) ) bcns += ",swap";
+            if( !bcns.contains( "compare") ) bcns += ",compare";
+            if( !bcns.contains( "filter" ) ) bcns += ",filter";
+            if( !bcns.contains( "dirsz"  ) ) bcns += ",dirsz";
 
             String[] bcna = bcns.split( "," );
             for( String bcn : bcna ) {
@@ -68,7 +68,7 @@ public class ToolButtons extends ArrayList<ToolButton>
         }
     }
     public final void store( SharedPreferences.Editor editor ) {
-        StringBuffer bicsb = new StringBuffer();
+        StringBuilder bicsb = new StringBuilder();
         for( int i = 0; i < size(); i++ ) {
             ToolButton tb = get( i );
             if( i > 0 ) bicsb.append( "," );

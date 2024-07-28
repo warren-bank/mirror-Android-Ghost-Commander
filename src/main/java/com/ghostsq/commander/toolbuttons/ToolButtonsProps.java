@@ -38,6 +38,9 @@ public class ToolButtonsProps extends ListActivity
             protected TextView label;
             protected CheckBox viscb;
             protected EditText caped;
+            public final void fromEditToButton() {
+                tb.setCaption( caped.getText().toString() );
+            }
         }
                
         public View getView( int position, View convertView, ViewGroup parent ) {
@@ -52,6 +55,15 @@ public class ToolButtonsProps extends ListActivity
                         final ViewHolder viewHolder$ = new ViewHolder();
                         viewHolder$.tb = tb;
                         viewHolder$.label = row.findViewById( R.id.tb_label );
+                        viewHolder$.label.setOnLongClickListener( new View.OnLongClickListener() {
+                             @Override
+                             public boolean onLongClick( View v ) {
+                                 viewHolder$.caped.setText( viewHolder$.tb.getDefCaptionResId() );
+                                 viewHolder$.tb.revertCaption();
+                                 return true;
+                             }
+                         } );
+
                         viewHolder$.caped = row.findViewById( R.id.tb_caption );
                         viewHolder$.caped.addTextChangedListener( new TextWatcher() {
                                 @Override
@@ -62,7 +74,7 @@ public class ToolButtonsProps extends ListActivity
                                 }
                                 @Override
                                 public void afterTextChanged( Editable e ) {
-                                    viewHolder$.tb.setCaption( viewHolder$.caped.getText().toString() );
+                                    viewHolder$.fromEditToButton();
                                 }
                             });
                         viewHolder$.viscb = (CheckBox)row.findViewById( R.id.tb_visible );
@@ -74,8 +86,7 @@ public class ToolButtonsProps extends ListActivity
                             });
                         row.setTag( viewHolder$ );
                         holder = viewHolder$;
-                    }
-                    else {
+                    } else {
                         holder = (ViewHolder)row.getTag();
                         holder.tb = tb;
                     }
@@ -95,8 +106,10 @@ public class ToolButtonsProps extends ListActivity
 	public void onCreate( Bundle bundle ) {
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( this );
         Utils.setTheme( this, ColorsKeeper.getTheme( this ) );
+        Utils.changeLanguage( this );
 		super.onCreate( bundle );
 		setContentView( R.layout.tblist );
+        setTitle( R.string.toolbar_preference );
 
         array.restore( sp, this, false );	
 		
@@ -118,7 +131,7 @@ public class ToolButtonsProps extends ListActivity
         sp_edit.commit();
 	}
 	
-    private TouchListView.DropListener onDrop = new TouchListView.DropListener() {
+    private final TouchListView.DropListener onDrop = new TouchListView.DropListener() {
 		@Override
 		public void drop( int from, int to ) {
 			ToolButton item = adapter.getItem( from );
@@ -127,7 +140,7 @@ public class ToolButtonsProps extends ListActivity
 		}
 	};
 	
-	private TouchListView.RemoveListener onRemove = new TouchListView.RemoveListener() {
+	private final TouchListView.RemoveListener onRemove = new TouchListView.RemoveListener() {
 		@Override
 		public void remove( int which ) {
 			adapter.remove( adapter.getItem( which ) );

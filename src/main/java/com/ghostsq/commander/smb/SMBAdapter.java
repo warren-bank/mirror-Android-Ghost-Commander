@@ -24,6 +24,7 @@ import com.ghostsq.commander.adapters.Engine;
 import com.ghostsq.commander.adapters.Engines;
 import com.ghostsq.commander.adapters.Engines.IReciever;
 import com.ghostsq.commander.adapters.IReceiver;
+import com.ghostsq.commander.adapters.Manipulator;
 import com.ghostsq.commander.favorites.Favorite;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.Utils;
@@ -53,7 +54,7 @@ setprop log.tag.NameServiceClientImpl VERBOSE
 
  */
 
-public class SMBAdapter extends CommanderAdapterBase implements Engines.IReciever {
+public class SMBAdapter extends CommanderAdapterBase implements Engines.IReciever, Manipulator {
     private static final String TAG = "SMBAdapter";
     private final static String package_name = "com.ghostsq.commander.smb";
     private final static int OP_RELOGIN = 43995;
@@ -292,6 +293,9 @@ public class SMBAdapter extends CommanderAdapterBase implements Engines.IRecieve
         case SEARCH:
         case FILTER:
         case DIRSIZES:
+        case MULT_RENAME:
+        case RENAME:
+        case DELETE:
             return true;
         default: return super.hasFeature( feature );
         }
@@ -422,12 +426,24 @@ public class SMBAdapter extends CommanderAdapterBase implements Engines.IRecieve
     }
 
     @Override
+    public boolean deleteItem( Item item ) {
+        if( !(item instanceof SmbItem ) )
+            return false;
+        SmbFile[] list = new SmbFile[1];
+        list[0] = ((SmbItem)item).f;
+        return deleteItems( list );
+    }
+
+    @Override
     public boolean deleteItems( SparseBooleanArray cis ) {
+        return deleteItems( bitsToSmbFiles( cis ) );
+    }
+
+    private boolean deleteItems( SmbFile[] smb_files ) {
         try {
-            SmbFile[] subItems = bitsToSmbFiles( cis );
-            if( subItems != null ) {
+            if( smb_files != null ) {
                 notify( Commander.OPERATION_STARTED );
-                commander.startEngine( new DelEngine( commander.getContext(), subItems ) );
+                commander.startEngine( new DelEngine( commander.getContext(), smb_files ) );
                 return true;
             }
         }
@@ -568,15 +584,35 @@ public class SMBAdapter extends CommanderAdapterBase implements Engines.IRecieve
     public boolean renameItem( int position, String newName, boolean copy ) {
         if( position <= 0 || position > items.length )
             return false;
+        return renameItem( items[position - 1], newName, copy );
+    }
+
+    @Override
+    public boolean renameItem( Item item, String newName, boolean copy ) {
         if( copy ) {
             notify( s( Utils.RR.not_supported.r() ), Commander.OPERATION_FAILED );
             return false;
         }
+        if( !( item instanceof SmbItem ) )
+            return false;
         notify( Commander.OPERATION_STARTED );
-        commander.startEngine( new RenEngine( commander.getContext(), items[position - 1].f, 
+        commander.startEngine( new RenEngine( commander.getContext(), ((SmbItem)item).f,
                                 Utils.mbAddSl( uri.toString() ) + newName, authContext ) );
         return true;
     }
+
+    @Override
+    public boolean renameItems( SparseBooleanArray cis, String pattern_str, String replace_to ) {
+        SmbFile[] list = bitsToSmbFiles( cis );
+        try {
+            MultRenEngine re = new MultRenEngine( ctx, authContext, list, pattern_str, replace_to );
+            commander.startEngine( re );
+        } catch( Exception e ) {
+            Log.e( TAG, "Can't rename to " + replace_to + " with pattern " + pattern_str, e );
+        }
+        return false;
+    }
+
     @Override
     public void reqItemsSize( SparseBooleanArray cis ) {
         try {

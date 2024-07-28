@@ -3,7 +3,6 @@ package com.ghostsq.commander.favorites;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
-import android.os.Build;
 import android.util.Log;
 
 import com.ghostsq.commander.utils.Credentials;
@@ -14,8 +13,8 @@ import java.util.regex.Pattern;
 public class Favorite {
     private final static String TAG = "Favorite";
     // store/restore
-    private static String  sep = ",";
-    private static Pattern sep_re = Pattern.compile( sep );
+    private static final String  sep = ",";
+    private static final Pattern sep_re = Pattern.compile( sep );
     
     // fields
     private String      id;
@@ -100,9 +99,10 @@ public class Favorite {
         ed.putString( "URI_" + id, uri.toString() );
         if( comment != null )
             ed.putString( "CMT_" + id, comment );
-        if( credentials != null ) {
+        if( credentials != null )
             ed.putString( "CRS_" + id, credentials.toEncryptedString( ctx ) );
-        }
+        else
+            ed.remove( "CRS_" + id );
     }
 
     public static void erasePrefs( String id, SharedPreferences.Editor ed ) {
@@ -121,8 +121,7 @@ public class Favorite {
         uri = Uri.parse( sv );
         comment = sp.getString( "CMT_" + id, null );
         String crs = null;
-        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2 )
-            crs = sp.getString( "CRS_" + id, null );
+        crs = sp.getString( "CRS_" + id, null );
         if( crs != null )
             credentials = Credentials.fromEncryptedString( crs, ctx );
         Favorite f = new Favorite( uri, credentials, comment );
@@ -252,4 +251,3 @@ public class Favorite {
         return null;
     }    
 }
-

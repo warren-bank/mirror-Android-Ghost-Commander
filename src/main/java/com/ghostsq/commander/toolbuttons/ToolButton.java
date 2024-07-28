@@ -2,24 +2,21 @@ package com.ghostsq.commander.toolbuttons;
 
 //import com.ghostsq.toolbuttons.R;
 
-import com.ghostsq.commander.R;
-import com.ghostsq.commander.Tools;
-import com.ghostsq.commander.adapters.CA;
-import com.ghostsq.commander.adapters.CommanderAdapter.Feature;
-
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.graphics.drawable.Drawable;
 import android.util.Log;
+
+import com.ghostsq.commander.R;
+import com.ghostsq.commander.Tools;
 
 public class ToolButton {
     private final static String TAG = "ToolButton";
-    private int id;
-    private int def_caption_r_id;
-    private String codename;
+    private final int id;
+    private final int def_caption_r_id;
+    private final String codename;
     private String caption;
     private boolean visible;
-    private boolean modified;
+    private boolean modified, reverted;
 
     ToolButton( int id_ ) {
         id = id_;
@@ -31,6 +28,9 @@ public class ToolButton {
     }
     public final int getId() {
         return id;
+    }
+    public final int getDefCaptionResId() {
+        return def_caption_r_id;
     }
     final String getName( Context c ) {
         int id = def_caption_r_id;
@@ -59,6 +59,8 @@ public class ToolButton {
         editor.putBoolean( getVisiblePropertyName(), visible );
         if( modified )
             editor.putString( getCaptionPropertyName(), caption );
+        if( reverted )
+            editor.remove( getCaptionPropertyName() );
     }
     
     public final String getCaption() {
@@ -69,6 +71,9 @@ public class ToolButton {
             modified = true;
             caption = caption_;
         }
+    }
+    final void revertCaption() {
+        reverted = true;
     }
     public final boolean isVisible() {
         return visible;

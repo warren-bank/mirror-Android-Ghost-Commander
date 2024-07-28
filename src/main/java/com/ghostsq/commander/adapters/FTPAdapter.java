@@ -9,6 +9,7 @@ import android.view.ContextMenu;
 import android.widget.AdapterView;
 
 import com.ghostsq.commander.Commander;
+import com.ghostsq.commander.FileCommander;
 import com.ghostsq.commander.FilterProps;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.SearchProps;
@@ -34,7 +35,7 @@ import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
 
-public class FTPAdapter extends CommanderAdapterBase implements Engines.IReciever {
+public class FTPAdapter extends CommanderAdapterBase implements Engines.IReciever, Manipulator {
     private final static String TAG = "FTPAdapter";
     public  final static String QP_ACTIVE = "a";
     public  final static String QP_ENCODE = "e";
@@ -66,6 +67,8 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
         case REAL:
         case SF4:
         case MULT_RENAME:
+        case RENAME:
+        case DELETE:
         case FILTER:
         case RECEIVER:
         case SEARCH:
@@ -155,7 +158,8 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     @Override
     protected void onReadComplete() {
         Log.v( TAG, "UI thread finishes the entries obtaining. reader=" + reader );
-        startHeartBeat();
+        if( commander instanceof FileCommander )
+            startHeartBeat();
         if( !(reader instanceof ListEngine) )
             return;
         ListEngine list_engine = (ListEngine)reader;
@@ -332,13 +336,25 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     }
 
     @Override
+    public boolean deleteItem( Item item  ) {
+        if( !(item instanceof LsItem ) )
+            return false;
+        LsItem[] list = new LsItem[1];
+        list[0] = (LsItem)item;
+        return deleteItems( list );
+    }
+
+    @Override
     public boolean deleteItems( SparseBooleanArray cis ) {
+        return deleteItems( bitsToLsItems( cis ) );
+    }
+
+    private boolean deleteItems( LsItem[] ls_items  ) {
         try {
         	if( !checkReadyness() ) return false;
-        	LsItem[] subItems = bitsToLsItems( cis );
-        	if( subItems != null ) {
+        	if( ls_items != null ) {
         	    notify( Commander.OPERATION_STARTED );
-                commander.startEngine( new FTPEngines.DelEngine( ctx, theUserPass, uri, subItems, ftp.getActiveMode(), ftp.getCharset() ) );
+                commander.startEngine( new FTPEngines.DelEngine( ctx, theUserPass, uri, ls_items, ftp.getActiveMode(), ftp.getCharset() ) );
 	            return true;
         	}
         }
@@ -439,20 +455,28 @@ public class FTPAdapter extends CommanderAdapterBase implements Engines.IRecieve
     
     @Override
     public boolean renameItem( int position, String new_name, boolean copy ) {
-        try {
-            if( copy ) {
-                notify( s( R.string.not_supported ), Commander.OPERATION_FAILED );
-            }
             if( items == null || position <= 0 || position > items.length )
                 return false;
             String old_name = getItemName( position, false );
-            if( old_name != null ) {
-                notify( Commander.OPERATION_STARTED );
-                LsItem[] list = new LsItem[1];
-                list[0] = items[position-1];
-                RenEngine re = new RenEngine( ctx, theUserPass, uri, list, new_name, ftp.getActiveMode(), ftp.getCharset() );
-                commander.startEngine( re );
+            if( old_name == null )
+                return false;
+            return renameItem( items[position-1], new_name, copy );
+    }
+
+    @Override
+    public boolean renameItem( Item item, String new_name, boolean copy ) {
+        try {
+            if( copy ) {
+                notify( s( R.string.not_supported ), Commander.OPERATION_FAILED );
+                return false;
             }
+            if( !( item instanceof LsItem ) )
+                return false;
+            notify( Commander.OPERATION_STARTED );
+            LsItem[] list = new LsItem[1];
+            list[0] = (LsItem)item;
+            RenEngine re = new RenEngine( ctx, theUserPass, uri, list, new_name, ftp.getActiveMode(), ftp.getCharset() );
+            commander.startEngine( re );
         } catch( Exception e ) {
             Log.e( TAG, "Can't rename to " + new_name, e );
         }
