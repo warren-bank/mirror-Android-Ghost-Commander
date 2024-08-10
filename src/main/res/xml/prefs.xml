@@ -203,8 +203,19 @@
                         android:title="@string/show_hotkeys"
                         android:summary="@string/summary_show_hotkeys"
                         android:defaultValue="true"/>
+                <CheckBoxPreference
+                        android:key="show_emoji"
+                        android:title="@string/show_emoji"
+                        android:summary="@string/summary_show_emoji"
+                        android:defaultValue="false"/>
+                <CheckBoxPreference
+                        android:key="show_caption"
+                        android:title="@string/show_caption"
+                        android:summary="@string/summary_show_caption"
+                        android:defaultValue="true"/>
                 <PreferenceScreen
                         android:key="toolbar_preference"
+                        android:icon="@android:drawable/ic_menu_sort_by_size"
                         android:title="@string/toolbar_preference"
                         android:summary="@string/summary_toolbar_preference">
                 </PreferenceScreen>

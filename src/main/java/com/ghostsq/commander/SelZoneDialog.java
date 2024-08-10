@@ -1,7 +1,5 @@
 package com.ghostsq.commander;
 
-import com.ghostsq.commander.utils.Utils;
-
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -10,7 +8,6 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.widget.CheckBox;
@@ -19,28 +16,31 @@ import android.widget.CompoundButton.OnCheckedChangeListener;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
 
+import com.ghostsq.commander.utils.Utils;
+
 public class SelZoneDialog extends AlertDialog implements DialogInterface.OnClickListener,
         OnCheckedChangeListener, SeekBar.OnSeekBarChangeListener {
     
     public interface ResultSink {
-        void selZoneChanged( boolean atRight_, int width_ );
+        void selZoneChanged( boolean atRight, int width, boolean highlight );
     }
     
     private final static String TAG = "SelZone";
     private ResultSink sink; 
     private Context context;
     private LinearLayout layout;
-    private CheckBox r_cb;
+    private CheckBox r_cb, h_cb;
     private SeekBar  width_seek;
     private int width, sel_color, bg_color;
-    private boolean atRight;
+    private boolean atRight, highlight;
 
-    SelZoneDialog( Context c, ResultSink sink_, boolean atRight_, int width_, int sel_color_, int bg_color_ ) {
+    SelZoneDialog( Context c, ResultSink sink_, boolean atRight_, int width_, int sel_color_, int bg_color_, boolean highlight_ ) {
         super( c );
         context = c;
         sink = sink_;
         width = width_;
         atRight = atRight_;
+        highlight = highlight_;
         sel_color = sel_color_;
         bg_color = bg_color_;
         setTitle( c.getString( R.string.selection_zone_setup ) );
@@ -60,6 +60,11 @@ public class SelZoneDialog extends AlertDialog implements DialogInterface.OnClic
         if( r_cb != null ) {
             r_cb.setOnCheckedChangeListener( this );
             r_cb.setChecked( atRight );
+        }
+        h_cb = (CheckBox)findViewById( R.id.highlight_zones );
+        if( h_cb != null ) {
+            h_cb.setOnCheckedChangeListener( this );
+            h_cb.setChecked( highlight );
         }
         width_seek = (SeekBar)findViewById( R.id.sel_width );
         if( width_seek != null ) {
@@ -90,9 +95,11 @@ public class SelZoneDialog extends AlertDialog implements DialogInterface.OnClic
     }
     
     @Override
-    public void onCheckedChanged( CompoundButton buttonView, boolean isChecked ) {
-        atRight = isChecked;
-        if( width_seek != null ) {
+    public void onCheckedChanged( CompoundButton button_view, boolean is_checked ) {
+        if( button_view == r_cb ) {
+            atRight = is_checked;
+            if( width_seek == null )
+                return;
             layout.removeView( width_seek );
             width_seek = new SeekBar( context );
             Drawable sbd = createSeekBarDrawable( sel_color );
@@ -100,6 +107,9 @@ public class SelZoneDialog extends AlertDialog implements DialogInterface.OnClic
             width_seek.setOnSeekBarChangeListener( this );
             width_seek.setProgress( width );
             layout.addView( width_seek );
+        }
+        if( button_view == h_cb ) {
+            highlight = is_checked;
         }
     }
 
@@ -121,7 +131,7 @@ public class SelZoneDialog extends AlertDialog implements DialogInterface.OnClic
     @Override // DialogInterface.OnClickListener
     public void onClick( DialogInterface dialog, int which ) {
         if( which == BUTTON_POSITIVE && sink != null )
-            sink.selZoneChanged( atRight, width );
+            sink.selZoneChanged( atRight, width, highlight );
         dismiss();
     }
 }

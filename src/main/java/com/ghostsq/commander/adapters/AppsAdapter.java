@@ -88,7 +88,7 @@ public class AppsAdapter extends CommanderAdapterBase {
         case SZ:
         case SEL_UNS:
         case SEND:
-        case CHKBL:
+        case CHECKABLE:
             return true;
         case BY_SIZE:
         case BY_DATE:

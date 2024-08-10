@@ -14,7 +14,7 @@ public class ToolButton {
     private final int id;
     private final int def_caption_r_id;
     private final String codename;
-    private String caption;
+    private String caption, icon;
     private boolean visible;
     private boolean modified, reverted;
 
@@ -25,6 +25,7 @@ public class ToolButton {
         caption = null;
         modified = false;
         visible = Tools.getVisibleDefault( id_ );
+        icon = Tools.getIcon( id_ );
     }
     public final int getId() {
         return id;
@@ -83,6 +84,9 @@ public class ToolButton {
     }
     public final String getCodeName() {
         return codename;
+    }
+    public final String getIcon() {
+        return icon;
     }
     public final char getBoundKey() {
         return Tools.getBoundKey( id );

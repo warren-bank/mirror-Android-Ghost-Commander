@@ -311,6 +311,7 @@
   <string name="selection_zone_setup">Ширина зоны для пометки</string>
   <string name="summary_selection_zone_setup">Изменить ширину и положение активной части строки с файлом или папкой приводящей к пометке</string>
   <string name="sel_onright">Пометка справа</string>
+  <string name="highlight_zones">Подсветка</string>
   <string name="show_confirm">Подтверждения</string>
   <string name="summary_show_confirm">Выдавать подтверждения о совершении файловых операций</string>
   <string name="prefs_label">Настройки</string>
@@ -344,6 +345,10 @@
   <string name="summary_show_toolbar">Включить панель с инструментальными кнопками</string>
   <string name="show_hotkeys">Быстрые клавиши</string>
   <string name="summary_show_hotkeys">Всегда показывать быстрые клавиши на кнопках </string>
+  <string name="show_emoji">Иконки</string>
+  <string name="summary_show_emoji">Добавить иконку к тексту на кнопке</string>
+  <string name="show_caption">Текст</string>
+  <string name="summary_show_caption">Показать название операции. (Если отключено, долгое нажатие на кнопку даст её текст)</string>
   <string name="toolbar_preference">Выбор инструментальных кнопок</string>
   <string name="summary_toolbar_preference">Kакие кнопки показывать в инструментальной панели и в каком порядке</string>
   <string name="tblist_label">Выбор и перегруппировка</string>

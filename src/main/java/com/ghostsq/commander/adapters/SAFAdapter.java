@@ -93,7 +93,7 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             case  SORTING:
             case  REFRESH:
             case  SEL_UNS:
-            case  CHKBL:
+            case CHECKABLE:
             case  F7:
             case  F8:
                 return true;

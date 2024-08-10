@@ -219,7 +219,9 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 tb_holder.removeAllViews();
                 SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences( c );
 
-                boolean keyboard = sharedPref.getBoolean( "show_hotkeys", true );
+                boolean show_hotkeys = sharedPref.getBoolean( "show_hotkeys", true );
+                boolean show_icons   = sharedPref.getBoolean( "show_emoji",  false );
+                boolean show_caption = sharedPref.getBoolean( "show_caption", true );
 
                 Utils.changeLanguage( c );
                 ToolButtons tba = new ToolButtons();
@@ -230,13 +232,13 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                     int bid = tb.getId();
                     if( tb.isVisible() && ca.hasFeature( Tools.getFeature( bid ) ) ) {
                         String caption = "";
-                        if( keyboard ) {
+                        if( show_hotkeys ) {
                             char ch = tb.getBoundKey();
                             if( ch != 0 )
                                 caption = ch + " ";
                         }
-                        caption += tb.getCaption();
-
+                        if( show_icons )   caption += tb.getIcon() + " ";
+                        if( show_caption ) caption += tb.getCaption();
                         LinearLayout.LayoutParams lllp = new LinearLayout.LayoutParams( LinearLayout.LayoutParams.WRAP_CONTENT,
                                 LinearLayout.LayoutParams.WRAP_CONTENT );
                         Button b = null;
@@ -271,6 +273,8 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                         b.setText( caption );
                         b.setOnClickListener( c );
                         tb_holder.addView( b );
+                        if( !show_caption && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O )
+                            b.setTooltipText( tb.getCaption() );
                     }
                 }
                 toolbar.setVisibility( View.VISIBLE );
@@ -1528,7 +1532,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             flv.setItemChecked( 0, false ); // parent item never selected
         list[current].setCurPos( position );
         CommanderAdapter ca = (CommanderAdapter)flv.getAdapter();
-        if( disableOpenSelectOnly && ca.hasFeature( Feature.CHKBL ) ) {
+        if( disableOpenSelectOnly && ca.hasFeature( Feature.CHECKABLE ) ) {
             disableOpenSelectOnly = false;
             BaseAdapter ba = (BaseAdapter)ca;
             ba.notifyDataSetChanged();
@@ -1787,17 +1791,15 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     public void onClick( View v ) {
         resetQuickSearch();
         int view_id = v.getId();
-        switch( view_id ) {
-        case R.id.left_dir:
-        case R.id.right_dir:
-            locationBar.closeGoPanel();
-            int which = view_id == titlesIds[LEFT] ? LEFT : RIGHT;
-            if( which == current ) {
-                focus();
-                refreshList( current, true, null );
-            } else
-                togglePanels( true );
-        }
+        if( view_id != R.id.left_dir && view_id != R.id.right_dir )
+            return;
+        locationBar.closeGoPanel();
+        int which = view_id == titlesIds[LEFT] ? LEFT : RIGHT;
+        if( which == current ) {
+            focus();
+            refreshList( current, true, null );
+        } else
+            togglePanels( true );
     }
 
     @Override

@@ -306,4 +306,51 @@ public abstract class Tools {
         }
         return false;
     }
+
+    public final static String getIcon( int id_ ) {
+        switch( id_ ) {
+        case  R.id.F1:           return  "🆘";
+        case  R.id.F2:           return  "🆎";
+        case  R.id.F3:           return  "👀";
+        case  R.id.F4:           return  "📝";
+        case  R.id.SF4:          return  "🆕";
+        case  R.id.F5:           return  "▶";
+        case  R.id.F6:           return  "⏩";
+        case  R.id.F7:           return  "📂";
+        case  R.id.F8:           return  "🔥";
+        case  R.id.F9:           return  "🔧";
+        case  R.id.F10:          return  "🏁";
+        case  R.id.eq:           return  "↔";
+        case  R.id.tgl:          return  "🔄";
+        case  R.id.sz:           return  "📏";
+        case  R.id.by_name:      return  "🇳";
+        case  R.id.by_ext:       return  "🇪";
+        case  R.id.by_size:      return  "🇸";
+        case  R.id.by_date:      return  "🇩";
+        case  R.id.sel_all:      return  "✅";
+        case  R.id.uns_all:      return  "❎";
+        case  R.id.enter:        return  "🪧";
+        case  R.id.add_fav:      return  "⭐";
+        case  R.id.remount:      return  "👣";
+        case  R.id.home:         return  "🏠";
+        case  R.id.favs:         return  "🔖";
+        case  R.id.sdcard:       return  "📲";
+        case  R.id.root:         return  "🤖";
+        case  R.id.mount:        return  "🧩";
+        case  R.id.hidden:       return  "👁";
+        case  R.id.refresh:      return  "🔃";
+        case  R.id.softkbd:      return  "⌨";
+        case  R.id.search:       return  "🔦";
+        case  R.id.menu:         return  "Ⓜ";
+        case  R.id.totop:        return  "⤴";
+        case  R.id.tobot:        return  "⤵";
+        case  R.id.action_back:  return  "🔙";
+        case  R.id.swap:         return  "🔁";
+        case  R.id.compare:      return  "⚖";
+        case  R.id.filter:       return  "☔";
+        case  R.id.dirsz:        return  "📐";
+        }
+        return null;
+    }
+
 }

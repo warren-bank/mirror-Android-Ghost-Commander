@@ -170,7 +170,7 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
                 SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( this );
                 new SelZoneDialog( this, this, sp.getBoolean( SEL_ZONE + "_right", true ),
                         sp.getInt( SEL_ZONE + "_width", 50 ),
-                        ck.selColor, ck.bgrColor ).show();
+                        ck.selColor, ck.bgrColor, sp.getBoolean( SEL_ZONE + "_ht", false ) ).show();
             } else if( ColorsKeeper.FGR_COLORS.equals( pref_key ) ) {
                 Intent intent = new Intent( Intent.ACTION_MAIN );
                 intent.setClass( this, FileTypes.class );
@@ -192,10 +192,11 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
     }
 
     @Override
-    public void selZoneChanged( boolean atRight, int width ) {
+    public void selZoneChanged( boolean atRight, int width, boolean highlight ) {
         SharedPreferences.Editor sp_edit = PreferenceManager.getDefaultSharedPreferences( this ).edit();
         sp_edit.putBoolean( SEL_ZONE + "_right", atRight );
         sp_edit.putInt( SEL_ZONE + "_width", width );
+        sp_edit.putBoolean( SEL_ZONE + "_ht", highlight );
         sp_edit.commit();
     }
 

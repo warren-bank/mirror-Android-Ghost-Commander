@@ -59,7 +59,7 @@ public class FavsAdapter extends CommanderAdapterBase {
         case  SORTING:
         case  MOUNT:
         case  REFRESH:
-        case  CHKBL:
+        case CHECKABLE:
             return true;
         case  BY_DATE:
         case  ADD_FAV:

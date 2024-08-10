@@ -809,7 +809,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
         case  SEL_UNS:
         case  HIDDEN:
         case  REFRESH:
-        case  CHKBL:
+        case CHECKABLE:
             return hasFeature( Feature.REAL );
         case REAL:
         default: return false;

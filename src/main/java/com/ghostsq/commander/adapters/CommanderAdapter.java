@@ -226,7 +226,7 @@ public interface CommanderAdapter {
         SEARCH,
         MENU,
         SEND,
-        CHKBL,
+        CHECKABLE,
         SCROLL,
         MULT_RENAME,    // can rename multiple items
         FILTER,         // can filter
