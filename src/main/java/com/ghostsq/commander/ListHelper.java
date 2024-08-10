@@ -7,8 +7,11 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
+import android.graphics.drawable.ShapeDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.preference.PreferenceManager;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -156,10 +159,29 @@ public class ListHelper {
         flv.requestFocusFromTouch();
     }
 
+    private void hideSelectionZone( int bg_color ) {
+        flv.setBackgroundColor( bg_color );
+        flv.setCacheColorHint(  bg_color );
+    }
+
+    private void showSelectionZone( boolean right, float width, int bg_color ) {
+        if( flv == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.M )
+            return;
+        float hw = flv.getWidth() * width;
+        ShapeDrawable sd1 = new ShapeDrawable();
+        ShapeDrawable sd2 = new ShapeDrawable();
+        (right ? sd1 : sd2).getPaint().setColor( bg_color );
+        (right ? sd2 : sd1).getPaint().setColor( Utils.altBrightness( bg_color, 0.05f ) );
+        LayerDrawable ld = new LayerDrawable( new Drawable[] { sd1, sd2 } );
+        ld.setLayerWidth( 0, (int)hw );
+        ld.setLayerWidth( 1, (int)(flv.getWidth() - hw) );
+        ld.setLayerInsetLeft( 1, (int)hw );
+        flv.setBackground( ld );
+    }
+
     public final void applyColors( ColorsKeeper ck ) {
         if( flv == null ) return;
-        flv.setBackgroundColor( ck.bgrColor );
-        flv.setCacheColorHint( ck.bgrColor );
+        flv.setCacheColorHint(  ck.bgrColor );
         if( !ck.isFocusDefault() ) {
             Drawable selector_drawable = Utils.getShadingEx( ck.curColor, 0.9f );
             if( selector_drawable == null )
@@ -259,7 +281,13 @@ public class ListHelper {
             if( ca instanceof HomeAdapter )
                 ca.setMode( CommanderAdapter.MODE_ROOT, sp.getBoolean( "show_root", false ) ? CommanderAdapter.ROOT_MODE
                         : CommanderAdapter.BASIC_MODE );
-
+            boolean highlight_sel_zone = sp.getBoolean( Prefs.SEL_ZONE + "_ht", false );
+            if( highlight_sel_zone && ca.hasFeature( CommanderAdapter.Feature.CHECKABLE ) ) {
+                boolean at_right = sp.getBoolean( Prefs.SEL_ZONE + "_right", true );
+                float sel_width = sp.getInt( Prefs.SEL_ZONE + "_width", 50 ) / 100f;
+                showSelectionZone( at_right, sel_width, p.ck.bgrColor );
+            } else
+                hideSelectionZone( p.ck.bgrColor );
         } catch( Exception e ) {
             Log.e( TAG, "applySettings() inner", e );
         }

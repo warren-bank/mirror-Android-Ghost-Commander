@@ -28,6 +28,13 @@
             android:paddingRight="9dip"
             android:layout_height="wrap_content"
             android:ellipsize="marquee"/>
+        <Button
+            android:id="@+id/tb_icon"
+            android:layout_marginEnd="5sp"
+            android:layout_width="32sp"
+            android:layout_height="32sp"
+            android:background="#10000000"
+            />
         <EditText
             android:id="@+id/tb_caption" 
             android:singleLine="true"

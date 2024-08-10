@@ -319,6 +319,7 @@ Use \%# for a file counter, \%## with 2 digits and so on.
 <string name="selection_zone_setup">Selection area</string> 
 <string name="summary_selection_zone_setup">Customize the way files and folders are selected</string> 
 <string name="sel_onright">Select on the right</string> 
+<string name="highlight_zones">Highlight</string>
 <string name="show_confirm">Confirmations</string>
 <string name="summary_show_confirm">Show a message after certain operations</string>
 <string name="prefs_label">Settings</string>
@@ -352,6 +353,10 @@ Use \%# for a file counter, \%## with 2 digits and so on.
 <string name="summary_show_toolbar">Show the toolbar at the bottom of the screen</string>
 <string name="show_hotkeys">Show hot keys</string>
 <string name="summary_show_hotkeys">Show hot key shortcuts on certain buttons</string>
+<string name="show_emoji">Show icons</string>
+<string name="summary_show_emoji">Show emoji icons </string>
+<string name="show_caption">Show caption</string>
+<string name="summary_show_caption">Show button text caption</string>
 <string name="toolbar_preference">Customize the toolbar</string>
 <string name="summary_toolbar_preference">Select which buttons to display, edit and arrange them</string>
 <string name="tblist_label">Customize the toolbar</string>

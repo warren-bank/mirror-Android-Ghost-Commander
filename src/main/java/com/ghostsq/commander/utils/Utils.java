@@ -852,17 +852,25 @@ public final class Utils {
         return hsv[2];
     }
 
-    public static int setBrightness( int color, float br ) {
+    public static int setBrightness( int color, float new_brightness ) {
         float[] hsv = new float[3];
         Color.colorToHSV( color, hsv );
-        hsv[2] = br;
+        hsv[2] = new_brightness;
         return Color.HSVToColor( hsv );
     }
 
-    public static int shiftBrightness( int color, float drop ) {
+    public static int shiftBrightness( int color, float drop_to ) {
         float[] hsv = new float[3];
         Color.colorToHSV( color, hsv );
-        hsv[2] *= drop;
+        hsv[2] *= drop_to;
+        return Color.HSVToColor( hsv );
+    }
+
+    public static int altBrightness( int color, float by ) {
+        float[] hsv = new float[3];
+        Color.colorToHSV( color, hsv );
+        int sig = hsv[2] < 0.3 ? 1 : -1;
+        hsv[2] += sig * by;
         return Color.HSVToColor( hsv );
     }
 

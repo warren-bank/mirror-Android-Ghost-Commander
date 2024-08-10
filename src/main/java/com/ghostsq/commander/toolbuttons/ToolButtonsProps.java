@@ -11,6 +11,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
@@ -34,10 +35,11 @@ public class ToolButtonsProps extends ListActivity
         }
         
         class ViewHolder {
-            protected ToolButton tb;
-            protected TextView label;
-            protected CheckBox viscb;
-            protected EditText caped;
+            public ToolButton tb;
+            public TextView label;
+            public CheckBox viscb;
+            public EditText caped;
+            public Button   icon;
             public final void fromEditToButton() {
                 tb.setCaption( caped.getText().toString() );
             }
@@ -55,6 +57,7 @@ public class ToolButtonsProps extends ListActivity
                         final ViewHolder viewHolder$ = new ViewHolder();
                         viewHolder$.tb = tb;
                         viewHolder$.label = row.findViewById( R.id.tb_label );
+                        viewHolder$.icon = row.findViewById( R.id.tb_icon );
                         viewHolder$.label.setOnLongClickListener( new View.OnLongClickListener() {
                              @Override
                              public boolean onLongClick( View v ) {
@@ -93,6 +96,7 @@ public class ToolButtonsProps extends ListActivity
                     holder.label.setText( tb.getName( ToolButtonsProps.this ) );
                     holder.viscb.setChecked( tb.isVisible() );
                     holder.caped.setText( tb.getCaption() );
+                    holder.icon.setText( tb.getIcon() );
                     return row;
                 }
             } catch( Exception e ) {
