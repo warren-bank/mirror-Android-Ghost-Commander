@@ -85,23 +85,33 @@
                 android:entries="@array/panels_mode"
                 android:entryValues="@array/panels_mode_vals"
                 android:dialogTitle="@string/finger_friendly" 
-                android:defaultValue="y"/>                
-        <CheckBoxPreference
-                android:key="show_icons"
-                android:title="@string/show_icons"
-                android:summary="@string/summary_show_icons"
-                android:defaultValue="true"/>
-        <CheckBoxPreference
-                android:key="show_thumbnails"
-                android:title="@string/thumbnails"
-                android:summary="@string/summary_thumbnails"
-                android:defaultValue="true"/>
-        <EditTextPreference 
-            android:key="thumbnails_size" 
-            android:title="@string/thumbnails_size" 
-            android:summary="@string/summary_thumbnails_size"
-            android:dependency="show_thumbnails"
-            android:defaultValue="200"/>
+                android:defaultValue="y"/>
+        <PreferenceScreen
+                android:key="icons"
+                android:title="@string/icons">
+                <CheckBoxPreference
+                        android:key="show_icons"
+                        android:title="@string/show_icons"
+                        android:summary="@string/summary_show_icons"
+                        android:defaultValue="true"/>
+                <CheckBoxPreference
+                        android:key="show_thumbnails"
+                        android:title="@string/thumbnails"
+                        android:summary="@string/summary_thumbnails"
+                        android:defaultValue="true"/>
+                <CheckBoxPreference
+                        android:key="pdf_preview"
+                        android:dependency="show_thumbnails"
+                        android:title="@string/pdf_preview"
+                        android:summary="@string/summary_pdf_preview"
+                        android:defaultValue="true"/>
+                <EditTextPreference
+                    android:key="thumbnails_size"
+                    android:title="@string/thumbnails_size"
+                    android:summary="@string/summary_thumbnails_size"
+                    android:dependency="show_thumbnails"
+                    android:defaultValue="200"/>
+        </PreferenceScreen>
         <ListPreference
                 android:key="font_size"
                 android:title="@string/font_size"

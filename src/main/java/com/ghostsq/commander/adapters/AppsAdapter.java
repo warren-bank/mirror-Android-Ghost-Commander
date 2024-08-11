@@ -944,7 +944,7 @@ public class AppsAdapter extends CommanderAdapterBase {
                     if( ri.filter.hasAction( Intent.ACTION_CREATE_SHORTCUT ) ) {
                         Intent in = new Intent( Intent.ACTION_CREATE_SHORTCUT );
                         in.setComponent( new ComponentName( ai.packageName, ai.name ) );
-                        commander.issue( in, R.id.create_shortcut );
+                        commander.issue( in, Commander.ACTIVITY_REQUEST_CREATE_SHORTCUT );
                     } else if( ri.filter.hasAction( Intent.ACTION_MAIN ) ) {
                         Intent in = new Intent( Intent.ACTION_MAIN );
                         in.setComponent( new ComponentName( ai.packageName, ai.name ) );

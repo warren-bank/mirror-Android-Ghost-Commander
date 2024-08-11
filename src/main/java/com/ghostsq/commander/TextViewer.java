@@ -285,55 +285,57 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
     }
 
     public boolean dispatchCommand( int id ) {
-        switch( id ) {
-        case R.id.bot:
+        if( id == R.id.bot ) {
             scrollView.fullScroll( View.FOCUS_DOWN );
             return true;
-        case R.id.top:
+        }
+        if( id == R.id.top ) {
             scrollView.fullScroll( View.FOCUS_UP );
             return true;
-        case R.id.search:
+        }
+        if( id == R.id.search ) {
             showDialog( R.id.search );
             return true;
-        case R.id.search_up:
+        }
+        if( id == R.id.search_up ) {
             searchAgain( false );
             return true;
-        case R.id.search_down:
+        }
+        if( id == R.id.search_down ) {
             searchAgain( true );
             return true;
-
-        case R.id.encoding: {
-                int cen = Integer.parseInt( Utils.getEncodingDescr( this, encoding, Utils.ENC_DESC_MODE_NUMB ) );
-                new AlertDialog.Builder( this )
+        }
+        if( id == R.id.encoding ) {
+            int cen = Integer.parseInt( Utils.getEncodingDescr( this, encoding, Utils.ENC_DESC_MODE_NUMB ) );
+            new AlertDialog.Builder( this )
                     .setTitle( R.string.encoding )
                     .setSingleChoiceItems( R.array.encoding, cen, new DialogInterface.OnClickListener() {
                         public void onClick( DialogInterface dialog, int i ) {
                             encoding = getResources().getStringArray( R.array.encoding_vals )[i];
-                            Log.i( TAG, "Chosen encoding: " + encoding );
+                            Log.i( TAG, "Chosen encoding ) { " + encoding );
                             dialog.dismiss();
                             loadData();
                         }
-                    }).show();
-            }
+                    } ).show();
             return true;
-        case R.id.wrap:
+            }
+        if( id == R.id.wrap ) {
             try {
                 noWrap = !noWrap;
                 if( noWrap ) {
-                     textView.setMaxWidth( Integer.MAX_VALUE );
-                 } else {
-                     int sw = scrollView.getWidth();
-                     Log.d( TAG, "scroll width: " + sw );
-                     textView.setMaxWidth( sw );
-                 }
-            }
-            catch( Exception e ) {
-                Log.e( TAG,"", e );
+                    textView.setMaxWidth( Integer.MAX_VALUE );
+                } else {
+                    int sw = scrollView.getWidth();
+                    Log.d( TAG, "scroll width: " + sw );
+                    textView.setMaxWidth( sw );
+                }
+            } catch( Exception e ) {
+                Log.e( TAG, "", e );
             }
             return true;
-        case R.id.exit:
+        }
+        if( id == R.id.exit ) {
             finish();
-            break;
         }
         return false;
     }

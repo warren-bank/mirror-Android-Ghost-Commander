@@ -561,7 +561,8 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 if( sharedPref == null )
                     return;
                 String pref_theme = sharedPref.getString( "color_themes", "u" );
-                if( pref_theme != null && !pref_theme.equals( "u" ) && !pref_theme.equals( curTheme ) ) {
+                if( !pref_theme.equals( "u" ) && !pref_theme.equals( curTheme ) ) {
+                    Log.w( TAG, "Need to restart the activity!.." );
                     recreate();
                     return;
                 }
@@ -596,7 +597,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             }
         }
             break;
-        case R.id.create_shortcut:
+        case ACTIVITY_REQUEST_CREATE_SHORTCUT:
             if( data != null ) {
                 data.setAction( "com.android.launcher.action.INSTALL_SHORTCUT" );
                 sendBroadcast( data );
@@ -712,28 +713,27 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         on = true;
         try {
             Utils.changeLanguage( this );
-            switch( id ) {
-            case R.id.keys:
-            case R.id.F1:
+            if( id == R.id.keys || id == R.id.F1 ) {
                 showInfo( getString( R.string.keys_text ) );
-                break;
-            case R.id.F3:
-            case R.id.F3t:
+                return;
+            }
+            if( id == R.id.F3 || id == R.id.F3t ) {
                 panels.openForView( R.id.F3t == id );
-                break;
-            case R.id.F4:
-            case R.id.F4t:
+                return;
+            }
+            if( id == R.id.F4 || id == R.id.F4t ) {
                 panels.openForEdit( null, R.id.F4t == id );
-                break;
-            case R.id.F2:
-            case R.id.F2t:
-            case R.id.new_zip:
-            case R.id.F5:
-            case R.id.F6:
-            case R.id.F8:
-            case R.id.F5t:
-            case R.id.F6t:
-            case R.id.F8t:
+                return;
+            }
+            if( id == R.id.F2
+             || id == R.id.F2t
+             || id == R.id.new_zip
+             || id == R.id.F5
+             || id == R.id.F6
+             || id == R.id.F8
+             || id == R.id.F5t
+             || id == R.id.F6t
+             || id == R.id.F8t ) {
                 boolean touch = R.id.F2t == id || R.id.F5t == id || R.id.F6t == id || R.id.F8t == id || R.id.new_zipt == id;
                 int count = Utils.getCount( panels.getMultiple( touch ) );
                 if( count > 0 || R.id.new_zip == id ) {
@@ -742,17 +742,18 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                             Intent i = new Intent( this, MultRename.class );
                             panels.prepareMultRenameIntent( i );
                             startActivityForResult( i, REQUEST_CODE_MULT_RENAME );
-                            break;
+                            return;
                         }
                     }
                     showDialog( id );
                 } else
                     showMessage( getString( R.string.no_items ) );
-                break;
-            case R.id.open_via_SAF:
-            case R.id.SF4:
-            case R.id.F7:
-            case R.id.about:
+                return;
+            }
+            if( id == R.id.open_via_SAF
+             || id == R.id.SF4
+             || id == R.id.F7
+             || id == R.id.about ) {
                 if( id == R.id.F7 ) {
                     CommanderAdapter ca = panels.getListAdapter( true );
                     if( ca instanceof SAFAdapter && ((SAFAdapter)ca).showingPUPs() ) {
@@ -761,68 +762,82 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                     }
                 }
                 showDialog( id );
-                break;
-            case R.id.donate:
+                return;
+            }
+            if( id == R.id.donate ) {
                 if( "free".equals( BuildConfig.FLAVOR ) ) {
                     startViewURIActivity( R.string.donate_uri );
                 }
-                break;
-            case R.id.prefs:
-            case R.id.F9:
+                return;
+            }
+            if( id == R.id.prefs || id == R.id.F9 ) {
                 openPrefs();
-                break;
-            case R.id.exit:
-            case R.id.F10:
+                return;
+            }
+            if( id == R.id.exit || id == R.id.F10 ) {
                 exit = true;
                 finish();
-                break;
-            case R.id.menu:
+                return;
+            }
+            if( id == R.id.menu ) {
                 openOptionsMenu();
-                break;
-            case R.id.oth_sh_this:
-            case R.id.eq:
+                return;
+            }
+            if( id == R.id.oth_sh_this || id == R.id.eq ) {
                 panels.makeOtherAsCurrent();
-                break;
-            case R.id.eq_dir:
+                return;
+            }
+            if( id == R.id.eq_dir ) {
                 panels.makeOtherAsCurDirItem();
-                break;
-            case R.id.swap:
+                return;
+            }
+            if( id == R.id.swap ) {
                 panels.swapPanels();
-                break;
-            case R.id.toggle_panels_mode:
+                return;
+            }
+            if( id == R.id.toggle_panels_mode ) {
                 panels.togglePanelsMode();
-                break;
-            case R.id.tgl:
+                return;
+            }
+            if( id == R.id.tgl ) {
                 panels.togglePanels( true );
-                break;
-            case R.id.sz:
-            case R.id.szt:
+                return;
+            }
+            if( id == R.id.sz || id == R.id.szt ) {
                 panels.showSizes( R.id.szt == id );
-                break;
-            case R.id.sha1:
-            case R.id.sha256:
-            case R.id.md5:
+                return;
+            }
+            if( id == R.id.sha1
+             || id == R.id.sha256
+             || id == R.id.md5 ) {
                 panels.showSums( id );
-                break;
-            case R.id.action_back:
+                return;
+            }
+            if( id == R.id.action_back ) {
                 panels.goUp();
-                break;
-            case R.id.totop:
+                return;
+            }
+            if( id == R.id.totop ) {
                 panels.goTop();
-                break;
-            case R.id.tobot:
+                return;
+            }
+            if( id == R.id.tobot ) {
                 panels.goBot();
-                break;
-            case R.id.home:
+                return;
+            }
+            if( id == R.id.home ) {
                 Navigate( Uri.parse( "home:" ), null, null );
-                break;
-            case R.id.favs:
+                return;
+            }
+            if( id == R.id.favs ) {
                 Navigate( Uri.parse( "favs:" ), null, null );
-                break;
-            case R.id.sdcard:
+                return;
+            }
+            if( id == R.id.sdcard ) {
                 Navigate( Uri.parse( Panels.DEFAULT_LOC ), null, null );
-                break;
-            case R.id.root: {
+                return;
+            }
+            if( id == R.id.root ) {
                 Uri cu = panels.getFolderUriWithAuth( true );
                 String shm = cu != null ? cu.getScheme() : null;
                 String to_go;
@@ -831,15 +846,17 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 else
                     to_go = RootAdapter.DEFAULT_LOC + ( cu == null || Utils.str( shm ) ? "" : cu.getPath() );
                 Navigate( Uri.parse( to_go ), null, null );
+                return;
             }
-                break;
-            case R.id.mount:
+            if( id == R.id.mount ) {
                 Navigate( Uri.parse( MountAdapter.DEFAULT_LOC ), null, null );
-                break;
-            case R.id.search:
+                return;
+            }
+            if( id == R.id.search ) {
                 showSearchDialog();
-                break;
-            case R.id.open:
+                return;
+            }
+            if( id == R.id.open ) {
                 String path = panels.getSelectedItemName( true, true );
                 String ext = Utils.getFileExt( path );
                 if( ".zip".equalsIgnoreCase( ext ) ) {
@@ -847,106 +864,128 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                     if( pl < 9 || !".fb2.zip".equals( path.substring( pl-8 ) ) )
                         Navigate( Uri.parse( path ).buildUpon().scheme( "zip" ).build(), null, null );
                 }
-                break;
-            case R.id.open_zip: {
+                return;
+            }
+            if( id == R.id.open_zip ) {
                 Dialogs di = obtainDialogsInstance( R.id.open_zip );
                 di.setActiveFile( panels.getSelectedItemName( true, true ) );
                 di.showDialog();
-                break;
+                return;
             }
-            case R.id.extract:
+            if( id == R.id.extract ) {
                 panels.unpackZip();
-                break;
-            case R.id.enter:
+                return;
+            }
+            if( id == R.id.enter ) {
                 panels.openGoPanel();
-                break;
-            case R.id.add_fav:
+                return;
+            }
+            if( id == R.id.add_fav ) {
                 panels.addCurrentToFavorites();
-                break;
-            case R.id.by_name:
+                return;
+            }
+            if( id == R.id.by_name ) {
                 panels.changeSorting( CommanderAdapter.SORT_NAME );
-                break;
-            case R.id.by_ext:
+                return;
+            }
+            if( id == R.id.by_ext ) {
                 panels.changeSorting( CommanderAdapter.SORT_EXT );
-                break;
-            case R.id.by_size:
+                return;
+            }
+            if( id == R.id.by_size ) {
                 panels.changeSorting( CommanderAdapter.SORT_SIZE );
-                break;
-            case R.id.by_date:
+                return;
+            }
+            if( id == R.id.by_date ) {
                 panels.changeSorting( CommanderAdapter.SORT_DATE );
-                break;
-            case R.id.refresh:
+                return;
+            }
+            if( id == R.id.refresh ) {
                 panels.refreshLists( null );
-                break;
-            case R.id.sel_all:
+                return;
+            }
+            if( id == R.id.sel_all ) {
                 showDialog( Dialogs.SELECT_DIALOG );
-                break;
-            case R.id.uns_all:
+                return;
+            }
+            if( id == R.id.uns_all ) {
                 showDialog( Dialogs.UNSELECT_DIALOG );
-                break;
-            case R.id.sel_between:
+                return;
+            }
+            if( id == R.id.sel_between ) {
                 panels.checkBetween();
-                break;
-            case R.id.filter:
+                return;
+            }
+            if( id == R.id.filter ) {
                 if( !panels.cancelFilter() )
                     showDialog( R.id.filter );
-                break;
-            case R.id.online: {
+                return;
+            }
+            if( id == R.id.online ) {
                 Intent intent = new Intent( Intent.ACTION_VIEW );
                 intent.setData( Uri.parse( getString( R.string.help_uri ) ) );
                 startActivity( intent );
+                return;
             }
-                break;
-            case SEND_TO:
+            if( id == SEND_TO ) {
                 panels.tryToSend();
-                break;
-            case OPEN_WITH:
+                return;
+            }
+            if( id == OPEN_WITH ) {
                 panels.tryToOpen();
-                break;
-            case COPY_NAME:
+                return;
+            }
+            if( id == COPY_NAME ) {
                 panels.copyName();
-                break;
-            case SHRCT_CMD:
+                return;
+            }
+            if( id == SHRCT_CMD ) {
                 panels.createDesktopShortcut();
-                break;
-            case FAV_FLD:
+                return;
+            }
+            if( id == FAV_FLD ) {
                 panels.faveSelectedFolder();
-                break;
-            case R.id.softkbd:
+                return;
+            }
+            if( id == R.id.softkbd ) {
                 panels.panelsView.postDelayed( () -> {
                     InputMethodManager imm = (InputMethodManager)getSystemService( Context.INPUT_METHOD_SERVICE );
                     imm.toggleSoftInput( InputMethodManager.SHOW_FORCED , 0 );
                 }, 100 );
-                break;
-            case R.id.hidden:
+                return;
+            }
+            if( id == R.id.hidden ) {
                 panels.toggleHidden();
-                break;
-            case R.id.dirsz:
+                return;
+            }
+            if( id == R.id.dirsz ) {
                 panels.toggleDirSizes();
-                break;
-            case R.id.rescan:
+                return;
+            }
+            if( id == R.id.rescan ) {
                 SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( this );
                 MediaScanEngine mse = new MediaScanEngine( this, new File( Panels.DEFAULT_LOC ), sp.getBoolean( "scan_all", false ), true );
                 mse.setHandler( new SimpleHandler() );
                 startEngine( mse );
-                break;
-            case R.id.compare:
+                return;
+            }
+            if( id == R.id.compare ) {
                 panels.compareItems();
-                break;
-            case R.id.touch:
+                return;
+            }
+            if( id == R.id.touch ) {
                 panels.setItemsDate( new Date().getTime() );
-                break;
-            case R.id.set_date: {
+                return;
+            }
+            if( id == R.id.set_date ) {
                 Dialogs di = obtainDialogsInstance( id );
                 di.setTimestamp( panels.getSelectedItemTime( true ) );
                 di.showDialog();
-                break;
+                return;
             }
-            default:
-                CommanderAdapter ca = panels.getListAdapter( true );
-                if( ca != null )
-                    ca.doIt( id, panels.getMultiple( true ) );
-            }
+            CommanderAdapter ca = panels.getListAdapter( true );
+            if( ca != null )
+                ca.doIt( id, panels.getMultiple( true ) );
         } catch( Throwable e ) {
             Log.e( TAG, "Failed command: " + id, e );
         }
@@ -1408,7 +1447,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             background_work.start( e );
             return true;
         }
-        Log.e( TAG, "background work service is not available!" );
+        Log.e( TAG, "Background work service is not available to run Engine " + e );
         return false;
     }
 

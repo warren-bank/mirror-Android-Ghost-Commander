@@ -1,7 +1,5 @@
 package com.ghostsq.commander;
 
-import com.ghostsq.commander.utils.Utils;
-
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -13,9 +11,11 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
+import android.widget.CompoundButton.OnCheckedChangeListener;
 import android.widget.EditText;
 import android.widget.SeekBar;
-import android.widget.CompoundButton.OnCheckedChangeListener;
+
+import com.ghostsq.commander.utils.Utils;
 
 public class RGBPickerDialog extends AlertDialog 
     implements DialogInterface.OnClickListener,
@@ -113,17 +113,14 @@ public class RGBPickerDialog extends AlertDialog
     public void onProgressChanged( SeekBar seekBar, int progress, boolean fromUser ) {
         if( !fromUser ) return;
         int id = seekBar.getId();
-        switch( id ) {
-        case R.id.r_seek: 
+        if( id == R.id.r_seek )
             curColor = Color.rgb( progress, Color.green( curColor ), Color.blue( curColor ) );
-            break;
-        case R.id.g_seek: 
+        else
+        if( id == R.id.g_seek )
             curColor = Color.rgb( Color.red( curColor ), progress, Color.blue( curColor ) );
-            break;
-        case R.id.b_seek: 
+        else
+        if( id ==  R.id.b_seek )
             curColor = Color.rgb( Color.red( curColor ), Color.green( curColor ), progress );
-            break;
-        }
         setEditorValue();
         preview.setBackgroundColor( curColor );
     }

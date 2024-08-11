@@ -298,90 +298,98 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
 
     @Override
     public boolean onMenuItemSelected( int featureId, MenuItem item ) {
-        switch( item.getItemId() ) {
-            case R.id.search:
-            case R.id.replace:
-                showDialog( item.getItemId() );
-                return true;
-            case R.id.search_up:
-                searchAgain( false );
-                return true;
-            case R.id.search_down:
-                searchAgain( true );
-                return true;
-            case R.id.replace_this:
-                replace();
-                return true;
-            case R.id.replace_all:
-                replaceAll();
-                return true;
-            case R.id.save:
-                new DataSaveTask( te.getText(), false ).execute( uri );
-                return true;
-            case R.id.save_as:
-                try {
-                    LayoutInflater factory = LayoutInflater.from( this );
-                    View iv = factory.inflate( R.layout.input, null );
-                    if( iv != null ) {
-                        TextView prompt = (TextView) iv.findViewById( R.id.prompt );
-                        final EditText edit = (EditText) iv.findViewById( R.id.edit_field );
-                        prompt.setText( R.string.newf_prompt );
-                        String path = uri.getPath();
-                        if( path == null ) return false;
-                        final int _alsp = path.lastIndexOf( '/' ) + 1;
-                        edit.setText( path.substring( _alsp ) );
-                        new AlertDialog.Builder( this )
-                                .setTitle( R.string.save_as )
-                                .setView( iv )
-                                .setPositiveButton( R.string.save, new DialogInterface.OnClickListener() {
-                                    public void onClick( DialogInterface dialog, int i ) {
-                                        String fn = edit.getText().toString();
-                                        if( !Utils.str( fn ) ) return;
-                                        uri = Editor.this.uri.buildUpon().path( uri.getPath().substring( 0, _alsp ) + fn ).build();
-                                        new DataSaveTask( te.getText(), false ).execute( uri );
-                                    }
-                                } ).setNegativeButton( R.string.dialog_cancel, null ).show();
-                    }
-                } catch( Throwable e ) {
-                    Log.e( TAG, "", e );
+        final int id = item.getItemId();
+        if( id == R.id.search || id == R.id.replace ) {
+            showDialog( id, null );
+            return true;
+        }
+        if( id == R.id.search_up ) {
+            searchAgain( false );
+            return true;
+        }
+        if( id == R.id.search_down ) {
+            searchAgain( true );
+            return true;
+        }
+        if( id == R.id.replace_this ) {
+            replace();
+            return true;
+        }
+        if( id == R.id.replace_all ) {
+            replaceAll();
+            return true;
+        }
+        if( id == R.id.save ) {
+            new DataSaveTask( te.getText(), false ).execute( uri );
+            return true;
+        }
+        if( id == R.id.save_as ) {
+            try {
+                LayoutInflater factory = LayoutInflater.from( this );
+                View iv = factory.inflate( R.layout.input, null );
+                if( iv != null ) {
+                    TextView prompt = (TextView)iv.findViewById( R.id.prompt );
+                    final EditText edit = (EditText)iv.findViewById( R.id.edit_field );
+                    prompt.setText( R.string.newf_prompt );
+                    String path = uri.getPath();
+                    if( path == null ) return false;
+                    final int _alsp = path.lastIndexOf( '/' ) + 1;
+                    edit.setText( path.substring( _alsp ) );
+                    new AlertDialog.Builder( this )
+                            .setTitle( R.string.save_as )
+                            .setView( iv )
+                            .setPositiveButton( R.string.save, new DialogInterface.OnClickListener() {
+                                public void onClick( DialogInterface dialog, int i ) {
+                                    String fn = edit.getText().toString();
+                                    if( !Utils.str( fn ) ) return;
+                                    uri = Editor.this.uri.buildUpon().path( uri.getPath().substring( 0, _alsp ) + fn ).build();
+                                    new DataSaveTask( te.getText(), false ).execute( uri );
+                                }
+                            } ).setNegativeButton( R.string.dialog_cancel, null ).show();
                 }
-                return true;
-            case R.id.reload:
-                loader = new DataLoadTask();
-                loader.execute();
-                return true;
-            case R.id.encoding: {
-                String enc_num = getEncodingDescr( Utils.ENC_DESC_MODE_NUMB );
-                if( enc_num == null ) enc_num = "0";
-                int cen = Integer.parseInt( enc_num );
-                new AlertDialog.Builder( this )
-                        .setTitle( R.string.encoding )
-                        .setSingleChoiceItems( R.array.encoding, cen, new DialogInterface.OnClickListener() {
-                            public void onClick( DialogInterface dialog, int i ) {
-                                dialog.dismiss();
-                                Editor.this.encoding = getResources().getStringArray( R.array.encoding_vals )[i];
-                                Log.i( TAG, "Chosen encoding: " + Editor.this.encoding );
-                                Editor.this.showMessage( getString( R.string.encoding_set, Editor.this.getEncodingDescr( Utils.ENC_DESC_MODE_BRIEF ) ) );
-                            }
-                        } ).show();
+            } catch( Throwable e ) {
+                Log.e( TAG, "", e );
             }
             return true;
-            case R.id.wrap:
-                try {
-                    EditText te = (EditText)findViewById( R.id.editor );
-                    horScroll = horScroll ? false : true;
-                    te.setHorizontallyScrolling( horScroll );
-                } catch( Exception e ) {
-                    Log.e( TAG, "", e );
-                }
-                return true;
-            case R.id.exit:
-                if( dirty )
-                    askToSave();
-                else {
-                    //Log.d( TAG, "finishing" );
-                    finish();
-                }
+        }
+        if( id == R.id.reload ) {
+            loader = new DataLoadTask();
+            loader.execute();
+            return true;
+        }
+        if( id == R.id.encoding ) {
+            String enc_num = getEncodingDescr( Utils.ENC_DESC_MODE_NUMB );
+            if( enc_num == null ) enc_num = "0";
+            int cen = Integer.parseInt( enc_num );
+            new AlertDialog.Builder( this )
+                    .setTitle( R.string.encoding )
+                    .setSingleChoiceItems( R.array.encoding, cen, new DialogInterface.OnClickListener() {
+                        public void onClick( DialogInterface dialog, int i ) {
+                            dialog.dismiss();
+                            Editor.this.encoding = getResources().getStringArray( R.array.encoding_vals )[i];
+                            Log.i( TAG, "Chosen encoding: " + Editor.this.encoding );
+                            Editor.this.showMessage( getString( R.string.encoding_set, Editor.this.getEncodingDescr( Utils.ENC_DESC_MODE_BRIEF ) ) );
+                        }
+                    } ).show();
+            return true;
+        }
+        if( id == R.id.wrap ) {
+            try {
+                EditText te = (EditText)findViewById( R.id.editor );
+                horScroll = horScroll ? false : true;
+                te.setHorizontallyScrolling( horScroll );
+            } catch( Exception e ) {
+                Log.e( TAG, "", e );
+            }
+            return true;
+        }
+        if( id == R.id.exit ) {
+            if( dirty )
+                askToSave();
+            else {
+                //Log.d( TAG, "finishing" );
+                finish();
+            }
         }
         return super.onMenuItemSelected( featureId, item );
     }

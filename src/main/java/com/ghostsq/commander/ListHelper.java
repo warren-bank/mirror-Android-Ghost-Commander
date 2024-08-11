@@ -165,8 +165,12 @@ public class ListHelper {
     }
 
     private void showSelectionZone( boolean right, float width, int bg_color ) {
-        if( flv == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.M )
+        if( flv == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.M ) {
+            Log.w( TAG, "Selection zone highlight is not possible!" );
+            hideSelectionZone( bg_color );
             return;
+        }
+        Log.d( TAG, "Creating selection highlight background..." );
         float hw = flv.getWidth() * width;
         ShapeDrawable sd1 = new ShapeDrawable();
         ShapeDrawable sd2 = new ShapeDrawable();
@@ -177,11 +181,12 @@ public class ListHelper {
         ld.setLayerWidth( 1, (int)(flv.getWidth() - hw) );
         ld.setLayerInsetLeft( 1, (int)hw );
         flv.setBackground( ld );
+        flv.setCacheColorHint( bg_color );
     }
 
     public final void applyColors( ColorsKeeper ck ) {
         if( flv == null ) return;
-        flv.setCacheColorHint(  ck.bgrColor );
+//        flv.setCacheColorHint( ck.bgrColor );
         if( !ck.isFocusDefault() ) {
             Drawable selector_drawable = Utils.getShadingEx( ck.curColor, 0.9f );
             if( selector_drawable == null )
@@ -282,12 +287,12 @@ public class ListHelper {
                 ca.setMode( CommanderAdapter.MODE_ROOT, sp.getBoolean( "show_root", false ) ? CommanderAdapter.ROOT_MODE
                         : CommanderAdapter.BASIC_MODE );
             boolean highlight_sel_zone = sp.getBoolean( Prefs.SEL_ZONE + "_ht", false );
+            hideSelectionZone( p.ck.bgrColor );
             if( highlight_sel_zone && ca.hasFeature( CommanderAdapter.Feature.CHECKABLE ) ) {
                 boolean at_right = sp.getBoolean( Prefs.SEL_ZONE + "_right", true );
                 float sel_width = sp.getInt( Prefs.SEL_ZONE + "_width", 50 ) / 100f;
                 showSelectionZone( at_right, sel_width, p.ck.bgrColor );
-            } else
-                hideSelectionZone( p.ck.bgrColor );
+            }
         } catch( Exception e ) {
             Log.e( TAG, "applySettings() inner", e );
         }
@@ -518,7 +523,7 @@ public class ListHelper {
         }
         String res = Utils.getNItems( p.c, counter );
         if( total_size > 0 )
-            res += " (" + Utils.getHumanSize( total_size ) + "b)";
+            res += " (" + Utils.getHumanSize( total_size, false ) + "b)";
         return res;
     }
 

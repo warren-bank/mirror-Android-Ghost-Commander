@@ -2,6 +2,7 @@ package com.ghostsq.commander.adapters;
 
 import android.content.ContentResolver;
 import android.content.ContentUris;
+import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -19,6 +20,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Message;
 import android.os.ParcelFileDescriptor;
+import android.preference.PreferenceManager;
 import android.provider.BaseColumns;
 import android.provider.MediaStore;
 import android.provider.MediaStore.Images;
@@ -53,6 +55,7 @@ class ThumbnailsThread extends Thread {
     private byte[] buf;
     private int thumb_sz;
     private final static int apk_h = ".apk".hashCode();
+    private boolean also_PDF = false;
 
     private static class Thumbnail {
         private SoftReference<Drawable> srd;
@@ -94,6 +97,8 @@ class ThumbnailsThread extends Thread {
         this.list = list;
         buf = new byte[100 * 1024];
         cr = owner.ctx.getContentResolver();
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences( owner.ctx );
+        also_PDF = sp.getBoolean( "pdf_preview", true );
     }
 
     @Override
@@ -191,6 +196,7 @@ class ThumbnailsThread extends Thread {
                     if( !item.isThumbNail() ) {
                         Thumbnail t = null;
                         if( ext.equals( ".pdf" ) ) {
+                            if( !also_PDF ) continue;
                             t = getPDFpreview( fn );
                         } else if( ext.equals( ".apk" ) ) {
                             t = getApkIcon( fn );
