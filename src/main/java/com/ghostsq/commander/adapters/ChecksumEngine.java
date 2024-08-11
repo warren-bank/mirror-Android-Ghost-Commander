@@ -32,17 +32,14 @@ public class ChecksumEngine extends Engine {
         InputStream in = null;
         try {
             String algorithm = null;
-            switch( what ) {
-                case R.id.md5:
+            if( what == R.id.md5 )
                     algorithm = "MD5";
-                    break;
-                case R.id.sha1:
-                    algorithm = "SHA-1";
-                    break;
-                case R.id.sha256:
-                    algorithm = "SHA-256";
-                    break;
-            }
+            else
+            if( what == R.id.sha1 )
+                algorithm = "SHA-1";
+            else
+            if( what ==  R.id.sha256 )
+                algorithm = "SHA-256";
             sendProgress( null, Commander.OPERATION_STARTED );
             long progress_last_sent = System.currentTimeMillis();
             if( algorithm == null ) {

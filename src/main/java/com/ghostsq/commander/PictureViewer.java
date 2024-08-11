@@ -225,37 +225,45 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
     public boolean onMenuItemSelected( int featureId, MenuItem item ) {
         super.onMenuItemSelected( featureId, item );
         try {
-            switch( item.getItemId() ) {
-            case R.id.rot_left:
+            final int id = item.getItemId();
+            if( id == R.id.rot_left ) {
                 rotate( false );
-                break;
-            case R.id.rot_right:
+                return true;
+            }
+            if( id == R.id.rot_right ) {
                 rotate( true );
-                break;
-            case R.id.go_next:
+                return true;
+            }
+            if( id == R.id.go_next ) {
                 loadNext( true );
-                break;
-            case R.id.go_prev:
+                return true;
+            }
+            if( id == R.id.go_prev ) {
                 loadNext( false );
-                break;
-            case R.id.info:
+                return true;
+            }
+            if( id == R.id.info ) {
                 showInfo();
-                break;
-            case R.id.send_to:
+                return true;
+            }
+            if( id == R.id.send_to ) {
                 sendTo();
-                break;
-            case R.id.open_with:
+                return true;
+            }
+            if( id == R.id.open_with ) {
                 openWith();
-                break;
-            case R.id.delete:
+                return true;
+            }
+            if( id == R.id.delete ) {
                 delete();
-                break;
-            case R.id.exit:
+                return true;
+            }
+            if( id == R.id.exit ) {
                 finish();
-                break;
+                return true;
             }
         } catch( Exception e ) {
-            e.printStackTrace();
+            Log.e( TAG, "", e );
         }
         return true; 
     }
@@ -739,10 +747,12 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
                     cursor.moveToFirst();
                     boolean no_m = false;
                     String exif_text = null;
-                    String path = cursor.getString( cursor.getColumnIndex( MediaColumns.DATA ) );
+                    final int ci_data = cursor.getColumnIndex( MediaColumns.DATA );
+                    String path = ci_data >= 0 ? cursor.getString( ci_data ) : null;
                     String path_to_show = path != null ? path : file_name;
                     if( path_to_show == null ) {
-                        path_to_show = cursor.getString( cursor.getColumnIndex( OpenableColumns.DISPLAY_NAME ) );
+                        final int ci_dn = cursor.getColumnIndex( OpenableColumns.DISPLAY_NAME );
+                        path_to_show = ci_dn >= 0 ? cursor.getString( ci_dn ) : null;
                     }
                     info_text = path_to_show != null ? "<b>File:</b> <small>" + path_to_show + "</small><br/>" : "";
                     if( path != null ) {

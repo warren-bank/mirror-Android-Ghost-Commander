@@ -343,6 +343,7 @@ Use \%# for a file counter, \%## with 2 digits and so on.
 <string name="summary_panels_mode">Show both panels side-by-side in a split screen view</string>
 <string name="two_lines">Two lines in a row</string>
 <string name="summary_two_lines">Show file attributes below file names</string>
+<string name="icons">File Icons</string>
 <string name="show_icons">Enable icons</string>
 <string name="summary_show_icons">Show file and folder icons instead of just text</string>
 <string name="toolbar_settings">Toolbar</string>
@@ -370,6 +371,8 @@ Use \%# for a file counter, \%## with 2 digits and so on.
 <string name="summary_root_root">Switch to root mode when going to a device\'s root folder</string>
 <string name="thumbnails">Enable thumbnails</string>
 <string name="summary_thumbnails">Show thumbnails for images instead of icons</string>
+<string name="pdf_preview">PDF preview</string>
+<string name="summary_pdf_preview">Show PDF previews for PDF files</string>
 <string name="thumbnails_size">Thumbnail size</string>
 <string name="summary_thumbnails_size">Set the percentage value in relation to icon size</string>
 <string name="font_size">Font size</string>

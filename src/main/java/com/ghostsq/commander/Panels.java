@@ -81,11 +81,11 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     public  static final String DEFAULT_LOC = Environment.getExternalStorageDirectory().getAbsolutePath();
     public  final static int LEFT = 0, RIGHT = 1;
     private int current = LEFT;
-    private final int titlesIds[] = { R.id.left_dir, R.id.right_dir };
-    private ListHelper list[] = { null, null };
+    private final int[] titlesIds = { R.id.left_dir, R.id.right_dir };
+    private final ListHelper[] list = { null, null };
     public  FileCommander c;
     public  View mainView, toolbar = null;
-    private LockableScrollView hsv;
+    private final LockableScrollView hsv;
     public  PanelsView panelsView = null;
     public  boolean sxs, fingerFriendly = false;
     private boolean panels_sliding = true, arrowsLegacy = false, warnOnRoot = true, rootOnRoot = false, toolbarShown = false;
@@ -95,8 +95,8 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     public  int scroll_back = 50, fnt_sz = 12;
     private StringBuffer quickSearchBuf = null;
     private Toast quickSearchTip = null;
-    private Favorites favorites;
-    private LocationBar locationBar;
+    private final Favorites favorites;
+    private final LocationBar locationBar;
     private CommanderAdapter destAdapter = null;
     public  ColorsKeeper ck;
     private float density = 1;
@@ -186,11 +186,15 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             int sc = Utils.shiftBrightness( ck.btnColor, 0.2f );
             StateListDrawable states = new StateListDrawable();
             GradientDrawable bpd = Utils.getShadingEx( ck.btnColor, 1f );
-            bpd.setStroke( 1, sc );
-            bpd.setCornerRadius( 2 );
+            if( bpd != null ) {
+                bpd.setStroke( 1, sc );
+                bpd.setCornerRadius( 2 );
+            }
             GradientDrawable bnd = Utils.getShadingEx( ck.btnColor, bbb < 0.4f ? 0.6f : 0.8f );
-            bnd.setStroke( 1, sc );
-            bnd.setCornerRadius( 2 );
+            if( bnd != null ) {
+                bnd.setStroke( 1, sc );
+                bnd.setCornerRadius( 2 );
+            }
             states.addState( new int[] { android.R.attr.state_pressed }, bpd );
             states.addState( new int[] {}, bnd );
             return states;

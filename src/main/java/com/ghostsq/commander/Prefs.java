@@ -230,12 +230,13 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
             File save_dir = new File( Panels.DEFAULT_LOC, ".GhostCommander" );
             File f = new File( save_dir, "gc_prefs.zip" );
             File sp_dir = getPrefsDirFile( this );
-            switch( item.getItemId() ) {
-                case R.id.save_prefs:
-                    if( !save_dir.exists() ) save_dir.mkdirs();
-                    savePrefs( sp_dir, f );
-                    break;
-                case R.id.rest_prefs:
+            final int id = item.getItemId();
+                if( id == R.id.save_prefs ) {
+                    if( save_dir.exists() || save_dir.mkdirs() )
+                        savePrefs( sp_dir, f );
+                    return true;
+                }
+                if( id == R.id.rest_prefs ) {
                     if( !f.exists() ) {
                         Toast.makeText( this, getString( R.string.not_accs, f.getAbsolutePath() ), Toast.LENGTH_LONG ).show();
                         return false;
@@ -244,9 +245,13 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
                     ck.restore();
                     setResult( RESULT_OK, new Intent( FileCommander.PREF_RESTORE_ACTION ) );
                     finish();
-                    break;
-                case R.id.save_log:
-                    if( !save_dir.exists() ) save_dir.mkdirs();
+                    return true;
+                }
+                if( id == R.id.save_log ) {
+                    if( !save_dir.exists() && !save_dir.mkdirs() ) {
+                        Toast.makeText( this, getString( R.string.fail ), Toast.LENGTH_LONG ).show();
+                        return true;
+                    }
                     final String f_save_dir = save_dir.getAbsolutePath();
                     final Context ctx = this;
                     new Thread( new Runnable() {
@@ -264,10 +269,10 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
                             }
                         }
                     } ).run();
-                    break;
-            }
+                    return true;
+                }
         } catch( Exception e ) {
-            e.printStackTrace();
+            Log.e( TAG, "", e );
         }
         return true;
     }

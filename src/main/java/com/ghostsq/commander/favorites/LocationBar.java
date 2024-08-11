@@ -250,37 +250,36 @@ public class LocationBar extends BaseAdapter implements Filterable, OnKeyListene
 
 	@Override
 	public void onClick( View v ) {
-		switch( v.getId() ) {
-		case R.id.star: 
+		final int id = v.getId();
+		if( id == R.id.star ) {
 			try {
-				if( toChange < 0 ) break;
-				TextView edit = (TextView)goPanel.findViewById( R.id.uri_edit );
-	            String     uri_s = edit.getText().toString().trim();
-	            CheckBox star_cb = (CheckBox)v;
-                Uri u = Uri.parse( uri_s );
-	            favorites.removeFromFavorites( u );
+				if( toChange < 0 ) return;
+				TextView edit = goPanel.findViewById( R.id.uri_edit );
+				String uri_s = edit.getText().toString().trim();
+				CheckBox star_cb = (CheckBox)v;
+				Uri u = Uri.parse( uri_s );
+				favorites.removeFromFavorites( u );
 				if( star_cb.isChecked() ) {
 					Credentials crd = null;
-                    if( Favorite.isPwdScreened( u ) ) {
-                        crd = p.getCredentials( true );
-                        if( crd == null )
-                            crd = favorites.searchForPassword( u );
-                    }
-                    favorites.addToFavorites( u, crd );
+					if( Favorite.isPwdScreened( u ) ) {
+						crd = p.getCredentials( true );
+						if( crd == null )
+							crd = favorites.searchForPassword( u );
+					}
+					favorites.addToFavorites( u, crd );
 				}
 				notifyDataSetChanged();
 				star_cb.setChecked( favorites.findIgnoreAuth( u ) >= 0 );
-				AutoCompleteTextView actv = (AutoCompleteTextView)goPanel.findViewById( R.id.uri_edit );
+				AutoCompleteTextView actv = (AutoCompleteTextView)edit;
 				actv.showDropDown();
 				actv.requestFocus();
+			} catch( Exception e ) {
+				Log.w( TAG, "", e );
 			}
-			catch( Exception e ) {
-			}
-			break;
-		case R.id.go_button:
-		    applyGoPanel();
-		    break;
+			return;
 		}
+		if( id == R.id.go_button )
+		    applyGoPanel();
 	}
 
 	// TextWatcher implementation

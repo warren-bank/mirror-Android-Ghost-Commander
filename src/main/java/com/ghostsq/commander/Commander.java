@@ -60,7 +60,8 @@ public interface Commander {
     public final static String RENAME_ACTION   = "com.ghostsq.commander.RENAME";
 
     public final static int  ACTIVITY_REQUEST_FOR_NOTIFY_RESULT = 695; 
-    public final static int  REQUEST_OPEN_DOCUMENT_TREE  = 935; 
+    public final static int  ACTIVITY_REQUEST_CREATE_SHORTCUT = 269;
+    public final static int  REQUEST_OPEN_DOCUMENT_TREE  = 935;
     
     /**
      * @return current UI context

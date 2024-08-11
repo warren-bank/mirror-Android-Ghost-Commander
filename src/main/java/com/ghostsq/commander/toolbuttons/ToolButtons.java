@@ -43,24 +43,21 @@ public class ToolButtons extends ArrayList<ToolButton>
                 if( Tools.getCodeName( bi ) == null ) continue;
                 ToolButton tb = new ToolButton( bi );
                 if( ab ) {
-                    switch( bi ) {
-                     case R.id.by_name: 
-                     case R.id.by_ext:  
-                     case R.id.by_size: 
-                     case R.id.by_date: 
-                     case R.id.home:    
-                     case R.id.action_back:
-                     case R.id.sel_all:
-                     case R.id.uns_all: 
-                     case R.id.menu: 
-                     case R.id.filter:
-                     case R.id.search:
-                     case R.id.compare:
-                     case R.id.favs:
-                     case R.id.hidden:
+                    if( bi == R.id.by_name
+                     || bi == R.id.by_ext
+                     || bi == R.id.by_size
+                     || bi == R.id.by_date
+                     || bi == R.id.home
+                     || bi == R.id.action_back
+                     || bi == R.id.sel_all
+                     || bi == R.id.uns_all
+                     || bi == R.id.menu
+                     || bi == R.id.filter
+                     || bi == R.id.search
+                     || bi == R.id.compare
+                     || bi == R.id.favs
+                     || bi == R.id.hidden )
                         tb.setVisible( false );
-                        break;
-                    }
                 }
                 tb.restore( shared_pref, context );
                 add( tb );

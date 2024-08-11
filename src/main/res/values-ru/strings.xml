@@ -335,6 +335,7 @@
   <string name="summary_panels_mode">Показывать обе панели разом на одном экране</string>
   <string name="two_lines">Вывод в две строки</string>
   <string name="summary_two_lines">Атрибуты файлов всегда показывать на новой строке</string>
+  <string name="icons">Иконки файлов</string>
   <string name="show_icons">Иконки файлов</string>
   <string name="summary_show_icons">Показывать иконки для файлов</string>
   <string name="toolbar_settings">Панель инструментов</string>
@@ -362,6 +363,8 @@
   <string name="summary_root_root">Автоматически переключаться в \"root:\" режим в случае обращения к каталогу не на /sdcard.</string>
   <string name="thumbnails">Миниатюры</string>
   <string name="summary_thumbnails">Предпросмотр графических файлов</string>
+  <string name="pdf_preview">PDF</string>
+  <string name="summary_pdf_preview">Предпросмотр PDF файлов</string>
   <string name="thumbnails_size">Размер миниатюр</string>
   <string name="summary_thumbnails_size">В процентах к размеру иконок</string>
   <string name="font_size">Размер шрифта</string>
