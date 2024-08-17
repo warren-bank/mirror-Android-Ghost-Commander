@@ -98,258 +98,246 @@ public abstract class Tools {
         return 0;
     }
 
-    public final static CommanderAdapter.Feature getFeature( int id_ ) {
-        switch( id_ ) {
-        case  R.id.F1:           return  CommanderAdapter.Feature.F1;
-        case  R.id.F2:           return  CommanderAdapter.Feature.F2;
-        case  R.id.F3:           return  CommanderAdapter.Feature.F3;
-        case  R.id.F4:           return  CommanderAdapter.Feature.F4;
-        case  R.id.SF4:          return  CommanderAdapter.Feature.SF4;
-        case  R.id.F5:           return  CommanderAdapter.Feature.F5;
-        case  R.id.F6:           return  CommanderAdapter.Feature.F6;
-        case  R.id.F7:           return  CommanderAdapter.Feature.F7;
-        case  R.id.F8:           return  CommanderAdapter.Feature.F8;
-        case  R.id.F9:           return  CommanderAdapter.Feature.F9;
-        case  R.id.F10:          return  CommanderAdapter.Feature.F10;
-        case  R.id.eq:           return  CommanderAdapter.Feature.EQ;
-        case  R.id.tgl:          return  CommanderAdapter.Feature.TGL;
-        case  R.id.swap:         return  CommanderAdapter.Feature.TGL;
-        case  R.id.sz:           return  CommanderAdapter.Feature.SZ;
-        case  R.id.by_name:      return  CommanderAdapter.Feature.BY_NAME;
-        case  R.id.by_ext:       return  CommanderAdapter.Feature.BY_EXT;
-        case  R.id.by_size:      return  CommanderAdapter.Feature.BY_SIZE;
-        case  R.id.by_date:      return  CommanderAdapter.Feature.BY_DATE;
-        case  R.id.action_select:
-        case  R.id.sel_all:
-        case  R.id.uns_all:      return  CommanderAdapter.Feature.SEL_UNS;
-        case  R.id.enter:        return  CommanderAdapter.Feature.ENTER;
-        case  R.id.add_fav:      return  CommanderAdapter.Feature.ADD_FAV;
-        case  R.id.remount:      return  CommanderAdapter.Feature.REMOUNT;
-        case  R.id.home:         return  CommanderAdapter.Feature.HOME;
-        case  R.id.favs:         return  CommanderAdapter.Feature.FAVS;
-        case  R.id.sdcard:       return  CommanderAdapter.Feature.SDCARD;
-        case  R.id.root:         return  CommanderAdapter.Feature.ROOT;
-        case  R.id.mount:        return  CommanderAdapter.Feature.MOUNT;
-        case  R.id.hidden:       return  CommanderAdapter.Feature.HIDDEN;
-        case  R.id.refresh:      return  CommanderAdapter.Feature.REFRESH;
-        case  R.id.softkbd:      return  CommanderAdapter.Feature.SOFTKBD;
-        case  R.id.search:       return  CommanderAdapter.Feature.SEARCH;
-        case  R.id.menu:         return  CommanderAdapter.Feature.MENU;
-        case  R.id.totop:
-        case  R.id.tobot:
-        case  R.id.action_back:  return  CommanderAdapter.Feature.SCROLL;
-        case  R.id.action_sort:  return  CommanderAdapter.Feature.SORTING;
-        case  R.id.file:
-        case  R.id.compare:      return  CommanderAdapter.Feature.REAL;
-        case  R.id.filter:       return  CommanderAdapter.Feature.FILTER;
-        case  R.id.dirsz:        return  CommanderAdapter.Feature.DIRSIZES;
-        case  R.id.new_zip:      return  CommanderAdapter.Feature.MKZIP;
-        }
+    public final static CommanderAdapter.Feature getFeature( int id ) {
+        if( id == R.id.F1 )           return  CommanderAdapter.Feature.F1;
+        if( id == R.id.F2 )           return  CommanderAdapter.Feature.F2;
+        if( id == R.id.F3 )           return  CommanderAdapter.Feature.F3;
+        if( id == R.id.F4 )           return  CommanderAdapter.Feature.F4;
+        if( id == R.id.SF4 )          return  CommanderAdapter.Feature.SF4;
+        if( id == R.id.F5 )           return  CommanderAdapter.Feature.F5;
+        if( id == R.id.F6 )           return  CommanderAdapter.Feature.F6;
+        if( id == R.id.F7 )           return  CommanderAdapter.Feature.F7;
+        if( id == R.id.F8 )           return  CommanderAdapter.Feature.F8;
+        if( id == R.id.F9 )           return  CommanderAdapter.Feature.F9;
+        if( id == R.id.F10 )          return  CommanderAdapter.Feature.F10;
+        if( id == R.id.eq )           return  CommanderAdapter.Feature.EQ;
+        if( id == R.id.tgl )          return  CommanderAdapter.Feature.TGL;
+        if( id == R.id.swap )         return  CommanderAdapter.Feature.TGL;
+        if( id == R.id.sz )           return  CommanderAdapter.Feature.SZ;
+        if( id == R.id.by_name )      return  CommanderAdapter.Feature.BY_NAME;
+        if( id == R.id.by_ext )       return  CommanderAdapter.Feature.BY_EXT;
+        if( id == R.id.by_size )      return  CommanderAdapter.Feature.BY_SIZE;
+        if( id == R.id.by_date )      return  CommanderAdapter.Feature.BY_DATE;
+        if( id == R.id.action_select
+         || id == R.id.sel_all
+         || id == R.id.uns_all )      return  CommanderAdapter.Feature.SEL_UNS;
+        if( id == R.id.enter )        return  CommanderAdapter.Feature.ENTER;
+        if( id == R.id.add_fav )      return  CommanderAdapter.Feature.ADD_FAV;
+        if( id == R.id.remount )      return  CommanderAdapter.Feature.REMOUNT;
+        if( id == R.id.home )         return  CommanderAdapter.Feature.HOME;
+        if( id == R.id.favs )         return  CommanderAdapter.Feature.FAVS;
+        if( id == R.id.sdcard )       return  CommanderAdapter.Feature.SDCARD;
+        if( id == R.id.root )         return  CommanderAdapter.Feature.ROOT;
+        if( id == R.id.mount )        return  CommanderAdapter.Feature.MOUNT;
+        if( id == R.id.hidden )       return  CommanderAdapter.Feature.HIDDEN;
+        if( id == R.id.refresh )      return  CommanderAdapter.Feature.REFRESH;
+        if( id == R.id.softkbd )      return  CommanderAdapter.Feature.SOFTKBD;
+        if( id == R.id.search )       return  CommanderAdapter.Feature.SEARCH;
+        if( id == R.id.menu )         return  CommanderAdapter.Feature.MENU;
+        if( id == R.id.totop
+         || id == R.id.tobot
+         || id == R.id.action_back )  return  CommanderAdapter.Feature.SCROLL;
+        if( id == R.id.action_sort )  return  CommanderAdapter.Feature.SORTING;
+        if( id == R.id.file
+         || id == R.id.compare )      return  CommanderAdapter.Feature.REAL;
+        if( id == R.id.filter )       return  CommanderAdapter.Feature.FILTER;
+        if( id == R.id.dirsz )        return  CommanderAdapter.Feature.DIRSIZES;
+        if( id == R.id.new_zip )      return  CommanderAdapter.Feature.MKZIP;
         return null;
     }
 
-    public final static String getCodeName( int id_ ) {
-        switch( id_ ) {
-        case  R.id.F1:           return  "F1";
-        case  R.id.F2:           return  "F2";
-        case  R.id.F3:           return  "F3";
-        case  R.id.F4:           return  "F4";
-        case  R.id.SF4:          return "SF4";
-        case  R.id.F5:           return  "F5";
-        case  R.id.F6:           return  "F6";
-        case  R.id.F7:           return  "F7";
-        case  R.id.F8:           return  "F8";
-        case  R.id.F9:           return  "F9";
-        case  R.id.F10:          return  "F10";
-        case  R.id.eq:           return  "eq";
-        case  R.id.tgl:          return  "tgl";
-        case  R.id.sz:           return  "sz";
-        case  R.id.by_name:      return  "by_name";
-        case  R.id.by_ext:       return  "by_ext";
-        case  R.id.by_size:      return  "by_size";
-        case  R.id.by_date:      return  "by_date";
-        case  R.id.sel_all:      return  "sel_all";
-        case  R.id.uns_all:      return  "uns_all";
-        case  R.id.enter:        return  "enter";
-        case  R.id.add_fav:      return  "addfav";
-        case  R.id.remount:      return  "remount";
-        case  R.id.home:         return  "home";
-        case  R.id.favs:         return  "favs";
-        case  R.id.sdcard:       return  "sdcard";
-        case  R.id.root:         return  "rootb";
-        case  R.id.mount:        return  "mount";
-        case  R.id.hidden:       return  "hidden";
-        case  R.id.refresh:      return  "refresh";
-        case  R.id.softkbd:      return  "softkbd";
-        case  R.id.search:       return  "search";
-        case  R.id.menu:         return  "menu";
-        case  R.id.totop:        return  "totop";
-        case  R.id.tobot:        return  "tobot";
-        case  R.id.action_back:  return  "go_up";
-        case  R.id.swap:         return  "swap";
-        case  R.id.compare:      return  "compare";
-        case  R.id.filter:       return  "filter";
-        case  R.id.dirsz:        return  "dirsz";
-        }
+    public final static String getCodeName( int id ) {
+        if( id == R.id.F1 )           return  "F1";
+        if( id == R.id.F2 )           return  "F2";
+        if( id == R.id.F3 )           return  "F3";
+        if( id == R.id.F4 )           return  "F4";
+        if( id == R.id.SF4 )          return "SF4";
+        if( id == R.id.F5 )           return  "F5";
+        if( id == R.id.F6 )           return  "F6";
+        if( id == R.id.F7 )           return  "F7";
+        if( id == R.id.F8 )           return  "F8";
+        if( id == R.id.F9 )           return  "F9";
+        if( id == R.id.F10 )          return  "F10";
+        if( id == R.id.eq )           return  "eq";
+        if( id == R.id.tgl )          return  "tgl";
+        if( id == R.id.sz )           return  "sz";
+        if( id == R.id.by_name )      return  "by_name";
+        if( id == R.id.by_ext )       return  "by_ext";
+        if( id == R.id.by_size )      return  "by_size";
+        if( id == R.id.by_date )      return  "by_date";
+        if( id == R.id.sel_all )      return  "sel_all";
+        if( id == R.id.uns_all )      return  "uns_all";
+        if( id == R.id.enter )        return  "enter";
+        if( id == R.id.add_fav )      return  "addfav";
+        if( id == R.id.remount )      return  "remount";
+        if( id == R.id.home )         return  "home";
+        if( id == R.id.favs )         return  "favs";
+        if( id == R.id.sdcard )       return  "sdcard";
+        if( id == R.id.root )         return  "rootb";
+        if( id == R.id.mount )        return  "mount";
+        if( id == R.id.hidden )       return  "hidden";
+        if( id == R.id.refresh )      return  "refresh";
+        if( id == R.id.softkbd )      return  "softkbd";
+        if( id == R.id.search )       return  "search";
+        if( id == R.id.menu )         return  "menu";
+        if( id == R.id.totop )        return  "totop";
+        if( id == R.id.tobot )        return  "tobot";
+        if( id == R.id.action_back )  return  "go_up";
+        if( id == R.id.swap )         return  "swap";
+        if( id == R.id.compare )      return  "compare";
+        if( id == R.id.filter )       return  "filter";
+        if( id == R.id.dirsz )        return  "dirsz";
         return null;
     }
 
     public final static char getBoundKey( int id ) {
-        switch( id ) {
-        case  R.id.F1:           return  '1';
-        case  R.id.F2:           return  '2';
-        case  R.id.F3:           return  '3';
-        case  R.id.F4:           return  '4';
-        case  R.id.SF4:          return   0;
-        case  R.id.F5:           return  '5';
-        case  R.id.F6:           return  '6';
-        case  R.id.F7:           return  '7';
-        case  R.id.F8:           return  '8';
-        case  R.id.F9:           return  '9';
-        case  R.id.F10:          return  '0';
-        case  R.id.eq:           return  '=';
-        case  R.id.tgl:          return  0;
-        case  R.id.sz:           return  '"';
-        case  R.id.by_name:      return  0;
-        case  R.id.by_ext:       return  0;
-        case  R.id.by_size:      return  0;
-        case  R.id.by_date:      return  0;
-        case  R.id.sel_all:      return  '+';
-        case  R.id.uns_all:      return  '-';
-        case  R.id.enter:        return  0;
-        case  R.id.add_fav:      return  '*';
-        case  R.id.remount:      return  0;
-        case  R.id.search:       return  '/';
-        case  R.id.swap:         return  '~';
-        case  R.id.compare:      return  '%';
-        case  R.id.filter:       return  '^';
-        case  R.id.dirsz:        return  '#';
-        }
+        if( id == R.id.F1 )           return  '1';
+        if( id == R.id.F2 )           return  '2';
+        if( id == R.id.F3 )           return  '3';
+        if( id == R.id.F4 )           return  '4';
+        if( id == R.id.SF4 )          return   0;
+        if( id == R.id.F5 )           return  '5';
+        if( id == R.id.F6 )           return  '6';
+        if( id == R.id.F7 )           return  '7';
+        if( id == R.id.F8 )           return  '8';
+        if( id == R.id.F9 )           return  '9';
+        if( id == R.id.F10 )          return  '0';
+        if( id == R.id.eq )           return  '=';
+        if( id == R.id.tgl )          return  0;
+        if( id == R.id.sz )           return  '"';
+        if( id == R.id.by_name )      return  0;
+        if( id == R.id.by_ext )       return  0;
+        if( id == R.id.by_size )      return  0;
+        if( id == R.id.by_date )      return  0;
+        if( id == R.id.sel_all )      return  '+';
+        if( id == R.id.uns_all )      return  '-';
+        if( id == R.id.enter )        return  0;
+        if( id == R.id.add_fav )      return  '*';
+        if( id == R.id.remount )      return  0;
+        if( id == R.id.search )       return  '/';
+        if( id == R.id.swap )         return  '~';
+        if( id == R.id.compare )      return  '%';
+        if( id == R.id.filter )       return  '^';
+        if( id == R.id.dirsz )        return  '#';
         return 0;
     }
 
-    public final static int getCaptionRId( int id_ ) {
-        switch( id_ ) {
-        case  R.id.F1:           return  R.string.F1;
-        case  R.id.F2:           return  R.string.F2;
-        case  R.id.F3:           return  R.string.F3;
-        case  R.id.F4:           return  R.string.F4;
-        case  R.id.SF4:          return  R.string.SF4;
-        case  R.id.F5:           return  R.string.F5;
-        case  R.id.F6:           return  R.string.F6;
-        case  R.id.F7:           return  R.string.F7;
-        case  R.id.F8:           return  R.string.F8;
-        case  R.id.F9:           return  R.string.F9;
-        case  R.id.F10:          return  R.string.F10;
-        case  R.id.eq:           return  R.string.eq;
-        case  R.id.tgl:          return  R.string.tgl;
-        case  R.id.sz:           return  R.string.sz;
-        case  R.id.by_name:      return  R.string.sort_by_name_b;
-        case  R.id.by_ext:       return  R.string.sort_by_ext_b;
-        case  R.id.by_size:      return  R.string.sort_by_size_b;
-        case  R.id.by_date:      return  R.string.sort_by_date_b;
-        case  R.id.sel_all:      return  R.string.select_b;
-        case  R.id.uns_all:      return  R.string.unselect_b;
-        case  R.id.enter:        return  R.string.enter_b;
-        case  R.id.add_fav:      return  R.string.add_fav_b;
-        case  R.id.remount:      return  R.string.remount_b;
-        case  R.id.home:         return  R.string.home;
-        case  R.id.favs:         return  R.string.favs;
-        case  R.id.sdcard:       return  R.string.sdcard;
-        case  R.id.root:         return  R.string.root;
-        case  R.id.mount:        return  R.string.mount_b;
-        case  R.id.hidden:       return  R.string.hidden;
-        case  R.id.refresh:      return  R.string.refresh;
-        case  R.id.softkbd:      return  R.string.softkbd;
-        case  R.id.search:       return  R.string.search_file;
-        case  R.id.menu:         return  R.string.menu;
-        case  R.id.totop:        return  R.string.go_top;
-        case  R.id.tobot:        return  R.string.go_end;
-        case  R.id.action_back:  return  R.string.go_up;
-        case  R.id.swap:         return  R.string.swap;
-        case  R.id.compare:      return  R.string.compare;
-        case  R.id.filter:       return  R.string.filter;
-        case  R.id.dirsz:        return  R.string.dirsz;
-        }
+    public final static int getCaptionRId( int id ) {
+        if( id == R.id.F1 )           return  R.string.F1;
+        if( id == R.id.F2 )           return  R.string.F2;
+        if( id == R.id.F3 )           return  R.string.F3;
+        if( id == R.id.F4 )           return  R.string.F4;
+        if( id == R.id.SF4 )          return  R.string.SF4;
+        if( id == R.id.F5 )           return  R.string.F5;
+        if( id == R.id.F6 )           return  R.string.F6;
+        if( id == R.id.F7 )           return  R.string.F7;
+        if( id == R.id.F8 )           return  R.string.F8;
+        if( id == R.id.F9 )           return  R.string.F9;
+        if( id == R.id.F10 )          return  R.string.F10;
+        if( id == R.id.eq )           return  R.string.eq;
+        if( id == R.id.tgl )          return  R.string.tgl;
+        if( id == R.id.sz )           return  R.string.sz;
+        if( id == R.id.by_name )      return  R.string.sort_by_name_b;
+        if( id == R.id.by_ext )       return  R.string.sort_by_ext_b;
+        if( id == R.id.by_size )      return  R.string.sort_by_size_b;
+        if( id == R.id.by_date )      return  R.string.sort_by_date_b;
+        if( id == R.id.sel_all )      return  R.string.select_b;
+        if( id == R.id.uns_all )      return  R.string.unselect_b;
+        if( id == R.id.enter )        return  R.string.enter_b;
+        if( id == R.id.add_fav )      return  R.string.add_fav_b;
+        if( id == R.id.remount )      return  R.string.remount_b;
+        if( id == R.id.home )         return  R.string.home;
+        if( id == R.id.favs )         return  R.string.favs;
+        if( id == R.id.sdcard )       return  R.string.sdcard;
+        if( id == R.id.root )         return  R.string.root;
+        if( id == R.id.mount )        return  R.string.mount_b;
+        if( id == R.id.hidden )       return  R.string.hidden;
+        if( id == R.id.refresh )      return  R.string.refresh;
+        if( id == R.id.softkbd )      return  R.string.softkbd;
+        if( id == R.id.search )       return  R.string.search_file;
+        if( id == R.id.menu )         return  R.string.menu;
+        if( id == R.id.totop )        return  R.string.go_top;
+        if( id == R.id.tobot )        return  R.string.go_end;
+        if( id == R.id.action_back )  return  R.string.go_up;
+        if( id == R.id.swap )         return  R.string.swap;
+        if( id == R.id.compare )      return  R.string.compare;
+        if( id == R.id.filter )       return  R.string.filter;
+        if( id == R.id.dirsz )        return  R.string.dirsz;
         return 0;
     }
 
-    public final static boolean getVisibleDefault( int id_ ) {
-        switch( id_ ) {
-        case  R.id.F1:           return  true;
-        case  R.id.F2:           return  true;
-        case  R.id.F3:           return  true;
-        case  R.id.F4:           return  true;
-        case  R.id.SF4:          return  false;
-        case  R.id.F5:           return  true;
-        case  R.id.F6:           return  true;
-        case  R.id.F7:           return  true;
-        case  R.id.F8:           return  true;
-        case  R.id.F9:           return  true;
-        case  R.id.F10:          return  true;
-        case  R.id.eq:           return  true;
-        case  R.id.tgl:          return  false;
-        case  R.id.sz:           return  false;
-        case  R.id.by_name:      return  true;
-        case  R.id.by_ext:       return  true;
-        case  R.id.by_size:      return  true;
-        case  R.id.by_date:      return  true;
-        case  R.id.home:         return  true;
-        case  R.id.remount:      return  true;
-        case  R.id.sel_all:      return  true;
-        case  R.id.uns_all:      return  true;
-        case  R.id.search:       return  true;
-        case  R.id.swap:         return  true;
-        case  R.id.compare:      return  true;
-        case  R.id.filter:       return  true;
-        case  R.id.dirsz:        return  true;
-        }
+    public final static boolean getVisibleDefault( int id ) {
+        if( id == R.id.F1 )           return  true;
+        if( id == R.id.F2 )           return  true;
+        if( id == R.id.F3 )           return  true;
+        if( id == R.id.F4 )           return  true;
+        if( id == R.id.SF4 )          return  false;
+        if( id == R.id.F5 )           return  true;
+        if( id == R.id.F6 )           return  true;
+        if( id == R.id.F7 )           return  true;
+        if( id == R.id.F8 )           return  true;
+        if( id == R.id.F9 )           return  true;
+        if( id == R.id.F10 )          return  true;
+        if( id == R.id.eq )           return  true;
+        if( id == R.id.tgl )          return  false;
+        if( id == R.id.sz )           return  false;
+        if( id == R.id.by_name )      return  true;
+        if( id == R.id.by_ext )       return  true;
+        if( id == R.id.by_size )      return  true;
+        if( id == R.id.by_date )      return  true;
+        if( id == R.id.home )         return  true;
+        if( id == R.id.remount )      return  true;
+        if( id == R.id.sel_all )      return  true;
+        if( id == R.id.uns_all )      return  true;
+        if( id == R.id.search )       return  true;
+        if( id == R.id.swap )         return  true;
+        if( id == R.id.compare )      return  true;
+        if( id == R.id.filter )       return  true;
+        if( id == R.id.dirsz )        return  true;
         return false;
     }
 
-    public final static String getIcon( int id_ ) {
-        switch( id_ ) {
-        case  R.id.F1:           return  "🆘";
-        case  R.id.F2:           return  "🆎";
-        case  R.id.F3:           return  "👀";
-        case  R.id.F4:           return  "📝";
-        case  R.id.SF4:          return  "🆕";
-        case  R.id.F5:           return  "▶";
-        case  R.id.F6:           return  "⏩";
-        case  R.id.F7:           return  "📂";
-        case  R.id.F8:           return  "🔥";
-        case  R.id.F9:           return  "🔧";
-        case  R.id.F10:          return  "🏁";
-        case  R.id.eq:           return  "↔";
-        case  R.id.tgl:          return  "🔄";
-        case  R.id.sz:           return  "📏";
-        case  R.id.by_name:      return  "🇳";
-        case  R.id.by_ext:       return  "🇪";
-        case  R.id.by_size:      return  "🇸";
-        case  R.id.by_date:      return  "🇩";
-        case  R.id.sel_all:      return  "✅";
-        case  R.id.uns_all:      return  "❎";
-        case  R.id.enter:        return  "🪧";
-        case  R.id.add_fav:      return  "⭐";
-        case  R.id.remount:      return  "👣";
-        case  R.id.home:         return  "🏠";
-        case  R.id.favs:         return  "🔖";
-        case  R.id.sdcard:       return  "📲";
-        case  R.id.root:         return  "🤖";
-        case  R.id.mount:        return  "🧩";
-        case  R.id.hidden:       return  "👁";
-        case  R.id.refresh:      return  "🔃";
-        case  R.id.softkbd:      return  "⌨";
-        case  R.id.search:       return  "🔦";
-        case  R.id.menu:         return  "Ⓜ";
-        case  R.id.totop:        return  "⤴";
-        case  R.id.tobot:        return  "⤵";
-        case  R.id.action_back:  return  "🔙";
-        case  R.id.swap:         return  "🔁";
-        case  R.id.compare:      return  "⚖";
-        case  R.id.filter:       return  "☔";
-        case  R.id.dirsz:        return  "📐";
-        }
+    public final static String getIcon( int id ) {
+        if( id == R.id.F1 )           return  "🆘";
+        if( id == R.id.F2 )           return  "🆎";
+        if( id == R.id.F3 )           return  "👀";
+        if( id == R.id.F4 )           return  "📝";
+        if( id == R.id.SF4 )          return  "🆕";
+        if( id == R.id.F5 )           return  "▶";
+        if( id == R.id.F6 )           return  "⏩";
+        if( id == R.id.F7 )           return  "📂";
+        if( id == R.id.F8 )           return  "🔥";
+        if( id == R.id.F9 )           return  "🔧";
+        if( id == R.id.F10 )          return  "🏁";
+        if( id == R.id.eq )           return  "↔";
+        if( id == R.id.tgl )          return  "🔄";
+        if( id == R.id.sz )           return  "📏";
+        if( id == R.id.by_name )      return  "🇳";
+        if( id == R.id.by_ext )       return  "🇪";
+        if( id == R.id.by_size )      return  "🇸";
+        if( id == R.id.by_date )      return  "🇩";
+        if( id == R.id.sel_all )      return  "✅";
+        if( id == R.id.uns_all )      return  "❎";
+        if( id == R.id.enter )        return  "🪧";
+        if( id == R.id.add_fav )      return  "⭐";
+        if( id == R.id.remount )      return  "👣";
+        if( id == R.id.home )         return  "🏠";
+        if( id == R.id.favs )         return  "🔖";
+        if( id == R.id.sdcard )       return  "📲";
+        if( id == R.id.root )         return  "🤖";
+        if( id == R.id.mount )        return  "🧩";
+        if( id == R.id.hidden )       return  "👁";
+        if( id == R.id.refresh )      return  "🔃";
+        if( id == R.id.softkbd )      return  "⌨";
+        if( id == R.id.search )       return  "🔦";
+        if( id == R.id.menu )         return  "Ⓜ";
+        if( id == R.id.totop )        return  "⤴";
+        if( id == R.id.tobot )        return  "⤵";
+        if( id == R.id.action_back )  return  "🔙";
+        if( id == R.id.swap )         return  "🔁";
+        if( id == R.id.compare )      return  "⚖";
+        if( id == R.id.filter )       return  "☔";
+        if( id == R.id.dirsz )        return  "📐";
         return null;
     }
 

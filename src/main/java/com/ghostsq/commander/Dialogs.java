@@ -199,14 +199,14 @@ public class Dialogs implements DialogInterface.OnClickListener {
                 return dialogObj;
             }
             if( id == R.id.F2
-                    || id == R.id.F2t
-                    || id == R.id.SF4
-                    || id == R.id.F5
-                    || id == R.id.F6
-                    || id == R.id.F5t
-                    || id == R.id.F6t
-                    || id == R.id.F7
-                    || id == R.id.open_via_SAF ) {
+             || id == R.id.F2t
+             || id == R.id.SF4
+             || id == R.id.F5
+             || id == R.id.F6
+             || id == R.id.F5t
+             || id == R.id.F6t
+             || id == R.id.F7
+             || id == R.id.open_via_SAF ) {
                 final View textEntryView = factory.inflate( R.layout.input, null );
                 dialogObj = build( textEntryView, " " );
                 return dialogObj;
@@ -380,11 +380,9 @@ public class Dialogs implements DialogInterface.OnClickListener {
                 }
                 return;
             }
-            if( id == R.id.F6 ||
-                    id == R.id.F6t )
+            if( id == R.id.F6 || id == R.id.F6t )
                 move = true;
-
-            if( id == R.id.F5 || id == R.id.F5t ) {
+            if( id == R.id.F5 || id == R.id.F5t || move ) {
                 final String op_title = owner.getString( move ? R.string.move_title : R.string.copy_title );
                 String op = owner.getString( move ? R.string.to_move : R.string.to_copy );
                 if( op == null || op.length() <= 1 )
@@ -444,12 +442,10 @@ public class Dialogs implements DialogInterface.OnClickListener {
                         pwb.setVisibility( encrypr_cb.isChecked() ? View.VISIBLE : View.GONE );
                     }
                 } );
-
                 return;
             }
 
-            if( id == R.id.new_zip
-                    || id == R.id.new_zipt ) {
+            if( id == R.id.new_zip || id == R.id.new_zipt ) {
                 final String op = owner.getString( R.string.create_zip_title );
                 dialog.setTitle( op );
                 if( prompt != null ) {
@@ -895,7 +891,6 @@ public class Dialogs implements DialogInterface.OnClickListener {
         } catch( Exception e ) {
             Log.e( TAG, file_name, e );
         }
-
     }
 
     private void doFilter( String mask ) {
@@ -1116,6 +1111,4 @@ public class Dialogs implements DialogInterface.OnClickListener {
             e.printStackTrace();
         }
     }
-
-
 }
