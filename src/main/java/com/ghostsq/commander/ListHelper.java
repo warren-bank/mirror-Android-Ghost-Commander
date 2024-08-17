@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.ShapeDrawable;
 import android.graphics.drawable.StateListDrawable;
@@ -40,11 +41,11 @@ public class ListHelper {
     private final String TAG;
     public  final int  which, id;
     public  ListView   flv = null;
-    private TextView   status, location, sorting;
+    private final TextView status, location, sorting;
     private int        currentPosition = -1;
     public  int        adapterMode = 0;
     private String[]   listOfItemsChecked = null;
-    private Panels     p;
+    private final Panels p;
     private boolean    needRefresh, was_current;
     
     ListHelper( int which_, Panels p_ ) {
@@ -170,16 +171,30 @@ public class ListHelper {
             hideSelectionZone( bg_color );
             return;
         }
-        Log.d( TAG, "Creating selection highlight background..." );
-        float hw = flv.getWidth() * width;
-        ShapeDrawable sd1 = new ShapeDrawable();
-        ShapeDrawable sd2 = new ShapeDrawable();
-        (right ? sd1 : sd2).getPaint().setColor( bg_color );
-        (right ? sd2 : sd1).getPaint().setColor( Utils.altBrightness( bg_color, 0.05f ) );
-        LayerDrawable ld = new LayerDrawable( new Drawable[] { sd1, sd2 } );
-        ld.setLayerWidth( 0, (int)hw );
-        ld.setLayerWidth( 1, (int)(flv.getWidth() - hw) );
-        ld.setLayerInsetLeft( 1, (int)hw );
+        final int lw = flv.getWidth();
+        if( lw == 0 ) {
+            Log.e( TAG, "Invalid width!" );
+            return;
+        }
+        final int bw = (int)(lw / 100);
+        final float hw = lw * width;
+        Log.d( TAG, "Creating selection highlight background. Width=" + lw );
+        ShapeDrawable lsd = new ShapeDrawable();
+        ShapeDrawable rsd = new ShapeDrawable();
+        int oc, sc, lc, rc;
+        oc = bg_color;
+        sc = Utils.altBrightness( bg_color, 0.05f );
+        lc = right ? oc : sc;
+        rc = right ? sc : oc;
+        lsd.getPaint().setColor( lc );
+        rsd.getPaint().setColor( rc );
+        GradientDrawable gd = new GradientDrawable( GradientDrawable.Orientation.LEFT_RIGHT, new int[] { lc, rc } );
+        LayerDrawable ld = new LayerDrawable( new Drawable[] { lsd, gd, rsd } );
+        ld.setLayerWidth( 0, (int)hw - bw );
+        ld.setLayerWidth( 1, bw * 2 );
+        ld.setLayerWidth( 2, (int)(flv.getWidth() - hw - bw) );
+        ld.setLayerInsetLeft( 1, (int)hw - bw );
+        ld.setLayerInsetLeft( 2, (int)hw + bw );
         flv.setBackground( ld );
         flv.setCacheColorHint( bg_color );
     }
@@ -291,7 +306,9 @@ public class ListHelper {
             if( highlight_sel_zone && ca.hasFeature( CommanderAdapter.Feature.CHECKABLE ) ) {
                 boolean at_right = sp.getBoolean( Prefs.SEL_ZONE + "_right", true );
                 float sel_width = sp.getInt( Prefs.SEL_ZONE + "_width", 50 ) / 100f;
-                showSelectionZone( at_right, sel_width, p.ck.bgrColor );
+                flv.post( () ->
+                    showSelectionZone( at_right, sel_width, p.ck.bgrColor )
+                );
             }
         } catch( Exception e ) {
             Log.e( TAG, "applySettings() inner", e );
