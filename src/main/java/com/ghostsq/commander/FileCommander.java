@@ -1105,8 +1105,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         i.setAction( Intent.ACTION_VIEW );
         SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( this );
         for( int att1 = 0; att1 < 2; att1++ ) {
-            boolean use_content = shared_pref.getBoolean( "open_content",
-                    android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP );
+            boolean use_content = shared_pref.getBoolean( "open_content", true );
             Uri u = null;
             for( int att2 = 0; att2 < 2; att2++ ) {
                 if( use_content ) {

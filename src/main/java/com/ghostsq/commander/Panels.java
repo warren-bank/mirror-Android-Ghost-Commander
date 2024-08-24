@@ -78,30 +78,30 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                                View.OnFocusChangeListener,
                                View.OnKeyListener {
     private final static String TAG = "Panels";
-    public  static final String DEFAULT_LOC = Environment.getExternalStorageDirectory().getAbsolutePath();
-    public  final static int LEFT = 0, RIGHT = 1;
+    public static final String DEFAULT_LOC = Environment.getExternalStorageDirectory().getAbsolutePath();
+    public final static int LEFT = 0, RIGHT = 1;
     private int current = LEFT;
-    private final int[] titlesIds = { R.id.left_dir, R.id.right_dir };
-    private final ListHelper[] list = { null, null };
-    public  FileCommander c;
-    public  View mainView, toolbar = null;
+    private final int[] titlesIds = {R.id.left_dir, R.id.right_dir};
+    private final ListHelper[] list = {null, null};
+    public FileCommander c;
+    public View mainView, toolbar = null;
     private final LockableScrollView hsv;
-    public  PanelsView panelsView = null;
-    public  boolean sxs, fingerFriendly = false;
+    public PanelsView panelsView = null;
+    public boolean sxs, fingerFriendly = false;
     private boolean panels_sliding = true, arrowsLegacy = false, warnOnRoot = true, rootOnRoot = false, toolbarShown = false;
-    public  boolean volumeLegacy = true;
+    public boolean volumeLegacy = true;
     private boolean selAtRight = true, disableOpenSelectOnly = false;
     private float selWidth = 0.5f, downX = 0, downY = 0, x_start = -1;
-    public  int scroll_back = 50, fnt_sz = 12;
+    public int scroll_back = 50, fnt_sz = 12;
     private StringBuffer quickSearchBuf = null;
     private Toast quickSearchTip = null;
     private final Favorites favorites;
     private final LocationBar locationBar;
     private CommanderAdapter destAdapter = null;
-    public  ColorsKeeper ck;
+    public ColorsKeeper ck;
     private float density = 1;
 
-    public Panels(FileCommander c_, boolean sxs_) {
+    public Panels( FileCommander c_, boolean sxs_ ) {
         c = c_;
         density = c.getResources().getDisplayMetrics().density;
         ck = new ColorsKeeper( c );
@@ -172,6 +172,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     public final int getCurrent() {
         return current;
     }
+
     public final int getOpposite() {
         return opposite();
     }
@@ -195,8 +196,8 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 bnd.setStroke( 1, sc );
                 bnd.setCornerRadius( 2 );
             }
-            states.addState( new int[] { android.R.attr.state_pressed }, bpd );
-            states.addState( new int[] {}, bnd );
+            states.addState( new int[]{android.R.attr.state_pressed}, bpd );
+            states.addState( new int[]{}, bnd );
             return states;
         } catch( Exception e ) {
             Log.e( TAG, "", e );
@@ -204,7 +205,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         return null;
     }
 
-    public final void setToolbarButtons( CommanderAdapter ca ) {
+    public final void setToolbarButtons( CommanderAdapter ca, CommanderAdapter other ) {
         try {
             if( ca == null )
                 return;
@@ -224,7 +225,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences( c );
 
                 boolean show_hotkeys = sharedPref.getBoolean( "show_hotkeys", true );
-                boolean show_icons   = sharedPref.getBoolean( "show_emoji",  false );
+                boolean show_icons = sharedPref.getBoolean( "show_emoji", false );
                 boolean show_caption = sharedPref.getBoolean( "show_caption", true );
 
                 Utils.changeLanguage( c );
@@ -234,52 +235,54 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 for( int i = 0; i < tba.size(); i++ ) {
                     ToolButton tb = tba.get( i );
                     int bid = tb.getId();
-                    if( tb.isVisible() && ca.hasFeature( Tools.getFeature( bid ) ) ) {
-                        String caption = "";
-                        if( show_hotkeys ) {
-                            char ch = tb.getBoundKey();
-                            if( ch != 0 )
-                                caption = ch + " ";
-                        }
-                        if( show_icons )   caption += tb.getIcon() + " ";
-                        if( show_caption ) caption += tb.getCaption();
-                        LinearLayout.LayoutParams lllp = new LinearLayout.LayoutParams( LinearLayout.LayoutParams.WRAP_CONTENT,
-                                LinearLayout.LayoutParams.WRAP_CONTENT );
-                        Button b = null;
-                        if( !ck.isButtonsDefault() ) {
-                            b = new Button( c, null, fingerFriendly ? android.R.style.Widget_Holo_Button :
-                                                                      android.R.style.Widget_Button_Small );
-                            int c_length = caption.length();
-                            int hp = c_length <= 8 ? (int)( ( 12 - c_length ) ) : 4;
-                            hp *= density;
-                            int vp = fingerFriendly ? (int)(10 * density) : 6;
-                            b.setPadding( hp, vp, hp, vp );
-                            float bbb = Utils.getBrightness( ck.btnColor );
-                            b.setTextColor( bbb > 0.8f ? 0xFF000000 : 0xFFFFFFFF );
-                            b.setTextSize( bfs );
-                            Drawable bd = createButtonStates();
-                            if( bd != null )
-                                b.setBackgroundDrawable( bd );
-                            else
-                                b.setBackgroundResource( R.drawable.tool_button );
-                            lllp.rightMargin = 2;
-                        } else { // default
-                            int style_id = fingerFriendly ? android.R.attr.buttonStyle :
-                                                            android.R.attr.buttonStyleSmall;
-                            b = new Button( c, null, style_id );
-                            lllp.rightMargin = -2; // a button has invisible
-                                                   // background around it
-                        }
-                        b.setLayoutParams( lllp );
-
-                        b.setId( bid );
-                        b.setFocusable( false );
-                        b.setText( caption );
-                        b.setOnClickListener( c );
-                        tb_holder.addView( b );
-                        if( !show_caption && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O )
-                            b.setTooltipText( tb.getCaption() );
+                    if( !tb.isVisible() ) continue;
+                    if( !ca.hasFeature( Tools.getFeature( bid ) ) ) continue;
+                    if( ( bid == R.id.F5 || bid == R.id.F6 ) && ( other == null || !other.hasFeature( Feature.REAL ) ) ) continue;
+                    String caption = "";
+                    if( show_hotkeys ) {
+                        char ch = tb.getBoundKey();
+                        if( ch != 0 )
+                            caption = ch + " ";
                     }
+                    if( show_icons ) caption += tb.getIcon() + " ";
+                    if( show_caption ) caption += tb.getCaption();
+                    LinearLayout.LayoutParams lllp = new LinearLayout.LayoutParams( LinearLayout.LayoutParams.WRAP_CONTENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT );
+                    Button b = null;
+                    if( !ck.isButtonsDefault() ) {
+                        b = new Button( c, null, fingerFriendly ? android.R.style.Widget_Holo_Button :
+                                android.R.style.Widget_Button_Small );
+                        int c_length = caption.length();
+                        int hp = c_length <= 8 ? (int)( ( 12 - c_length ) ) : 4;
+                        hp *= density;
+                        int vp = fingerFriendly ? (int)( 10 * density ) : 6;
+                        b.setPadding( hp, vp, hp, vp );
+                        float bbb = Utils.getBrightness( ck.btnColor );
+                        b.setTextColor( bbb > 0.8f ? 0xFF000000 : 0xFFFFFFFF );
+                        b.setTextSize( bfs );
+                        Drawable bd = createButtonStates();
+                        if( bd != null )
+                            b.setBackgroundDrawable( bd );
+                        else
+                            b.setBackgroundResource( R.drawable.tool_button );
+                        lllp.rightMargin = 2;
+                    } else { // default
+                        int style_id = fingerFriendly ? android.R.attr.buttonStyle :
+                                android.R.attr.buttonStyleSmall;
+                        b = new Button( c, null, style_id );
+                        lllp.rightMargin = -2; // a button has invisible
+                        // background around it
+                    }
+                    b.setLayoutParams( lllp );
+
+                    b.setId( bid );
+                    b.setFocusable( false );
+                    b.setText( caption );
+                    b.setOnClickListener( c );
+                    tb_holder.addView( b );
+                    if( !show_caption && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O )
+                        b.setTooltipText( tb.getCaption() );
+
                 }
                 toolbar.setVisibility( View.VISIBLE );
             } else {
@@ -332,7 +335,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                     title.setText( Utils.unEscape( Favorite.screenPwd( s ) ) );
                     float f_sz = fnt_sz;
                     if( s.length() > 24 ) {
-                        f_sz *= 1. / (s.length() - 24 + 3.) + 0.75;
+                        f_sz *= 1. / ( s.length() - 24 + 3. ) + 0.75;
                     }
                     title.setTextSize( f_sz );
                 }
@@ -489,7 +492,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 list[RIGHT].applySettings( sharedPref );
                 // setPanelCurrent( current );
             }
-            setToolbarButtons( getListAdapter( true ) );
+            setToolbarButtons( getListAdapter( true ), getListAdapter( false ) );
         } catch( Exception e ) {
             Log.e( TAG, "applySettings()", e );
         }
@@ -546,13 +549,14 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     public final void refreshList( int which, boolean was_current, String posto ) {
         list[which].refreshList( was_current, posto );
     }
+
     public final void swapPanels() {
-        ListAdapter  left_a =  list[LEFT].flv.getAdapter();
+        ListAdapter left_a = list[LEFT].flv.getAdapter();
         ListAdapter right_a = list[RIGHT].flv.getAdapter();
-         list[LEFT].flv.setAdapter( right_a );
-        list[RIGHT].flv.setAdapter(  left_a );
+        list[LEFT].flv.setAdapter( right_a );
+        list[RIGHT].flv.setAdapter( left_a );
         boolean left_cur = current == LEFT;
-         list[LEFT].refreshList(  left_cur, null );
+        list[LEFT].refreshList( left_cur, null );
         list[RIGHT].refreshList( !left_cur, null );
     }
 
@@ -565,7 +569,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
 
         SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( c );
         boolean compare_content = shared_pref.getBoolean( "compare_content", false );
-        boolean case_ignore     = shared_pref.getBoolean( "case_ignore", false );
+        boolean case_ignore = shared_pref.getBoolean( "case_ignore", false );
 
         FileComparer fc = new FileComparer( list[current].flv, list[opposite()].flv );
         fc.setOptions( compare_content, case_ignore );
@@ -586,11 +590,11 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 TextView title = (TextView)c.findViewById( titlesIds[p] );
                 if( title != null ) {
                     title.setTextSize( font_size );
-                    int vm = 0, hm = (int)(8 * density);
+                    int vm = 0, hm = (int)( 8 * density );
                     if( finger_friendly )
-                        vm = (int)(10 * density);
+                        vm = (int)( 10 * density );
                     else
-                        vm = (int)(4 * density);
+                        vm = (int)( 4 * density );
                     title.setPadding( hm, vm, hm, vm );
                 }
                 if( list[p] != null )
@@ -651,7 +655,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         } else if( !dont_focus )
             list[current].focus();
         highlightCurrentTitle();
-        setToolbarButtons( getListAdapter( true ) );
+        setToolbarButtons( getListAdapter( true ), getListAdapter( false ) );
         if( list[current].needRefresh() )
             refreshList( current, false, null );
     }
@@ -671,11 +675,10 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             Uri item_uri = ca.getItemUri( cur_item );
             if( item_uri == null )
                 return;
-            CommanderAdapter.Item item = (CommanderAdapter.Item)((Adapter)ca).getItem( cur_item );
-    		c.startEngine( new ChecksumEngine( c.getContext(), ca, item_uri, item, what ) );
-		}
-        catch(Exception e) {
-		}
+            CommanderAdapter.Item item = (CommanderAdapter.Item)( (Adapter)ca ).getItem( cur_item );
+            c.startEngine( new ChecksumEngine( c.getContext(), ca, item_uri, item, what ) );
+        } catch( Exception e ) {
+        }
     }
 
     public final void checkItems( boolean set, String mask, boolean dir, boolean file ) {
@@ -692,7 +695,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         protected String posTo, old_path;
         protected Uri uri, old_uri;
 
-        NavDialog(Context c, int which_, Uri uri_, String posTo_, Uri old_uri_ ) {
+        NavDialog( Context c, int which_, Uri uri_, String posTo_, Uri old_uri_ ) {
             which = which_;
             uri = uri_;
             posTo = posTo_;
@@ -745,8 +748,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         if( rootOnRoot ) return path.length() > 1;
         if( android.os.Build.VERSION.SDK_INT <= Build.VERSION_CODES.P )
             return path.startsWith( DEFAULT_LOC ) || path.startsWith( "/sdcard/" ) || path.startsWith( "/mnt/" ) || path.startsWith( "/storage/" );
-        else
-        if( android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.S &&
+        else if( android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.S &&
                 Utils.mbAddSl( path ).endsWith( "Android/data/" ) ) // simulation by enumerating apps
             return true;
         else {
@@ -899,17 +901,38 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             c.showError( c.getContext().getString( R.string.cant_open ) );
             return;
         }
-        Intent intent = new Intent( Intent.ACTION_VIEW );
-        intent.setDataAndType( uri_name.first, Utils.MIME_ALL );
+        final Intent intent = new Intent( Intent.ACTION_VIEW );
         intent.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION
-                       | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-        Log.d( TAG, "Open intent: " + intent );
-        if( Build.VERSION.SDK_INT == Build.VERSION_CODES.KITKAT ) {
-            // This will open the "Complete action with" dialog if the user doesn't have a default app set.
-            c.startActivity( intent );
-        } else {
+                       | Intent.FLAG_GRANT_WRITE_URI_PERMISSION );
+        String mime = Utils.getMimeByExt( Utils.getFileExt( uri_name.second ) );
+        if( mime != null && !Utils.MIME_ALL.equals( mime ) && !mime.startsWith( "application/" ) ) {
+            intent.setDataAndType( uri_name.first, mime.substring( 0, mime.indexOf( '/' ) + 1 ) + "*" );
+            Log.d( TAG, "Open intent: " + intent );
             c.startActivity( Intent.createChooser( intent, c.getString( R.string.open_title ) ) );
+            return;
         }
+        final Uri uri = uri_name.first;
+        AlertDialog.Builder builder = new AlertDialog.Builder( c );
+        builder.setTitle( c.getString( R.string.open_as ) );
+        String[] categories = {"audio", "video", "image", "text", "???"};
+        builder.setItems( categories, new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick( DialogInterface dialog, int which ) {
+                String mime;
+                switch( which ) {
+                    case 0: mime = "audio/*";       break;
+                    case 1: mime = "video/*";       break;
+                    case 2: mime = "image/*";       break;
+                    case 3: mime = "text/*";        break;
+                    default:mime = "*/*";
+                }
+                intent.setDataAndType( uri, mime );
+                Log.d( TAG, "Open as intent: " + intent );
+                c.startActivity( Intent.createChooser( intent, c.getString( R.string.open_title ) ) );
+            }
+        } );
+        AlertDialog dialog = builder.create();
+        dialog.show();
     }
 
     public final void copyName() {
