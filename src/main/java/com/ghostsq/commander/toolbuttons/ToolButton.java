@@ -35,11 +35,9 @@ public class ToolButton {
     }
     final String getName( Context c ) {
         int id = def_caption_r_id;
-        switch( def_caption_r_id ) {
-        case R.string.F8:   id = R.string.delete_title; break;
-        case R.string.F9:   id = R.string.prefs_label;  break;
-        case R.string.sz:   id = R.string.info;         break;
-        }
+        if( def_caption_r_id == R.string.F8 ) id = R.string.delete_title;    else
+        if( def_caption_r_id == R.string.F9 ) id = R.string.prefs_label;  else
+        if( def_caption_r_id == R.string.sz ) id = R.string.info;
         return c.getString( id );
     }
     private final String getVisiblePropertyName() {
