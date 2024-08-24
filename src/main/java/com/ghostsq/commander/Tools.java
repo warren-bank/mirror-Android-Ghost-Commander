@@ -298,27 +298,27 @@ public abstract class Tools {
     }
 
     public final static String getIcon( int id ) {
-        if( id == R.id.F1 )           return  "🆘";
-        if( id == R.id.F2 )           return  "🆎";
-        if( id == R.id.F3 )           return  "👀";
+        if( id == R.id.F1 )           return  "❔";
+        if( id == R.id.F2 )           return  "🖊";
+        if( id == R.id.F3 )           return  "🔍";
         if( id == R.id.F4 )           return  "📝";
         if( id == R.id.SF4 )          return  "🆕";
-        if( id == R.id.F5 )           return  "▶";
+        if( id == R.id.F5 )           return  "▶️";
         if( id == R.id.F6 )           return  "⏩";
         if( id == R.id.F7 )           return  "📂";
         if( id == R.id.F8 )           return  "🔥";
         if( id == R.id.F9 )           return  "🔧";
         if( id == R.id.F10 )          return  "🏁";
-        if( id == R.id.eq )           return  "↔";
+        if( id == R.id.eq )           return  "🎌";
         if( id == R.id.tgl )          return  "🔄";
-        if( id == R.id.sz )           return  "📏";
+        if( id == R.id.sz )           return  "\uD83D\uDCAC";
         if( id == R.id.by_name )      return  "🇳";
         if( id == R.id.by_ext )       return  "🇪";
         if( id == R.id.by_size )      return  "🇸";
         if( id == R.id.by_date )      return  "🇩";
         if( id == R.id.sel_all )      return  "✅";
         if( id == R.id.uns_all )      return  "❎";
-        if( id == R.id.enter )        return  "🪧";
+        if( id == R.id.enter )        return  "\uD83E\uDDED";
         if( id == R.id.add_fav )      return  "⭐";
         if( id == R.id.remount )      return  "👣";
         if( id == R.id.home )         return  "🏠";
@@ -327,15 +327,15 @@ public abstract class Tools {
         if( id == R.id.root )         return  "🤖";
         if( id == R.id.mount )        return  "🧩";
         if( id == R.id.hidden )       return  "👁";
-        if( id == R.id.refresh )      return  "🔃";
-        if( id == R.id.softkbd )      return  "⌨";
+        if( id == R.id.refresh )      return  "♻️";
+        if( id == R.id.softkbd )      return  "⌨️";
         if( id == R.id.search )       return  "🔦";
-        if( id == R.id.menu )         return  "Ⓜ";
+        if( id == R.id.menu )         return  "\uD83D\uDCCB";
         if( id == R.id.totop )        return  "⤴";
         if( id == R.id.tobot )        return  "⤵";
         if( id == R.id.action_back )  return  "🔙";
-        if( id == R.id.swap )         return  "🔁";
-        if( id == R.id.compare )      return  "⚖";
+        if( id == R.id.swap )         return  "\uD83D\uDD00";
+        if( id == R.id.compare )      return  "⚖️";
         if( id == R.id.filter )       return  "☔";
         if( id == R.id.dirsz )        return  "📐";
         return null;

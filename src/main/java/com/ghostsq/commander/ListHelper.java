@@ -183,7 +183,7 @@ public class ListHelper {
         ShapeDrawable rsd = new ShapeDrawable();
         int oc, sc, lc, rc;
         oc = bg_color;
-        sc = Utils.altBrightness( bg_color, 0.05f );
+        sc = Utils.altBrightness( bg_color, 0.04f );
         lc = right ? oc : sc;
         rc = right ? sc : oc;
         lsd.getPaint().setColor( lc );

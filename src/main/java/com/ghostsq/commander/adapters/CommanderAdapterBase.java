@@ -571,7 +571,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                             for( int j = 0; j < filePatterns[i].length; j++ ) {
                                 Pattern fp = filePatterns[i][j];
                                 Matcher m = fp.matcher( name );
-                                if( m != null && m.matches() ) {
+                                if( m.matches() ) {
                                      fg_color_m = typeColors[i];
                                      item.colorCache = fg_color_m;
                                      break;
@@ -585,6 +585,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                     }
                 }
             }
+            int fg_color_a = Utils.altBrightness( fg_color_m, 0.15f );
             if( nameView != null ) {
                 nameView.setTextSize( TypedValue.COMPLEX_UNIT_DIP, font_size );
                 if( wm ) {
@@ -615,7 +616,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                     dateView.setTextSize( fnt_sz_rdc );
                     dateView.setWidth( dateWidth );
                     dateView.setText( date );
-                    dateView.setTextColor( fg_color_m );
+                    dateView.setTextColor( fg_color_a );
 //dateView.setBackgroundColor( 0xFF00AA00 );  // DEBUG!!!!!!
                 }
             }
@@ -626,7 +627,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                     sizeView.setTextSize( fnt_sz_rdc );
                     sizeView.setWidth( sizeWidth );
                     sizeView.setText( size );
-                    sizeView.setTextColor( fg_color_m );
+                    sizeView.setTextColor( fg_color_a );
 //sizeView.setBackgroundColor( 0xFF0000FF );  // DEBUG!!!!!!
                 }
             }
@@ -659,7 +660,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                         attrView.setTextSize( fnt_sz_rdc );
                         attrView.setVisibility( View.VISIBLE );
                         attrView.setText( attr_text );
-                        attrView.setTextColor( fg_color_m );
+                        attrView.setTextColor( fg_color_a );
                         if( this instanceof RootAdapter ) {
                             attrView.setTypeface( Typeface.create( "monospace", Typeface.NORMAL ) );
                             attrView.setTextSize( fnt_sz_rdc * 0.9f );
