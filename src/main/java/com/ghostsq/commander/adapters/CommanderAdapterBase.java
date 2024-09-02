@@ -459,7 +459,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                         if( dateView != null ) {
                             dateView.setTextSize( fnt_sz_rdc );
                             // dateWidth is pixels, but what's the return of measureText() ???
-                            String sample_date = long_date ? "M" + getLocalDateTimeStr( new Date( -1 ) ) : MDHM_date_frm;
+                            String sample_date = long_date ? "M" + getLocalDateTimeStr( new Date( -255550000 ) ) : MDHM_date_frm;
                             if( wm ) sample_date += "M";
                             dateWidth = (int)dateView.getPaint().measureText( sample_date );
                         }

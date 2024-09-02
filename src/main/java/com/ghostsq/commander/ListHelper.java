@@ -176,7 +176,7 @@ public class ListHelper {
             Log.e( TAG, "Invalid width!" );
             return;
         }
-        final int bw = (int)(lw / 100);
+        final int bw = (int)(lw / 80);
         final float hw = lw * width;
         Log.d( TAG, "Creating selection highlight background. Width=" + lw );
         ShapeDrawable lsd = new ShapeDrawable();
