@@ -118,7 +118,7 @@ class ListEngine extends Engine implements ChannelSftp.LsEntrySelector {
             if( em != null ) {
                 if( !"Auth cancel".equals( em ) ) {
                     int cp = em.indexOf( ':' );
-                    if( cp >= 0 && ( em.indexOf( "jsch" ) >= 0 || em.indexOf( "Exception" ) >= 0 ) )
+                    if( cp >= 0 && ( em.contains( "jsch" ) || em.contains( "Exception" ) ) )
                         error( em.substring( cp + 1 ) );
                     else
                         error( em );
