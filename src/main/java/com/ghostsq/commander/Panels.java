@@ -39,6 +39,7 @@ import android.widget.AdapterView;
 import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ListAdapter;
 import android.widget.ListView;
@@ -53,6 +54,7 @@ import com.ghostsq.commander.adapters.CommanderAdapterBase;
 import com.ghostsq.commander.adapters.FSAdapter;
 import com.ghostsq.commander.adapters.FavsAdapter;
 import com.ghostsq.commander.adapters.HomeAdapter;
+import com.ghostsq.commander.adapters.ReceiveEngine;
 import com.ghostsq.commander.adapters.SAFAdapter;
 import com.ghostsq.commander.adapters.ZipAdapter;
 import com.ghostsq.commander.favorites.Favorite;
@@ -106,7 +108,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         density = c.getResources().getDisplayMetrics().density;
         ck = new ColorsKeeper( c );
         current = LEFT;
-        c.setContentView( R.layout.alt );
+        c.setContentView( R.layout.picker_mode );
         mainView = c.findViewById( R.id.main );
 
         hsv = (LockableScrollView)c.findViewById( R.id.hrz_scroll );
@@ -143,6 +145,13 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             c.showMessage( "Exception on creating quickSearchTip: " + e );
         }
         focus();
+    }
+
+    public final void showPickButton() {
+        ImageButton pb = c.findViewById( R.id.pick );
+        if( pb == null ) return;
+        pb.setVisibility( View.VISIBLE );
+        pb.setOnClickListener( this );
     }
 
     public final boolean getLayoutMode() {
@@ -1818,6 +1827,9 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     public void onClick( View v ) {
         resetQuickSearch();
         int view_id = v.getId();
+        if( view_id == R.id.pick ) {
+            useCurrentDirToReceive( c.getIntent() );
+        }
         if( view_id != R.id.left_dir && view_id != R.id.right_dir )
             return;
         locationBar.closeGoPanel();
@@ -2033,5 +2045,36 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             favorites.setFromString( favs );
         else 
             favorites.setDefaults();
+    }
+
+    public final void useCurrentDirToReceive( Intent in ) {
+        if( in == null ) return;
+        try {
+            CommanderAdapter rcp = getListAdapter( true );
+            if( !rcp.hasFeature( CommanderAdapter.Feature.RECEIVER ) ) {
+                c.showError( c.getString( R.string.not_supported ) );
+                return;
+            }
+            ReceiveEngine re = new ReceiveEngine( c, rcp );
+            String text = in.getStringExtra( Intent.EXTRA_TEXT );
+            if( Intent.ACTION_SEND_MULTIPLE.equals( in.getAction() ) ) {
+                ArrayList<Uri> uris = in.getParcelableArrayListExtra( Intent.EXTRA_STREAM );
+                re.setSourceUris( uris );
+            } else {
+                Uri uri = in.getParcelableExtra( Intent.EXTRA_STREAM );
+                if( uri != null ) {
+                    re.setSourceUri( uri );
+                } else if( text == null ) {
+                    c.showError( c.getString( R.string.copy_err ) );
+                    return;
+                }
+            }
+            re.setSourceText( in.getStringExtra( Intent.EXTRA_SUBJECT ), text );
+            c.startEngine( re );
+            ImageButton pb = c.findViewById( R.id.pick );
+            pb.setVisibility( View.GONE );
+        } catch( Exception e ) {
+            Log.e( TAG, "", e );
+        }
     }
 }
