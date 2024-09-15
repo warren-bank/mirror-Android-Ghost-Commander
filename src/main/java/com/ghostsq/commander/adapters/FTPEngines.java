@@ -380,7 +380,7 @@ public final class FTPEngines {
                 sendResult( ctx.getString( R.string.canceled ) );
             } catch( Exception e ) {
                 error( ctx.getString( R.string.failed ) + e.getLocalizedMessage() );
-                e.printStackTrace();
+                Log.e( TAG, "", e );
             }
             super.run();
         }

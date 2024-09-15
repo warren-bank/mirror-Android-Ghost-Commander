@@ -493,9 +493,11 @@ public class MSAdapter extends CommanderAdapterBase implements Engines.IReciever
                 do {
                     cursor.moveToFirst();
                     for( String col : projection ) {
+                        int ci = cursor.getColumnIndex( col );
+                        if( ci < 0 ) continue;
                         sb.append( col );
                         sb.append( ": " );
-                        sb.append( cursor.getString( cursor.getColumnIndex( col ) ) );
+                        sb.append( cursor.getString( ci ) );
                         sb.append( "\n" );
                     }
                 } while( cursor.moveToNext() );

@@ -123,6 +123,7 @@ public final class Utils {
             { ".ogx",  "application/ogg", C_APP },
             { ".opml", "text/xml", C_MARKUP },
             { ".otf",  "font/otf", C_APP },
+            { ".ovpn", "application/x-openvpn-profile", C_APP },
             { ".pdf",  "application/pdf", C_PDF },
             { ".pfx",  "application/x-pkcs12", C_APP },
             { ".php",  "text/php", C_MARKUP },
@@ -142,11 +143,12 @@ public final class Utils {
             { ".swf",  "application/x-shockwave-flash", C_VIDEO }, 
             { ".sxw",  "application/vnd.sun.xml.writer", C_OFFICE }, 
             { ".tar",  "application/x-tar", C_ZIP }, 
-            { ".tcl",  "application/x-tcl", C_APP }, 
-            { ".tgz",  "application/x-gzip", C_ZIP }, 
+            { ".tcl",  "application/x-tcl", C_APP },
+            { ".tcx",  "text/troff", C_MARKUP },        // Training Center XML
+            { ".tgz",  "application/x-gzip", C_ZIP },
             { ".tif",  "image/tiff", C_IMAGE }, 
             { ".tiff", "image/tiff", C_IMAGE }, 
-            { ".tmd",  "application/x-tmd", C_OFFICE },   //      TextMaker Document
+            { ".tmd",  "application/x-tmd", C_OFFICE }, // TextMaker Document
             { ".txt",  "text/plain", C_TEXT },
             { ".vcf",  "text/x-vcard", C_OFFICE }, 
             { ".wav",  "audio/x-wav", C_AUDIO },
@@ -919,6 +921,7 @@ public final class Utils {
     }
  
     public static String formatDate( Date date, Context ctx ) {
+        if( date == null ) return null;
         boolean no_time = date.getHours() == 0 && date.getMinutes() == 0 && date.getSeconds() == 0;
         if( Locale.getDefault().getLanguage().compareTo( "en" ) != 0 ) {
             java.text.DateFormat locale_date_format = DateFormat.getDateFormat( ctx );

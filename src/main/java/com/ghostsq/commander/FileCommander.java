@@ -222,7 +222,6 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     protected void onStart() {
         if( BuildConfig.DEBUG ) Log.d( TAG, "Starting\n" );
         super.onStart();
-
         if( Build.VERSION.SDK_INT < Build.VERSION_CODES.M ) {
             doStart();
             return;
@@ -278,31 +277,37 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     }
 
     private void doStart() {
+        if( BuildConfig.DEBUG ) Log.d( TAG, "Do Starting" );
         if( background_work == null ) {
+            Log.e( TAG, "No background work!" );
             start_failed = true;
             return;
         }
 
         on = true;
 
-        if( dont_restore )
+        if( dont_restore ) {
             dont_restore = false;
-        else {
+            Log.d( TAG, "Not restoration mode" );
+        } else {
+            if( BuildConfig.DEBUG ) Log.d( TAG, "Restoring panels..." );
             Utils.changeLanguage( this );
             Intent intent = getIntent();
-            if( starting_intent != null && starting_intent.equals( intent ) )
+            if( starting_intent != null && starting_intent.equals( intent ) ) {
+                Log.d( TAG, "Starting intent was already set " + intent.getAction() );
                 intent = null;
-            else
+            } else
                 starting_intent = intent;
 
             SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
             Panels.State s = panels.createEmptyStateObject( this );
             s.restore( prefs );
             panels.restoreFaves();
-            if( intent != null ) {
+            if( intent == null )
+                Log.d( TAG, "No intent" );
+            else {
                 String action = intent.getAction();
                 Log.i( TAG, "Action: " + action );
-
                 if( Intent.ACTION_VIEW.equals( action ) ) {
                     Log.d( TAG, "Not restoring " + s.getCurrent() );
                     panels.setState( s, s.getCurrent() );
@@ -313,6 +318,10 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 if( Intent.ACTION_SEARCH_LONG_PRESS.equals( action ) ) {
                     showSearchDialog();
                     return;
+                }
+                if( Intent.ACTION_SEND.equals( action ) ||
+                    Intent.ACTION_SEND_MULTIPLE.equals( action )) {
+                    panels.showPickButton();
                 }
             }
             panels.setState( s, -1 );
@@ -1784,6 +1793,17 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         String sia = starting_intent.getAction();
         return Intent.ACTION_GET_CONTENT.equals( sia ) ||
                Intent.ACTION_PICK.equals( sia );
+    }
+
+    public final boolean isSendMode() {
+        if( starting_intent == null ) {
+            Log.d( TAG, "No starting intent" );
+            return false;
+        }
+        String sia = starting_intent.getAction();
+        Log.d( TAG, "starting intent: " + sia );
+        return Intent.ACTION_SEND.equals( sia ) ||
+               Intent.ACTION_SEND_MULTIPLE.equals( sia )  ;
     }
 
     // ServiceConnection implementation
