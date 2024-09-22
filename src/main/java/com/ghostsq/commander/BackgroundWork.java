@@ -4,6 +4,7 @@ import android.app.Notification;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
+import android.content.pm.ServiceInfo;
 import android.os.Binder;
 import android.os.Build;
 import android.os.Bundle;
@@ -16,7 +17,8 @@ import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.adapters.Engine;
 import com.ghostsq.commander.adapters.Engines;
 
-// TODO use Worker ? https://developer.android.com/guide/background/persistent/how-to/long-running
+// TODO try use Worker ? https://developer.android.com/guide/background/persistent/how-to/long-running
+// TransferJob (API34+): https://developer.android.com/develop/background-work/background-tasks/uidt
 
 public class BackgroundWork extends Service implements IBackgroundWork {
     private final static String TAG = "BackgroundWork";
@@ -38,8 +40,12 @@ public class BackgroundWork extends Service implements IBackgroundWork {
             .build();
 //        notification.flags |= Notification.FLAG_ONGOING_EVENT;
 
-        startForeground(NOT_ID, notification);
-        return super.onStartCommand(intent, flags, startId);
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ) {
+            startForeground( NOT_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC );
+        } else {
+            startForeground( NOT_ID, notification );
+        }
+        return super.onStartCommand( intent, flags, startId );
     }
 
     private PendingIntent getPendingIntent() {
