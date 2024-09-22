@@ -75,11 +75,12 @@ import java.util.Date;
 public class FileCommander extends Activity implements Commander, ServiceConnection, View.OnClickListener {
 //    private static final Logger log = LoggerFactory.getLogger("FileCommander");    
     private final static String TAG = "GhostCommanderActivity";
+    public final static int REQUEST_PERM_RW_EXTERNAL = 1, REQUEST_PERM_FOREGROUND = 2;
     public final static int REQUEST_CODE_PREFERENCES = 1, REQUEST_CODE_SRV_FORM = 2, REQUEST_CODE_OPEN = 3, REQUEST_CODE_MULT_RENAME = 4;
     public final static String PREF_RESTORE_ACTION = "com.ghostsq.commander.PREF_RESTORE";
     public final static String FOREGROUND_CHANNEL  = "com.ghostsq.commander.channel.FOREGROUND";
-    public final static String ONGOING_CHANNEL  = "com.ghostsq.commander.channel.ONGOING";
-    public final static String ATTENTION_CHANNEL= "com.ghostsq.commander.channel.ATTENTION";
+    public final static String ONGOING_CHANNEL     = "com.ghostsq.commander.channel.ONGOING";
+    public final static String ATTENTION_CHANNEL   = "com.ghostsq.commander.channel.ATTENTION";
 
     private ArrayList<Dialogs> dialogs;
     private ProgressDialog waitPopup;
@@ -187,14 +188,8 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                     NotificationManager.IMPORTANCE_HIGH );
         }
 
-        Intent start_svc = new Intent( this, BackgroundWork.class );
-        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && shared_pref.getBoolean( "foreground_service", false ) ) {
-            ForwardCompat.createNotificationChannel( notMan, FOREGROUND_CHANNEL, getString( R.string.foreground_service ), "",
-                    NotificationManager.IMPORTANCE_LOW );
-            startForegroundService( start_svc );
-            bindService( start_svc, this, BIND_IMPORTANT  );
-        } else
-            bindService( start_svc, this, BIND_AUTO_CREATE | BIND_IMPORTANT );
+        boolean bgwork_in_foreground_serviec = shared_pref.getBoolean( "foreground_service", false );
+        startBackgroundWork( bgwork_in_foreground_serviec );
 
         SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
         PackageInfo pi = null;
@@ -218,6 +213,17 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         if( BuildConfig.DEBUG ) Log.d( TAG, "Create's done\n" );
     }
 
+    private void startBackgroundWork( boolean fg ) {
+        Intent start_svc = new Intent( this, BackgroundWork.class );
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && fg ) {
+            ForwardCompat.createNotificationChannel( notMan, FOREGROUND_CHANNEL, getString( R.string.foreground_service ), "",
+                    NotificationManager.IMPORTANCE_LOW );
+            startForegroundService( start_svc );
+            bindService( start_svc, this, BIND_IMPORTANT );
+        } else
+            bindService( start_svc, this, BIND_AUTO_CREATE | BIND_IMPORTANT );
+    }
+
     @Override
     protected void onStart() {
         if( BuildConfig.DEBUG ) Log.d( TAG, "Starting\n" );
@@ -232,10 +238,9 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                     Manifest.permission.READ_EXTERNAL_STORAGE,
                     Manifest.permission.WRITE_EXTERNAL_STORAGE
             };
-            if( ForwardCompat.requestPermission( this, perms, 111 ) )
+            if( ForwardCompat.requestPermission( this, perms, REQUEST_PERM_RW_EXTERNAL ) )
                 doStart();
         } else {
-
             if( !manageAllShown && !Environment.isExternalStorageManager() ) {
                 manageAllShown = true;
                 AlertDialog ad = new AlertDialog.Builder( this )
