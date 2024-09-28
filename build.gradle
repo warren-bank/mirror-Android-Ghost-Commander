@@ -4,8 +4,8 @@ android {
     publishNonDefault true
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 
     compileSdkVersion 34
@@ -13,8 +13,8 @@ android {
         applicationId "com.ghostsq.commander"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 461
-        versionName "1.63.1b6"
+        versionCode 463
+        versionName "1.63.1b6.2"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
     buildFeatures {
@@ -53,7 +53,7 @@ android {
 }
 
 dependencies {
-    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation fileTree(include: ['libs.jar'], dir: 'libs')
     implementation 'net.lingala.zip4j:zip4j:2.7.0'
 
     // SMB
@@ -71,7 +71,8 @@ dependencies {
 
     // SFTP
     // https://mvnrepository.com/artifact/com.github.mwiede/jsch
-    implementation group: 'com.github.mwiede', name: 'jsch', version: '0.2.18'           // was 0.2.9
+    // noinspection GradleDependency: Starting 0.2.17 SftpATTRS.java calls DateTimeFormatter.ofPattern() which only available on API 26+
+    implementation group: 'com.github.mwiede', name: 'jsch', version: '0.2.16'
 
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'com.android.support.test:runner:1.0.2'
