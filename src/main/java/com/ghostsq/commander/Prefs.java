@@ -7,10 +7,10 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.Preference.OnPreferenceChangeListener;
 import android.preference.PreferenceActivity;
+import android.preference.PreferenceCategory;
 import android.preference.PreferenceManager;
 import android.util.Log;
 import android.view.Menu;
@@ -19,6 +19,7 @@ import android.view.MenuItem;
 import android.widget.Toast;
 
 import com.ghostsq.commander.toolbuttons.ToolButtonsProps;
+import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.Utils;
 
 import java.io.File;
@@ -33,13 +34,13 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
+
 public class Prefs extends PreferenceActivity implements Preference.OnPreferenceClickListener,
                                                          RGBPickerDialog.ResultSink,
                                                          SelZoneDialog.ResultSink, 
                                                          OnPreferenceChangeListener {
     private static final String TAG = "GhostCommander.Prefs";
     public static final String COLORS_PREFS = "colors";
-    public static final String TOOLBUTTONS = "toolbar_preference";
     public static final String SEL_ZONE = "selection_zone";
     //    private SharedPreferences color_pref = null;
     private ColorsKeeper ck;
@@ -70,50 +71,32 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
 
             // Load the preferences from an XML resource
             addPreferencesFromResource( R.xml.prefs );
-            Preference color_picker_pref;
-            color_picker_pref = (Preference)findPreference( ColorsKeeper.BGR_COLORS );
-            if( color_picker_pref != null )
-                color_picker_pref.setOnPreferenceClickListener( this );
-            color_picker_pref = (Preference)findPreference( ColorsKeeper.FGR_COLORS );
-            if( color_picker_pref != null )
-                color_picker_pref.setOnPreferenceClickListener( this );
-            color_picker_pref = (Preference)findPreference( ColorsKeeper.SEL_COLORS );
-            if( color_picker_pref != null )
-                color_picker_pref.setOnPreferenceClickListener( this );
-            color_picker_pref = (Preference)findPreference( ColorsKeeper.SFG_COLORS );
-            if( color_picker_pref != null )
-                color_picker_pref.setOnPreferenceClickListener( this );
-            color_picker_pref = (Preference)findPreference( ColorsKeeper.CUR_COLORS );
-            if( color_picker_pref != null )
-                color_picker_pref.setOnPreferenceClickListener( this );
-            color_picker_pref = (Preference)findPreference( ColorsKeeper.TTL_COLORS );
-            if( color_picker_pref != null )
-                color_picker_pref.setOnPreferenceClickListener( this );
-            color_picker_pref = (Preference)findPreference( ColorsKeeper.BTN_COLORS );
-            if( color_picker_pref != null )
-                color_picker_pref.setOnPreferenceClickListener( this );
 
-            ListPreference l = (ListPreference)findPreference( "color_themes" );
-            if( l != null ) {
-                l.setOnPreferenceChangeListener( this );
-            }
+            findPreference( COLORS_PREFS ).setOnPreferenceClickListener( this );
+            findPreference( ColorsKeeper.FGR_COLORS ).setIntent( new Intent( Intent.ACTION_MAIN ).setClass( this, FileTypes.class ) );
+            findPreference( ColorsKeeper.BGR_COLORS ).setOnPreferenceClickListener( this );
+            findPreference( ColorsKeeper.SEL_COLORS ).setOnPreferenceClickListener( this );
+            findPreference( ColorsKeeper.SFG_COLORS ).setOnPreferenceClickListener( this );
+            findPreference( ColorsKeeper.CUR_COLORS ).setOnPreferenceClickListener( this );
+            findPreference( ColorsKeeper.TTL_COLORS ).setOnPreferenceClickListener( this );
+            findPreference( ColorsKeeper.BTN_COLORS ).setOnPreferenceClickListener( this );
+            findPreference( "color_themes" ).setOnPreferenceChangeListener( this );
+            findPreference( "language" ).setOnPreferenceChangeListener( this );
+            findPreference( "toolbar_preference" ).setOnPreferenceClickListener( this );
+            findPreference( SEL_ZONE ).setOnPreferenceClickListener( this );
+            findPreference( "text_font_size" ).setTitle( getString( R.string.textvw_label ) + "/" + getString( R.string.editor_label ) );
+            findPreference( "thumbnails_size" ).setOnPreferenceClickListener( this );
 
-            l = (ListPreference)findPreference( "language" );
-            if( l != null ) {
-                l.setOnPreferenceChangeListener( this );
-            }
 
-            Preference tool_buttons_pref = (Preference)findPreference( TOOLBUTTONS );
-            if( tool_buttons_pref != null )
-                tool_buttons_pref.setOnPreferenceClickListener( this );
-
-            Preference sel_zone_pref = (Preference)findPreference( SEL_ZONE );
-            if( sel_zone_pref != null )
-                sel_zone_pref.setOnPreferenceClickListener( this );
-
-            Preference text_font_size = findPreference( "text_font_size" );
-            if( text_font_size != null ) {
-                text_font_size.setTitle( getString( R.string.textvw_label ) + "/" + getString( R.string.editor_label ) );
+            Preference system_notifications = (Preference)findPreference( "system_notifications" );
+            if( system_notifications != null ) {
+                if( android.os.Build.VERSION.SDK_INT < Build.VERSION_CODES.O ) {
+                    PreferenceCategory cat_adv = (PreferenceCategory)findPreference("category_advanced");
+                    if( cat_adv != null )
+                        cat_adv.removePreference( system_notifications );
+                } else {
+                    system_notifications.setIntent( ForwardCompat.getAppNotificationsIntent( this ) );
+                }
             }
         } catch( Exception e ) {
             Log.e( TAG, null, e );
@@ -125,6 +108,12 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
         super.onStart();
         ck.restore();
         ck.restoreTypeColors();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        setColorsThumb();
     }
 
     @Override
@@ -162,7 +151,7 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
     public boolean onPreferenceClick( Preference preference ) {
         try {
             pref_key = preference.getKey();
-            if( TOOLBUTTONS.equals( pref_key ) ) {
+            if( "toolbar_preference".equals( pref_key ) ) {
                 Intent intent = new Intent( Intent.ACTION_MAIN );
                 intent.setClass( this, ToolButtonsProps.class );
                 startActivity( intent );
@@ -171,10 +160,10 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
                 new SelZoneDialog( this, this, sp.getBoolean( SEL_ZONE + "_right", true ),
                         sp.getInt( SEL_ZONE + "_width", 50 ),
                         ck.selColor, ck.bgrColor, sp.getBoolean( SEL_ZONE + "_ht", false ) ).show();
-            } else if( ColorsKeeper.FGR_COLORS.equals( pref_key ) ) {
-                Intent intent = new Intent( Intent.ACTION_MAIN );
-                intent.setClass( this, FileTypes.class );
-                startActivity( intent );
+            } else if( "thumbnails_size".equals( pref_key ) ) {
+                new ThumbSizeDialog( this ).show();
+            } else if( COLORS_PREFS.equals( pref_key ) ) {
+                setColorsThumb();
             } else {
                 String title = preference.getTitle().toString();
                 new RGBPickerDialog( this, this, ck.getColor( pref_key ),
@@ -182,13 +171,27 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
             }
             return true;
         } catch( Exception e ) {
-            e.printStackTrace();
+            Log.e( TAG, preference.toString(), e );
         }
         return false;
     }
 
-    public int getDefaultColor( String key ) {
+    public final int getDefaultColor( String key ) {
         return ColorsKeeper.canBeDefault( key ) ? ColorsKeeper.getUndefaultColor( this, key ) : 0;
+    }
+
+    private void setColorsThumb() {
+        try {
+            Log.d( TAG, "Setting colors thumbnails..." );
+            findPreference( ColorsKeeper.BGR_COLORS ).getIcon().setTint( ck.getColor( ColorsKeeper.BGR_COLORS ) );
+            findPreference( ColorsKeeper.SEL_COLORS ).getIcon().setTint( ck.getColor( ColorsKeeper.SEL_COLORS ) );
+            findPreference( ColorsKeeper.SFG_COLORS ).getIcon().setTint( ck.getColor( ColorsKeeper.SFG_COLORS ) );
+            findPreference( ColorsKeeper.CUR_COLORS ).getIcon().setTint( ck.getColor( ColorsKeeper.CUR_COLORS ) );
+            findPreference( ColorsKeeper.TTL_COLORS ).getIcon().setTint( ck.getColor( ColorsKeeper.TTL_COLORS ) );
+            findPreference( ColorsKeeper.BTN_COLORS ).getIcon().setTint( ck.getColor( ColorsKeeper.BTN_COLORS ) );
+        } catch( Exception e ) {
+            Log.e( TAG, "", e );
+        }
     }
 
     @Override
@@ -205,6 +208,9 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
         if( pref_key != null ) {
             doNotStore = false;
             ck.setColor( pref_key, color );
+            Preference cpp = (Preference)findPreference( pref_key );
+            if( cpp != null )
+                cpp.getIcon().setTint( color );
             pref_key = null;
         }
     }
@@ -218,7 +224,7 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
             inflater.inflate( R.menu.pref_menu, menu );
             return true;
         } catch( Throwable e ) {
-            e.printStackTrace();
+            Log.e( TAG, "", e );
         }
         return false;
     }
@@ -318,10 +324,10 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
             zos.close();
             showMessage( getString( R.string.prefs_saved ) + "\n" + f.getAbsolutePath() );
         } catch( Throwable e ) {
-            e.printStackTrace();
+            Log.e( TAG, f != null ? f.toString() : null, e );
         }
     }
-    private final void restPrefs( File f, File sp_dir ) {
+    private void restPrefs( File f, File sp_dir ) {
         try {
             //Favorites.clearPrefs( this );
             File[] ff = sp_dir.listFiles();
@@ -343,7 +349,7 @@ public class Prefs extends PreferenceActivity implements Preference.OnPreference
             }
             showMessage( getString( R.string.prefs_restr ) );
         } catch( Throwable e ) {
-            e.printStackTrace();
+            Log.e( TAG, f != null ? f.toString() : null, e );
         }
     }
 }

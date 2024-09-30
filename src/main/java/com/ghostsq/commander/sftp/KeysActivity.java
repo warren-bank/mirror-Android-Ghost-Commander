@@ -24,6 +24,8 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.ghostsq.commander.BuildConfig;
+import com.ghostsq.commander.FileCommander;
 import com.ghostsq.commander.R;
 
 import java.io.File;
@@ -81,6 +83,8 @@ public class KeysActivity extends Activity implements OnClickListener, View.OnFo
     protected void onActivityResult( int requestCode, int resultCode, Intent data ) {
         super.onActivityResult( requestCode, resultCode, data );
         try {
+            if( BuildConfig.DEBUG )
+                Toast.makeText( this,"onActivityResult() " + data, Toast.LENGTH_LONG ).show();
             if( requestCode != REQ_CODE || hkPicking == null ) return;
             if( resultCode != RESULT_OK || data == null ) {
                 hkPicking = null;
@@ -93,7 +97,7 @@ public class KeysActivity extends Activity implements OnClickListener, View.OnFo
             }
             boolean was_not_set = hkPicking.isHostSet();
             String scheme = uri.getScheme();
-            if( scheme == null || scheme.length() == 0 || "file".equals(scheme) ) {
+            if( scheme == null || scheme.isEmpty() || "file".equals(scheme) ) {
                 File orig_file = new File( uri.getPath() );
                 if( orig_file.exists() && hkPicking.importFile( orig_file ) )
                     hasBeenPicked( hkPicking, was_not_set );
@@ -166,10 +170,11 @@ public class KeysActivity extends Activity implements OnClickListener, View.OnFo
     private void pickFile( KeysKeeper.HostKey hk ) {
         hkPicking = hk;
         Intent in = new Intent( Intent.ACTION_GET_CONTENT );
+        in.setClass( this, FileCommander.class );
         in.setType( "*/*" );
+        in.putExtra( "title", getString( R.string.pick_file ) );
         in.addCategory( Intent.CATEGORY_OPENABLE );
-//        in.setFlags( Intent.FLAG_ACTIVITY_NEW_TASK );
-        this.startActivityForResult( Intent.createChooser( in, getString( R.string.pick_file ) ), REQ_CODE );
+        this.startActivityForResult( in, REQ_CODE );
     }
 
     private final int refresh() {

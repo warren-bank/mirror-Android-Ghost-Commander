@@ -27,6 +27,7 @@ import android.os.Parcelable;
 import android.os.storage.StorageManager;
 import android.os.storage.StorageVolume;
 import android.provider.DocumentsContract;
+import android.provider.Settings;
 import android.system.ErrnoException;
 import android.system.Os;
 import android.system.OsConstants;
@@ -315,6 +316,13 @@ public class ForwardCompat
             Log.e( "GC.ForwardCompat", file.toString(), e );
         }
         return false;
+    }
+
+    @TargetApi(Build.VERSION_CODES.O)
+    public static Intent getAppNotificationsIntent( Context ctx ) {
+        return new Intent( Settings.ACTION_APP_NOTIFICATION_SETTINGS )
+            .addFlags( Intent.FLAG_ACTIVITY_NEW_TASK )
+            .putExtra( Settings.EXTRA_APP_PACKAGE, ctx.getPackageName() );
     }
 
     @TargetApi(Build.VERSION_CODES.Q)

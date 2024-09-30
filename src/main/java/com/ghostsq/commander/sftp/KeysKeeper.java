@@ -77,6 +77,7 @@ public final class KeysKeeper {
         public final boolean importFile( File orig_file ) {
             if( orig_file == null || !orig_file.exists() )
                 return false;
+            keyPair = null;
             try( InputStream fis = new FileInputStream( orig_file ) ) {
                 return importStream( fis, orig_file.getName() );
             } catch( Exception e ) {
@@ -87,9 +88,10 @@ public final class KeysKeeper {
 
         public final boolean importStream( InputStream is, String name ) {
             if( is == null ) return false;
-            boolean new_key = host == null || host.length() == 0;
+            keyPair = null;
+            boolean new_key = host == null || host.isEmpty();
             if( new_key ) {
-                if( name == null || name.length() == 0 )
+                if( name == null || name.isEmpty() )
                     name = String.valueOf( Math.ceil( Math.random() * 1000000 ) );
                 host = name.replace( "/", "." );
             }

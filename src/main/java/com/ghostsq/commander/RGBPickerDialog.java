@@ -149,7 +149,7 @@ public class RGBPickerDialog extends AlertDialog
     }
   
     void setEditorValue() {
-        edit_rgb.setText( "#" + String.format( "%02X%02X%02X", Color.red( curColor ), Color.green( curColor ), Color.blue( curColor ) ) );
+        edit_rgb.setText( String.format( "#%02X%02X%02X", Color.red( curColor ), Color.green( curColor ), Color.blue( curColor ) ) );
     }
 
     // --- TextWatcher ---

@@ -5,7 +5,8 @@
             android:title="@string/data_settings">
         <PreferenceScreen
                 android:key="left_panel_settings"
-                android:title="@string/left_panel_settings">
+                android:title="@string/left_panel_settings"
+                android:icon="@drawable/list">
 		        <CheckBoxPreference
 		                android:key="left_detailed_SbS"
 		                android:title="@string/detailed_view_SbS"
@@ -20,9 +21,11 @@
 		                android:key="left_sorting"
 		                android:title="@string/sorting"
 		                android:summary="@string/summary_sorting"
+                        android:icon="@drawable/sortv"
 		                android:entries="@array/sorting"
 		                android:entryValues="@array/sorting_vals"
-		                android:dialogTitle="@string/sorting" 
+		                android:dialogTitle="@string/sorting"
+                        android:dialogIcon="@drawable/sortv"
 		                android:defaultValue="n"/>                
 		        <CheckBoxPreference
 		                android:key="left_show_hidden"
@@ -32,7 +35,8 @@
 		</PreferenceScreen>
         <PreferenceScreen
                 android:key="right_panel_settings"
-                android:title="@string/right_panel_settings">
+                android:title="@string/right_panel_settings"
+                android:icon="@drawable/list">
     	        <CheckBoxPreference
     	                android:key="right_detailed_SbS"
     	                android:title="@string/detailed_view_SbS"
@@ -47,9 +51,11 @@
                       android:key="right_sorting"
                       android:title="@string/sorting"
                       android:summary="@string/summary_sorting"
+                      android:icon="@drawable/sortv"
                       android:entries="@array/sorting"
                       android:entryValues="@array/sorting_vals"
-                      android:dialogTitle="@string/sorting" 
+                      android:dialogTitle="@string/sorting"
+                      android:dialogIcon="@drawable/sortv"
                       android:defaultValue="n"/>
     	        <CheckBoxPreference
     	                android:key="right_show_hidden"
@@ -68,10 +74,12 @@
         <ListPreference
                 android:key="panels_sxs_mode"
                 android:title="@string/panels_mode"
-                android:summary="@string/summary_panels_mode" 
+                android:summary="@string/summary_panels_mode"
+                android:icon="@drawable/vertical_split"
                 android:entries="@array/panels_mode"
                 android:entryValues="@array/panels_mode_vals"
-                android:dialogTitle="@string/panels_mode" 
+                android:dialogTitle="@string/panels_mode"
+                android:dialogIcon="@drawable/vertical_split"
                 android:defaultValue="a"/>                
         <CheckBoxPreference
                 android:key="two_lines"
@@ -81,14 +89,17 @@
         <ListPreference
                 android:key="finger_friendly_a"
                 android:title="@string/finger_friendly"
-                android:summary="@string/summary_finger_friendly" 
+                android:summary="@string/summary_finger_friendly"
+                android:icon="@drawable/line_spacing"
                 android:entries="@array/panels_mode"
                 android:entryValues="@array/panels_mode_vals"
-                android:dialogTitle="@string/finger_friendly" 
+                android:dialogTitle="@string/finger_friendly"
+                android:dialogIcon="@drawable/line_spacing"
                 android:defaultValue="y"/>
         <PreferenceScreen
                 android:key="icons"
-                android:title="@string/icons">
+                android:title="@string/icons"
+                android:icon="@drawable/photo">
                 <CheckBoxPreference
                         android:key="show_icons"
                         android:title="@string/show_icons"
@@ -105,10 +116,11 @@
                         android:title="@string/pdf_preview"
                         android:summary="@string/summary_pdf_preview"
                         android:defaultValue="true"/>
-                <EditTextPreference
+                <PreferenceScreen
                     android:key="thumbnails_size"
                     android:title="@string/thumbnails_size"
                     android:summary="@string/summary_thumbnails_size"
+                    android:icon="@drawable/photo_size"
                     android:dependency="show_thumbnails"
                     android:defaultValue="200"/>
         </PreferenceScreen>
@@ -116,66 +128,80 @@
                 android:key="font_size"
                 android:title="@string/font_size"
                 android:summary="@string/summary_font_size"
+                android:icon="@drawable/font_size"
                 android:entries="@array/font_size"
                 android:entryValues="@array/font_size"
                 android:dialogTitle="@string/font_size" 
+                android:dialogIcon="@drawable/font_size"
                 android:defaultValue="12"/>
         <ListPreference
                 android:key="text_font_size"
                 android:summary="@string/summary_font_size"
+                android:icon="@drawable/font_size"
                 android:entries="@array/font_size"
                 android:entryValues="@array/font_size"
                 android:dialogTitle="@string/font_size"
+                android:dialogIcon="@drawable/font_size"
                 android:defaultValue="12"/>
 	    <PreferenceScreen
-	                android:key="colors"
-	                android:title="@string/colors"
-                    android:summary="@string/summary_colors">
+                android:key="colors"
+                android:title="@string/colors"
+                android:summary="@string/summary_colors"
+                android:icon="@drawable/colors">
            <ListPreference
                     android:key="color_themes"
                     android:title="@string/color_themes"
                     android:summary="@string/summary_color_themes"
+                    android:icon="@drawable/colors"
                     android:entries="@array/color_themes"
                     android:entryValues="@array/color_themes_vals"
                     android:dialogTitle="@string/color_themes"
+                    android:dialogIcon="@drawable/colors"
                     android:defaultValue="a"
                     />
            <PreferenceCategory
                android:title="@string/colors">
               <PreferenceScreen
-                      android:key="bgr_color_picker"
-                      android:title="@string/bgr_color_picker"
-                      android:summary="@string/summary_bgr_color_picker">
+                  android:key="fgr_color_picker"
+                  android:title="@string/fgr_color_picker"
+                  android:summary="@string/summary_fgr_color_picker"
+                  android:icon="@drawable/colors">
               </PreferenceScreen>
               <PreferenceScreen
-                      android:key="fgr_color_picker"
-                      android:title="@string/fgr_color_picker"
-                      android:summary="@string/summary_fgr_color_picker">
+                  android:key="bgr_color_picker"
+                  android:title="@string/bgr_color_picker"
+                  android:summary="@string/summary_bgr_color_picker"
+                  android:icon="@drawable/square">
               </PreferenceScreen>
               <PreferenceScreen
-                      android:key="cur_color_picker"
-                      android:title="@string/cur_color_picker"
-                      android:summary="@string/summary_cur_color_picker">
+                  android:key="cur_color_picker"
+                  android:title="@string/cur_color_picker"
+                  android:summary="@string/summary_cur_color_picker"
+                  android:icon="@drawable/square">
               </PreferenceScreen>
               <PreferenceScreen
-                      android:key="sel_color_picker"
-                      android:title="@string/sel_color_picker"
-                      android:summary="@string/summary_sel_color_picker">
+                  android:key="sel_color_picker"
+                  android:title="@string/sel_color_picker"
+                  android:summary="@string/summary_sel_color_picker"
+                  android:icon="@drawable/square">
               </PreferenceScreen>
               <PreferenceScreen
-                      android:key="sfg_color_picker"
-                      android:title="@string/sfg_color_picker"
-                      android:summary="@string/summary_sfg_color_picker">
+                  android:key="sfg_color_picker"
+                  android:title="@string/sfg_color_picker"
+                  android:summary="@string/summary_sfg_color_picker"
+                  android:icon="@drawable/square">
               </PreferenceScreen>
                   <PreferenceScreen
-                      android:key="ttl_color_picker"
-                      android:title="@string/ttl_color_picker"
-                      android:summary="@string/summary_ttl_color_picker">
+                  android:key="ttl_color_picker"
+                  android:title="@string/ttl_color_picker"
+                  android:summary="@string/summary_ttl_color_picker"
+                  android:icon="@drawable/square">
               </PreferenceScreen>
               <PreferenceScreen
-                      android:key="btn_color_picker"
-                      android:title="@string/btn_color_picker"
-                      android:summary="@string/summary_btn_color_picker">
+                  android:key="btn_color_picker"
+                  android:title="@string/btn_color_picker"
+                  android:summary="@string/summary_btn_color_picker"
+                  android:icon="@drawable/square">
               </PreferenceScreen>
            </PreferenceCategory>
         </PreferenceScreen>
@@ -183,9 +209,11 @@
                 android:key="language"
                 android:title="@string/language"
                 android:summary="@string/summary_language"
+                android:icon="@drawable/language"
                 android:entries="@array/language"
                 android:entryValues="@array/language_vals"
-                android:dialogTitle="@string/language" 
+                android:dialogTitle="@string/language"
+                android:dialogIcon="@drawable/language"
                 android:defaultValue=""/>                
     </PreferenceCategory>
     <PreferenceCategory
@@ -194,15 +222,18 @@
         <ListPreference
                 android:key="show_actionbar"
                 android:title="@string/show_actionbar"
-                android:summary="@string/summary_show_actionbar" 
+                android:summary="@string/summary_show_actionbar"
+                android:icon="@drawable/top_bar"
                 android:entries="@array/panels_mode"
                 android:entryValues="@array/panels_mode_vals"
                 android:dialogTitle="@string/show_actionbar" 
-                android:defaultValue="a"/>                
+                android:dialogIcon="@drawable/top_bar"
+                android:defaultValue="a"/>
         <PreferenceScreen
                 android:key="toolbar_settings"
                 android:title="@string/toolbar_settings"
-                android:summary="@string/summary_toolbar_settings">
+                android:summary="@string/summary_toolbar_settings"
+                android:icon="@drawable/buttons">
             <CheckBoxPreference
                         android:key="show_toolbar"
                         android:title="@string/show_toolbar"
@@ -225,7 +256,7 @@
                         android:defaultValue="true"/>
                 <PreferenceScreen
                         android:key="toolbar_preference"
-                        android:icon="@android:drawable/ic_menu_sort_by_size"
+                        android:icon="@drawable/tools"
                         android:title="@string/toolbar_preference"
                         android:summary="@string/summary_toolbar_preference">
                 </PreferenceScreen>
@@ -233,7 +264,8 @@
         <PreferenceScreen
                 android:key="selection_zone"
                 android:title="@string/selection_zone_setup"
-                android:summary="@string/summary_selection_zone_setup">
+                android:summary="@string/summary_selection_zone_setup"
+                android:icon="@drawable/checklist">
         </PreferenceScreen>
         <CheckBoxPreference
                 android:key="panels_sliding"
@@ -243,7 +275,8 @@
         <PreferenceScreen
                 android:key="compatibility_settings"
                 android:title="@string/compatibility_settings"
-                android:summary="@string/summary_compatibility_settings">
+                android:summary="@string/summary_compatibility_settings"
+                android:icon="@drawable/phone">
                 <CheckBoxPreference
                             android:key="arrow_legc"
                             android:title="@string/arrow_mode"
@@ -262,6 +295,7 @@
         </PreferenceScreen>
     </PreferenceCategory>
     <PreferenceCategory
+        android:key="category_advanced"
         android:title="@string/advanced">
         <CheckBoxPreference
                 android:key="show_root"
@@ -281,7 +315,8 @@
        <PreferenceScreen
             android:key="advanced_preferences"
             android:title="@string/advanced_settings"
-            android:summary="@string/summary_advanced_settings">
+            android:summary="@string/summary_advanced_settings"
+            android:icon="@drawable/misc">
           <CheckBoxPreference
                   android:key="root_root"
                   android:title="@string/root_root"
@@ -333,6 +368,11 @@
                 android:title="@string/foreground_service"
                 android:summary="@string/summary_foreground_service"
                 android:defaultValue="false"/>
+            <PreferenceScreen
+                android:key="system_notifications"
+                android:icon="@android:drawable/ic_dialog_alert"
+                android:title="@string/system_notifications"
+                android:summary="@string/summary_system_notifications"/>
 		    <CheckBoxPreference
                 android:key="show_scrollbars"
                 android:title="@string/show_scrollbars"

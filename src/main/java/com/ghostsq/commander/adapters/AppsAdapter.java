@@ -617,7 +617,7 @@ public class AppsAdapter extends CommanderAdapterBase {
                     for( int fi = 0; fi < flagsStrs.length; fi++ ) {
                         if( ( ( 1 << fi ) & ff ) != 0 ) {
                             if( fsb.length() > 0 )
-                                fsb.append( " | " );
+                                fsb.append( " |\n\t" );
                             fsb.append( flagsStrs[fi] );
                         }
                     }
@@ -648,10 +648,12 @@ public class AppsAdapter extends CommanderAdapterBase {
                 if( pi.requestedPermissions != null ) {
                     for( int rpi = 0; rpi < pi.requestedPermissions.length; rpi++ ) {
                         if( rpi > 0 )
-                            psb.append( ", " );
+                            psb.append( ",\n\t" );
                         String p = pi.requestedPermissions[rpi];
                         if( p.startsWith( "android.permission." ) )
                             p = p.substring( 19 );
+                        else if( p.startsWith( "com.android.launcher.permission." ) )
+                            p = p.substring( 32 );
                         psb.append( p );
                     }
                 }
@@ -659,18 +661,17 @@ public class AppsAdapter extends CommanderAdapterBase {
                     psb.append( "\nDeclared:\n" );
                     for( int dpi = 0; dpi < pi.permissions.length; dpi++ ) {
                         if( dpi > 0 )
-                            psb.append( ", " );
+                            psb.append( ",\n\t" );
                         psb.append( pi.permissions[dpi].toString() );
                     }
                 }
-
                 if( psb.length() > 0 )
                     sb.append( "\n<b>" ).append( s( R.string.permissions ) ).append( cs ).append( "</b><small>" ).append( psb.toString() ).append( "</small>" );
                 if( flags != null )
                     sb.append( "\n\n<b>" ).append( s( R.string.flags ) ).append( cs ).append( "</b><small>" ).append( flags ).append( "</small>" );
                 sb.append( "\n" );
             } catch( Exception e ) {
-                e.printStackTrace();
+                Log.e( TAG, "", e );
             }
         }
         notify( sb.toString(), Commander.OPERATION_COMPLETED, Commander.OPERATION_REPORT_IMPORTANT );
