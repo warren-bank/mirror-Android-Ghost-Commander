@@ -69,6 +69,7 @@
 <string name="saf_descr">Gives a modification-enabled access to the files where the native access is forbidden</string>
 <string name="saf_pick">Please pick the corresponding SAF root folder.</string>
 <string name="saf_picked">The SAF root folder has been picked and ready to use.</string>
+<string name="pick_mode">Please pick a file</string>
 <string name="ftp_descr">Connect to an FTP server</string>
 <string name="sftp_descr">Connect to an SSH FTP (sftp) server</string>
 <string name="smb_descr">Connect to shared Windows folders</string>
@@ -433,6 +434,8 @@ Use \%# for a file counter, \%## with 2 digits and so on.
 <string name="summary_cpmv_err_ign">Suppress root mode errors when a file is copied to a file system which does not support permissions.</string>
 <string name="foreground_service">Runs file operations in a foreground service</string>
 <string name="summary_foreground_service">If when the device\'s sleep breaks a file operation, try to check this option on. A notification icon will be shown all the time the app is active.</string>
+<string name="system_notifications">Application notifications</string>
+<string name="summary_system_notifications">Manage which notifications can be shown by the application.</string>
 <string name="show_scrollbars">File panels have scrollbar</string>
 <string name="summary_show_scrollbars">Uncheck to disable the file panels scroll bars.</string>
 <string name="scan_all">Scan all files</string>
@@ -487,8 +490,8 @@ Use \%# for a file counter, \%## with 2 digits and so on.
 <string name="not_exported">Activity is not exported</string>
 <string name="smb_missed">Cannot load the Samba adapter: make sure the Ghost Commander SMB plugin is installed</string>
 <string name="sftp_missed">Cannot load the SFTP adapter: make sure the Ghost Commander SFTP plugin is installed.</string>
-<string name="manage_all_files">You will be redirected to the system level settings where you should allow Ghost Commander to manage all files.
-Without that the abilities of the applications will be limited.</string>
+<string name="manage_all_files">You are about to be redirected to the system level settings where you should allow Ghost Commander to manage all files.
+Without that, the abilities of the applications would be limited.</string>
 <string name="donate">Donate</string>
 <string name="online_help">Online help</string>
 <string name="donation">A little donation will support further development.\n

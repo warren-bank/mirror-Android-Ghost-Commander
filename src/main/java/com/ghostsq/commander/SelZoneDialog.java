@@ -48,6 +48,7 @@ public class SelZoneDialog extends AlertDialog implements DialogInterface.OnClic
         setView( factory.inflate( R.layout.selzone, null ) );
         setButton( BUTTON_POSITIVE, c.getString( R.string.dialog_ok ),     this );
         setButton( BUTTON_NEGATIVE, c.getString( R.string.dialog_cancel ), this );
+        setIcon( R.drawable.checklist );
     }
     
     @Override

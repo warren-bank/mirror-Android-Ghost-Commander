@@ -46,7 +46,7 @@ import java.util.List;
 
 public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciever, Manipulator {
     private final static String TAG = "SFTPAdapter";
-    private JSch jsch = new JSch();
+    private final JSch jsch = new JSch();
     private Session session;
     private Hashtable<Integer, Channel> openedChannels = new Hashtable<Integer, Channel>( 1, 0.75f );;
     private Uri uri;
@@ -104,6 +104,10 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
     @Override
     public void Init( Commander c ) {
         super.Init( c );
+// TEST! Kerberos auth requires GSSManagerImpl
+//        org.ietf.jgss.GSSManager mgr = org.ietf.jgss.GSSManager.getInstance();
+
+
         UserInteractHandler uih = new UserInteractHandler( ctx );
         up = new UserProxy( this, uih );
         Log.d( TAG, "Created instance #" + ++instance_count );

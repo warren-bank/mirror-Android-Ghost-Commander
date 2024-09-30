@@ -75,7 +75,7 @@ import java.util.Date;
 public class FileCommander extends Activity implements Commander, ServiceConnection, View.OnClickListener {
 //    private static final Logger log = LoggerFactory.getLogger("FileCommander");    
     private final static String TAG = "GhostCommanderActivity";
-    public final static int REQUEST_PERM_RW_EXTERNAL = 1, REQUEST_PERM_FOREGROUND = 2;
+    public final static int REQUEST_PERM_RW_EXTERNAL = 4230;
     public final static int REQUEST_CODE_PREFERENCES = 1, REQUEST_CODE_SRV_FORM = 2, REQUEST_CODE_OPEN = 3, REQUEST_CODE_MULT_RENAME = 4;
     public final static String PREF_RESTORE_ACTION = "com.ghostsq.commander.PREF_RESTORE";
     public final static String FOREGROUND_CHANNEL  = "com.ghostsq.commander.channel.FOREGROUND";
@@ -86,14 +86,14 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     private ProgressDialog waitPopup;
     public  Panels panels;
     private boolean on = false, exit = false, dont_restore = false, sxs_auto = true, show_confirm = true, back_exits = false,
-            ab = false, start_failed = false, manageAllShown = false;
+            ab = false, start_failed = false;
     private int file_exist_resolution = Commander.UNKNOWN;
     private IBackgroundWork background_work;
     private NotificationManager notMan = null;
     private ArrayList<NotificationId> bg_ids = new ArrayList<NotificationId>();
     private final static String PARCEL = "parcel", TASK_ID = "task_id";
-    private Intent starting_intent;
     private String curTheme;
+    private Uri pending_uri;
 
     private class NotificationId {
         public long id;
@@ -228,57 +228,31 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     protected void onStart() {
         if( BuildConfig.DEBUG ) Log.d( TAG, "Starting\n" );
         super.onStart();
-        if( Build.VERSION.SDK_INT < Build.VERSION_CODES.M ) {
-            doStart();
-            return;
-        }
 
-        if( Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q ) {
-            String[] perms = new String[]{
-                    Manifest.permission.READ_EXTERNAL_STORAGE,
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE
-            };
-            if( ForwardCompat.requestPermission( this, perms, REQUEST_PERM_RW_EXTERNAL ) )
-                doStart();
-        } else {
-            if( !manageAllShown && !Environment.isExternalStorageManager() ) {
-                manageAllShown = true;
-                AlertDialog ad = new AlertDialog.Builder( this )
-                        .setTitle( R.string.alert )
-                        .setMessage( R.string.manage_all_files )
-                        .setPositiveButton( R.string.dialog_ok, new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick( DialogInterface dialog, int which ) {
-                                Intent in = new Intent( Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION );
-                                in.setData( Uri.parse( "package:" + getApplicationContext().getPackageName() ) );
-                //              in.setFlags( Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS );
-                                try {
-                                    startActivity( in );
-                                } catch( Exception e ) {
-                                    Log.e( TAG, in.getDataString(), e );
-                                }
-                            }
-                        } )
-                        .setNegativeButton( R.string.dialog_cancel, null )
-                        .show();
-            }
-            doStart();
-        }
+        doStart();
+
         if( BuildConfig.DEBUG ) Log.d( TAG, "Start's done\n" );
     }
 
     @Override
     public void onRequestPermissionsResult( int requestCode, String[] permissions, int[] grantResults ) {
+        if( requestCode != REQUEST_PERM_RW_EXTERNAL ) return;
+        boolean read_allowed = false;
         StringBuilder sb = new StringBuilder();
         for( int i = 0; i < permissions.length; i++ ) {
+            if( Manifest.permission.READ_EXTERNAL_STORAGE.equals( permissions[i] ) && grantResults[i] == PackageManager.PERMISSION_GRANTED )
+                read_allowed = true;
             sb.append( "Permission " ).append( permissions[i] ).append( ": " )
               .append( grantResults[i] == PackageManager.PERMISSION_GRANTED ? "Granted" : "Denied" ).append( "\n" );
         }
         String s = sb.toString();
         Log.d( TAG, s );
-        if( BuildConfig.DEBUG )
-            showMessage( s );
-        doStart();
+        if( BuildConfig.DEBUG ) showMessage( s );
+        if( pending_uri != null ) {
+            if( read_allowed )
+                panels.Navigate( panels.getCurrent(), pending_uri, null, null );
+            pending_uri = null;
+        }
     }
 
     private void doStart() {
@@ -290,44 +264,39 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         }
 
         on = true;
-
+        Intent intent = getIntent();
+        if( isPickMode( intent ) ) {
+            Log.d( TAG, "*** PICKER MODE ***" );
+            String title = intent.getStringExtra( "title" );
+            showInfo( title != null ? title : getString( R.string.pick_mode ) );
+        }
         if( dont_restore ) {
             dont_restore = false;
             Log.d( TAG, "Not restoration mode" );
         } else {
             if( BuildConfig.DEBUG ) Log.d( TAG, "Restoring panels..." );
             Utils.changeLanguage( this );
-            Intent intent = getIntent();
-            if( starting_intent != null && starting_intent.equals( intent ) ) {
-                Log.d( TAG, "Starting intent was already set " + intent.getAction() );
-                intent = null;
-            } else
-                starting_intent = intent;
 
             SharedPreferences prefs = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE );
             Panels.State s = panels.createEmptyStateObject( this );
             s.restore( prefs );
             panels.restoreFaves();
-            if( intent == null )
-                Log.d( TAG, "No intent" );
-            else {
-                String action = intent.getAction();
-                Log.i( TAG, "Action: " + action );
-                if( Intent.ACTION_VIEW.equals( action ) ) {
-                    Log.d( TAG, "Not restoring " + s.getCurrent() );
-                    panels.setState( s, s.getCurrent() );
-                    Log.d( TAG, "VIEW opens in " + panels.getCurrent() );
-                    onNewIntent( intent );
-                    return;
-                }
-                if( Intent.ACTION_SEARCH_LONG_PRESS.equals( action ) ) {
-                    showSearchDialog();
-                    return;
-                }
-                if( Intent.ACTION_SEND.equals( action ) ||
-                    Intent.ACTION_SEND_MULTIPLE.equals( action )) {
-                    panels.showPickButton();
-                }
+            String action = intent.getAction();
+            Log.i( TAG, "Action: " + action );
+            if( Intent.ACTION_VIEW.equals( action ) ) {
+                Log.d( TAG, "Not restoring " + s.getCurrent() );
+                panels.setState( s, s.getCurrent() );
+                Log.d( TAG, "VIEW opens in " + panels.getCurrent() );
+                onNewIntent( intent );
+                return;
+            }
+            if( Intent.ACTION_SEARCH_LONG_PRESS.equals( action ) ) {
+                showSearchDialog();
+                return;
+            }
+            if( Intent.ACTION_SEND.equals( action ) ||
+                Intent.ACTION_SEND_MULTIPLE.equals( action )) {
+                panels.showPickButton();
             }
             panels.setState( s, -1 );
         }
@@ -1054,6 +1023,42 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             startActivityForResult( in, REQUEST_CODE_SRV_FORM );
             return;
         }
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ) {
+            String scheme = uri.getScheme();
+            if( !Utils.str( scheme ) || "file".equals( scheme ) ) {
+                if( Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q ) {
+                    String[] perms = new String[] {
+                        Manifest.permission.READ_EXTERNAL_STORAGE,
+                        Manifest.permission.WRITE_EXTERNAL_STORAGE
+                    };
+                    if( !ForwardCompat.requestPermission( this, perms, REQUEST_PERM_RW_EXTERNAL ) ) {
+                        pending_uri = uri;
+                        return;
+                    }
+                } else {
+                    if( !Environment.isExternalStorageManager() ) {
+                        new AlertDialog.Builder( this )
+                            .setTitle( R.string.alert )
+                            .setMessage( R.string.manage_all_files )
+                            .setPositiveButton( R.string.dialog_ok, new DialogInterface.OnClickListener() {
+                                @Override
+                                public void onClick( DialogInterface dialog, int which ) {
+                                    Intent in = new Intent( Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION );
+                                    in.setData( Uri.parse( "package:" + getApplicationContext().getPackageName() ) );
+                                    try {
+                                        startActivity( in );
+                                    } catch( Exception e ) {
+                                        Log.e( TAG, in.getDataString(), e );
+                                    }
+                                }
+                            } )
+                            .setNegativeButton( R.string.dialog_cancel, null )
+                            .show();
+                        return;
+                    }
+                }
+            }
+        }
         panels.Navigate( panels.getCurrent(), uri, crd, posTo );
         onPanelChange();
     }
@@ -1069,31 +1074,36 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             if( !Utils.str( ext ) )
                 ext = Utils.getFileExt( uri.getFragment() );
             String mime = Utils.getMimeByExt( ext );
-            if( ContentResolver.SCHEME_CONTENT.equals( scheme ) ) {
-                Intent i = new Intent( Intent.ACTION_VIEW );
-                i.setDataAndType( uri, mime );
-                i.setFlags( Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET |
-                            Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION );
-                Log.d( TAG, "Open uri " + uri.toString() + " intent: " + i.toString() );
-                startActivityForResult( i, REQUEST_CODE_OPEN );
-            } else if( !Utils.str( scheme ) || "file".equals( scheme ) ) {
-                Intent op_intent = starting_intent;
-                if( op_intent != null ) {
-                    Intent i = new Intent();
-                    String action = op_intent.getAction();
-                    if( Intent.ACTION_PICK.equals( action ) ) {
-                        i.setData( uri );
-                        setResult( RESULT_OK, i );
-                        finish();
-                        return;
+
+            if( isPickMode() ) {
+                Intent in = new Intent();
+                if( ContentResolver.SCHEME_CONTENT.equals( scheme ) ) {
+                    in.setDataAndType( uri, mime );
+                } else if( !Utils.str( scheme ) || "file".equals( scheme ) ) {
+                    in.setData( FileProvider.makeURI( path ) );
+                } else if( !getIntent().getBooleanExtra( Intent.EXTRA_LOCAL_ONLY, false ) ) {
+                    Uri ca_uri = uri;
+                    if( crd != null ) {
+                        String username = crd.getUserName();
+                        StreamProvider.storeCredentials( this, crd, uri );
+                        ca_uri = Utils.updateUserInfo( uri, Uri.encode(username) );
                     }
-                    if( Intent.ACTION_GET_CONTENT.equals( action ) ) {
-                        i.setData( FileProvider.makeURI( path ) );
-                        setResult( RESULT_OK, i );
-                        finish();
-                        return;
-                    }
+                    Uri cu = StreamProvider.put( ca_uri, path, mime, -1 );
+                    in.setDataAndType( cu, mime );
                 }
+                in.setFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION );
+                setResult( RESULT_OK, in );
+                finish();
+                return;
+            }
+            if( ContentResolver.SCHEME_CONTENT.equals( scheme ) ) {
+                Intent in = new Intent( Intent.ACTION_VIEW );
+                in.setDataAndType( uri, mime );
+                in.setFlags( Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET |
+                             Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION );
+                Log.d( TAG, "Open uri " + uri.toString() + " intent: " + in.toString() );
+                startActivityForResult( in, REQUEST_CODE_OPEN );
+            } else if( !Utils.str( scheme ) || "file".equals( scheme ) ) {
                 if( ext != null && ( ext.compareToIgnoreCase( ".zip" ) == 0 || ext.compareToIgnoreCase( ".jar" ) == 0 ) ) {
                     int pl = path.length();
                     if( pl < 9 || !".fb2.zip".equals( path.substring( pl-8 ) ) ) {
@@ -1178,7 +1188,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             startActivity( i );
             return;
         } else {
-            // !!! the following code is not compatible with the apps which want the stream be seekable !
+            // !!! the following code is not compatible with apps which want the stream be seekable !
             Uri ca_uri = uri;
             if( crd != null ) {
                 String username = crd.getUserName();
@@ -1788,27 +1798,17 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         return sideXside;
     }
 
-    private final void setConfirmMode( SharedPreferences sharedPref ) {
+    private void setConfirmMode( SharedPreferences sharedPref ) {
         show_confirm = sharedPref.getBoolean( "show_confirm", true );
     }
 
     public final boolean isPickMode() {
-        if( starting_intent == null )
-            return false;
-        String sia = starting_intent.getAction();
-        return Intent.ACTION_GET_CONTENT.equals( sia ) ||
-               Intent.ACTION_PICK.equals( sia );
+        return isPickMode( getIntent() );
     }
 
-    public final boolean isSendMode() {
-        if( starting_intent == null ) {
-            Log.d( TAG, "No starting intent" );
-            return false;
-        }
-        String sia = starting_intent.getAction();
-        Log.d( TAG, "starting intent: " + sia );
-        return Intent.ACTION_SEND.equals( sia ) ||
-               Intent.ACTION_SEND_MULTIPLE.equals( sia )  ;
+    public static boolean isPickMode( Intent in ) {
+        String sia = in.getAction();
+        return Intent.ACTION_GET_CONTENT.equals( sia );
     }
 
     // ServiceConnection implementation
