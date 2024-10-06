@@ -488,10 +488,14 @@ Use \%# for a file counter, \%## with 2 digits and so on.
 <string name="permissions">Permissions</string>
 <string name="flags">Flags</string>
 <string name="not_exported">Activity is not exported</string>
-<string name="smb_missed">Cannot load the Samba adapter: make sure the Ghost Commander SMB plugin is installed</string>
-<string name="sftp_missed">Cannot load the SFTP adapter: make sure the Ghost Commander SFTP plugin is installed.</string>
-<string name="manage_all_files">You are about to be redirected to the system level settings where you should allow Ghost Commander to manage all files.
-Without that, the abilities of the applications would be limited.</string>
+<string name="manage_all_files">
+Ghost Commander is a file manager app and it needs a special system
+permission (MANAGE_EXTERNAL_STORAGE) which provides the necessary authority to perform the file access and modification operations
+which are core essential functions of a file manager.\n
+You, as the owner of the system are in command of giving such permission to the Ghost Commander application.\n
+If you agree, please tap the OK button, then you will be redirected to the system level settings screen where you should allow Ghost Commander to manage all files.
+If you do not agree, please tap the CANCEL, the abilities of the applications would be limited. However, you would still be able to use the SAF mode to perform some file operations.</string>
+<string name="need_perm">Storage access permission was not granted! You should grant the permission on order to operate the file system in the native mode. </string>
 <string name="donate">Donate</string>
 <string name="online_help">Online help</string>
 <string name="donation">A little donation will support further development.\n

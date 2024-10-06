@@ -39,7 +39,6 @@ public class Favorites extends ArrayList<Favorite>
         if( !Utils.str( schema ) || "fs".equals( schema ) )
             comment = u.getLastPathSegment();
         else if( ContentResolver.SCHEME_CONTENT.equals( schema ) &&
-                android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
                 SAFAdapter.isTreeUri( u ) ) {
             comment = "SAF";
             String rel_path = SAFAdapter.getPathRelativeToRoot( u );

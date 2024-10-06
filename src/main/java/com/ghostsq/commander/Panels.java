@@ -754,16 +754,21 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     }
 
     protected final boolean isSafeLocation( String path ) {
+        if( path == null ) return false;
         if( rootOnRoot ) return path.length() > 1;
         if( android.os.Build.VERSION.SDK_INT <= Build.VERSION_CODES.P )
-            return path.startsWith( DEFAULT_LOC ) || path.startsWith( "/sdcard/" ) || path.startsWith( "/mnt/" ) || path.startsWith( "/storage/" );
+            return path.startsWith( DEFAULT_LOC ) || path.startsWith( "/sdcard/" ) || path.startsWith( "/mnt/" ) || path.matches( "/storage/[-0-9A-F]{2,}" );
         else if( android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.S &&
                 Utils.mbAddSl( path ).endsWith( "Android/data/" ) ) // simulation by enumerating apps
             return true;
         else {
-            File fp = new File( path );
-            if( !fp.canRead() ) return false;
-            return fp.listFiles() != null;
+            try {
+                File fp = new File( path );
+                if( !fp.canRead() ) return false;
+                return fp.listFiles() != null;
+            } catch( Exception e ) {
+                return false;
+            }
         }
     }
 
@@ -2041,9 +2046,9 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         if( !favorites.isEmpty() ) return;
         SharedPreferences p = c.getSharedPreferences( getClass().getSimpleName(), Context.MODE_PRIVATE | Context.MODE_MULTI_PROCESS );
         String favs = p.getString( "FAVS", "" );
-        if( favs != null && favs.length() > 0 )
+        if( !favs.isEmpty() )
             favorites.setFromString( favs );
-        else 
+        else
             favorites.setDefaults();
     }
 
