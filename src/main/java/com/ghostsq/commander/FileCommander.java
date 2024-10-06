@@ -93,7 +93,8 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     private ArrayList<NotificationId> bg_ids = new ArrayList<NotificationId>();
     private final static String PARCEL = "parcel", TASK_ID = "task_id";
     private String curTheme;
-    private Uri pending_uri;
+    private Uri      pending_uri;
+    private Runnable pending_operation;
 
     private class NotificationId {
         public long id;
@@ -209,7 +210,6 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             dh.setAppendedMessage( getString( R.string.keys_text ) );
             dh.showDialog();
         }
-
         if( BuildConfig.DEBUG ) Log.d( TAG, "Create's done\n" );
     }
 
@@ -229,29 +229,40 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         if( BuildConfig.DEBUG ) Log.d( TAG, "Starting\n" );
         super.onStart();
 
-        doStart();
-
-        if( BuildConfig.DEBUG ) Log.d( TAG, "Start's done\n" );
+        if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+            Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q ) {
+            if( ForwardCompat.requestPermission( this, new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, REQUEST_PERM_RW_EXTERNAL ) )
+                doStart();
+            else
+                pending_operation = this::doStart;
+        } else
+            doStart();
+        if( BuildConfig.DEBUG ) Log.d( TAG, "Start's end\n" );
     }
 
     @Override
     public void onRequestPermissionsResult( int requestCode, String[] permissions, int[] grantResults ) {
         if( requestCode != REQUEST_PERM_RW_EXTERNAL ) return;
-        boolean read_allowed = false;
         StringBuilder sb = new StringBuilder();
+        boolean show_alert = false;
         for( int i = 0; i < permissions.length; i++ ) {
-            if( Manifest.permission.READ_EXTERNAL_STORAGE.equals( permissions[i] ) && grantResults[i] == PackageManager.PERMISSION_GRANTED )
-                read_allowed = true;
+            if( grantResults[i] != PackageManager.PERMISSION_GRANTED && permissions[i] != null )
+                show_alert = true;
             sb.append( "Permission " ).append( permissions[i] ).append( ": " )
-              .append( grantResults[i] == PackageManager.PERMISSION_GRANTED ? "Granted" : "Denied" ).append( "\n" );
+              .append( grantResults[i] == PackageManager.PERMISSION_GRANTED ? "Granted" :
+                       grantResults[i] == PackageManager.PERMISSION_DENIED  ? "Denied"  : "???" ).append( "\n" );
         }
         String s = sb.toString();
         Log.d( TAG, s );
-        if( BuildConfig.DEBUG ) showMessage( s );
-        if( pending_uri != null ) {
-            if( read_allowed )
-                panels.Navigate( panels.getCurrent(), pending_uri, null, null );
+        if( show_alert )
+            showError( getString( R.string.need_perm ) );
+        if( pending_uri != null && checkPermission( Manifest.permission.READ_EXTERNAL_STORAGE, android.os.Process.myPid(), android.os.Process.myUid() ) == PackageManager.PERMISSION_GRANTED ) {
+            panels.Navigate( panels.getCurrent(), pending_uri, null, null );
             pending_uri = null;
+        }
+        if( pending_operation != null ) {
+            new Handler().post( pending_operation );
+            pending_operation = null;
         }
     }
 
@@ -1752,18 +1763,18 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     }
 
     @Override
-    public void showError( String errMsg ) {
+    public void showError( String msg ) {
         try {
-            if( !on )
+            if( on ) {
+                Dialogs dh = obtainDialogsInstance( Dialogs.ALERT_DIALOG );
+                dh.setMessageToBeShown( msg, null );
+                dh.showDialog();
                 return;
-            Dialogs dh = obtainDialogsInstance( Dialogs.ALERT_DIALOG );
-            dh.setMessageToBeShown( errMsg, null );
-            dh.showDialog();
-            return;
+            }
         } catch( Exception e ) {
-            e.printStackTrace();
+            Log.w( TAG, msg, e );
         }
-        showMessage( errMsg );
+        showMessage( msg );
     }
 
     @Override

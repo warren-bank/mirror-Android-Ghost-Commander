@@ -3,7 +3,6 @@ package com.ghostsq.commander.adapters;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Parcelable;
 import android.util.Log;
 import android.util.SparseBooleanArray;
@@ -251,10 +250,8 @@ public class FavsAdapter extends CommanderAdapterBase {
                     String name = f.getComment();
                     item.uri = f.getUri();
                     String uri_s = f.getUriString( true );
-                    if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
-                        if( SAFAdapter.isTreeUri( item.uri ) )
-                            uri_s = SAFAdapter.getUserFriendlyURI( ctx, item.uri );
-                    }
+                    if( SAFAdapter.isTreeUri( item.uri ) )
+                        uri_s = SAFAdapter.getUserFriendlyURI( ctx, item.uri );
                     item.dir = false;
                     item.name = Utils.str( name ) ? name : uri_s;
                     item.size = -1;

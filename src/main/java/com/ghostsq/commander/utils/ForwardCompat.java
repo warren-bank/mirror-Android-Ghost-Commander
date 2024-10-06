@@ -91,10 +91,12 @@ public class ForwardCompat
         ArrayList<String> al = new ArrayList<String>( perms.length );
         for( int i = 0; i < perms.length; i++ ) {
             int cp = act.checkPermission( perms[i], android.os.Process.myPid(), android.os.Process.myUid() );
-            if( cp != PackageManager.PERMISSION_GRANTED )
+            if( cp != PackageManager.PERMISSION_GRANTED ) {
+                Log.w( "requestPermission", "Was not granted: " + perms[i] );
                 al.add( perms[i] );
+            }
         }
-        if( al.size() > 0 ) {
+        if( !al.isEmpty() ) {
             act.requestPermissions( al.toArray(perms), rpc );
             return false;
         }
