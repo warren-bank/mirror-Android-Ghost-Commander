@@ -1,6 +1,5 @@
 package com.ghostsq.commander.adapters;
 
-import android.annotation.TargetApi;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
@@ -45,7 +44,6 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
-@TargetApi(Build.VERSION_CODES.LOLLIPOP)
 public class SAFAdapter extends CommanderAdapterBase implements Engines.IReciever {
     private final static String TAG = "SAFAdapter";
     public final static String ORG_SCHEME = "saf", EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents";

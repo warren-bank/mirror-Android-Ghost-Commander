@@ -16,17 +16,9 @@ public class ToolButtons extends ArrayList<ToolButton>
     
     public final void restore( SharedPreferences shared_pref, Context context, boolean ab ) {
         String bcns = shared_pref.getString( pref_key, null );
-        if( bcns != null && bcns.length() > 0 ) {
+        if( bcns != null && !bcns.isEmpty() ) {
             // add new introduced buttons here like below:
-            if( !bcns.contains( "search" ) ) bcns += ",search";
-            if( !bcns.contains( "menu"   ) ) bcns += ",menu";
-            if( !bcns.contains( "totop"  ) ) bcns += ",totop";
-            if( !bcns.contains( "tobot"  ) ) bcns += ",tobot";
-            if( !bcns.contains( "go_up"  ) ) bcns += ",go_up";
-            if( !bcns.contains( "swap"   ) ) bcns += ",swap";
-            if( !bcns.contains( "compare") ) bcns += ",compare";
-            if( !bcns.contains( "filter" ) ) bcns += ",filter";
-            if( !bcns.contains( "dirsz"  ) ) bcns += ",dirsz";
+            if( !bcns.contains( "send" ) ) bcns += ",send";
 
             String[] bcna = bcns.split( "," );
             for( String bcn : bcna ) {

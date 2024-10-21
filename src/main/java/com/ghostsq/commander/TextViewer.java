@@ -42,6 +42,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
 
+import static android.content.DialogInterface.BUTTON_POSITIVE;
+
 public class TextViewer extends TextActivityBase implements View.OnLayoutChangeListener {
     public  final static String TAG = "TextViewerActivity";
     private final static String SP_ENC = "encoding", SP_NOWRAP = "no_wrap";
@@ -52,6 +54,7 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
     public  ProgressDialog progress;
     public  boolean        loaded, noWrap;
     public  Uri uri;
+    public  String mime;
     private DataLoadTask   loader;
 
     @Override
@@ -66,8 +69,10 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
             if( ab ) {
                 Utils.setActionBar( this, false, false );
                 ActionBar actionbar = getActionBar();
-                actionbar.setDisplayOptions( ActionBar.DISPLAY_SHOW_CUSTOM );
-                actionbar.setCustomView( R.layout.atitle );
+                if( actionbar != null ) {
+                    actionbar.setDisplayOptions( ActionBar.DISPLAY_SHOW_CUSTOM );
+                    actionbar.setCustomView( R.layout.atitle );
+                }
                 ct_enabled = true;
                 setTitle( R.string.textvw_label );
             } else {
@@ -91,7 +96,7 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
             if( s_tfs == null )
                 s_tfs = shared_pref.getString( "font_size", "12" );
             int fs = Integer.parseInt( s_tfs  );
-            textView = (TextView)findViewById( R.id.text_view );
+            textView = findViewById( R.id.text_view );
             if( textView == null ) {
                 Log.e( TAG, "No text view to show the content!" );
                 finish();
@@ -115,11 +120,8 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
                 @Override
                 public void afterTextChanged( Editable s ) {
                     Log.v( TAG, "afterTextChanged()" );
-                    if( progress != null && loaded ) {
-                        progress.dismiss();
-                        progress = null;
-                        loaded = false;
-                    }
+                    if( loaded )
+                        cancelProgress();
                 }
             } );
 
@@ -164,6 +166,7 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
         }
         Intent in = getIntent();
         uri = in.getData();
+        mime = in.getType();
         if( uri == null || !loadData() ) {
             Log.e( TAG, "No URI " + getIntent().toString() );
             Toast.makeText( TextViewer.this, getString( R.string.nothing_to_open ), Toast.LENGTH_LONG ).show();
@@ -384,15 +387,17 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
 
     private static class DataLoadTask extends AsyncTask<Void, CharSequence, CharSequence> {
         private TextViewer owner;
+        private Uri uri;
         public DataLoadTask( TextViewer owner ) {
             this.owner = owner;
+            this.uri = owner.uri;
         }
 
         @Override
         protected CharSequence doInBackground( Void... v ) {
-            Uri uri = owner.uri;
+
             try {
-                final String   scheme = uri.getScheme();
+                final String scheme = uri.getScheme();
                 CommanderAdapter ca = null;
                 InputStream is = null;
                 if( ContentResolver.SCHEME_CONTENT.equals( scheme ) ) {
@@ -412,7 +417,7 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
                 }
                 if( is == null ) return null;
 
-                int bytes, avail = is.available();
+                int buf_sz, avail = is.available();
                 if( avail == 0 ) {
                     for( int i = 1; i < 5; i++ ) {
                         Thread.sleep( 50 * i );
@@ -422,15 +427,15 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
                         Log.v( TAG, "Waiting for the stream " + i );
                     }
                 }
-                if( avail < 32768  )
-                    bytes = 32768;
+                if( avail < 32768 )
+                    buf_sz = 32768;
                 else
-                if( avail > 524288 )
-                    bytes = 524288;
+                if( avail > 131072 )
+                    buf_sz = 131072;
                 else
-                    bytes = avail;
+                    buf_sz = avail;
                 Log.v( TAG, "Initially available " + avail );
-                char[] chars = new char[bytes];
+                char[] chars = new char[buf_sz];
                 InputStreamReader isr = null;
                 if( Utils.str( owner.encoding ) ) {
                     try {
@@ -441,14 +446,15 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
                     }
                 } else
                     isr = new InputStreamReader( is );
-                StringBuffer sb = new StringBuffer( bytes );
+                StringBuffer sb = new StringBuffer( buf_sz );
                 int n, last_len = 0;
                 while( true ) {
                     if( isCancelled() )
                         break;
+                    int to_read = last_len == 0 ? 4096 : buf_sz;
                     if( BuildConfig.DEBUG )
-                        Log.v( TAG, "Trying to read " + bytes + " chars" );
-                    n = isr.read( chars, 0, last_len == 0 ? 1024 : bytes );
+                        Log.v( TAG, "Trying to read " + to_read + " chars" );
+                    n = isr.read( chars, 0, to_read );
                     if( BuildConfig.DEBUG )
                         Log.v( TAG, "Have read " + n + " chars" );
                     if( n < 0 )
@@ -462,9 +468,10 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
                     if( last_len == 0 ) {
                         last_len = len;
                         Log.v( TAG, "Passing the current buffer of " + len + " chars" );
-                        publishProgress( sb );
+                        publishProgress( sb.toString() );
                         Thread.yield();
                     }
+
                     if( avail > 0 ) {
                         for( int i = 1; i < 5; i++ ) {
                             if( isr.ready() )
@@ -482,7 +489,7 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
                 else
                     is.close();
                 int len = sb.length();
-                Log.d( TAG, "Final buffer size: " + len );
+                Log.d( TAG, "Final size: " + len );
                 return sb;
             } catch( OutOfMemoryError e ) {
                 Log.e( TAG, uri.toString(), e );
@@ -499,15 +506,17 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
         @Override
         protected void onProgressUpdate( CharSequence... css ) {
             try {
+                Log.v( TAG, "onProgressUpdate: " + css[0].length() );
                 if( owner.textView == null ) {
                     Log.e( TAG, "No TextView!" );
                     return;
                 }
-                if( css == null ) {
+                if( css == null || css.length == 0 ) {
                     Log.e( TAG, "Nothing loaded!" );
                     return;
                 }
-                saveToTextView( css[0] );
+                if( !this.isCancelled() )
+                    saveToTextView( css[0] );
             } catch( Throwable e ) {
                 onProgressUpdate( owner.getString( R.string.failed ) + e.getLocalizedMessage() );
                 Log.e( TAG, "", e );
@@ -516,19 +525,43 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
 
         @Override
         protected void onPostExecute( CharSequence cs ) {
+            Log.v( TAG, "postexecute, size: " + cs.length() );
+            if( this.isCancelled() )
+                return;
+            if( cs.length() > 524288 ) {
+                final AsyncTask<Void, CharSequence, CharSequence> _this = this;
+                DialogInterface.OnClickListener ocl = new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick( DialogInterface dialog, int which ) {
+                        dialog.dismiss();
+                        if( which == BUTTON_POSITIVE ) {
+                            owner.loaded = true;
+                            saveToTextView( cs );
+                        }
+                        owner.cancelProgress();
+                    }
+                };
+                new AlertDialog.Builder( owner )
+                    .setTitle( android.R.string.dialog_alert_title )
+                    .setIcon( android.R.drawable.ic_dialog_alert )
+                    .setMessage( owner.getString( R.string.too_big_file, uri.toString() ) )
+                    .setPositiveButton( android.R.string.ok, ocl )
+                    .setNegativeButton( android.R.string.cancel, ocl )
+                    .show();
+                return;
+            }
             Log.v( TAG, "loaded = true;" );
             owner.loaded = true;
             saveToTextView( cs );
-            if( owner.progress != null  ) {
-                owner.progress.dismiss();
-                owner.progress = null;
-                owner.loaded = false;
-            }
+            owner.cancelProgress();
         }
 
         private boolean saveToTextView( CharSequence cs ) {
             try {
-                if( cs == null ) return false;
+                if( cs == null ) {
+                    Log.w( TAG, "No CS!" );
+                    return false;
+                }
                 int len = cs.length();
                 Log.d( TAG, "Loaded characters: " + len );
                 if( prev_len >= len ) return false;
@@ -543,7 +576,7 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
         }
      }
      
-     private final boolean loadData() {
+     private boolean loadData() {
         if( uri != null ) { 
             try {
                 final String   scheme = uri.getScheme();
@@ -577,4 +610,10 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
         return false;
     }
 
+    public void cancelProgress() {
+        if( progress == null ) return;
+        progress.dismiss();
+        progress = null;
+        loaded = false;
+    }
 }

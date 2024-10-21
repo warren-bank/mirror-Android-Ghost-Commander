@@ -921,7 +921,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 startActivity( intent );
                 return;
             }
-            if( id == SEND_TO ) {
+            if( id == SEND_TO || id == R.id.send ) {
                 panels.tryToSend();
                 return;
             }
@@ -1419,15 +1419,13 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
 
     private final Uri getFileUriFromContentUri( Uri uri, String dst_schema ) {
         try {
-            if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
-                String path = SAFAdapter.getPath( getContext(), uri, false );
-                if( path != null ) {
-                    File file = new File( path );
-                    if( file.canWrite() ) {
-                        Uri.Builder b = new Uri.Builder();
-                        b.scheme( dst_schema ).path( path );
-                        return b.build();
-                    }
+            String path = SAFAdapter.getPath( getContext(), uri, false );
+            if( path != null ) {
+                File file = new File( path );
+                if( file.canWrite() ) {
+                    Uri.Builder b = new Uri.Builder();
+                    b.scheme( dst_schema ).path( path );
+                    return b.build();
                 }
             }
             ContentResolver cr = getContentResolver();

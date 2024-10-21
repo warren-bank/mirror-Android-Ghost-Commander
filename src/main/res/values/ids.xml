@@ -57,6 +57,7 @@
   <item type="id" name="md5" />
   <item type="id" name="touch" />
   <item type="id" name="set_date" />
+  <item type="id" name="send" />
 </resources>
 
 
