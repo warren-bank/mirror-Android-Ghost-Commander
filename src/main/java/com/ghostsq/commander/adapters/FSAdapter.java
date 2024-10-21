@@ -16,6 +16,7 @@ import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
 import android.widget.AdapterView;
 
+import com.ghostsq.commander.BuildConfig;
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.SearchProps;
@@ -213,7 +214,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             Item item = (Item)getItem( acmi.position );
             if( item.dir && num == 1 ) {
                 String path = acmi.position == 0 ? uri.toString() : ( (FileItem)item ).f().getAbsolutePath();
-                if( path != null )
+                if( !"play".equals( BuildConfig.FLAVOR ) )
                     menu.add( CM_NAVIGATION, R.id.open_via_SAF, CM_NAVIGATION, R.string.saf );
             }
             if( acmi.position != 0 ) {

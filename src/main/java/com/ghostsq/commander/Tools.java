@@ -3,7 +3,7 @@ package com.ghostsq.commander;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 
 public abstract class Tools {
-    public final static int[] getIds() {
+    public static int[] getIds() {
         int[] bia = {
             R.id.F1,
             R.id.F2,
@@ -48,12 +48,13 @@ public abstract class Tools {
             R.id.action_sort,
             R.id.action_select,
             R.id.file,
-            R.id.new_zip
+            R.id.new_zip,
+            R.id.send
         };
         return bia;
     }
 
-    public final static int getId( String cn ) {
+    public static int getId( String cn ) {
         if( cn == null ) return 0;
         if( cn.equals( "F1"      ) ) return        R.id.F1;
         if( cn.equals( "F2"      ) ) return        R.id.F2;
@@ -95,10 +96,11 @@ public abstract class Tools {
         if( cn.equals( "compare" ) ) return        R.id.compare;
         if( cn.equals( "filter"  ) ) return        R.id.filter;
         if( cn.equals( "dirsz"   ) ) return        R.id.dirsz;
+        if( cn.equals( "send"    ) ) return        R.id.send;
         return 0;
     }
 
-    public final static CommanderAdapter.Feature getFeature( int id ) {
+    public static CommanderAdapter.Feature getFeature( int id ) {
         if( id == R.id.F1 )           return  CommanderAdapter.Feature.F1;
         if( id == R.id.F2 )           return  CommanderAdapter.Feature.F2;
         if( id == R.id.F3 )           return  CommanderAdapter.Feature.F3;
@@ -143,6 +145,7 @@ public abstract class Tools {
         if( id == R.id.filter )       return  CommanderAdapter.Feature.FILTER;
         if( id == R.id.dirsz )        return  CommanderAdapter.Feature.DIRSIZES;
         if( id == R.id.new_zip )      return  CommanderAdapter.Feature.MKZIP;
+        if( id == R.id.send )         return  CommanderAdapter.Feature.SEND;
         return null;
     }
 
@@ -187,6 +190,7 @@ public abstract class Tools {
         if( id == R.id.compare )      return  "compare";
         if( id == R.id.filter )       return  "filter";
         if( id == R.id.dirsz )        return  "dirsz";
+        if( id == R.id.send )         return  "send";
         return null;
     }
 
@@ -263,6 +267,7 @@ public abstract class Tools {
         if( id == R.id.compare )      return  R.string.compare;
         if( id == R.id.filter )       return  R.string.filter;
         if( id == R.id.dirsz )        return  R.string.dirsz;
+        if( id == R.id.send )         return  R.string.send_to;
         return 0;
     }
 
@@ -338,6 +343,7 @@ public abstract class Tools {
         if( id == R.id.compare )      return  "⚖️";
         if( id == R.id.filter )       return  "☔";
         if( id == R.id.dirsz )        return  "📐";
+        if( id == R.id.send )         return  "\uD83D\uDCE4";
         return null;
     }
 

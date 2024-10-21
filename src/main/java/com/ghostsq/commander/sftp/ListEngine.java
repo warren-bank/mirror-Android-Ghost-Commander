@@ -6,6 +6,7 @@ import android.util.Log;
 
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.FilterProps;
+import com.ghostsq.commander.R;
 import com.ghostsq.commander.SearchProps;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.adapters.CommanderAdapter.Item;
@@ -19,6 +20,7 @@ import com.jcraft.jsch.SftpATTRS;
 import java.io.File;
 import java.io.InputStream;
 import java.net.NoRouteToHostException;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Vector;
@@ -111,17 +113,23 @@ class ListEngine extends Engine implements ChannelSftp.LsEntrySelector {
             return;
         }
         catch( Throwable e ) {
+            //class com.jcraft.jsch.JSchException
             Log.e( TAG, "Can't get the items list", e );
-            if( e.getCause() instanceof NoRouteToHostException )
-                e = e.getCause();
-            String em = e.getMessage();
-            if( em != null ) {
-                if( !"Auth cancel".equals( em ) ) {
-                    int cp = em.indexOf( ':' );
-                    if( cp >= 0 && ( em.contains( "jsch" ) || em.contains( "Exception" ) ) )
-                        error( em.substring( cp + 1 ) );
-                    else
-                        error( em );
+            Throwable cause = e.getCause();
+            if( cause instanceof UnknownHostException ) {
+                error( adapter.ctx.getString( R.string.unkhost, adapter.getHost() ) );
+            } else {
+                if( e.getCause() instanceof NoRouteToHostException )
+                    e = e.getCause();
+                String em = e.getMessage();
+                if( em != null ) {
+                    if( !"Auth cancel".equals( em ) ) {
+                        int cp = em.indexOf( ':' );
+                        if( cp >= 0 && ( em.contains( "jsch" ) || em.contains( "Exception" ) ) )
+                            error( em.substring( cp + 1 ) );
+                        else
+                            error( em );
+                    }
                 }
             }
         }

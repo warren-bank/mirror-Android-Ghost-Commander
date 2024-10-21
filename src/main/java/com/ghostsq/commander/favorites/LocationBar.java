@@ -4,7 +4,6 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Typeface;
 import android.net.Uri;
-import android.os.Build;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
@@ -141,10 +140,8 @@ public class LocationBar extends BaseAdapter implements Filterable, OnKeyListene
 			String name = f.getComment();
 			Uri uri = f.getUri();
 			String uri_s = f.getUriString( true );
-			if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
-				if( SAFAdapter.isTreeUri( uri ) )
-					uri_s = SAFAdapter.getUserFriendlyURI( c.getContext(), uri );
-			}
+			if( SAFAdapter.isTreeUri( uri ) )
+				uri_s = SAFAdapter.getUserFriendlyURI( c.getContext(), uri );
 			boolean name_exists = Utils.str( name );
             nv.setText( name_exists ? name : uri_s );
             nv.setTypeface( null, name_exists ? Typeface.BOLD : Typeface.NORMAL );

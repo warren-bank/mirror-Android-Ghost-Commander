@@ -53,6 +53,8 @@ public final class Utils {
             { ".3gpp", "audio/3gpp", C_AUDIO },
             { ".7z",   "application/x-7z-compressed", C_ZIP },
             { ".aif",  "audio/x-aiff", C_AUDIO }, 
+            { ".aiff", "audio/x-aiff", C_AUDIO },
+            { ".amr",  "audio/amr", C_AUDIO },
             { ".apk",  "application/vnd.android.package-archive", C_DROID },
             { ".arc",  "application/x-freearc", C_ZIP },
             { ".arj",  "application/x-arj", C_ZIP },
@@ -73,6 +75,7 @@ public final class Utils {
             { ".csv",  "text/csv", C_TEXT },
             { ".db",   "application/x-sqlite3", C_APP },
             { ".dex",  "application/octet-stream", C_DROID },
+            { ".djv",  "image/vnd.djvu", C_IMAGE },
             { ".djvu", "image/vnd.djvu", C_IMAGE },
             { ".doc",  "application/msword", C_OFFICE },
             { ".docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", C_OFFICE },
@@ -111,6 +114,7 @@ public final class Utils {
             { ".mp4",  "video/mp4", C_VIDEO },
             { ".mpeg", "video/mpeg", C_VIDEO }, 
             { ".mpg",  "video/mpeg", C_VIDEO }, 
+            { ".mpv",  "video/x-matroska", C_VIDEO },
             { ".odex", "application/octet-stream", C_DROID },
             { ".odg",  "application/vnd.oasis.opendocument.graphics", C_OFFICE },
             { ".odi",  "application/vnd.oasis.opendocument.image", C_OFFICE },
@@ -690,7 +694,7 @@ public final class Utils {
 
         String fn = item.name;
         Uri uri = null;
-        if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && ca instanceof SAFAdapter ) {
+        if( ca instanceof SAFAdapter ) {
             SAFAdapter safa = (SAFAdapter)ca;
             uri = safa.getItemOpenableUri( pos, !use_content );
             return new Pair<Uri, String>( uri, fn );

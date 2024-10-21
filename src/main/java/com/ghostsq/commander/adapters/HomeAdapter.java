@@ -172,7 +172,7 @@ public class HomeAdapter extends CommanderAdapterBase {
                 }
             }
             // SAF
-            {
+            if( !"play".equals( BuildConfig.FLAVOR ) ) {
                 Item item = makeItem( SAF, SAFAdapter.ORG_SCHEME );
                 item.dir = true;
                 if( SAFAdapter.hasPersisted( ctx ) )

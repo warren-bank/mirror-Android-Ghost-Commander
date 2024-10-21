@@ -13,8 +13,8 @@ android {
         applicationId "com.ghostsq.commander"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 465
-        versionName "1.64b2"
+        versionCode 467
+        versionName "1.64b4"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
     buildFeatures {
@@ -33,12 +33,18 @@ android {
     productFlavors {
         fdroid {
             dimension "version"
+            /*
+             according to https://developer.android.com/build/build-variants#sourceset-build
+             "Merging code and resources involving folders that cover multiple but not all flavor dimensions is not supported."
+             please make a symlink app/src/fdroid -> app/src/free
+             */
         }
         free {
             dimension "version"
         }
         play {
             dimension "version"
+            minSdkVersion 30
         }
         donate {
             dimension "version"
@@ -53,7 +59,7 @@ android {
 }
 
 dependencies {
-    implementation fileTree(include: ['libs.jar'], dir: 'libs')
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation 'net.lingala.zip4j:zip4j:2.7.0'
 
     // SMB
