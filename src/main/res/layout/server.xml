@@ -35,25 +35,14 @@
 			        android:text="@string/server"
 			        android:gravity="left"
 			        android:textAppearance="?android:attr/textAppearanceSmall" />
-			    <!--EditText
-			        android:id="@+id/server_edit"
-			        android:layout_height="wrap_content"
-			        android:layout_width="fill_parent"
-			        android:layout_marginLeft="5dip"
-			        android:layout_marginRight="5dip"
-			        android:inputType="textUri"
-			        android:scrollHorizontally="true"
-			        android:autoText="false"
-			        android:capitalize="none"
-			        android:gravity="fill_horizontal"
-			        android:textAppearance="?android:attr/textAppearanceMedium" /-->
 				<AutoCompleteTextView
  					  android:id="@+id/server_edit"
 					  android:layout_height="wrap_content"
 					  android:layout_width="fill_parent"
 					  android:layout_marginLeft="5dip"
 					  android:layout_marginRight="5dip"
-					  android:inputType="textUri"
+					  android:inputType="text|textAutoComplete"
+					  android:autofillHints="none"
 					  android:scrollHorizontally="true"
 					  android:gravity="fill_horizontal"
 					  android:textAppearance="?android:attr/textAppearanceMedium"/>
@@ -126,7 +115,7 @@
 			        android:layout_width="fill_parent"
 			        android:layout_marginLeft="5dip"
 			        android:layout_marginRight="5dip"
-			        android:inputType="textVisiblePassword"
+			        android:inputType="text"
 			        android:scrollHorizontally="true"
 			        android:autoText="false"
 			        android:capitalize="none"
@@ -156,14 +145,14 @@
                     android:text="@string/username"
                     android:gravity="left"
                     android:textAppearance="?android:attr/textAppearanceSmall" />
-                        
                 <EditText
                     android:id="@+id/username_edit"
                     android:layout_height="wrap_content"
                     android:layout_width="fill_parent"
                     android:layout_marginLeft="5dip"
                     android:layout_marginRight="5dip"
-                    android:inputType="textVisiblePassword"
+                    android:inputType="textEmailAddress"
+					android:autofillHints="username"
                     android:scrollHorizontally="true"
                     android:autoText="false"
                     android:capitalize="none"
@@ -184,19 +173,18 @@
 			        android:text="@string/password"
 			        android:gravity="left"
 			        android:textAppearance="?android:attr/textAppearanceSmall" />
-			    <EditText
-			        android:id="@+id/password_edit"
-			        android:layout_height="wrap_content"
-			        android:layout_width="fill_parent"
-			        android:layout_marginLeft="5dip"
-			        android:layout_marginRight="5dip"
-			        android:scrollHorizontally="true"
-			        android:autoText="false"
-			        android:capitalize="none"
-			        android:gravity="fill_horizontal"
-			        android:inputType="textPassword"
-			        android:password="true"
-			        android:textAppearance="?android:attr/textAppearanceMedium" />
+
+				<EditText
+					android:id="@+id/password_edit"
+					android:layout_width="fill_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginLeft="5dip"
+					android:layout_marginRight="5dip"
+					android:gravity="fill_horizontal"
+					android:inputType="textPassword"
+					android:autofillHints="password"
+					android:scrollHorizontally="true"
+					android:textAppearance="?android:attr/textAppearanceMedium" />
 			</LinearLayout>
 		</LinearLayout>
 		

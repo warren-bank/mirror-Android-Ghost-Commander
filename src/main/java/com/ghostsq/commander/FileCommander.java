@@ -1353,13 +1353,13 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             Log.d( TAG, "New Intent URI: " + uri );
             Credentials crd = null;
             try {
-                crd = (Credentials)intent.getParcelableExtra( Credentials.KEY );
+                crd = intent.getParcelableExtra( Credentials.KEY );
             } catch( Throwable e ) {
                 Log.e( TAG, "on extracting credentials from an intent", e );
             }
             String file_name = null;
             String type = intent.getType();
-            if( "inode/directory".equals( type ) ) {
+            if( "inode/directory".equals( type ) || "resource/folder".equals( type ) ) {
                 panels.Navigate( panels.getCurrent(), uri, crd, null );
                 dont_restore = true;
                 return;

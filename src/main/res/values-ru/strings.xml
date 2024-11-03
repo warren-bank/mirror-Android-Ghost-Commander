@@ -379,6 +379,8 @@
   <string name="summary_sorting">Как сортировать файлы при отображении</string>
   <string name="sort_case">Игнорировать регистр</string>
   <string name="summary_sort_case">Сортировать имена файлов без учета регистра</string>
+  <string name="sort_adp">Адаптивная сортировка</string>
+  <string name="summary_sort_adp">Убывающий дефолтный порядок сортировки для размеров и дат.</string>
   <string name="show_hidden">Показывать скрытые файлы</string>
   <string name="summary_show_hidden">Файлы начинающиеся на точку показывать наравне с остальными</string>
   <string name="compatibility_settings">Совместимость</string>

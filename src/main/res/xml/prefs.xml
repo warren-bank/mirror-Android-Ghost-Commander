@@ -66,7 +66,12 @@
       <CheckBoxPreference
                 android:key="case_ignore"
                 android:title="@string/sort_case"
-                android:summary="@string/summary_sort_case" 
+                android:summary="@string/summary_sort_case"
+                android:defaultValue="true"/>
+      <CheckBoxPreference
+                android:key="adp_sort"
+                android:title="@string/sort_adp"
+                android:summary="@string/summary_sort_adp"
                 android:defaultValue="true"/>
     </PreferenceCategory>
     <PreferenceCategory

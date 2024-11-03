@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.PowerManager;
 import android.util.Log;
@@ -96,7 +97,10 @@ public final class FSEngines {
                 }
                 if( err_msg == null )
                     err_msg = a.ctx.getString( R.string.no_such_folder, dir_name );
-                dir_name = dir.getParent();
+                if( dir.getAbsolutePath().startsWith( Environment.getExternalStorageDirectory().getAbsolutePath() ) )
+                    dir_name = dir.getParent();
+                else
+                    dir_name = null;
                 if( dir_name == null ) {
                     Log.e( TAG, "Wrong folder '" + a.getDir() + "'" );
                     sendProgress( a.s( R.string.inv_path ), Commander.OPERATION_FAILED, pass_back_on_done );
