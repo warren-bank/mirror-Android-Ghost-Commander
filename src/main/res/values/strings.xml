@@ -389,6 +389,8 @@ Use \%# for a file counter, \%## with 2 digits and so on.
 <string name="summary_sorting">Choose how to sort files and folders</string>
 <string name="sort_case">Ignore case in sorting</string>
 <string name="summary_sort_case">Tick this to ignore case sensitivity in file and folder sorting</string>
+<string name="sort_adp">Adaptive sort order</string>
+<string name="summary_sort_adp">Reverts sort order in Size and Date modes. You can always tap sort again for the other direction</string>
 <string name="show_hidden">Show hidden files</string>
 <string name="summary_show_hidden">Show files and folders with a preceding dot in their names</string>
 <string name="compatibility_settings">Hardware buttons</string>

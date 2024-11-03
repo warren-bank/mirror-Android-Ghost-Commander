@@ -92,7 +92,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     public boolean sxs, fingerFriendly = false;
     private boolean panels_sliding = true, arrowsLegacy = false, warnOnRoot = true, rootOnRoot = false, toolbarShown = false;
     public boolean volumeLegacy = true;
-    private boolean selAtRight = true, disableOpenSelectOnly = false;
+    private boolean selAtRight = true, disableOpenSelectOnly = false, adpSort = true;
     private float selWidth = 0.5f, downX = 0, downY = 0, x_start = -1;
     public int scroll_back = 50, fnt_sz = 12;
     private StringBuffer quickSearchBuf = null;
@@ -496,6 +496,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             toolbarShown = sharedPref.getBoolean( "show_toolbar", true );
             selAtRight = sharedPref.getBoolean( Prefs.SEL_ZONE + "_right", true );
             selWidth = sharedPref.getInt( Prefs.SEL_ZONE + "_width", 50 ) / 100f;
+            adpSort = sharedPref.getBoolean( "adp_sort", true );
             if( !init ) {
                 list[LEFT].applySettings( sharedPref );
                 list[RIGHT].applySettings( sharedPref );
@@ -517,7 +518,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         if( sorted == new_mode )
             ca.setMode( CommanderAdapter.MODE_SORT_DIR, asc ? CommanderAdapter.SORT_DSC : CommanderAdapter.SORT_ASC );
         else {
-            int dir = new_mode == CommanderAdapter.SORT_SIZE || new_mode == CommanderAdapter.SORT_DATE ?
+            int dir = adpSort && ( new_mode == CommanderAdapter.SORT_SIZE || new_mode == CommanderAdapter.SORT_DATE ) ?
                     CommanderAdapter.SORT_DSC : CommanderAdapter.SORT_ASC;
             ca.setMode( CommanderAdapter.MODE_SORTING | CommanderAdapter.MODE_SORT_DIR, new_mode | dir );
         }
@@ -724,7 +725,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             if( whichButton == DialogInterface.BUTTON_POSITIVE ) {
                 Panels.this.warnOnRoot = false;
                 proceedToRestricted( which, uri, posTo );
-            } else if( whichButton == DialogInterface.BUTTON_NEUTRAL ) {
+            } else if( whichButton == DialogInterface.BUTTON_NEUTRAL && old_uri != null ) {
                 NavigateInternal( which, old_uri, null, null );
             } else {
                 uri = Uri.parse( HomeAdapter.DEFAULT_LOC );
@@ -783,7 +784,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         }
         if( warnOnRoot ) {
             CommanderAdapter ca = list[which].getListAdapter();
-            Uri cur_uri = ca.getUri();
+            Uri cur_uri = ca != null ? ca.getUri() : null;
             try {
                 new NavDialog( c, which, uri, posTo, cur_uri );
             } catch( Exception e ) {

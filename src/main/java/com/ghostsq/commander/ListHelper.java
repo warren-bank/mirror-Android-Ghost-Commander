@@ -283,9 +283,10 @@ public class ListHelper {
 
             ca.setMode( CommanderAdapter.MODE_DETAILS, detail_mode ? CommanderAdapter.DETAILED_MODE : CommanderAdapter.SIMPLE_MODE );
             String sort = sp.getString( which == Panels.LEFT ? "left_sorting" : "right_sorting", "n" );
-            ca.setMode( CommanderAdapter.MODE_SORTING, sort.compareTo( "s" ) == 0 ? CommanderAdapter.SORT_SIZE : sort
-                    .compareTo( "e" ) == 0 ? CommanderAdapter.SORT_EXT : sort.compareTo( "d" ) == 0 ? CommanderAdapter.SORT_DATE
-                    : CommanderAdapter.SORT_NAME );
+            ca.setMode( CommanderAdapter.MODE_SORTING,
+                    sort.compareTo( "s" ) == 0 ? CommanderAdapter.SORT_SIZE :
+                    sort.compareTo( "e" ) == 0 ? CommanderAdapter.SORT_EXT :
+                    sort.compareTo( "d" ) == 0 ? CommanderAdapter.SORT_DATE : CommanderAdapter.SORT_NAME );
             ca.setMode( CommanderAdapter.MODE_FINGERF, p.fingerFriendly ? CommanderAdapter.FAT_MODE : CommanderAdapter.SLIM_MODE );
 
             boolean hidden_mode = sp.getBoolean( ( which == Panels.LEFT ? "left" : "right" ) + "_show_hidden", true );
