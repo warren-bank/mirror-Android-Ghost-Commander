@@ -938,7 +938,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 return;
             }
             if( id == FAV_FLD ) {
-                panels.faveSelectedFolder();
+                panels.faveSelected();
                 return;
             }
             if( id == R.id.softkbd ) {

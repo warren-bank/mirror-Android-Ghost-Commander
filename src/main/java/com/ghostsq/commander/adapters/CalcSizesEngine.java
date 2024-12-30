@@ -64,14 +64,14 @@ public class CalcSizesEngine extends Engine {
                     File f = mList[0].f();
                     if( android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.O ) {
                         Date ct = ForwardCompat.getFileTime( f, 0 );
-                        if( ct != null && !ct.equals( item.date ) ) {
+                        if( ct != null ) {
                             result.append( c.getString( R.string.sz_created ) );
                             result.append( "&#xA0;" );
                             date_s = Utils.formatDate( ct, c );
                             result.append( date_s );
                         }
                         Date at = ForwardCompat.getFileTime( f, 1 );
-                        if( at != null && !ct.equals( item.date ) ) {
+                        if( at != null ) {
                             result.append( c.getString( R.string.sz_access ) );
                             result.append( "&#xA0;" );
                             date_s = Utils.formatDate( at, c );

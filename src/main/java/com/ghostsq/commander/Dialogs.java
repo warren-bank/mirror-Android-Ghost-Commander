@@ -529,7 +529,7 @@ public class Dialogs implements DialogInterface.OnClickListener {
                     }
                 } );
                 @SuppressLint("SimpleDateFormat")
-                SimpleDateFormat tf = new SimpleDateFormat( "HH:mm" );
+                SimpleDateFormat tf = new SimpleDateFormat( "HH:mm:ss" );
                 EditText edit_time = dialog.findViewById( R.id.edit_time );
                 edit_time.setText( tf.format( timestamp ) );
                 ImageButton time_but = dialog.findViewById( R.id.set_time );
@@ -1016,19 +1016,43 @@ public class Dialogs implements DialogInterface.OnClickListener {
     private void doSetDate() {
         java.text.DateFormat df = DateFormat.getDateFormat( owner );
         EditText edit_date = dialogObj.findViewById( R.id.edit_date );
-        SimpleDateFormat tf = new SimpleDateFormat( "HH:mm" );
         EditText edit_time = dialogObj.findViewById( R.id.edit_time );
+        String s_t = edit_time.getText().toString();
+        String time_pattern;
+        if( s_t.matches( "\\d{1,2}:\\d{1,2}:\\d{1,2}" ) )
+            time_pattern = "HH:mm:ss";
+        else
+        if( s_t.matches( "\\d{1,2}:\\d{1,2}" ) )
+            time_pattern = "HH:mm";
+        else
+            time_pattern = null;
         try {
             Date d = df.parse( edit_date.getText().toString() );
-            Date t = tf.parse( edit_time.getText().toString() );
-            if( d == null || t == null ) return;
-            Calendar cal = Calendar.getInstance();
-            cal.setTime( d );
-            Calendar calt = Calendar.getInstance();
-            calt.setTime( t );
-            cal.set( Calendar.HOUR_OF_DAY, calt.get( Calendar.HOUR_OF_DAY ) );
-            cal.set( Calendar.MINUTE, calt.get( Calendar.MINUTE ) );
-            owner.panels.setItemsDate( cal.getTime().getTime() );
+            if( d == null ) {
+                Log.e( TAG, "Cannot parse date " + edit_date.getText().toString() );
+                return;
+            }
+            if( time_pattern != null ) {
+                try {
+                    @SuppressLint("SimpleDateFormat")
+                    SimpleDateFormat tf = new SimpleDateFormat( time_pattern );
+                    Date t = tf.parse( s_t );
+                    if( t != null ) {
+                        Calendar cal = Calendar.getInstance();
+                        cal.setTime( d );
+                        Calendar calt = Calendar.getInstance();
+                        calt.setTime( t );
+                        cal.set( Calendar.HOUR_OF_DAY, calt.get( Calendar.HOUR_OF_DAY ) );
+                        cal.set( Calendar.MINUTE, calt.get( Calendar.MINUTE ) );
+                        cal.set( Calendar.SECOND, calt.get( Calendar.SECOND ) );
+                        owner.panels.setItemsDate( cal.getTime().getTime() );
+                        return;
+                    }
+                } catch( ParseException e ) {
+                    Log.w( TAG, s_t, e );
+                }
+            }
+            owner.panels.setItemsDate( d.getTime() );
         } catch( ParseException e ) {
             Log.e( TAG, edit_time.getText().toString(), e );
         }

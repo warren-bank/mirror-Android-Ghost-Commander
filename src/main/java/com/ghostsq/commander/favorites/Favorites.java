@@ -34,6 +34,10 @@ public class Favorites extends ArrayList<Favorite>
     }
     
     public final void addToFavorites( Uri u, Credentials crd ) {
+        addToFavorites( u, crd, 0 );
+    }
+
+    public final void addToFavorites( Uri u, Credentials crd, int flags ) {
         String comment;
         String schema = u.getScheme();
         if( !Utils.str( schema ) || "fs".equals( schema ) )
@@ -53,16 +57,19 @@ public class Favorites extends ArrayList<Favorite>
             if( lps != null )
                 comment += " " + lps;
         }
-        addToFavorites( u, crd, comment );
+        addToFavorites( u, crd, comment, flags );
     }
+
     public final void addToFavorites( Uri u, Credentials crd, String comment ) {
+        addToFavorites( u, crd, comment, 0 );
+    }
+
+    public final void addToFavorites( Uri u, Credentials crd, String comment, int flags ) {
         removeFromFavorites( u );
         if( crd == null && Favorite.isPwdScreened( u ) )
             crd = searchForPassword( u );
-        Favorite f = new Favorite( u, crd );
+        Favorite f = new Favorite( u, crd, comment, flags );
         add( f );
-        if( comment != null )
-            f.setComment( comment ); 
     }
 
     public final void removeFromFavorites( Uri u ) {

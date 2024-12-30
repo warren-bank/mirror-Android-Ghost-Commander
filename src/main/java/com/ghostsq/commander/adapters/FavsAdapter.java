@@ -152,8 +152,13 @@ public class FavsAdapter extends CommanderAdapterBase {
         if( favs == null || position < 0 || position > numItems )
             return;
         Favorite f = favs.get( position - 1 );
-        if( f != null )
-            commander.Navigate( f.getUri(), f.getCredentials(), null );
+        if( f == null )
+            return;
+        if( f.isFile() ) {
+            commander.Open( f.getUri(), f.getCredentials() );
+            return;
+        }
+        commander.Navigate( f.getUri(), f.getCredentials(), null );
     }
 
     @Override
@@ -258,10 +263,12 @@ public class FavsAdapter extends CommanderAdapterBase {
                     item.sel = false;
                     item.date = null;
                     item.attr = Utils.str( name ) ? uri_s : null;
-                    String scheme = item.uri != null ? item.uri.getScheme() : "";
-                    item.icon_id = CA.getDrawableIconId( scheme );
-                    if( item.icon_id == R.drawable.folder && Utils.str( scheme ) ) {
-                        item.setIcon( CA.getDrawable( ctx, scheme ) );
+                    if( !f.isFile() ) {
+                        String scheme = item.uri != null ? item.uri.getScheme() : "";
+                        item.icon_id = CA.getDrawableIconId( scheme );
+                        if( item.icon_id == R.drawable.folder && Utils.str( scheme ) ) {
+                            item.setIcon( CA.getDrawable( ctx, scheme ) );
+                        }
                     }
                 }
             }

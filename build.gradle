@@ -13,8 +13,8 @@ android {
         applicationId "com.ghostsq.commander"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 469
-        versionName "1.64.1b1"
+        versionCode 470
+        versionName "1.64.1b2"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
     buildFeatures {
@@ -41,15 +41,6 @@ android {
         }
         free {
             dimension "version"
-        }
-        play {
-            dimension "version"
-            minSdkVersion 30
-        }
-        donate {
-            dimension "version"
-            applicationIdSuffix ".donate"
-            versionNameSuffix " (donate)"
         }
     }
     lint {

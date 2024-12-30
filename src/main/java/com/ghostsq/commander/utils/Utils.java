@@ -937,7 +937,7 @@ public final class Utils {
             return ret;
         } else {
             String fmt = "MMM dd yyyy";
-            if( !no_time ) fmt += " hh:mm:ss";
+            if( !no_time ) fmt += " HH:mm:ss";
             return (String)DateFormat.format( fmt, date );
         }
     }
