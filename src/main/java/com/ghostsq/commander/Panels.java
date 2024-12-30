@@ -1049,14 +1049,15 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         c.showMessage( c.getString( R.string.fav_added, Favorite.screenPwd( u ) ) );
     }
 
-    public final void faveSelectedFolder() {
+    public final void faveSelected() {
         CommanderAdapter ca = getListAdapter( true );
         if( ca == null ) return;
         int pos = getSingle( true );
         if( pos < 0 ) return;
+        CommanderAdapter.Item item = (CommanderAdapter.Item)( (ListAdapter)ca ).getItem( pos );
         Uri u = ca.getItemUri( pos );
         if( u == null ) return;
-        favorites.addToFavorites( u, ca.getCredentials() );
+        favorites.addToFavorites( u, ca.getCredentials(), item.dir ? 0 : Favorite.FLG_FILE );
         c.showMessage( c.getString( R.string.fav_added, Favorite.screenPwd( u ) ) );
     }
 

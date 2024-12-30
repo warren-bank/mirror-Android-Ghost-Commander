@@ -862,9 +862,10 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                 menu.add( CM_INTERACTION, Commander.COPY_NAME, CM_INTERACTION, R.string.copy_name );
                 menu.add( CM_INTERACTION, Commander.SHRCT_CMD, CM_INTERACTION, R.string.shortcut );
             }
-            if( acmi.position != 0 && item.dir && num == 1 ) {
+            if( acmi.position != 0 && num == 1 ) {
                 menu.add( CM_INTERACTION, Commander.FAV_FLD, CM_INTERACTION, ctx.getString( R.string.fav_fld, item.name ) );
-                menu.add( CM_INTERACTION, R.id.eq_dir, CM_INTERACTION, ctx.getString( R.string.oth_sh_dir, item.name ) );
+                if( item.dir )
+                    menu.add( CM_INTERACTION, R.id.eq_dir, CM_INTERACTION, ctx.getString( R.string.oth_sh_dir, item.name ) );
             }
             if( acmi.position != 0 && hasFeature( Feature.TOUCH ) ) {
                 Menu cdsm = android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1 ? menu.addSubMenu( CM_SPECIAL, Menu.NONE, CM_SPECIAL, R.string.set_date ) : menu;

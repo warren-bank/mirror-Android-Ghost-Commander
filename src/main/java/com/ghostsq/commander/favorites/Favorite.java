@@ -15,23 +15,25 @@ public class Favorite {
     // store/restore
     private static final String  sep = ",";
     private static final Pattern sep_re = Pattern.compile( sep );
+    public static final int FLG_FILE = 1;
     
     // fields
     private String      id;
     private Uri         uri;
     private String      comment;
     private Credentials credentials;
+    private int         flags;
 
     public Favorite( Uri u ) {
-        this( u, null, null );
+        this( u, null, null, 0 );
     }
     public Favorite( Uri u, Credentials c ) {
-        this( u, c, null );
+        this( u, c, null, 0 );
     }
     public Favorite( String uri_str, String comment_ ) {
-        this( Uri.parse( uri_str ), null, comment_ );
+        this( Uri.parse( uri_str ), null, comment_, 0 );
     }
-    public Favorite( Uri u, Credentials c, String comment_ ) {
+    public Favorite( Uri u, Credentials c, String comment_, int flg ) {
         if( u == null ) u = (new Uri.Builder()).build();
         if( c == null )
             extractCredentialsFromUri( u );
@@ -40,6 +42,7 @@ public class Favorite {
             credentials = c;
         }
         this.comment = comment_;
+        this.flags = flg;
         this.setID( Integer.toHexString( u.hashCode() ) );
     }
 
@@ -68,6 +71,10 @@ public class Favorite {
         this.id = id;
     }
     
+    public boolean isFile() {
+        return ( FLG_FILE & flags ) != 0;
+    }
+
     public static Favorite fromString( String raw, Context ctx ) {
         if( raw == null ) return null;
         try {
@@ -76,18 +83,18 @@ public class Favorite {
             Uri uri = null;
             String comment = null;
             Credentials credentials = null;
+            int flg = 0;
             for( int i = 0; i < flds.length; i++ ) {
                 String s = flds[i];
                 if( s == null || s.length() == 0 ) continue;
                 
                 String sv = unescape( s.substring( 4 ) );
                 if( s.startsWith( "URI=" ) ) uri = Uri.parse( sv ); 
-                else 
-                if( s.startsWith( "CMT=" ) ) comment = sv;
-                else
-                if( s.startsWith( "CRS=" ) ) credentials = Credentials.fromEncryptedString( sv, ctx );
+                else if( s.startsWith( "CMT=" ) ) comment = sv;
+                else if( s.startsWith( "CRS=" ) ) credentials = Credentials.fromEncryptedString( sv, ctx );
+                else if( s.startsWith( "FLG=" ) ) flg = Integer.parseInt( sv );
             }
-            return new Favorite( uri, credentials, comment );
+            return new Favorite( uri, credentials, comment, flg );
         }
         catch( Exception e ) {
             Log.e( TAG, "can't restore " + raw, e );
@@ -103,6 +110,7 @@ public class Favorite {
             ed.putString( "CRS_" + id, credentials.toEncryptedString( ctx ) );
         else
             ed.remove( "CRS_" + id );
+        ed.putInt( "FLG_" + id, flags );
     }
 
     public static void erasePrefs( String id, SharedPreferences.Editor ed ) {
@@ -110,6 +118,7 @@ public class Favorite {
         ed.remove( "CMT_" + id );
         ed.remove( "CRS_" + id );
         ed.remove( "CRD_" + id );
+        ed.remove( "FLG_" + id );
     }
     
     public static Favorite restore( Context ctx, String id, SharedPreferences sp ) {
@@ -124,7 +133,8 @@ public class Favorite {
         crs = sp.getString( "CRS_" + id, null );
         if( crs != null )
             credentials = Credentials.fromEncryptedString( crs, ctx );
-        Favorite f = new Favorite( uri, credentials, comment );
+        int flg = sp.getInt( "FLG_" + id, 0 );
+        Favorite f = new Favorite( uri, credentials, comment, flg );
         f.setID( id );
         return f;
     }
