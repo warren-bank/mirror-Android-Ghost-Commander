@@ -31,6 +31,7 @@ public class Engine extends Thread {
     public    final static int  DELAY = 1300, MILLI = 1000;
     protected final static double PERC = 100.;
     protected static int CUT_LEN = 42;
+    protected Context ctx;
     protected Handler thread_handler = null;
 	protected boolean stop = false;
 	protected String  errMsg = null;
@@ -58,6 +59,10 @@ public class Engine extends Thread {
         thread_handler = h; 
     }
 */    
+
+    public void setContext( Context ctx ) {
+        this.ctx = ctx;
+    }
     protected void setEngineName( String name ) {
         setName( name == null ? getClass().getName() : name );
     }
@@ -176,7 +181,7 @@ public class Engine extends Thread {
     protected final void sendReceiveReq( String[] items, boolean move ) {
         if( thread_handler == null ) return;
         if( items == null || items.length == 0 ) {
-            sendProgress( "???", Commander.OPERATION_FAILED );
+            sendProgress( ctx != null ? ctx.getString( R.string.copy_err ) : "No items", Commander.OPERATION_FAILED );
             return;
         }
         Message msg = thread_handler.obtainMessage( Commander.OPERATION_COMPLETED );

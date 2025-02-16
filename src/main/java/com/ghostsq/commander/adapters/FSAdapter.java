@@ -226,6 +226,8 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             if( item.dir && num == 1 ) {
                 menu.add( CM_SPECIAL, R.id.rescan_dir, CM_SPECIAL, R.string.rescan );
             }
+            if( ".apk".equals( Utils.getFileExt( item.name ) ) )
+                menu.add( CM_SPECIAL, R.id.install, CM_SPECIAL, R.string.install );
             super.populateContextMenu( menu, acmi, num );
         } catch( Exception e ) {
             Log.e( TAG, "", e );

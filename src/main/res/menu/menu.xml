@@ -8,20 +8,27 @@
       <menu>
         <item android:id="@+id/home"
          android:title="@string/home"
-         android:alphabeticShortcut="h"/>
+         android:alphabeticShortcut="h"
+         android:icon="@drawable/ic_menu_home"/>
         <item android:id="@+id/favs"
          android:title="@string/favs"
-         android:alphabeticShortcut="f"/>
+         android:alphabeticShortcut="f"
+         android:icon="@drawable/ic_menu_star"/>
         <item android:id="@+id/add_fav"
          android:title="@string/add_fav"
-         android:alphabeticShortcut="*"/>
+         android:alphabeticShortcut="*"
+         android:icon="@android:drawable/star_off"/>
         <item android:id="@+id/enter"
          android:title="@string/enter"
          android:alphabeticShortcut="d"/>
         <item android:id="@+id/oth_sh_this"
          android:title="@string/oth_sh_this"/>
         <item android:id="@+id/search"
-         android:title="@string/search_file"/>
+         android:title="@string/search_file"
+         android:icon="@drawable/ic_menu_search"/>
+        <item android:id="@+id/trashcan"
+         android:title="@string/trashcan"
+         android:icon="@android:drawable/ic_menu_delete"/>
       </menu>
     </item>
 
@@ -32,16 +39,19 @@
       <menu>
         <item android:id="@+id/by_name"
             android:title="@string/sort_by_name"
-            android:alphabeticShortcut="n"/>
+            android:alphabeticShortcut="n"
+            android:icon="@android:drawable/ic_menu_sort_alphabetically"/>
         <item android:id="@+id/by_ext"
             android:title="@string/sort_by_ext"
             android:alphabeticShortcut="e"/>
         <item android:id="@+id/by_size"
             android:title="@string/sort_by_size"
-            android:alphabeticShortcut="s"/>
+            android:alphabeticShortcut="s"
+            android:icon="@android:drawable/ic_menu_sort_by_size"/>
         <item android:id="@+id/by_date"
             android:title="@string/sort_by_date"
-            android:alphabeticShortcut="m"/>
+            android:alphabeticShortcut="m"
+            android:icon="@android:drawable/ic_menu_recent_history"/>
         <item android:id="@+id/refresh"
              android:title="@string/refresh"
              android:alphabeticShortcut="r"/>
@@ -50,10 +60,12 @@
              android:alphabeticShortcut="+"/>
         <item android:id="@+id/uns_all"
              android:title="@string/unselect_all"
-             android:alphabeticShortcut="-"/>
+             android:alphabeticShortcut="-"
+             android:icon="@drawable/ic_menu_mark"/>
         <item android:id="@+id/swap"
              android:title="@string/swap"
-             android:alphabeticShortcut="u"/>
+             android:alphabeticShortcut="u"
+             android:icon="@drawable/ic_menu_unmark"/>
         </menu>
     </item>
 
@@ -81,7 +93,8 @@
         <item android:id="@+id/rescan"
             android:title="@string/rescan"/>
         <item android:id="@+id/prefs"
-            android:title="@string/prefs"/>
+            android:title="@string/prefs"
+            android:icon="@android:drawable/ic_menu_preferences"/>
         <item android:id="@+id/exit"
             android:title="@string/F10"/>
       </menu>

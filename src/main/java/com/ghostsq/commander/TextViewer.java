@@ -196,10 +196,16 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
         editor.putString( SP_ENC, encoding == null ? "" : encoding );
         editor.putBoolean( SP_NOWRAP, noWrap );
         editor.apply();
+    }
+
+    @Override
+    protected void onStop() {
+        if( BuildConfig.DEBUG ) Log.d( TAG, "Stopping\n" );
+        super.onStop();
         if( loader != null )
             loader.cancel( true );
     }
-    
+
     @Override
     protected void onSaveInstanceState( Bundle toSaveState ) {
         Log.i( TAG, "Saving State: " + encoding );
@@ -267,7 +273,7 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
             mi_su.setVisible( vis );
             return true;
         } catch( Error e ) {
-            e.printStackTrace();
+            Log.e( TAG, "", e );
         }
         return false;
     }
@@ -415,7 +421,10 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
                         is = ca.getContent( uri );
                     }
                 }
-                if( is == null ) return null;
+                if( is == null ) {
+                    publishProgress( owner.getString( R.string.nothing_to_open ) + ( ca != null ? ca.getLatestError() : "" ) );
+                    return null;
+                }
 
                 int buf_sz, avail = is.available();
                 if( avail == 0 ) {
@@ -524,7 +533,16 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
         }
 
         @Override
+        protected void onCancelled( CharSequence cs ) {
+
+        }
+
+        @Override
         protected void onPostExecute( CharSequence cs ) {
+            if( cs == null ) {
+                Log.e( TAG, "No characters were loaded!" );
+                return;
+            }
             Log.v( TAG, "postexecute, size: " + cs.length() );
             if( this.isCancelled() )
                 return;

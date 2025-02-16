@@ -9,6 +9,7 @@ import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.PowerManager;
+import android.text.format.DateFormat;
 import android.util.Log;
 
 import com.ghostsq.commander.Commander;
@@ -338,6 +339,22 @@ public final class FSEngines {
 	    private CommanderAdapterBase cab;
 		private File[]    mList;
 		ArrayList<String> toRemove = null;
+        TrashCan[] trashcans;
+
+        private static class TrashCan {
+            public File file;
+            String path;
+            int    root_pos;
+            public TrashCan( File f ) {
+                file = f;
+                path = f.getAbsolutePath();
+                root_pos = path.indexOf( "/Android/data" );
+            }
+            public boolean isOnSaveDev( String file_path ) {
+                if( root_pos < 0 ) return false;
+                return path.regionMatches( 0, file_path, 0, root_pos );
+            }
+        }
 
         DeleteEngine( CommanderAdapterBase cab, FileItem[] list ) {
             this( cab, new File[list.length] );
@@ -353,6 +370,16 @@ public final class FSEngines {
         public void run() {
             try {
                 cab.Init( null );
+                int trash_mode = cab.getMode( CommanderAdapter.MODE_TRASH );
+                if( trash_mode == CommanderAdapter.TOTRASH_MODE ) {
+                    File[] tcs = ctx.getExternalFilesDirs( "trashcan" );
+                    if( tcs != null ) {
+                        trashcans = new TrashCan[tcs.length];
+                        for( int i = 0; i < tcs.length; i++ ) {
+                            trashcans[i] = new TrashCan( tcs[i] );
+                        }
+                    }
+                }
                 int cnt = deleteFiles( mList );
                 if( toRemove != null ) {
                     String[] to_scan_a = new String[toRemove.size()];
@@ -384,7 +411,19 @@ public final class FSEngines {
                 boolean dir = f.isDirectory();
                 if( dir )
                     cnt += deleteFiles( f.listFiles() );
-                if( f.delete() )
+                boolean ok = false;
+                if( trashcans != null ) {
+                    String file_path = f.getAbsolutePath();
+                    for( TrashCan tc : trashcans ) {
+                        if( tc.isOnSaveDev( file_path ) ) {
+                            File trashed = new File( tc.file, DateFormat.format( "yyyyMMdd HHmmss ", new Date() ) + f.getName() );
+                            ok = f.renameTo( trashed );
+                            break;
+                        }
+                    }
+                } else
+                    ok = f.delete();
+                if( ok )
                     cnt++;
                 else {
                     error( cab.ctx.getString( R.string.cant_del, f.getName() ) );
