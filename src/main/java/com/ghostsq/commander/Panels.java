@@ -63,6 +63,7 @@ import com.ghostsq.commander.favorites.LocationBar;
 import com.ghostsq.commander.root.RootAdapter;
 import com.ghostsq.commander.toolbuttons.ToolButton;
 import com.ghostsq.commander.toolbuttons.ToolButtons;
+import com.ghostsq.commander.utils.AppInstaller;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.ForwardCompat;
 import com.ghostsq.commander.utils.Utils;
@@ -1516,9 +1517,11 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         }
     }
 
-    public final void deleteItems( boolean touch ) {
+    public final void deleteItems( boolean touch, boolean to_trashcan ) {
         SparseBooleanArray cis = getMultiple( touch );
-        if( getListAdapter( true ).deleteItems( cis ) ) {
+        CommanderAdapter ca = getListAdapter( true );
+        ca.setMode( CommanderAdapter.MODE_TRASH, to_trashcan ? CommanderAdapter.TOTRASH_MODE : CommanderAdapter.DELETE_MODE );
+        if( ca.deleteItems( cis ) ) {
             int lowest = Integer.MAX_VALUE;
             for( int i = 0; i < cis.size(); i++ ) {
                 if( !cis.valueAt( i ) ) continue;
@@ -1533,6 +1536,19 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     public final void setItemsDate( long time ) {
         SparseBooleanArray cis = getMultiple( true );
         getListAdapter( true ).setTimestamp( time, cis );
+    }
+
+    public final void installApks() {
+        CommanderAdapter ca = getListAdapter( true );
+        if( !ca.hasFeature( Feature.FS ) ) {
+            c.showError( c.getString( R.string.not_supported ) );
+            return;
+        }
+        File[] ff = ((FSAdapter)ca).bitsToFiles( getMultiple( true ) );
+        if( ff == null || ff.length == 0 )
+            return;
+        AppInstaller ai = new AppInstaller( c );
+        ai.installApk( ff );
     }
 
     // /////////////////////////////////////////////////////////////////////////////////

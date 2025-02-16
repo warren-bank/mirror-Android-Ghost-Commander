@@ -691,7 +691,8 @@ public class SFTPAdapter extends CommanderAdapterBase implements Engines.IReciev
             openedChannels.put( is.hashCode(), c );
             return is;
         } catch( Exception e ) {
-            Log.e( TAG, "Exception on request of the file " + u, e );
+            latestErrorText = e.getMessage() + " Exception on request of the file " + u;
+            Log.e( TAG, latestErrorText, e );
         }
         return null;
     }

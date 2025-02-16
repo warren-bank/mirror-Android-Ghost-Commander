@@ -39,6 +39,7 @@ import com.ghostsq.commander.adapters.SAFAdapter;
 import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.Utils;
 
+import java.io.File;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -48,9 +49,10 @@ import java.util.GregorianCalendar;
 
 public class Dialogs implements DialogInterface.OnClickListener {
     private final static String TAG = "Dialogs";
-    public final static int ARI_DIALOG = 148, ALERT_DIALOG = 193, INPUT_DIALOG = 860, PROGRESS_DIALOG = 493,
+    public final static int ALERT_DIALOG = 193, INPUT_DIALOG = 860, PROGRESS_DIALOG = 493,
             INFO_DIALOG = 864, LOGIN_DIALOG = 995, SELECT_DIALOG = 239, UNSELECT_DIALOG = 762,
-            FILE_EXIST_DIALOG = 328, aSMB_PLG_DIALOG = 275, aSFTP_PLG_DIALOG = 245;
+            FILE_EXIST_DIALOG = 328;
+    private final static String SP_TRASH = "to_trash";
 
     private final static int numDialogTypes = 7;
     protected String toShowInAlertDialog = null, cookie = null, activeFileName, toAppend = null;
@@ -659,8 +661,7 @@ public class Dialogs implements DialogInterface.OnClickListener {
                 toShowInAlertDialog = null;
                 return;
             }
-            if( id == R.id.F8
-                    || id == R.id.F8t ) {
+            if( id == R.id.F8 || id == R.id.F8t ) {
                 AlertDialog ad = (AlertDialog)dialog;
                 ad.setTitle( R.string.delete_title );
                 ArrayList<String> names = new ArrayList<String>();
@@ -683,12 +684,36 @@ public class Dialogs implements DialogInterface.OnClickListener {
                     for( String name : names ) {
                         boolean dir = name.indexOf( "/" ) > 0;
                         if( dir ) sb.append( "<b>" );
-                        sb.append( name );
+                        int l = name.length();
+                        sb.append( l > 32 ? "…" + name.substring( l - 32 ) : name );
                         if( dir ) sb.append( "</b>" );
                         sb.append( "<br/>" );
                     }
                     ( (TextView)ad.findViewById( R.id.preview ) ).setText( Html.fromHtml( sb.toString() ) );
                 } );
+                int tc_vis = View.GONE;
+                CheckBox cb_to_trash = ad.findViewById( R.id.to_trash );
+                File[] tcs = owner.getExternalFilesDirs( "trashcan" );
+                if( tcs != null ) {
+                    for( File tc : tcs ) {
+                        String tc_path = tc.getAbsolutePath();
+                        int p = tc_path.indexOf( "/Android/data" );
+                        if( p > 0 ) {
+                            String base_path = tc_path.substring( 0, p );
+                            CommanderAdapter ca = owner.panels.getListAdapter( true );
+                            if( ca.hasFeature( Feature.LOCAL ) ) {
+                                String cur_path = ca.getUri().getPath();
+                                if( cur_path != null && cur_path.indexOf( base_path ) == 0 && !cur_path.contains( tc_path ) ) {
+                                    SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( owner );
+                                    cb_to_trash.setChecked( shared_pref.getBoolean( SP_TRASH, false ) );
+                                    tc_vis = View.VISIBLE;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                cb_to_trash.setVisibility( tc_vis );
                 return;
             }
             if( id == R.id.donate ) {
@@ -1082,8 +1107,16 @@ public class Dialogs implements DialogInterface.OnClickListener {
             return;
         }
         if( id == R.id.F8
-        || id == R.id.F8t ) {
-            owner.panels.deleteItems( R.id.F8t == dialogId );
+         || id == R.id.F8t ) {
+            boolean to_trash = false;
+            CheckBox cb_to_trash = dialogObj.findViewById( R.id.to_trash );
+            if( cb_to_trash != null && cb_to_trash.getVisibility() == View.VISIBLE ) {
+                to_trash = cb_to_trash.isChecked();
+                SharedPreferences.Editor sp_edit = PreferenceManager.getDefaultSharedPreferences( owner ).edit();
+                sp_edit.putBoolean( SP_TRASH, to_trash );
+                sp_edit.apply();
+            }
+            owner.panels.deleteItems( R.id.F8t == dialogId, to_trash );
             return;
         }
         if( id == R.id.set_date ) {

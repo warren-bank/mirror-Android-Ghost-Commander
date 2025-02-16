@@ -129,6 +129,7 @@ public interface CommanderAdapter {
                             MODE_CASE  = 0x00080,   CASE_SENS = 0x00000,   CASE_IGNORE = 0x00080,
                              MODE_ATTR = 0x00300,     NO_ATTR = 0x00000,     SHOW_ATTR = 0x00100, ATTR_ONLY = 0x0200,
                              MODE_ROOT = 0x00400,  BASIC_MODE = 0x00000,     ROOT_MODE = 0x00400,
+                            MODE_TRASH = 0x00800, DELETE_MODE = 0x00000,  TOTRASH_MODE = 0x00800,
                             MODE_ICONS = 0x03000,   TEXT_MODE = 0x00000,     ICON_MODE = 0x01000, ICON_TINY = 0x2000,
                             LIST_STATE = 0x10000,  STATE_IDLE = 0x00000,    STATE_BUSY = 0x10000,
                             MODE_CLONE = 0x20000, NORMAL_MODE = 0x00000,    CLONE_MODE = 0x20000,
@@ -181,7 +182,7 @@ public interface CommanderAdapter {
     public void populateContextMenu( ContextMenu menu, AdapterView.AdapterContextMenuInfo acmi, int num );
 
     /**
-     * To be used in the gropu parameter of ContextMenu.add()
+     * To be used in the group parameter of ContextMenu.add()
      */
     public final static int CM_NAVIGATION = 0, CM_INFO = 1, CM_OPERATION = 2, CM_SPECIAL = 3, CM_INTEGRATION = 4, CM_INTERACTION = 5;
     
@@ -446,4 +447,8 @@ public interface CommanderAdapter {
      */
     public void setTimestamp( long time, SparseBooleanArray cis );
 
+	/**
+	 * Returns an error text of the latest operation
+	 */
+	public String getLatestError();
 }

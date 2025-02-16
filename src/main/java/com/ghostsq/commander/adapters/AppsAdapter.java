@@ -633,6 +633,11 @@ public class AppsAdapter extends CommanderAdapterBase {
                     sb.append( "\n<b>" ).append( s( R.string.location ) ).append( cs ).append( "</b><small>" ).append( ai.sourceDir ).append( "</small>" );
                     if( ai.publicSourceDir != null && !ai.sourceDir.equals( ai.publicSourceDir ) )
                         sb.append( "\n<small>" ).append( ai.sourceDir ).append( "</small>" );
+                    if( ai.splitPublicSourceDirs != null ) {
+                        for( String spsd : ai.splitPublicSourceDirs ) {
+                            sb.append( "\n<small>" ).append( spsd ).append( "</small>" );
+                        }
+                    }
                     sb.append( "\n<b>" ).append( s( R.string.data_dir ) ).append( cs ).append( "</b>" ).append( ai.dataDir );
                     if( date != null )
                         sb.append( "\n<b>" ).append( s( R.string.inst_date ) ).append( cs ).append( "</b>" ).append( date );
@@ -680,6 +685,8 @@ public class AppsAdapter extends CommanderAdapterBase {
     class CopyFromEngine extends Engine {
         private ArrayList<PackageInfo> pl;
         private CommanderAdapter rcp;
+        private int total_progress = 0, total_items = 0;
+        private long total_size = 0, total_copied = 0;
 
         CopyFromEngine(ArrayList<PackageInfo> list_, CommanderAdapter rcp ) {
             pl = list_;
@@ -696,37 +703,31 @@ public class AppsAdapter extends CommanderAdapterBase {
             } else
                 recipient = null;
             IReceiver receiver = rcp.getReceiver( rcp.getUri() );
-            int  total_progress = 0, total_items = 0;
-            long total_size = 0, total_copied = 0;
             for( int i = 0; i < pl.size(); i++ ) {
                 ApplicationInfo ai = pl.get( i ).applicationInfo;
                 if( ai == null ) continue;
-                File asdf = new File( ai.sourceDir );
-                total_size += asdf .length();
+                total_size += new File( ai.sourceDir ).length();
+                if( ai.splitPublicSourceDirs == null ) continue;
+                for( String spsd : ai.splitPublicSourceDirs ) {
+                    total_size += new File( spsd ).length();
+                }
             }
-            for( int i = 0; i < pl.size(); i++ ) {
-                ApplicationInfo ai = pl.get( i ).applicationInfo;
+            for( PackageInfo pi : pl ) {
+                ApplicationInfo ai = pi.applicationInfo;
                 if( ai != null ) {
                     try {
-                        PackageInfo pi = pm.getPackageInfo( pl.get( i ).packageName, PackageManager.GET_GIDS
+/* why?
+                        PackageInfo pi = pm.getPackageInfo( pi.packageName, PackageManager.GET_GIDS
                                 | PackageManager.GET_PERMISSIONS ); // PackageManager.GET_SIGNATURES
-                        String file_n = pi.packageName + "_" + pi.versionName + ".apk";
-
-                        Uri dest_item_uri = receiver.getItemURI( file_n, false );    // null if does not exist
-                        int res = super.handleItemOnReceiver( AppsAdapter.super.commander, receiver, dest_item_uri, file_n );
-                        if( res == Commander.ABORT ) break;
-                        if( res == Commander.SKIP ) continue;
-
-                        File asdf = new File( ai.sourceDir );
-                        FileInputStream fis = new FileInputStream( ai.sourceDir );
-                        boolean ok = super.copyStreamToReceiver( ctx, receiver, fis, file_n, asdf.length(), new Date( asdf.lastModified() ), total_progress );
-                        if( !ok )
-                            break;
-                        total_copied += asdf.length();
-                        Log.d( TAG, "1 total_progress=" + total_progress );
-                        total_progress = (int)(total_copied * 100 / total_size);
-                        Log.d( TAG, "2 total_progress=" + total_progress );
-                        total_items++;
+*/
+                        String dst_file_n = pi.packageName + "_" + pi.versionName + ".apk";
+                        copyFiles( new File( ai.sourceDir ), receiver, dst_file_n );
+                        if( ai.splitPublicSourceDirs != null ) {
+                            for( String spsd : ai.splitPublicSourceDirs ) {
+                                dst_file_n = pi.packageName + "_" + pi.versionName + "_" + spsd.substring( spsd.lastIndexOf( '/' )+1 );
+                                copyFiles( new File( spsd ), receiver, dst_file_n );
+                            }
+                        }
                     } catch( Exception e ) {
                         Log.e( TAG, "", e );
                         sendProgress( e.getMessage(), Commander.OPERATION_FAILED_REFRESH_REQUIRED );
@@ -739,13 +740,36 @@ public class AppsAdapter extends CommanderAdapterBase {
             }
             sendResult( Utils.getOpReport( ctx, total_items, R.string.copied ) );
         }
+        private boolean copyFiles( File asdf, IReceiver receiver, String dst_file_n ) {
+            try {
+
+                Uri dest_item_uri = receiver.getItemURI( dst_file_n, false );    // null if does not exist
+                int res = super.handleItemOnReceiver( AppsAdapter.super.commander, receiver, dest_item_uri, dst_file_n );
+                if( res == Commander.ABORT ) throw new Exception();
+                if( res == Commander.SKIP ) return false;
+
+                FileInputStream fis = new FileInputStream( asdf );
+                boolean ok = super.copyStreamToReceiver( ctx, receiver, fis, dst_file_n, asdf.length(), new Date( asdf.lastModified() ), total_progress );
+                if( !ok )
+                    return false;
+                total_copied += asdf.length();
+                Log.d( TAG, "1 total_progress=" + total_progress );
+                total_progress = (int)(total_copied * 100 / total_size);
+                Log.d( TAG, "2 total_progress=" + total_progress );
+                total_items++;
+                return true;
+            } catch( Exception e ) {
+                Log.e( TAG, "", e );
+                return false;
+            }
+        }
     }
 
     @Override
     public boolean copyItems( SparseBooleanArray cis, CommanderAdapter to, boolean move ) {
         if( pkgInfos != null ) {
             ArrayList<PackageInfo> pl = bitsToItemsList( cis, pkgInfos );
-            if( pl == null || pl.size() == 0 ) {
+            if( pl == null || pl.isEmpty() ) {
                 notify( s( R.string.copy_err ), Commander.OPERATION_FAILED );
                 return false;
             }

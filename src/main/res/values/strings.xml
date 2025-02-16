@@ -40,6 +40,7 @@
 <string name="remount">Remount</string>
 <string name="hidden">Hidden</string>
 <string name="rescan">Rescan media</string>
+<string name="install">Install</string>
 <string name="favs">Favorites</string>
 <string name="df_dnl">Downloads</string>
 <string name="df_cam">Camera</string>
@@ -190,6 +191,8 @@
 <string name="search">Search (regex):</string>
 <string name="replace_to">Replace with:</string>
 <string name="preview">Preview</string>
+<string name="to_trash">Move to trash can</string>
+<string name="trashcan">Trash can</string>
 <string name="mult_rename_help">Use standard regular expressions to search string patterns in file names and replace what found.\n
 In the replace string use back-reference like $1 to refer to a search group marked with parenthesis.\n
 Use \\$ for the $ sign.\n

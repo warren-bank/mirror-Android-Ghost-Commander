@@ -73,7 +73,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
     protected int thumbnail_size_perc = 100, font_size = 18;
     protected int mode = 0;
     protected boolean ascending = true;
-    protected String parentLink = SLS;
+    protected String parentLink = SLS, latestErrorText;
     protected int numItems = 0;
     protected FilterProps filter;
     protected SearchProps search;
@@ -956,6 +956,13 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
         return sch != null ? sch.toUpperCase() : "";
     }
 
+    @Override
+	public String getLatestError() {
+        String tmp = latestErrorText;
+        latestErrorText = null;
+        return tmp;
+    }
+
     /*
      * public final void showMessage( String s ) { Toast.makeText(
      * commander.getContext(), s, Toast.LENGTH_LONG ).show(); }
@@ -963,5 +970,4 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
     protected final String s( int r_id ) {
         return ctx.getString( r_id );
     }
-
 }

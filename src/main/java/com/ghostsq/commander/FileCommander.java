@@ -846,6 +846,12 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 Navigate( Uri.parse( MountAdapter.DEFAULT_LOC ), null, null );
                 return;
             }
+            if( id == R.id.trashcan ) {
+                File tc = getExternalFilesDir( "trashcan" );
+                if( tc != null )
+                    Navigate( Uri.parse( tc.getAbsolutePath() ), null, null );
+                return;
+            }
             if( id == R.id.search ) {
                 showSearchDialog();
                 return;
@@ -965,6 +971,10 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             }
             if( id == R.id.compare ) {
                 panels.compareItems();
+                return;
+            }
+            if( id == R.id.install ) {
+                panels.installApks();
                 return;
             }
             if( id == R.id.touch ) {
@@ -1475,6 +1485,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
 
     @Override
     public boolean startEngine( Engine e ) {
+        e.setContext( getApplicationContext() );
         if( background_work != null ) {
             background_work.start( e );
             return true;
