@@ -49,7 +49,7 @@ public interface CommanderAdapter {
         public  int       icon_id = -1;
         private Drawable  thumbnail;
         private long      thumbnailUsed;
-        public  int       colorCache = 0, width = -1, height = -1;
+        public  int       colorCache = 0, width = -1, height = -1, position = -1;
         public  boolean   need_thumb = false, no_thumb = false, thumb_is_icon = false, thumb_pending = false;
         public  Item() {}
         public  Item( String name_ )    { name = name_; }

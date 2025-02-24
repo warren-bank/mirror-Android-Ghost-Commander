@@ -82,7 +82,7 @@
                 <data android:scheme="content" />
                 <data android:mimeType="inode/directory" />
             </intent-filter>
-            <intent-filter android:label="Folder">
+            <intent-filter android:label="Folder" tools:ignore="AppLinkUrlError">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="resource/folder" />
@@ -93,6 +93,7 @@
                 <data android:mimeType="application/x-zip-compressed" />
                 <data android:mimeType="application/zip" />
                 <data android:pathPattern=".*\.zip" />
+                <data android:pathPattern=".*\.xapk" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEARCH_LONG_PRESS"/>

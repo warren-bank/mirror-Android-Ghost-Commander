@@ -147,7 +147,7 @@ public class ZipAdapter extends CommanderAdapterBase implements Engines.IRecieve
             return commander.startEngine( reader );
         } catch( Exception e ) {
             commander.showError( "Exception: " + e );
-            e.printStackTrace();
+            Log.e( TAG, String.valueOf( tmp_uri ), e );
         }
         notify( "Fail", Commander.OPERATION_FAILED );
         return false;

@@ -7,6 +7,7 @@ import android.preference.PreferenceManager;
 import android.text.format.Formatter;
 import android.util.Log;
 
+import com.ghostsq.commander.BuildConfig;
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.SearchProps;
@@ -156,7 +157,7 @@ public final class ZipEngines {
                 if( e == null )
                     continue;
                 String entry_name = owner.fixName( e );
-                Log.v( TAG, "Found an Entry: " + entry_name );
+                if( BuildConfig.DEBUG ) Log.v( TAG, "Found an Entry: " + entry_name );
                 if( entry_name == null || fld_path.compareToIgnoreCase( entry_name ) == 0 )
                     continue;
                 /*
@@ -380,7 +381,7 @@ public final class ZipEngines {
                     }
                     result.append( "\n<b>CRC32:</b> " );
                     result.append( Long.toHexString( f.getCrc() ) );
-                    result.append( "\n" );
+                    result.append( "\n\n" );
                     result.append( f.getFileComment() );
                 }
             }

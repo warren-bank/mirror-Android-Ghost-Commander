@@ -124,6 +124,7 @@
 <string name="create_zip">Create a new ZIP file</string>
 <string name="create_zip_title">Create ZIP file</string>
 <string name="extract_zip">Extract ZIP</string>
+<string name="open_zip">Open as ZIP</string>
 <string name="touch">Touch</string>
 <string name="set_date">Change Date</string>
 <string name="file_name">File</string>

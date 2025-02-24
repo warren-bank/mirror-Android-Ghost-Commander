@@ -48,7 +48,7 @@ public final class Utils {
              C_DROID = "d", C_BOOK = "b", C_IMAGE = "i", C_MARKUP = "m", C_APP = "x", C_PDF = "p", C_UNKNOWN = "u";
     public static String MIME_ALL = "*/*";
 
-    private static String[][] mimes = { // should be sorted!
+    private static final String[][] mimes = { // should be sorted!
             { ".3gp",  "audio/3gpp", C_AUDIO },
             { ".3gpp", "audio/3gpp", C_AUDIO },
             { ".7z",   "application/x-7z-compressed", C_ZIP },
@@ -56,6 +56,7 @@ public final class Utils {
             { ".aiff", "audio/x-aiff", C_AUDIO },
             { ".amr",  "audio/amr", C_AUDIO },
             { ".apk",  "application/vnd.android.package-archive", C_DROID },
+            { ".apks", "application/x-apks", C_DROID },
             { ".arc",  "application/x-freearc", C_ZIP },
             { ".arj",  "application/x-arj", C_ZIP },
             { ".arw",  "image/x-sony-arw", C_IMAGE },
@@ -74,6 +75,7 @@ public final class Utils {
             { ".css",  "text/css", C_MARKUP },
             { ".csv",  "text/csv", C_TEXT },
             { ".db",   "application/x-sqlite3", C_APP },
+            { ".deb",  "application/x-debian-package", C_APP },
             { ".dex",  "application/octet-stream", C_DROID },
             { ".djv",  "image/vnd.djvu", C_IMAGE },
             { ".djvu", "image/vnd.djvu", C_IMAGE },
@@ -161,6 +163,7 @@ public final class Utils {
             { ".webp", "image/webp", C_IMAGE },
             { ".wma",  "audio/x-ms-wma", C_AUDIO },
             { ".wmv",  "video/x-ms-wmv", C_VIDEO }, 
+            { ".xapk", "application/xapk", C_DROID },
             { ".xhtml","application/xhtml+xml", C_MARKUP },
             { ".xls",  "application/vnd.ms-excel", C_OFFICE },
             { ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", C_OFFICE },

@@ -1540,15 +1540,21 @@ public class Panels implements AdapterView.OnItemSelectedListener,
 
     public final void installApks() {
         CommanderAdapter ca = getListAdapter( true );
-        if( !ca.hasFeature( Feature.FS ) ) {
+        if( !ca.hasFeature( Feature.REAL ) ) {
             c.showError( c.getString( R.string.not_supported ) );
             return;
         }
-        File[] ff = ((FSAdapter)ca).bitsToFiles( getMultiple( true ) );
-        if( ff == null || ff.length == 0 )
-            return;
         AppInstaller ai = new AppInstaller( c );
-        ai.installApk( ff );
+        if( ca.hasFeature( CommanderAdapter.Feature.FS ) ) {
+            File[] ff = ((FSAdapter)ca).bitsToFiles( getMultiple( true ) );
+            if( ff == null || ff.length == 0 ) return;
+            ai.fromFiles( ff );
+        } else {
+            CommanderAdapter.Item[] items = ( (CommanderAdapterBase)ca ).bitsToItems( getMultiple( true ) );
+            if( items == null || items.length == 0 ) return;
+            ai.fromItems( ca, items );
+        }
+        c.startEngine( ai );
     }
 
     // /////////////////////////////////////////////////////////////////////////////////

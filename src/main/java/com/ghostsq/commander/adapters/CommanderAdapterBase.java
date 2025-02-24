@@ -758,8 +758,11 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                     int k = cis.keyAt( i );
                     if( k > 0 ) {
                         Object io = getItem( k );
-                        if( io instanceof Item )
-                            res[j++] = (Item)io;
+                        if( io instanceof Item ) {
+                            Item item = (Item)io;
+                            item.position = k;
+                            res[j++] = item;
+                        }
                     }
                 }
             return res;
@@ -829,11 +832,15 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
             if( hasFeature( Feature.SZ ) )
                 menu.add( CM_INFO, R.id.szt, CM_INFO, R.string.show_size );
 
-            if( hasFeature( Feature.REAL ) && file && num == 1 ) {
-                Menu cssm = android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1 ? menu.addSubMenu( CM_INFO, Menu.NONE, CM_INFO, R.string.checksum ) : menu;
-                cssm.add( CM_INFO, R.id.sha1,   CM_INFO, "SHA1" );
-                cssm.add( CM_INFO, R.id.sha256, CM_INFO, "SHA256" );
-                cssm.add( CM_INFO, R.id.md5,    CM_INFO, "MD5" );
+            if( hasFeature( Feature.REAL ) && file ) {
+                if( num == 1 ) {
+                    Menu cssm = android.os.Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1 ? menu.addSubMenu( CM_INFO, Menu.NONE, CM_INFO, R.string.checksum ) : menu;
+                    cssm.add( CM_INFO, R.id.sha1, CM_INFO, "SHA1" );
+                    cssm.add( CM_INFO, R.id.sha256, CM_INFO, "SHA256" );
+                    cssm.add( CM_INFO, R.id.md5, CM_INFO, "MD5" );
+                }
+                if( ".apk".equals( Utils.getFileExt( item.name ) ) )
+                    menu.add( CM_SPECIAL, R.id.install, CM_SPECIAL, R.string.install );
             }
             if( num <= 1 ) {
                 if( hasFeature( Feature.F2 ) )

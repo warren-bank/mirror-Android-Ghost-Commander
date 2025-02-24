@@ -16,7 +16,6 @@ import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
 import android.widget.AdapterView;
 
-import com.ghostsq.commander.BuildConfig;
 import com.ghostsq.commander.Commander;
 import com.ghostsq.commander.R;
 import com.ghostsq.commander.SearchProps;
@@ -214,20 +213,39 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             Item item = (Item)getItem( acmi.position );
             if( item.dir && num == 1 ) {
                 String path = acmi.position == 0 ? uri.toString() : ( (FileItem)item ).f().getAbsolutePath();
-                if( !"play".equals( BuildConfig.FLAVOR ) )
-                    menu.add( CM_NAVIGATION, R.id.open_via_SAF, CM_NAVIGATION, R.string.saf );
+                menu.add( CM_NAVIGATION, R.id.open_via_SAF, CM_NAVIGATION, R.string.saf );
             }
-            if( acmi.position != 0 ) {
-                if( !item.dir && ".zip".equals( Utils.getFileExt( item.name ) ) ) {
+            if( acmi.position != 0 && !item.dir ) {
+                String ext = Utils.getFileExt( item.name );
+                if( ".zip".equals( ext ) ) {
                     menu.add( CM_OPERATION, R.id.open_zip, CM_OPERATION, R.string.open_as );
                     menu.add( CM_OPERATION, R.id.extract,  CM_OPERATION, R.string.extract_zip );
+                } else
+                if( ".apk".equals( ext ) ||
+                   ".apks".equals( ext ) ||
+                   ".xapk".equals( ext ) ||
+                   ".xslx".equals( ext ) ||
+                   ".docx".equals( ext ) ||
+                   ".pptx".equals( ext ) ||
+                    ".odg".equals( ext ) ||
+                    ".odt".equals( ext ) ||
+                    ".ods".equals( ext ) ||
+                    ".jar".equals( ext ) ||
+                    ".war".equals( ext ) ||
+                    ".ear".equals( ext ) ||
+                   ".epub".equals( ext ) ||
+                    ".xpi".equals( ext ) ||
+                    ".cbz".equals( ext ) ||
+                    ".cbr".equals( ext ) ) {
+                    menu.add( CM_OPERATION, R.id.open_zip, CM_OPERATION, R.string.open_zip );
                 }
+                if( ".apks".equals( ext ) ||
+                    ".xapk".equals( ext ) )
+                    menu.add( CM_SPECIAL, R.id.install, CM_SPECIAL, R.string.install );
             }
             if( item.dir && num == 1 ) {
                 menu.add( CM_SPECIAL, R.id.rescan_dir, CM_SPECIAL, R.string.rescan );
             }
-            if( ".apk".equals( Utils.getFileExt( item.name ) ) )
-                menu.add( CM_SPECIAL, R.id.install, CM_SPECIAL, R.string.install );
             super.populateContextMenu( menu, acmi, num );
         } catch( Exception e ) {
             Log.e( TAG, "", e );
