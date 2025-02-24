@@ -11,13 +11,13 @@ public class APKInstallCallback extends Service {
     private static final String TAG = "APKInstallCallback";
 
     @Override
-    public int onStartCommand( Intent intent, int flags, int startId ) {
-        Log.d( TAG, "Intent: " + intent );
-        int status = intent.getIntExtra( PackageInstaller.EXTRA_STATUS, -999 );
+    public int onStartCommand( Intent in, int flags, int startId ) {
+        Log.d( TAG, "Intent: " + in );
+        int status = in.getIntExtra( PackageInstaller.EXTRA_STATUS, -999 );
         switch( status ) {
             case PackageInstaller.STATUS_PENDING_USER_ACTION:
                 Log.d( TAG, "Requesting user confirmation for installation" );
-                Intent confirmationIntent = intent.getParcelableExtra( Intent.EXTRA_INTENT );
+                Intent confirmationIntent = in.getParcelableExtra( Intent.EXTRA_INTENT );
                 if( confirmationIntent != null ) {
                     confirmationIntent.addFlags( Intent.FLAG_ACTIVITY_NEW_TASK );
                     try {
@@ -34,6 +34,10 @@ public class APKInstallCallback extends Service {
             case PackageInstaller.STATUS_FAILURE:
                 Toast.makeText( this, "Installation failed", Toast.LENGTH_LONG ).show();
                 Log.d( TAG, "Installation failed" );
+                break;
+            case PackageInstaller.STATUS_FAILURE_ABORTED:
+                Toast.makeText( this, "Installation aborted", Toast.LENGTH_LONG ).show();
+                Log.d( TAG, "Installation aborted " + in );
                 break;
             case PackageInstaller.STATUS_FAILURE_INCOMPATIBLE:
                 Toast.makeText( this, "Incompatible", Toast.LENGTH_LONG ).show();

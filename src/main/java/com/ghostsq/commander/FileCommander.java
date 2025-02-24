@@ -867,9 +867,14 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 return;
             }
             if( id == R.id.open_zip ) {
-                Dialogs di = obtainDialogsInstance( R.id.open_zip );
-                di.setActiveFile( panels.getSelectedItemName( true, true ) );
-                di.showDialog();
+                String path = panels.getSelectedItemName( true, true );
+                if( !Utils.str( path ) ) return;
+                if( ".zip".equals( Utils.getFileExt( path ) ) ) {
+                    Dialogs di = obtainDialogsInstance( R.id.open_zip );
+                    di.setActiveFile( path );
+                    di.showDialog();
+                } else
+                    Navigate( Uri.parse( path ).buildUpon().scheme( "zip" ).build(), null, null );
                 return;
             }
             if( id == R.id.extract ) {
