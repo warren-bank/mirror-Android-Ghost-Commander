@@ -507,6 +507,7 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
                 Log.e( TAG, uri.toString(), e );
                 publishProgress( owner.getString( R.string.failed ) + e.getLocalizedMessage() );
             }
+            owner.cancelProgress();
             return null;
         }
 
