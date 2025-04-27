@@ -787,7 +787,6 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
         case TGL:
         case HOME:
         case ENTER:
-        case SEND:
         case ADD_FAV:
         case FAVS:
         case SDCARD:
@@ -814,6 +813,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
         case  HIDDEN:
         case  REFRESH:
         case CHECKABLE:
+        case SEND:
             return hasFeature( Feature.REAL );
         case REAL:
         default: return false;

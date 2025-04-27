@@ -57,6 +57,7 @@ import com.ghostsq.commander.adapters.CA;
 import com.ghostsq.commander.adapters.CommanderAdapter;
 import com.ghostsq.commander.adapters.CommanderAdapter.Item;
 import com.ghostsq.commander.adapters.Engine;
+import com.ghostsq.commander.adapters.HomeAdapter;
 import com.ghostsq.commander.adapters.MediaScanEngine;
 import com.ghostsq.commander.adapters.SAFAdapter;
 import com.ghostsq.commander.root.MountAdapter;
@@ -695,7 +696,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     }
 
     public final boolean backExit() {
-        if( back_exits ) {
+        if( back_exits || panels.getListAdapter( true ) instanceof HomeAdapter ) {
             finish();
             return true;
         }
@@ -1051,8 +1052,8 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         }
         if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ) {
             String scheme = uri.getScheme();
-            if( !Utils.str( scheme ) || "file".equals( scheme ) ) {
-                if( Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q ) {
+            if( !Utils.str( scheme ) || "file".equals( scheme )  ) {
+                if( Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q || BuildConfig.FLAVOR.equals( "root" ) ) {
                     String[] perms = new String[] {
                         Manifest.permission.READ_EXTERNAL_STORAGE,
                         Manifest.permission.WRITE_EXTERNAL_STORAGE

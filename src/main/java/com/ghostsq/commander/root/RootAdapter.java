@@ -188,7 +188,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
 
                 if( isStopReq() ) break; 
                 String ln = br.readLine();
-                Log.d( TAG, "in: " + ln );
+                if( BuildConfig.DEBUG ) Log.v( TAG, "in: " + ln );
                 if( /*ln == null ||*/ ln.startsWith( EOL ) ) {
                     Log.d( TAG, "EOL found ");
                     break;
@@ -1105,7 +1105,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
                     Log.v( TAG, "Waiting loop " + i );
                     synchronized( this ) {
                         //Log.v( TAG, "Waiting the stream can be closed " + i );
-                        wait( 500 );
+                        wait( 50 );
                         if( empty ) {
                             //Log.v( TAG, "We know the stream is empty, so won't let other thread waste precious time!" );
                             break;
@@ -1126,7 +1126,7 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
                 }
                 if( ebr.ready() ) {
                     String err_str = ebr.readLine();
-                    if( err_str.trim().length() > 0 ) {
+                    if( !err_str.trim().isEmpty() ) {
                         Log.e( TAG, "Error:\n" + err_str );
                     }
                 }
@@ -1138,9 +1138,9 @@ public class RootAdapter extends CommanderAdapterBase implements IReciever {
                 try {
                     if( osw != null ) osw.close();
                     if( ebr != null ) ebr.close();
-                    if( is  != null ) is.close();
+                    if( is  != null )  is.close();
                 } catch( IOException e ) {
-                    e.printStackTrace();
+                    Log.e( TAG, "", e );
                 }
             }
         }
