@@ -297,10 +297,12 @@ public class Dialogs implements DialogInterface.OnClickListener {
         java.text.DateFormat df;
         Calendar cal = Calendar.getInstance();
         Button   button;
+        CheckBox cb;
 
-        public DatePickerButton( Context ctx, Button button_ ) {
+        public DatePickerButton( Context ctx, Button button_, CheckBox cb_ ) {
             df = DateFormat.getDateFormat( ctx );
             button = button_;
+            cb = cb_;
             CharSequence cs = button.getText();
             if( cs == null || cs.length() == 0 )
                 button.setText( df.format( cal.getTime() ) );
@@ -318,6 +320,7 @@ public class Dialogs implements DialogInterface.OnClickListener {
                     public void onDateSet( DatePicker vw, int y, int m, int d ) {
                         Calendar cda = new GregorianCalendar( y, m, d );
                         button.setText( df.format( cda.getTime() ) );
+                        if( cb != null ) cb.setChecked( true );
                     }
               }, cal.get( Calendar.YEAR ) ,
                  cal.get( Calendar.MONTH ),
@@ -570,10 +573,10 @@ public class Dialogs implements DialogInterface.OnClickListener {
                     edit.setWidth( owner.getWidth() - 90 );
                 return;
             }
-            if( id == R.id.filter ) {
-                dialog.setTitle( R.string.filter );
-            }
-            if( id == R.id.find ) {
+            if( id == R.id.find || id == R.id.filter ) {
+                if( id == R.id.filter ) {
+                    dialog.setTitle( R.string.filter );
+                } else
                 if( id == R.id.find ) {
                     dialog.setTitle( R.string.search_title );
                     if( prompt != null )
@@ -608,9 +611,10 @@ public class Dialogs implements DialogInterface.OnClickListener {
                 java.text.DateFormat df = null;
                 Button mod_after_date = (Button)dialog.findViewById( R.id.mod_after_date );
                 if( mod_after_date != null ) {
-                    new DatePickerButton( owner, mod_after_date );
+                    CheckBox cb_ma = dialogObj.findViewById( R.id.mod_after );
+                    new DatePickerButton( owner, mod_after_date, cb_ma );
                     if( q != null && q.mod_after != null ) {
-                        ( (CheckBox)dialogObj.findViewById( R.id.mod_after ) ).setChecked( true );
+                        cb_ma.setChecked( true );
                         if( df == null ) df = DateFormat.getDateFormat( owner );
                         mod_after_date.setText( df.format( q.mod_after ) );
                     }
@@ -618,9 +622,10 @@ public class Dialogs implements DialogInterface.OnClickListener {
 
                 Button mod_before_date = (Button)dialog.findViewById( R.id.mod_before_date );
                 if( mod_before_date != null ) {
-                    new DatePickerButton( owner, mod_before_date );
+                    CheckBox cb_mb = dialogObj.findViewById( R.id.mod_before );
+                    new DatePickerButton( owner, mod_before_date, cb_mb );
                     if( q != null && q.mod_before != null ) {
-                        ( (CheckBox)dialogObj.findViewById( R.id.mod_before ) ).setChecked( true );
+                        cb_mb.setChecked( true );
                         if( df == null ) df = DateFormat.getDateFormat( owner );
                         mod_before_date.setText( df.format( q.mod_before ) );
                     }
