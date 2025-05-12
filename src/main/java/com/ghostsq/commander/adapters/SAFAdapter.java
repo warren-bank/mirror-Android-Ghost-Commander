@@ -259,9 +259,11 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
             int nsp = currentPath.indexOf( '/', 9 );
             sb.append( nsp >= 0 ? currentPath.substring( 9, nsp ) : currentPath.substring( 9 ) );
         }
-        if( sb.length() > 0 )
-            sb.append( ", " );
-        sb.append( getVolumeInfo( false ) );
+        String vi = getVolumeInfo( false );
+        if( vi != null ) {
+            if( sb.length() > 0 ) sb.append( ", " );
+            sb.append( vi );
+        }
         return sb.toString();
     }
 
@@ -888,12 +890,11 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
     }
 
     public static String getVolumeInfo( Context ctx, Uri u, boolean as_html ) {
-        try {
-            if( !DocumentsContract.isDocumentUri( ctx, u ) && isTreeUri( u ) ) {
-                u = DocumentsContract.buildDocumentUriUsingTree( u,
-                        DocumentsContract.getTreeDocumentId( u ) );
-            }
-            ParcelFileDescriptor fd = ctx.getContentResolver().openFileDescriptor( u, "r" );
+        if( !DocumentsContract.isDocumentUri( ctx, u ) && isTreeUri( u ) ) {
+            u = DocumentsContract.buildDocumentUriUsingTree( u,
+                    DocumentsContract.getTreeDocumentId( u ) );
+        }
+        try( ParcelFileDescriptor fd = ctx.getContentResolver().openFileDescriptor( u, "r" ) ) {
             if( fd == null ) {
                 Log.e( TAG, "Can't get the file descriptor for " + u );
                 return null;
@@ -910,8 +911,9 @@ public class SAFAdapter extends CommanderAdapterBase implements Engines.IRecieve
                 res = res.replaceAll( "(</?\\w+?>)", "" ).replace( "\n", ", " );
             }
             return res;
-        } catch( FileNotFoundException | ErrnoException e ) {
-            Log.e( TAG, "URI: " + u, e );
+        } catch( IOException | ErrnoException e ) {
+            if( BuildConfig.DEBUG )
+                Log.e( TAG, "URI: " + u, e );
         }
         return null;
     }

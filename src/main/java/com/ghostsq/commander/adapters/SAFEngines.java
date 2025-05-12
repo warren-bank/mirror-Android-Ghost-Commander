@@ -28,6 +28,7 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import static com.ghostsq.commander.adapters.CommanderAdapter.MODE_DIRSZ;
 import static com.ghostsq.commander.adapters.CommanderAdapter.SHOW_DIRSZ;
@@ -213,6 +214,16 @@ public final class SAFEngines {
         }
     }
 
+    public static int getFlags( ContentResolver cr, Uri uri ) throws Exception {
+        Cursor c = cr.query( uri, null, null, null, null );
+        if( c == null )
+            return 0;
+        c.moveToFirst();
+        int ci = c.getColumnIndex( DocumentsContract.Document.COLUMN_FLAGS );
+        if( ci < 0 ) return 0;
+        return c.getInt( ci );
+    }
+
     public static class CopyFromEngine extends Engine {
         private SAFAdapter.SAFItem[] mList;
         private SAFAdapter owner;
@@ -283,13 +294,17 @@ public final class SAFEngines {
                     int res = super.handleItemOnReceiver( owner.commander, receiver, dest_item_uri, name, item.date != null ? item.date.getTime() : -1, item.size );
                     if( res == Commander.ABORT ) break;
                     if( res == Commander.SKIP ) continue;
-                    if( dest_is_SAF && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N ) {
+                    if( dest_is_SAF && android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+                            Objects.equals( dest_dir_uri.getAuthority(), u.getAuthority() ) ) {
                         try {
-                            Uri new_uri;
+                            int flags = SAFEngines.getFlags( cr, u );
+                            Uri new_uri = null;
                             if( move ) {
-                                new_uri = DocumentsContract.moveDocument( cr, u, owner.getParent( u ), dest_dir_uri );
+                                if( ( flags & Document.FLAG_SUPPORTS_MOVE ) != 0 )
+                                    new_uri = DocumentsContract.moveDocument( cr, u, SAFAdapter.getParent( u ), dest_dir_uri );
                             } else {
-                                new_uri = DocumentsContract.copyDocument( cr, u, dest_dir_uri );
+                                if( ( flags & Document.FLAG_SUPPORTS_COPY ) != 0 )
+                                    new_uri = DocumentsContract.copyDocument( cr, u, dest_dir_uri );
                             }
                             if( new_uri != null) {
                                 cnt++;

@@ -52,7 +52,7 @@ final public class CA {
      public static final int     dav_schema_h =  "https".hashCode();
 
     public final static boolean isLocal( String scheme ) {
-        return scheme == null || scheme.length() == 0 || "file".equals( scheme );
+        return scheme == null || scheme.isEmpty() || "file".equals( scheme );
     }
 
     public static CommanderAdapter CreateAdapter( Uri uri, Commander c ) {

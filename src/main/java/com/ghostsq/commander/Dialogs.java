@@ -615,7 +615,7 @@ public class Dialogs implements DialogInterface.OnClickListener {
                     new DatePickerButton( owner, mod_after_date, cb_ma );
                     if( q != null && q.mod_after != null ) {
                         cb_ma.setChecked( true );
-                        if( df == null ) df = DateFormat.getDateFormat( owner );
+                        df = DateFormat.getDateFormat( owner );
                         mod_after_date.setText( df.format( q.mod_after ) );
                     }
                 }
