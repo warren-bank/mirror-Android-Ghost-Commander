@@ -205,6 +205,13 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
             ca.prepareToDestroy();
             ca = null;
         }
+        Log.d( TAG, "Deleting cached files..." );
+        File pictvw_f = getApplicationContext().getDir( "pictvw", Context.MODE_PRIVATE );
+        if( pictvw_f != null ) {
+            File[] ff = pictvw_f.listFiles();
+            if( ff != null )
+                for( File f : ff ) f.delete();
+        }
     }
 
     @Override
@@ -489,14 +496,16 @@ public class PictureViewer extends Activity implements View.OnTouchListener,
                                 fn = picture_viewer.getIntent().getType().replace( '/', '_' );
                             f = new File( pictvw_f, fn );
                             picture_viewer.temp_file_path = f.getAbsolutePath();
-                            fos = new FileOutputStream( f );
-                            // input - the content from adapter
-                            is = ca.getContent( u );
-                            if( is == null ) return;
-                            int n;
-                            while( ( n = is.read( buf ) ) != -1 ) {
-                                Thread.sleep( 1 );
-                                fos.write( buf, 0, n );
+                            if( !f.isFile() ) {
+                                fos = new FileOutputStream( f );
+                                // input - the content from adapter
+                                is = ca.getContent( u );
+                                if( is == null ) return;
+                                int n;
+                                while( ( n = is.read( buf ) ) != -1 ) {
+                                    Thread.sleep( 1 );
+                                    fos.write( buf, 0, n );
+                                }
                             }
                         } catch( Throwable e ) {
                             throw e;

@@ -12,8 +12,8 @@ android {
     defaultConfig {
         applicationId "com.ghostsq.commander"
         minSdkVersion 21
-        versionCode 473
-        versionName "1.64.1b5"
+        versionCode 474
+        versionName "1.64.1b6"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
     buildFeatures {

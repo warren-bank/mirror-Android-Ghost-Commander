@@ -113,6 +113,7 @@ public class HomeAdapter extends CommanderAdapterBase {
             return true;
         case HOME:
         case SORTING:
+        case SCROLL:
             return false;
         default: return super.hasFeature( feature );
         }
