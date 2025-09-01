@@ -8,6 +8,7 @@ import android.content.SharedPreferences;
 import android.text.Spannable;
 import android.text.style.BackgroundColorSpan;
 import android.text.style.ForegroundColorSpan;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
@@ -142,5 +143,13 @@ public abstract class TextActivityBase extends Activity implements DialogInterfa
         ForegroundColorSpan[] fspans = sp.getSpans( 0, sp.length(), ForegroundColorSpan.class );
         for( ForegroundColorSpan fcs : fspans )
             sp.removeSpan( fcs );
+    }
+
+    // --- TextSearcher.SearchSink ---
+    
+    @Override
+    public void error( String s ) {
+        Toast.makeText( this, getString( R.string.failed ) + s, Toast.LENGTH_LONG ).show();
+        Log.e( TAG, s );
     }
 }
