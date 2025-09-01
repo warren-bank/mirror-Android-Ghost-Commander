@@ -1,7 +1,5 @@
 package com.ghostsq.commander.utils;
 
-import android.text.Selection;
-import android.text.Spannable;
 import android.util.Log;
 
 import java.util.ArrayList;
@@ -13,7 +11,7 @@ import static java.util.regex.Pattern.CASE_INSENSITIVE;
 
 public class TextSearcher {
     public  final static String TAG = TextSearcher.class.getSimpleName();
-    private SearchSink   sink;
+    private final SearchSink sink;
     private CharSequence cs;
     private int          textLen;
     private Pattern      searchPattern;
@@ -26,6 +24,7 @@ public class TextSearcher {
 
     public interface SearchSink {
         void found( int beg, int end );
+        void error( String s );
     }
 
     public TextSearcher( SearchSink sink ) {
@@ -40,7 +39,11 @@ public class TextSearcher {
 
     public final void setSearchRegEx( String ss, boolean ignore_case, boolean words ) {
         wholeWords = words;
-        searchPattern = Pattern.compile( ss, ignore_case ? CASE_INSENSITIVE : 0 );
+        try {
+            searchPattern = Pattern.compile( ss, ignore_case ? CASE_INSENSITIVE : 0 );
+        } catch( java.util.regex.PatternSyntaxException e ) {
+            sink.error( e.getMessage() );
+        }
         reset();
     }
 

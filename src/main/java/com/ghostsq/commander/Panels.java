@@ -234,8 +234,8 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                 tb_holder.removeAllViews();
                 SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences( c );
 
-                boolean show_hotkeys = sharedPref.getBoolean( "show_hotkeys", true );
-                boolean show_icons   = sharedPref.getBoolean( "show_emoji", false );
+                boolean show_hotkeys = sharedPref.getBoolean( "show_hotkeys", false );
+                boolean show_icons   = sharedPref.getBoolean( "show_emoji", true );
                 boolean show_caption = sharedPref.getBoolean( "show_caption", true );
 
                 Utils.changeLanguage( c );

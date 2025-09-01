@@ -248,12 +248,12 @@
                         android:key="show_hotkeys"
                         android:title="@string/show_hotkeys"
                         android:summary="@string/summary_show_hotkeys"
-                        android:defaultValue="true"/>
+                        android:defaultValue="false"/>
                 <CheckBoxPreference
                         android:key="show_emoji"
                         android:title="@string/show_emoji"
                         android:summary="@string/summary_show_emoji"
-                        android:defaultValue="false"/>
+                        android:defaultValue="true"/>
                 <CheckBoxPreference
                         android:key="show_caption"
                         android:title="@string/show_caption"
