@@ -7,8 +7,8 @@ import java.util.Comparator;
 
 
 public class ItemComparator implements Comparator<Item> {
-    int type;
-    boolean case_ignore, ascending;
+    protected int type;
+    protected boolean case_ignore, ascending;
     public ItemComparator( int type_, boolean case_ignore_, boolean ascending_ ) {
         type = type_;
         case_ignore = case_ignore_ && ( type_ == CommanderAdapter.SORT_EXT || 
@@ -49,7 +49,7 @@ public class ItemComparator implements Comparator<Item> {
                             CMP_NOT_DATE = 0x07, 
                             CMP_IGNORE_CASE = 0x10;
     
-    public final static int compare( Item f1, Item f2, int type_mask ) {
+    public static int compare( Item f1, Item f2, int type_mask ) {
         ItemComparator ic = new ItemComparator( 0, (type_mask & CMP_IGNORE_CASE) != 0, false );
         int r = 0;
         if( (type_mask & CMP_NAME) != 0 ) {

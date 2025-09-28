@@ -485,7 +485,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             }
             return true;
         } catch( Error e ) {
-            e.printStackTrace();
+            Log.e( TAG, "", e );
         }
         return false;
     }
@@ -500,11 +500,24 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 MenuItem mi = menu.findItem( id );
                 if( mi == null ) continue;
                 boolean vis = false;
+                if( id == R.id.by_adate ) {
+                    SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences( this );
+                    if( !sharedPref.getBoolean( "sort_by_access_date", false ) ) {
+                        mi.setVisible( false );
+                        continue;
+                    }
+                }
                 CommanderAdapter.Feature f = Tools.getFeature( id );
                 if( f != null && ca != null )
                     vis = ca.hasFeature( f );
                 mi.setVisible( vis );
             }
+            int sm = panels.getSortingMode();
+            menu.findItem( R.id.by_name ).setChecked( sm == CommanderAdapter.SORT_NAME );
+            menu.findItem( R.id.by_ext  ).setChecked( sm == CommanderAdapter.SORT_EXT );
+            menu.findItem( R.id.by_size ).setChecked( sm == CommanderAdapter.SORT_SIZE );
+            menu.findItem( R.id.by_date ).setChecked( sm == CommanderAdapter.SORT_DATE );
+            menu.findItem( R.id.by_adate).setChecked( sm == CommanderAdapter.SORT_ACCD );
         } catch( Exception e ) {
             Log.e( TAG, "", e );
         }
@@ -904,6 +917,10 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             }
             if( id == R.id.by_date ) {
                 panels.changeSorting( CommanderAdapter.SORT_DATE );
+                return;
+            }
+            if( id == R.id.by_adate ) {
+                panels.changeSorting( CommanderAdapter.SORT_ACCD );
                 return;
             }
             if( id == R.id.refresh ) {

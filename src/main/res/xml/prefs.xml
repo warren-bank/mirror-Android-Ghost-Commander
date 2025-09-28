@@ -383,6 +383,11 @@
                 android:title="@string/show_scrollbars"
                 android:summary="@string/summary_show_scrollbars"
                 android:defaultValue="true"/>
+		    <CheckBoxPreference
+                android:key="sort_by_access_date"
+                android:title="@string/sort_by_access_date"
+                android:summary="@string/summary_sort_by_access_date"
+                android:defaultValue="false"/>
 		    </PreferenceScreen>
     </PreferenceCategory>
 </PreferenceScreen>

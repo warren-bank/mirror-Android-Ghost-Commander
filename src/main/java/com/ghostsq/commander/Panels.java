@@ -162,18 +162,19 @@ public class Panels implements AdapterView.OnItemSelectedListener,
     public final void setLayoutMode( boolean sxs_ ) {
         int cur_sort = -1, oth_sort = -1;
         CommanderAdapter cur_ca = getListAdapter( true );
+        int sort_mode_mask = CommanderAdapter.MODE_SORT_DIR | CommanderAdapter.MODE_SORTING;
         if( cur_ca != null )
-            cur_sort = cur_ca.getMode( CommanderAdapter.MODE_SORT_DIR | CommanderAdapter.MODE_SORTING );
+            cur_sort = cur_ca.getMode( sort_mode_mask );
         CommanderAdapter oth_ca = getListAdapter( false );
         if( oth_ca != null )
-            oth_sort = oth_ca.getMode( CommanderAdapter.MODE_SORT_DIR | CommanderAdapter.MODE_SORTING );
+            oth_sort = oth_ca.getMode( sort_mode_mask );
         sxs = sxs_;
         SharedPreferences shared_pref = PreferenceManager.getDefaultSharedPreferences( c );
         applySettings( shared_pref, false );
         if( cur_sort != -1 )
-            cur_ca.setMode( CommanderAdapter.MODE_SORT_DIR | CommanderAdapter.MODE_SORTING, cur_sort );
+            cur_ca.setMode( sort_mode_mask, cur_sort );
         if( oth_sort != -1 )
-            oth_ca.setMode( CommanderAdapter.MODE_SORT_DIR | CommanderAdapter.MODE_SORTING, oth_sort );
+            oth_ca.setMode( sort_mode_mask, oth_sort );
         scroll_back = (int)( c.getWindowManager().getDefaultDisplay().getWidth() * 2. / 10 );
         if( panelsView != null )
             panelsView.setMode( sxs_ );
@@ -509,6 +510,11 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         }
     }
 
+    public int getSortingMode() {
+        CommanderAdapter ca = getListAdapter( true );
+        return ca != null ? ca.getMode( CommanderAdapter.MODE_SORTING ) : 0;
+    }
+
     public void changeSorting( int new_mode ) {
         CommanderAdapter ca = getListAdapter( true );
 
@@ -522,6 +528,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             int dir = adpSort && ( new_mode == CommanderAdapter.SORT_SIZE || new_mode == CommanderAdapter.SORT_DATE ) ?
                     CommanderAdapter.SORT_DSC : CommanderAdapter.SORT_ASC;
             ca.setMode( CommanderAdapter.MODE_SORTING | CommanderAdapter.MODE_SORT_DIR, new_mode | dir );
+            c.onPanelChange();
         }
         reStoreChosenItems();
         list[current].adapterMode = ca.getMode() & ( CommanderAdapter.MODE_SORTING | CommanderAdapter.MODE_SORT_DIR );

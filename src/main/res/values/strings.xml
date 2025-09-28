@@ -85,10 +85,11 @@
 <string name="search_file">Search</string>
 <string name="replace">Replace</string>
 <string name="menu">Menu</string>
-<string name="sort_by_name">By Name</string>
+<string name="sort_by_name">By file Name</string>
 <string name="sort_by_ext">By Extension</string>
-<string name="sort_by_size">By Size</string>
+<string name="sort_by_size">By file Size</string>
 <string name="sort_by_date">By Date</string>
+<string name="sort_by_adate">By access Date</string>
 <string name="sort_by_name_b">By Name</string>
 <string name="sort_by_ext_b">By Ext</string>
 <string name="sort_by_size_b">By Size</string>
@@ -445,6 +446,8 @@ Use \%# for a file counter, \%## with 2 digits and so on.
 <string name="summary_system_notifications">Manage which notifications can be shown by the application.</string>
 <string name="show_scrollbars">File panels have scrollbar</string>
 <string name="summary_show_scrollbars">Uncheck to disable the file panels scroll bars.</string>
+<string name="sort_by_access_date">Sort by access date</string>
+<string name="summary_sort_by_access_date">Allow sorting by file access date</string>
 <string name="scan_all">Scan all files</string>
 <string name="summary_scan_all">Untick to scan only media files</string>
 <string name="execute_command">Execute a command</string>

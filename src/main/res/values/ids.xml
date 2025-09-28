@@ -27,6 +27,7 @@
   <item type="id" name="by_ext"  />
   <item type="id" name="by_size" />
   <item type="id" name="by_date" />
+  <item type="id" name="by_adate" />
   <item type="id" name="sel_all" />
   <item type="id" name="uns_all" />
   <item type="id" name="enter"   />
