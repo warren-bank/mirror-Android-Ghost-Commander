@@ -710,8 +710,9 @@ public class ListHelper {
                 switch( sort_bits & CommanderAdapter.MODE_SORTING ) {
                     case CommanderAdapter.SORT_NAME: ss = "N";  break;
                     case CommanderAdapter.SORT_SIZE: ss = "S";  break;
-                    case CommanderAdapter.SORT_DATE: ss = "D";  break;
                     case CommanderAdapter.SORT_EXT:  ss = "E";  break;
+                    case CommanderAdapter.SORT_DATE: ss = "D";  break;
+                    case CommanderAdapter.SORT_ACCD: ss = "A";  break;
                     default: ss = "?";
                 }
                 if( ( sort_bits & CommanderAdapter.SORT_DSC  ) != 0 ) ss += "\u2191"; else ss += "\u2193";

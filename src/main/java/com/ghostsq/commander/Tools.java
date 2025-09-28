@@ -28,6 +28,7 @@ public abstract class Tools {
             R.id.by_ext,
             R.id.by_size,
             R.id.by_date,
+            R.id.by_adate,
             R.id.hidden,
             R.id.sel_all,
             R.id.uns_all,
@@ -74,6 +75,7 @@ public abstract class Tools {
         if( cn.equals( "by_ext"  ) ) return        R.id.by_ext;
         if( cn.equals( "by_size" ) ) return        R.id.by_size;
         if( cn.equals( "by_date" ) ) return        R.id.by_date;
+        if( cn.equals( "by_adate") ) return        R.id.by_adate;
         if( cn.equals( "sel_all" ) ) return        R.id.sel_all;
         if( cn.equals( "uns_all" ) ) return        R.id.uns_all;
         if( cn.equals( "enter"   ) ) return        R.id.enter;
@@ -120,6 +122,7 @@ public abstract class Tools {
         if( id == R.id.by_ext )       return  CommanderAdapter.Feature.BY_EXT;
         if( id == R.id.by_size )      return  CommanderAdapter.Feature.BY_SIZE;
         if( id == R.id.by_date )      return  CommanderAdapter.Feature.BY_DATE;
+        if( id == R.id.by_adate )     return  CommanderAdapter.Feature.BY_ACCESS_DATE;
         if( id == R.id.action_select
          || id == R.id.sel_all
          || id == R.id.uns_all )      return  CommanderAdapter.Feature.SEL_UNS;
@@ -168,6 +171,7 @@ public abstract class Tools {
         if( id == R.id.by_ext )       return  "by_ext";
         if( id == R.id.by_size )      return  "by_size";
         if( id == R.id.by_date )      return  "by_date";
+        if( id == R.id.by_adate )     return  "by_adate";
         if( id == R.id.sel_all )      return  "sel_all";
         if( id == R.id.uns_all )      return  "uns_all";
         if( id == R.id.enter )        return  "enter";

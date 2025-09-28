@@ -110,6 +110,7 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
         case FILTER:
         case RECEIVER:
         case DIRSIZES:
+        case BY_ACCESS_DATE:
             return true;
         case TOUCH:
             return android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.R;
@@ -694,9 +695,9 @@ public class FSAdapter extends CommanderAdapterBase implements Engines.IReciever
             reSort( items );
         }
     }
-    public void reSort( FileItem[] items_ ) {
+    private void reSort( FileItem[] items_ ) {
         if( items_ == null ) return;
-        ItemComparator comp = new ItemComparator( mode & MODE_SORTING, (mode & MODE_CASE) != 0, ascending );
+        ItemComparator comp = new FileItem.Comparator( mode & MODE_SORTING, (mode & MODE_CASE) != 0, ascending );
         Arrays.sort( items_, comp );
     }
 

@@ -157,12 +157,10 @@ public final class FSEngines {
                 if( hide && f.isHidden() ) continue;
 
                 String fn = null;
-                if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ) {
-                    String link_target = ForwardCompat.readlink( f.getAbsolutePath() );
-                    if( link_target != null ) {
-                        fn = f.getName();
-                        f = new File( link_target );
-                    }
+                String link_target = ForwardCompat.readlink( f.getAbsolutePath() );
+                if( link_target != null ) {
+                    fn = f.getName();
+                    f = new File( link_target );
                 }
                 FileItem f_item = new FileItem( f, adapter_mode, deferred );
                 if( dirsz && f.isDirectory() ) {

@@ -120,21 +120,25 @@ public interface CommanderAdapter {
 	/**
 	 *  Output modes.  
 	 */
-	public final static int MODE_WIDTH = 0x00001, NARROW_MODE = 0x00000,     WIDE_MODE = 0x00001,
-	                      MODE_DETAILS = 0x00002, SIMPLE_MODE = 0x00000, DETAILED_MODE = 0x00002,
-	                      MODE_FINGERF = 0x00004,   SLIM_MODE = 0x00000,      FAT_MODE = 0x00004,
-                          MODE_HIDDEN  = 0x00008,   SHOW_MODE = 0x00000,     HIDE_MODE = 0x00008,
-                          MODE_SORTING = 0x00030,   SORT_NAME = 0x00000,     SORT_SIZE = 0x00010, SORT_DATE = 0x0020, SORT_EXT = 0x0030,
-                        MODE_SORT_DIR  = 0x00040,    SORT_ASC = 0x00000,      SORT_DSC = 0x00040,
-                            MODE_CASE  = 0x00080,   CASE_SENS = 0x00000,   CASE_IGNORE = 0x00080,
-                             MODE_ATTR = 0x00300,     NO_ATTR = 0x00000,     SHOW_ATTR = 0x00100, ATTR_ONLY = 0x0200,
-                             MODE_ROOT = 0x00400,  BASIC_MODE = 0x00000,     ROOT_MODE = 0x00400,
-                            MODE_TRASH = 0x00800, DELETE_MODE = 0x00000,  TOTRASH_MODE = 0x00800,
-                            MODE_ICONS = 0x03000,   TEXT_MODE = 0x00000,     ICON_MODE = 0x01000, ICON_TINY = 0x2000,
-                            LIST_STATE = 0x10000,  STATE_IDLE = 0x00000,    STATE_BUSY = 0x10000,
-                            MODE_CLONE = 0x20000, NORMAL_MODE = 0x00000,    CLONE_MODE = 0x20000,
-                            MODE_DIRSZ = 0x40000,    NO_DIRSZ = 0x00000,    SHOW_DIRSZ = 0x40000,
-                             MODE_OPSM = 0x80000,   OPSM_FLAT = 0x00000,      OP_AS_SM = 0x80000,
+	public final static int MODE_WIDTH = 0x000001, NARROW_MODE = 0x000000,     WIDE_MODE = 0x000001,
+	                      MODE_DETAILS = 0x000002, SIMPLE_MODE = 0x000000, DETAILED_MODE = 0x000002,
+	                      MODE_FINGERF = 0x000004,   SLIM_MODE = 0x000000,      FAT_MODE = 0x000004,
+                          MODE_HIDDEN  = 0x000008,   SHOW_MODE = 0x000000,     HIDE_MODE = 0x000008,
+                        MODE_SORT_DIR  = 0x000040,    SORT_ASC = 0x000000,      SORT_DSC = 0x000040,
+                            MODE_CASE  = 0x000080,   CASE_SENS = 0x000000,   CASE_IGNORE = 0x000080,
+                             MODE_ATTR = 0x000300,     NO_ATTR = 0x000000,     SHOW_ATTR = 0x000100, ATTR_ONLY = 0x0200,
+                             MODE_ROOT = 0x000400,  BASIC_MODE = 0x000000,     ROOT_MODE = 0x000400,
+                            MODE_TRASH = 0x000800, DELETE_MODE = 0x000000,  TOTRASH_MODE = 0x000800,
+                            MODE_ICONS = 0x003000,   TEXT_MODE = 0x000000,     ICON_MODE = 0x001000, ICON_TINY = 0x2000,
+                            LIST_STATE = 0x010000,  STATE_IDLE = 0x000000,    STATE_BUSY = 0x010000,
+                            MODE_CLONE = 0x020000, NORMAL_MODE = 0x000000,    CLONE_MODE = 0x020000,
+                            MODE_DIRSZ = 0x040000,    NO_DIRSZ = 0x000000,    SHOW_DIRSZ = 0x040000,
+                             MODE_OPSM = 0x080000,   OPSM_FLAT = 0x000000,      OP_AS_SM = 0x080000,
+                          MODE_SORTING = 0x700000,   SORT_NAME = 0x000000,
+                                                     SORT_EXT  = 0x100000,
+                                                     SORT_SIZE = 0x200000,
+                                                     SORT_DATE = 0x400000,
+                                                     SORT_ACCD = 0x500000,
                           SET_TBN_SIZE = 0x01000000,
                          SET_FONT_SIZE = 0x02000000;
 
@@ -237,7 +241,8 @@ public interface CommanderAdapter {
         TOUCH,          // can change a timestamp
         SHOWS_PERM,     // shows UNIX style file permission
         RENAME,         // item rename
-        DELETE          // item delete
+        DELETE,         // item delete
+        BY_ACCESS_DATE
     }
     
     /**
