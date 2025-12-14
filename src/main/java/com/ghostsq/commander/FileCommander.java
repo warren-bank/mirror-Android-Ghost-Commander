@@ -518,6 +518,8 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             menu.findItem( R.id.by_size ).setChecked( sm == CommanderAdapter.SORT_SIZE );
             menu.findItem( R.id.by_date ).setChecked( sm == CommanderAdapter.SORT_DATE );
             menu.findItem( R.id.by_adate).setChecked( sm == CommanderAdapter.SORT_ACCD );
+            menu.findItem( R.id.hidden ).setChecked( panels.areHiddenFilesShown() );
+            menu.findItem( R.id.filter ).setChecked( panels.isFiltered() );
         } catch( Exception e ) {
             Log.e( TAG, "", e );
         }
@@ -945,6 +947,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             if( id == R.id.filter ) {
                 if( !panels.cancelFilter() )
                     showDialog( R.id.filter );
+                invalidateOptionsMenu();
                 return;
             }
             if( id == R.id.online ) {
@@ -982,6 +985,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             }
             if( id == R.id.hidden ) {
                 panels.toggleHidden();
+                invalidateOptionsMenu();
                 return;
             }
             if( id == R.id.dirsz ) {

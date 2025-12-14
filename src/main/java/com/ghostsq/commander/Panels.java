@@ -551,9 +551,14 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         refreshPanelTitles();
     }
 
+    public boolean areHiddenFilesShown() {
+        CommanderAdapter ca = getListAdapter( true );
+        int cur_mode = ca.setMode( 0, 0 );
+        return ( cur_mode & CommanderAdapter.MODE_HIDDEN ) == CommanderAdapter.SHOW_MODE;
+    }
+
     public void toggleHidden() {
         CommanderAdapter ca = getListAdapter( true );
-
         int cur_mode = ca.setMode( 0, 0 );
         int new_mode = ( cur_mode & CommanderAdapter.MODE_HIDDEN ) == CommanderAdapter.SHOW_MODE ?
                 CommanderAdapter.HIDE_MODE : CommanderAdapter.SHOW_MODE;
@@ -1458,6 +1463,11 @@ public class Panels implements AdapterView.OnItemSelectedListener,
         }
         intent.putStringArrayListExtra( c.getPackageName() + ".TO_RENAME_LIST", names );
         return intent;
+    }
+
+    public boolean isFiltered() {
+        CommanderAdapter ca = getListAdapter( true );
+        return ca.getFilter() != null;
     }
 
     public boolean cancelFilter() {
