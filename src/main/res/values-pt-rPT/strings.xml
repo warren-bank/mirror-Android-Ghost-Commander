@@ -172,10 +172,10 @@
   <string name="search">Pesquisar (regex):</string>
   <string name="replace_to">Substituir por:</string>
   <string name="preview">Prever</string>
-  <string name="mult_rename_help">Use expressões regulares padrão para pesquisar por padrões de expressões em nomes de ficheiros e substituir o que for encontrado.\n
+  <string name="mult_rename_help" formatted="false">Use expressões regulares padrão para pesquisar por padrões de expressões em nomes de ficheiros e substituir o que for encontrado.\n
 Na expressão de substituir, use referências recursivas como $1 para se referir a grupos de pesquisa marcados com parêntesis.\n
 Use \\$ para o símbolo $\n
-Use %# para o contador de ficheiros, %## com 2 dígitos e assim por diante.       </string>
+Use \%# para o contador de ficheiros, \%## com 2 dígitos e assim por diante.       </string>
   <string name="find_str">Procurar por palavra:</string>
   <string name="regex">Expressão regular</string>
   <string name="whole_words">Palavras inteiras</string>

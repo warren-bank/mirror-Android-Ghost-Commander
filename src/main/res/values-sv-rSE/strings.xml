@@ -22,6 +22,7 @@
   <string name="change">Växla</string>
   <string name="tgl">Växla</string>
   <string name="sz">Info</string>
+  <string name="dirsz">Mappstorlekar</string>
   <string name="refresh">Uppdatera</string>
   <string name="swap">Byt plats</string>
   <string name="compare">Jämför</string>
@@ -44,6 +45,7 @@
   <string name="df_mus">Musik</string>
   <string name="df_mov">Filmer</string>
   <string name="local">Lokal lagring</string>
+  <string name="temp">Tillfällig lagring</string>
   <string name="external">Externt kort</string>
   <string name="media">Mediabutik</string>
   <string name="ftp">FTP</string>
@@ -58,9 +60,11 @@
   <string name="forget">Glöm (app avslutas)</string>
   <string name="favs_descr">Visa och hantera din lista med favoritmappar och sidor</string>
   <string name="local_descr">Bläddra, organisera och modifiera innehållet i det primära filsystemet</string>
+  <string name="temp_descr">Direkt åtkomst till en tilfällig mapp</string>
   <string name="external_descr">Filer på det fysiskt införda SD-kortet. På en del enheter kan det vara skrivskyddat. Använd i så fall SAF-läget.</string>
   <string name="media_descr">Bläddra bland dina mediafiler så som systemet ser dem.</string>
   <string name="saf_descr">Modifiera det externa SD-kortet eller USB-OTG via gränssnittet Storage Access Framework (SAF)</string>
+  <string name="saf_pick">Välj motsvarande SAF-rotmapp.</string>
   <string name="saf_picked">SAF rotmapp har plockats och är klar att använda.</string>
   <string name="ftp_descr">Ansluta till en FTP-server</string>
   <string name="sftp_descr">Ansluta till en server med SSH FTP-server (sftp)</string>
@@ -88,6 +92,8 @@
   <string name="unselect_all">Avmarkera alla</string>
   <string name="select_b">Markera</string>
   <string name="unselect_b">Avmarkera</string>
+  <string name="select_between">Välj mellan</string>
+  <string name="select2">Välj minst 2 objekt</string>
   <string name="toggle_panels_mode">Ändra panelläge</string>
   <string name="prefs">Inställningar</string>
   <string name="save_prefs">Inställningar för säkerhetskopia</string>
@@ -102,15 +108,19 @@
   <string name="new_zip">Skapa en ny ZIP-fil</string>
   <string name="go_button">Gå</string>
   <string name="show_size">Info</string>
+  <string name="checksum">Kontrollsumma</string>
   <string name="send_to">Skicka till&#8230;</string>
   <string name="open_with">Öppna med&#8230;</string>
   <string name="open">Öppna</string>
   <string name="open_as">Öppna som&#8230;</string>
+  <string name="open_native">Öppna på det gamla sättet</string>
   <string name="copy_name">Kopiera till urklipp</string>
   <string name="fav_fld">Lägg \"%s\" som favorit</string>
   <string name="create_zip">Skapa en ny ZIP-fil</string>
   <string name="create_zip_title">Skapa ZIP-fil</string>
   <string name="extract_zip">Extrahera ZIP</string>
+  <string name="touch">Tryck</string>
+  <string name="set_date">Ändra datum</string>
   <string name="file_name">Fil</string>
   <string name="wait">vänta&#8230;</string>
   <string name="fail">MISSLYCKADES</string>
@@ -134,7 +144,11 @@
   <string name="dialog_retry">Försök igen</string>
   <string name="dialog_ignore">Ignorera</string>
   <string name="dialog_replace_all">Ersätt alla</string>
+  <string name="dialog_replace_old">Ersätt gamla</string>
   <string name="dialog_skip_all">Hoppa över alla</string>
+  <string name="replace_this">Ersätt detta?</string>
+  <string name="source">Källa</string>
+  <string name="destination">Mål</string>
   <string name="dialog_select">Markera</string>
   <string name="dialog_unselect">Avmarkera</string>
   <string name="filemask">Filmask:</string>
@@ -168,7 +182,7 @@
   <string name="to_move">&#160;</string>
   <string name="to_rename">&#160;</string>
   <string name="search">Sök (regex):</string>
-  <string name="replace_to">Ersätt med:</string>
+  <string name="replace_to">Ersätta det med</string>
   <string name="preview">Förhandsgranska</string>
   <string name="mult_rename_help">Använd standard reguljärt uttryck för att leta upp strängmönster i filnamn och ersätt det som hittas.\n
 I ersättningssträngen använder du backreferens som $1 för att referera till en sökgrupp markerad med parentes.\n
@@ -258,6 +272,8 @@ Använd %# för filräknare, %## med 2 siffror osv.       </string>
   <string name="sz_Nbytes"><![CDATA[\n <b>Storlek:</b>%1$s]]></string>
   <string name="sz_bytes">&#160;(<small>%db</small>)</string>
   <string name="sz_lastmod"><![CDATA[\n <b>Senast ändrad:</b> ]]></string>
+  <string name="sz_created"><![CDATA[\n<b>Skapad:</b> ]]></string>
+  <string name="sz_access"><![CDATA[\n<b>Åtkomst:</b> ]]></string>
   <string name="sz_total"><![CDATA[<b>Totalt:</b> %1$s\n <b>Ledigt:</b> %2$s]]></string>
   <string name="busy">Upptagen!</string>
   <string name="cd_title">Gå</string>
@@ -398,6 +414,10 @@ Använd %# för filräknare, %## med 2 siffror osv.       </string>
   <string name="summary_su_location">Ange var den körbara filen för su finns</string>
   <string name="cpmv_err_ign">Ignorera behörighetsfel vid kopiering/flytta</string>
   <string name="summary_cpmv_err_ign">Visa inte root-lägesfel när en fil kopieras till ett filsystem som inte stöder behörigheter.</string>
+  <string name="foreground_service">Kör filverksamheten i en förgrundstjänst</string>
+  <string name="summary_foreground_service">Om enhetens sömnläge avbryter en filoperation, prova att markera det här alternativet. En aviseringsikon kommer att visas hela tiden som appen är aktiv.</string>
+  <string name="show_scrollbars">Filpanelerna har rullningslist</string>
+  <string name="summary_show_scrollbars">Avmarkera för att inaktivera filpanelerna rullningslist.</string>
   <string name="scan_all">Sök igenom alla filer</string>
   <string name="summary_scan_all">Avmarkera för att endast söka efter mediafiler</string>
   <string name="execute_command">Kör ett kommando</string>
@@ -430,12 +450,15 @@ Använd %# för filräknare, %## med 2 siffror osv.       </string>
   <string name="no_such_folder">\"%1$s\" är inte en giltig mapp!</string>
   <string name="fav_added">\"%1$s\" har lagts till dina favoriter</string>
   <string name="no_root">Inte root?</string>
+  <string name="run_command">Kör kommando</string>
   <string name="manage">Hantera</string>
   <string name="shortcuts">Genvägar</string>
   <string name="pkg_name">Paketnamn</string>
   <string name="version">Version</string>
   <string name="version_code">Versionskod</string>
   <string name="target_sdk">Mål-SDK</string>
+  <string name="min_sdk">Minsta SDK</string>
+  <string name="data_dir">Data</string>
   <string name="inst_date">Datum</string>
   <string name="pkg_size">Storlek</string>
   <string name="process">Processnamn</string>
@@ -444,8 +467,8 @@ Använd %# för filräknare, %## med 2 siffror osv.       </string>
   <string name="permissions">Behörigheter</string>
   <string name="flags">Flaggor</string>
   <string name="not_exported">Aktiviteten är inte exporterad</string>
-  <string name="smb_missed">Det går inte att ladda Samba-adaptern: se till att Ghost Commanders SMB-tillägg är installerat</string>
-  <string name="sftp_missed">Det går inte att ladda SFTP-adaptern: se till att Ghost Commanders SFTP-tillägg är installerat.</string>
+  <string name="manage_all_files">Du kommer att omdirigeras till systemnivåinställningar där du måste tillåta Ghost Commander att hantera alla filer.
+Utan det kommer programmens förmågor att vara begränsade.</string>
   <string name="donate">Donera</string>
   <string name="online_help">Online-hjälp</string>
   <string name="donation">En liten donation skulle stöda fortsatt utveckling.\n

@@ -660,6 +660,9 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
         case '/':
             dispatchCommand( R.id.search );
             return true;
+        case '&':
+            dispatchCommand( R.id.filter );
+            return true;
         case '1':
             dispatchCommand( R.id.F1 );
             return true;

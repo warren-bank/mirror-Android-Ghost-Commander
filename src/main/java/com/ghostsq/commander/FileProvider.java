@@ -150,7 +150,7 @@ public class FileProvider extends ContentProvider {
                 throw new RuntimeException( "Unsupported URI" );
             File file = new File( path );
             if( !file.exists() ) {
-                if( "w".equals( access_mode ) )
+                if( access_mode != null && access_mode.contains( "w" ) )
                     file.createNewFile();
                 else
                     throw new FileNotFoundException();

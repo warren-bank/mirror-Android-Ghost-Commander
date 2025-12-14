@@ -28,8 +28,7 @@
   <string name="swap">Magpalit</string>
   <string name="enter">Ibahin ang lokasyon</string>
   <string name="home">Bahay</string>
-  <string name="sdcard">/sdcard</string>
-  <string name="softkbd">Keyboard</string>
+    <string name="softkbd">Keyboard</string>
   <string name="enter_b">Lokasyun</string>
   <string name="add_fav">Idagdag sa paborito</string>
   <string name="add_fav_b">Magdagdag ng fave</string>

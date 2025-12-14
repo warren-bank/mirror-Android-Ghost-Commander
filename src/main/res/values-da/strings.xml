@@ -166,10 +166,10 @@
   <string name="search">Søg (regex):</string>
   <string name="replace_to">Erstat med:</string>
   <string name="preview">Eksempelvisning</string>
-  <string name="mult_rename_help">Benyt alm. regulære udtryk til at søge strengemønstre i filnavne og erstatte de fundne.\n
+  <string name="mult_rename_help" formatted="false">Benyt alm. regulære udtryk til at søge strengemønstre i filnavne og erstatte de fundne.\n
 Benyt i erstatningsstrengen returreference såsom $ 1 for at henvise til en søgegruppe markeret med parentes.\n
 Benyt \\$ til $-tegnet.\n
-Benyt %# som filtæller,%## til 2 cifre osv.</string>
+Benyt \%# som filtæller, \%## til 2 cifre osv.</string>
   <string name="find_str">Søgestreng:</string>
   <string name="regex">Regulært udtryk</string>
   <string name="whole_words">Hele ord</string>
@@ -545,7 +545,7 @@ Skylagerpladstjenester: Box, Dropbox og Google Drive.
 </p>]]></string>
   <string name="license_text"><![CDATA[<h3>Ghost Commander</h3>
 <p>Et filhåndteringsværktøj</p>
-<p>Ophavsrettighed© 2009-2019 Ghost Squared</p>
+<p>Ophavsrettighed© 2009-2025 Ghost Squared</p>
 <p>Denne software er gratis: Du kan gendistribuere den og/eller ændre den jf. vilkårene i GNU General Public License publiseret af Free Software Foundation, enten version 3 af licensen eller (jf. dit valg) enhver senere version.</p>
 <p>Denne software er distribueret i håbet om, at den vil være nyttigt, men UDEN NOGEN FORM FOR GARANTI; Uden selv den underforstået garanti for SALGBARHED eller EGNETHED TIL ET BESTEMT FORMÅL. Se GNU General Public License for yderligere detaljer.</p>
 <p>Du bør have modtaget en kopi af GNU General Public License sammen med denne software. Hvis ikke, se venligst http://www.gnu.org/licenses/</p>]]></string>

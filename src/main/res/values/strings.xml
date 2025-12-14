@@ -31,7 +31,7 @@
 <string name="filter_canceled">Filter canceled</string>
 <string name="enter">Change location</string>
 <string name="home">Home</string>
-<string name="sdcard">/sdcard</string>
+<string name="sdcard" translatable="false">/sdcard</string>
 <string name="softkbd">Keyboard</string>
 <string name="enter_b">Location</string>
 <string name="add_fav">Add to favorites</string>
@@ -94,6 +94,7 @@
 <string name="sort_by_ext_b">By Ext</string>
 <string name="sort_by_size_b">By Size</string>
 <string name="sort_by_date_b">By Date</string>
+<string name="sort_by_adate_b">By Access</string>
 <string name="select_all">Select all</string>
 <string name="unselect_all">Unselect all</string>
 <string name="select_b">Select</string>
@@ -197,10 +198,9 @@
 <string name="trashcan">Trash can</string>
 <string name="mult_rename_help">Use standard regular expressions to search string patterns in file names and replace what found.\n
 In the replace string use back-reference like $1 to refer to a search group marked with parenthesis.\n
-Use \\$ for the $ sign.\n
-Use \%# for a file counter, \%## with 2 digits and so on.
+Use \\$ for the \'$\' sign.\n
+Use \%# for a file counter, \%## with 2 zero-leading digits and so on.
 </string>
-
 <string name="find_str">Search string:</string>
 <string name="regex">Regular expression</string>
 <string name="whole_words">Whole words</string>
@@ -365,6 +365,8 @@ Use \%# for a file counter, \%## with 2 digits and so on.
 <string name="summary_show_emoji">Show emoji icons </string>
 <string name="show_caption">Show caption</string>
 <string name="summary_show_caption">Show button text caption</string>
+<string name="tb_height">Toolbar area height</string>
+<string name="summary_tb_height">On some devices it would be convenient to have a larger toolbar area. Set a value in inches, 0 for default.</string>
 <string name="toolbar_preference">Customize the toolbar</string>
 <string name="summary_toolbar_preference">Select which buttons to display, edit and arrange them</string>
 <string name="tblist_label">Customize the toolbar</string>
@@ -459,6 +461,7 @@ Use \%# for a file counter, \%## with 2 digits and so on.
 <string name="save_as">Save as…</string>
 <string name="revert">Revert</string>
 <string name="wrap">Wrap long lines</string>
+<string name="crlf">CRLF lines separator</string>
 <string name="go_up">Parent</string>
 <string name="go_top">Top</string>
 <string name="go_end">Bottom</string>
@@ -601,11 +604,6 @@ Box, Dropbox as well as any cloud service which supports WebDAV.
 <p>(For devices with a keyboard)<br/>
 <b><i>VolumeUp</i></b> - Select files and folders<br/>
 <b><i>VolumeDn</i></b> - Toggle between the panels<br/>
-<b>+</b>, <b>-</b> - Select or unselect items in the current folder<br/>
-<b>(</b>, <b>)</b> - Enter a location manually and view your favorites<br/>
-<b>*</b> - Add the current folder to your favorites<br/>
-<b>\"</b> - Show detailed information for the selected item(s)<br/>
-<b>=</b> - Display the same location in the other panel (synchronize)<br/>
 <b>1</b> - Help<br/>
 <b>2</b> - Rename selected item<br/>
 <b>4</b> - Edit selected item<br/>
@@ -616,6 +614,13 @@ Box, Dropbox as well as any cloud service which supports WebDAV.
 <b>9</b> - Open preferences/settings<br/>
 <b>0</b> - Close the app<br/>
 <b>[A-z]</b> - Quick search<br/>
+<b>/</b> - File search<br/>
+<b>&amp;</b> - File filter<br/>
+<b>+</b>, <b>-</b> - Select or unselect items in the current folder<br/>
+<b>(</b>, <b>)</b> - Enter a location manually and view your favorites<br/>
+<b>*</b> - Add the current folder to your favorites<br/>
+<b>\"</b> - Show detailed information for the selected item(s)<br/>
+<b>=</b> - Display the same location in the other panel (synchronize)<br/>
 </p>
 <p>
 <a href="https://sites.google.com/site/ghostcommander1/info">More help online…</a>

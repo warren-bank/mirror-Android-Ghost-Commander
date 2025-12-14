@@ -30,7 +30,6 @@
   <string name="filter_canceled">Фільтр скасаваны</string>
   <string name="enter">Змяніць адрас</string>
   <string name="home">На хатнюю старонку</string>
-  <string name="sdcard">/sdcard</string>
   <string name="softkbd">Клавіятура</string>
   <string name="enter_b">Адрас</string>
   <string name="add_fav">Дадаць ва ўлюбеныя</string>
@@ -177,10 +176,10 @@
   <string name="search">Пошук (regex):</string>
   <string name="replace_to">Замяніць на:</string>
   <string name="preview">Папярэдні прагляд</string>
-  <string name="mult_rename_help">Выкарыстоўвайце стандартныя рэгулярныя выразы для пошуку і замены падрадка у назвах файлаў.\n
+  <string name="mult_rename_help" formatted="false">Выкарыстоўвайце стандартныя рэгулярныя выразы для пошуку і замены падрадка у назвах файлаў.\n
 У радку замены выкарыстоўвайце адваротную спасылку кшталту $1, каб спаслацца на групу пошуку, адасобленую дужкамі.\n
 Выкарыстоўвайце \\$ для сімвалу $.\n
-Выкарыстоўвайце %# для лічыльніка файлаў, %## з двума сімваламі.       </string>
+Выкарыстоўвайце \%# для лічыльніка файлаў, \%## з двума сімваламі.       </string>
   <string name="find_str">Радок пошуку:</string>
   <string name="regex">Рэгулярны выраз</string>
   <string name="whole_words">Асобныя словы</string>
@@ -454,8 +453,6 @@
   <string name="permissions">Дазволы</string>
   <string name="flags">Сцягі</string>
   <string name="not_exported">Толькі для ўнутранага выкарыстання</string>
-  <string name="smb_missed">Немагчыма загрузіць адаптар Samba: пераканайцеся, што ўбудова Ghost Commander SMB усталяваная</string>
-  <string name="sftp_missed">Немагчыма загрузіць адаптар SFTP: пераканайцеся, што ўбудова Ghost Commander SFTP усталяваная.</string>
   <string name="manage_all_files">Зараз праграма перанакіруе вас у сістэмныя налады, дзе патрэбна даць Ghost Commander дазвол на кіраванне файламі. Без гэтага дазволу магчымасці праграмы будуць абмежаваныя.</string>
   <string name="donate">Ахвяраваць</string>
   <string name="online_help">Сеціўная даведка</string>
@@ -483,7 +480,7 @@
 </p> ]]></string>
   <string name="license_text"><![CDATA[<h3>Ghost Commander</h3>
 <p>A file manager</p>
-<p>Copyright © 2009-2019 Ghost Squared</p>
+<p>Copyright © 2009-2025 Ghost Squared</p>
 <p>Гэтая праграма з’яўляецца вольным праграмным забеспячэннем, вы можаце змяняць і распаўсюджваць яе на ўмовах GNU General Public License, апублікаванай Free Software Foundation, версіі 3 альбо любой пазнейшай.</p>
 <p>Праграма распаўсюджваецца з надзеяй быць карыснай, але без АНІЯКІХ ГАРАНТЫЙ. Глядзіце GNU General Public License, каб даведацца больш падрабязней.</p>
 <p>Разам з праграмай вы мусілі атрымаць копію ліцэнзіі. Калі не атрымалі, глядзіце http://www.gnu.org/licenses/</p>]]></string>

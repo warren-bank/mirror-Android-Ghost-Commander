@@ -152,7 +152,7 @@ public abstract class Tools {
         return null;
     }
 
-    public final static String getCodeName( int id ) {
+    public static String getCodeName( int id ) {
         if( id == R.id.F1 )           return  "F1";
         if( id == R.id.F2 )           return  "F2";
         if( id == R.id.F3 )           return  "F3";
@@ -198,7 +198,7 @@ public abstract class Tools {
         return null;
     }
 
-    public final static char getBoundKey( int id ) {
+    public static char getBoundKey( int id ) {
         if( id == R.id.F1 )           return  '1';
         if( id == R.id.F2 )           return  '2';
         if( id == R.id.F3 )           return  '3';
@@ -223,14 +223,14 @@ public abstract class Tools {
         if( id == R.id.add_fav )      return  '*';
         if( id == R.id.remount )      return  0;
         if( id == R.id.search )       return  '/';
+        if( id == R.id.filter )       return  '&';
         if( id == R.id.swap )         return  '~';
         if( id == R.id.compare )      return  '%';
-        if( id == R.id.filter )       return  '^';
         if( id == R.id.dirsz )        return  '#';
         return 0;
     }
 
-    public final static int getCaptionRId( int id ) {
+    public static int getCaptionRId( int id ) {
         if( id == R.id.F1 )           return  R.string.F1;
         if( id == R.id.F2 )           return  R.string.F2;
         if( id == R.id.F3 )           return  R.string.F3;
@@ -249,6 +249,7 @@ public abstract class Tools {
         if( id == R.id.by_ext )       return  R.string.sort_by_ext_b;
         if( id == R.id.by_size )      return  R.string.sort_by_size_b;
         if( id == R.id.by_date )      return  R.string.sort_by_date_b;
+        if( id == R.id.by_adate )     return  R.string.sort_by_adate_b;
         if( id == R.id.sel_all )      return  R.string.select_b;
         if( id == R.id.uns_all )      return  R.string.unselect_b;
         if( id == R.id.enter )        return  R.string.enter_b;
@@ -320,14 +321,15 @@ public abstract class Tools {
         if( id == R.id.F10 )          return  "🏁";
         if( id == R.id.eq )           return  "🎌";
         if( id == R.id.tgl )          return  "🔄";
-        if( id == R.id.sz )           return  "\uD83D\uDCAC";
+        if( id == R.id.sz )           return  "💬";
         if( id == R.id.by_name )      return  "🇳";
         if( id == R.id.by_ext )       return  "🇪";
         if( id == R.id.by_size )      return  "🇸";
         if( id == R.id.by_date )      return  "🇩";
+        if( id == R.id.by_adate )     return  "🇦";
         if( id == R.id.sel_all )      return  "✅";
         if( id == R.id.uns_all )      return  "❎";
-        if( id == R.id.enter )        return  "\uD83E\uDDED";
+        if( id == R.id.enter )        return  "🧭";
         if( id == R.id.add_fav )      return  "⭐";
         if( id == R.id.remount )      return  "👣";
         if( id == R.id.home )         return  "🏠";
@@ -339,15 +341,15 @@ public abstract class Tools {
         if( id == R.id.refresh )      return  "♻️";
         if( id == R.id.softkbd )      return  "⌨️";
         if( id == R.id.search )       return  "🔦";
-        if( id == R.id.menu )         return  "\uD83D\uDCCB";
+        if( id == R.id.menu )         return  "📋";
         if( id == R.id.totop )        return  "⤴";
         if( id == R.id.tobot )        return  "⤵";
         if( id == R.id.action_back )  return  "🔙";
-        if( id == R.id.swap )         return  "\uD83D\uDD00";
+        if( id == R.id.swap )         return  "🔀";
         if( id == R.id.compare )      return  "⚖️";
         if( id == R.id.filter )       return  "☔";
         if( id == R.id.dirsz )        return  "📐";
-        if( id == R.id.send )         return  "\uD83D\uDCE4";
+        if( id == R.id.send )         return  "📤";
         return null;
     }
 

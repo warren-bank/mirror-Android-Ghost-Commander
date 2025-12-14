@@ -283,7 +283,7 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
         MenuItem mi_en = menu.findItem( R.id.encoding );
         mi_en.setTitle( getString( R.string.encoding ) + " '" + Utils.getEncodingDescr( this, encoding, Utils.ENC_DESC_MODE_BRIEF ) + "'" );
         MenuItem mi_wr = menu.findItem( R.id.wrap );
-        mi_wr.setTitle( ( noWrap ? "" : "~ " ) + getString( R.string.wrap ) );
+        mi_wr.setChecked( !noWrap );
         return super.onPrepareOptionsMenu( menu );
     }
 
@@ -331,6 +331,7 @@ public class TextViewer extends TextActivityBase implements View.OnLayoutChangeL
         if( id == R.id.wrap ) {
             try {
                 noWrap = !noWrap;
+                invalidateOptionsMenu();
                 if( noWrap ) {
                     textView.setMaxWidth( Integer.MAX_VALUE );
                 } else {

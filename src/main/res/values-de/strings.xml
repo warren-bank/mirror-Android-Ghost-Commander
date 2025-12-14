@@ -30,8 +30,7 @@
   <string name="filter_canceled">Filter abgebrochen</string>
   <string name="enter">Verzeichnis wechseln</string>
   <string name="home">Home</string>
-  <string name="sdcard">/sdcard</string>
-  <string name="softkbd">Tastatur</string>
+    <string name="softkbd">Tastatur</string>
   <string name="enter_b">Ort</string>
   <string name="add_fav">Zu den Favoriten hinzufügen</string>
   <string name="add_fav_b">Favorit</string>
@@ -94,6 +93,8 @@
   <string name="unselect_all">Alles abwählen</string>
   <string name="select_b">Auswählen</string>
   <string name="unselect_b">Abwählen</string>
+  <string name="select_between">Auswählen</string>
+  <string name="select2">Bitte wählen Sie mindestens 2 Elemente</string>
   <string name="toggle_panels_mode">Fenstermodus umschalten</string>
   <string name="prefs">Einstellungen</string>
   <string name="save_prefs">Einstellungen sichern</string>
@@ -172,10 +173,10 @@
   <string name="mkdir_prompt">Verzeichnisname:</string>
   <string name="search_title">Suchen</string>
   <string name="search_prompt">Suchen nach:</string>
-  <string name="rename_title">umbenennen</string>
+  <string name="rename_title">Umbenennen</string>
   <string name="mult_rename_title">Mehrere umbenennen</string>
-  <string name="copy_title">kopieren</string>
-  <string name="move_title">verschieben</string>
+  <string name="copy_title">Kopieren</string>
+  <string name="move_title">Verschieben</string>
   <string name="send_title">Senden an&#8230;</string>
   <string name="open_title">Öffnen mit&#8230;</string>
   <string name="to_copy">Kopiere</string>
@@ -184,10 +185,10 @@
   <string name="search">Suche (regex):</string>
   <string name="replace_to">Ersetzen durch:</string>
   <string name="preview">Vorschau</string>
-  <string name="mult_rename_help">Verwenden Sie standardisierte, reguläre Ausdrücke, um Teilzeichenketten in Dateinamen zu finden und sie zu ersetzen.\n
-Verwenden Sie in der zu ersetzenden Zeichenkette Rückwärtsreferenzen wie \$1, um auf eine, in Klammern eingeschlossene, zu suchende Gruppe zu verweisen.\n
+  <string name="mult_rename_help" formatted="false">Verwenden Sie standardisierte, reguläre Ausdrücke, um Teilzeichenketten in Dateinamen zu finden und sie zu ersetzen.\n
+Verwenden Sie in der zu ersetzenden Zeichenkette Rückwärtsreferenzen wie $1, um auf eine, in Klammern eingeschlossene, zu suchende Gruppe zu verweisen.\n
 Verwenden Sie \\$ für das Dollar-Zeichen.\n
-Verwenden Sie %# für einen Dateizähler, %## für einen mit 2 Stellen usw.       </string>
+Verwenden Sie \%# für einen Dateizähler, \%## für einen mit 2 Stellen usw.       </string>
   <string name="find_str">Suchbegriff:</string>
   <string name="regex">Regulärer Ausdruck</string>
   <string name="whole_words">Ganze Wörter</string>
@@ -414,6 +415,10 @@ Verwenden Sie %# für einen Dateizähler, %## für einen mit 2 Stellen usw.     
   <string name="summary_su_location">Pfad zum su-Befehl einstellen</string>
   <string name="cpmv_err_ign">Berechtigungsfehler beim Kopieren/Verschieben ignorieren</string>
   <string name="summary_cpmv_err_ign">Root-Modus-Fehler unterdrücken, wenn eine Datei in ein Dateisystem kopiert wird, das keine Berechtigungen erhält.</string>
+  <string name="foreground_service">Führt Dateioperationen im Vordergrund aus</string>
+  <string name="summary_foreground_service">Wenn der Ruhezustand des Geräts Datei-Operationen verhindert, versuchen Sie diese Option. Es wird danach dauerhaft ein Benachrichtigungssymbol angezeigt, solange die App aktiv ist.</string>
+  <string name="show_scrollbars">Datei-Fenster mit Scroll-Leisten</string>
+  <string name="summary_show_scrollbars">Abwählen, um die Scroll-Leisten in den Fenstern zu deaktivieren.</string>
   <string name="scan_all">Alle Dateien durchsuchen</string>
   <string name="summary_scan_all">Deaktivieren, um nur Medien-Dateien zu durchsuchen</string>
   <string name="execute_command">Einen Befehl ausführen</string>
@@ -463,8 +468,6 @@ Verwenden Sie %# für einen Dateizähler, %## für einen mit 2 Stellen usw.     
   <string name="permissions">Berechtigungen</string>
   <string name="flags">Flags</string>
   <string name="not_exported">Activity ist nicht exportiert</string>
-  <string name="smb_missed">Die SMB-Schnittstelle kann nicht geladen werden. Bitte sicherstellen, dass das Ghost Commander SMB-Plug-in installiert ist.</string>
-  <string name="sftp_missed">Die SFTP-Schnittstelle kann nicht geladen werden. Bitte sicherstellen, dass das Ghost Commander SFTP-Plug-in installiert ist.</string>
   <string name="manage_all_files">Sie werden zu den Systemeinstellungen weitergeleitet, wo Sie Ghost Commander erlauben sollten, alle Dateien zu verwalten.
 Andernfalls werden die Fähigkeiten der Anwendungen eingeschränkt.</string>
   <string name="donate">Spenden</string>

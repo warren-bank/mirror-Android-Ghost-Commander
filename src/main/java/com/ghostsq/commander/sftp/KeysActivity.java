@@ -147,7 +147,7 @@ public class KeysActivity extends Activity implements OnClickListener, View.OnFo
         if( hk.hasKeyFile() ) {
             Boolean b_key_status = hk.isEncrypted();
             if( b_key_status != null ) {
-                s_key_status = b_key_status ? getString( R.string.encrypted ) + ": " + hk.getType() : getString( R.string.not_encrypted );
+                s_key_status = b_key_status ? getString( R.string.key_encrypted ) + ": " + hk.getType() : getString( R.string.not_encrypted );
                 pick_ib.clearColorFilter();
                 chck_v.setVisibility( View.VISIBLE );
                 if( hk.isReencryptable() )

@@ -1077,4 +1077,24 @@ public final class Utils {
             return r;
         }
     };
+
+    public static float evalFrac( String f ) {
+        try {
+            if( !str( f ) )
+                return 0f;
+            if( f.contains( "/" ) ) {
+                String[] parts = f.split( "/" );
+                int numerator = Integer.parseInt( parts[0] );
+                int denominator = Integer.parseInt( parts[1] );
+                if( denominator > 0 )
+                    return (float)numerator / denominator;
+            } else {
+                return Float.parseFloat( f );
+            }
+        } catch( Exception e ) {
+            Log.e( "evalFrac()", f, e );
+        }
+        return 0;
+    }
+
 }

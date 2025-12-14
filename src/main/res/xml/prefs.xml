@@ -246,21 +246,31 @@
                         android:defaultValue="true"/>
                 <CheckBoxPreference
                         android:key="show_hotkeys"
+                        android:dependency="show_toolbar"
                         android:title="@string/show_hotkeys"
                         android:summary="@string/summary_show_hotkeys"
                         android:defaultValue="false"/>
                 <CheckBoxPreference
                         android:key="show_emoji"
+                        android:dependency="show_toolbar"
                         android:title="@string/show_emoji"
                         android:summary="@string/summary_show_emoji"
                         android:defaultValue="true"/>
                 <CheckBoxPreference
                         android:key="show_caption"
+                        android:dependency="show_toolbar"
                         android:title="@string/show_caption"
                         android:summary="@string/summary_show_caption"
                         android:defaultValue="true"/>
+                <EditTextPreference
+                    android:key="tb_height"
+                    android:dependency="show_toolbar"
+                    android:title="@string/tb_height"
+                    android:summary="@string/summary_tb_height"
+                    android:defaultValue="0"/>
                 <PreferenceScreen
                         android:key="toolbar_preference"
+                        android:dependency="show_toolbar"
                         android:icon="@drawable/tools"
                         android:title="@string/toolbar_preference"
                         android:summary="@string/summary_toolbar_preference">
