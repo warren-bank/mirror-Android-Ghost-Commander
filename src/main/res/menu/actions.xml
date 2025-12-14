@@ -78,10 +78,12 @@
               <item android:id="@id/hidden"
                     android:title="@string/hidden"
                   android:icon="@drawable/hidden"
+                  android:checkable="true"
                   />
               <item android:id="@id/filter"
-                    android:title="@string/filter"
+                  android:title="@string/filter"
                   android:icon="@drawable/filter"
+                  android:checkable="true"
                   />
           </menu>
     </item>
