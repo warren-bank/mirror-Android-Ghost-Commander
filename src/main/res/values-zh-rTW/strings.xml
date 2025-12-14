@@ -27,8 +27,7 @@
   <string name="swap">交換面板</string>
   <string name="enter">改變位置</string>
   <string name="home">主頁</string>
-  <string name="sdcard">/sd卡</string>
-  <string name="softkbd">鍵盤</string>
+    <string name="softkbd">鍵盤</string>
   <string name="enter_b">位置</string>
   <string name="add_fav">添加到書簽</string>
   <string name="add_fav_b">添加書簽</string>
@@ -263,9 +262,7 @@
   <string name="summary_show_confirm">在某些操作後顯示提示資訊</string>
   <string name="prefs_label">設置</string>
   <string name="filetypes_label">按類别上色</string>
-  <string name="editor_label">Text Editor</string>
-  <string name="pictvw_label">Picture Viewer</string>
-  <string name="textvw_label">Text Viewer</string>
+  <string name="editor_label">文字編輯器</string>
   <string name="perms_label">權限</string>
   <string name="advanced">高級</string>
   <string name="advanced_settings">高級</string>

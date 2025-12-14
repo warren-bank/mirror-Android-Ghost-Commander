@@ -11,7 +11,7 @@
     <item android:id="@+id/search_up"
           android:title="@string/go_prev"
           android:icon="@drawable/ic_find_previous_mtrl_alpha"
-          android:showAsAction="always"
+          android:showAsAction="ifRoom"
           android:visible="false"/>
     <item android:id="@+id/top"
           android:title="@string/go_top"
@@ -23,7 +23,8 @@
           android:showAsAction="never"/>
     <item android:id="@+id/wrap"
           android:title="@string/wrap"
-          android:showAsAction="never"/>
+          android:showAsAction="never"
+          android:checkable="true"/>
     <item android:id="@+id/encoding"
           android:title="@string/encoding"
           android:icon="@android:drawable/ic_menu_search"

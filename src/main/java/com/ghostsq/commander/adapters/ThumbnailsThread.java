@@ -487,10 +487,8 @@ class ThumbnailsThread extends Thread {
                         PackageManager.GET_ACTIVITIES );
                 if( packageInfo != null ) {
                     ApplicationInfo appInfo = packageInfo.applicationInfo;
-                    if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.FROYO ) {
-                        appInfo.sourceDir = fn;
-                        appInfo.publicSourceDir = fn;
-                    }
+                    appInfo.sourceDir = fn;
+                    appInfo.publicSourceDir = fn;
                     icon = appInfo.loadIcon( owner.ctx.getPackageManager() );
                     // bmpIcon = ((BitmapDrawable) icon).getBitmap();
                 }
@@ -503,7 +501,8 @@ class ThumbnailsThread extends Thread {
             icon = mnfu.extractIcon();
             if( icon != null )
                 return new Thumbnail( icon );
-        } catch( Exception e ) {
+        } catch( Throwable t ) {
+            Log.e( TAG, fn, t );
         }
         return null;
     }
@@ -516,6 +515,7 @@ class ThumbnailsThread extends Thread {
             PdfRenderer pr = new PdfRenderer( pfd );
             PdfRenderer.Page p = pr.openPage( 0 );
             int w = p.getWidth(), h = p.getHeight();
+            
             Bitmap bitmap = Bitmap.createBitmap( w, h, Bitmap.Config.ARGB_8888 );
             p.render( bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY );
             p.close();
@@ -523,8 +523,8 @@ class ThumbnailsThread extends Thread {
             pfd.close();
             BitmapDrawable drawable = new BitmapDrawable( res, bitmap );
             return new Thumbnail( drawable, w, h );
-        } catch( Exception e ) {
-            Log.e( TAG, fn, e );
+        } catch( Throwable t ) {
+            Log.e( TAG, fn, t );
         }
         return null;
     }

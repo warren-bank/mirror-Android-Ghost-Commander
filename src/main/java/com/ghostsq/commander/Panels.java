@@ -221,9 +221,24 @@ public class Panels implements AdapterView.OnItemSelectedListener,
             if( ca == null )
                 return;
             if( toolbarShown ) {
+                SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences( c );
                 if( toolbar == null ) {
                     LayoutInflater inflater = (LayoutInflater)c.getSystemService( Context.LAYOUT_INFLATER_SERVICE );
-                    toolbar = inflater.inflate( R.layout.toolbar, (ViewGroup)mainView, true ).findViewById( R.id.toolbar );
+                    View tb_scroll = inflater.inflate( R.layout.toolbar, (ViewGroup)mainView, false );
+                    ViewGroup.LayoutParams tslp = tb_scroll.getLayoutParams();
+
+                    String tb_height = sharedPref.getString( "tb_height", "0" );
+                    if( tb_height.isEmpty() || "0".equals( tb_height ) )
+                        tslp.height = LinearLayout.LayoutParams.WRAP_CONTENT;
+                    else {
+                        float tb_height_in = Utils.evalFrac( tb_height );
+                        if( tb_height_in == 0f )
+                            tslp.height = LinearLayout.LayoutParams.WRAP_CONTENT;
+                        else
+                            tslp.height = (int)( tb_height_in * c.getResources().getDisplayMetrics().ydpi );
+                    }
+                    ((ViewGroup)mainView).addView( tb_scroll );
+                    toolbar = tb_scroll.findViewById( R.id.toolbar );
                 }
                 if( toolbar == null ) {
                     Log.e( TAG, "Toolbar inflation has failed!" );
@@ -233,7 +248,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
 
                 ViewGroup tb_holder = (ViewGroup)toolbar;
                 tb_holder.removeAllViews();
-                SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences( c );
+
 
                 boolean show_hotkeys = sharedPref.getBoolean( "show_hotkeys", false );
                 boolean show_icons   = sharedPref.getBoolean( "show_emoji", true );
@@ -257,7 +272,8 @@ public class Panels implements AdapterView.OnItemSelectedListener,
                     }
                     if( show_icons ) caption += tb.getIcon() + " ";
                     if( show_caption ) caption += tb.getCaption();
-                    LinearLayout.LayoutParams lllp = new LinearLayout.LayoutParams( LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams lllp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
                             LinearLayout.LayoutParams.WRAP_CONTENT );
                     Button b = null;
                     if( !ck.isButtonsDefault() ) {

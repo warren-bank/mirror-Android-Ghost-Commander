@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <HorizontalScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tb_scroll"
     android:layout_width="fill_parent"
     android:layout_height="wrap_content"
     android:scrollbars="horizontal">
@@ -8,10 +9,9 @@
          android:id="@+id/toolbar"
          android:orientation="horizontal"
          android:layout_width="1000dip" 
-         android:layout_height="wrap_content"
+         android:layout_height="match_parent"
          android:background="@color/toolbar"
-         android:paddingTop="1dp">
-         android:paddingBottom="1dp">
-    </LinearLayout>
+         android:paddingTop="1dp"
+         android:paddingBottom="1dp"/>
  </HorizontalScrollView>
  

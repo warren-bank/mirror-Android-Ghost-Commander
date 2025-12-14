@@ -30,8 +30,7 @@
   <string name="filter_canceled">Фільтр скасовано</string>
   <string name="enter">Змінити адресу</string>
   <string name="home">Домівка</string>
-  <string name="sdcard">/sdcard</string>
-  <string name="softkbd">Клавіатура</string>
+    <string name="softkbd">Клавіатура</string>
   <string name="enter_b">Адреса</string>
   <string name="add_fav">Додати в улюблені</string>
   <string name="add_fav_b">Улюблене</string>
@@ -39,6 +38,7 @@
   <string name="remount">Перемонт.</string>
   <string name="hidden">Сховані</string>
   <string name="rescan">Пересканувати медіа</string>
+  <string name="install">Встановити</string>
   <string name="favs">Улюблені</string>
   <string name="df_dnl">Завантаження</string>
   <string name="df_cam">Камера</string>
@@ -68,6 +68,7 @@
   <string name="saf_descr">Отримати доступ, зокрема на запис, до файлів, яких не дістатись напряму</string>
   <string name="saf_pick">Оберіть відповідну кореневу теку SAF.</string>
   <string name="saf_picked">Коренева тека SAF обрана й готова до використання.</string>
+  <string name="pick_mode">Оберіть файл</string>
   <string name="ftp_descr">З\'єднатися з сервером FTP</string>
   <string name="sftp_descr">З\'єднатися з сервером SSH FTP (sftp)</string>
   <string name="smb_descr">З\'єднатися зі спільними теками Windows</string>
@@ -86,6 +87,7 @@
   <string name="sort_by_ext">За суфіксом</string>
   <string name="sort_by_size">За вагою</string>
   <string name="sort_by_date">За датою</string>
+  <string name="sort_by_adate">За датою доступу</string>
   <string name="sort_by_name_b">За назв.</string>
   <string name="sort_by_ext_b">За суф.</string>
   <string name="sort_by_size_b">За ваг.</string>
@@ -94,6 +96,8 @@
   <string name="unselect_all">Зняти весь вибір</string>
   <string name="select_b">Обрати</string>
   <string name="unselect_b">Зняти</string>
+  <string name="select_between">Обрати проміжні</string>
+  <string name="select2">Оберіть принаймні два елементи</string>
   <string name="toggle_panels_mode">Змінити режим панелей</string>
   <string name="prefs">Параметри</string>
   <string name="save_prefs">Зберегти параметри</string>
@@ -113,15 +117,20 @@
   <string name="open_with">Відкрити у&#8230;</string>
   <string name="open">Вiдкрити</string>
   <string name="open_as">Відкрити як&#8230;</string>
+  <string name="open_native">Відкрити напряму</string>
   <string name="copy_name">Копіювати назву в буфер</string>
   <string name="fav_fld">Додати \"%s\" в улюблені</string>
   <string name="create_zip">Створити ZIP-файл</string>
   <string name="create_zip_title">Створити ZIP-файл</string>
   <string name="extract_zip">Видобути ZIP</string>
+  <string name="open_zip">Відкрити як ZIP</string>
+  <string name="touch">Зараз</string>
+  <string name="set_date">Змінити дату</string>
   <string name="file_name">Файл</string>
   <string name="wait">хвилинку&#8230;</string>
   <string name="fail">ЗБІЙ</string>
   <string name="failed">Помилка:\n</string>
+  <string name="unkhost">Невідомий хост «%s»</string>
   <string name="default_uri_cmnt">Типова адреса</string>
   <string name="default_color">Типово</string>
   <string name="base_color">Базовий колір</string>
@@ -141,7 +150,11 @@
   <string name="dialog_retry">Повторити</string>
   <string name="dialog_ignore">Нехтувати</string>
   <string name="dialog_replace_all">Замінити всі</string>
+  <string name="dialog_replace_old">Замінити старі</string>
   <string name="dialog_skip_all">Пропустити всі</string>
+  <string name="replace_this">Замінити це?</string>
+  <string name="source">Звідки</string>
+  <string name="destination">Куди</string>
   <string name="dialog_select">Обрати</string>
   <string name="dialog_unselect">Зняти вибір</string>
   <string name="filemask">Файлова маска:</string>
@@ -177,8 +190,10 @@
   <string name="search">Пошук (regex):</string>
   <string name="replace_to">Замінити на:</string>
   <string name="preview">Попередній перегляд</string>
-  <string name="mult_rename_help">Використайте стандартні регулярні вирази, щоб знайти шаблон у назвах файлів і замінити знайдене.\n
-У рядку заміни, зворотне посилання $1 підставить вміст перших дужок (. . .) рядка-шаблона.\n
+  <string name="to_trash">Посунути до смітника</string>
+  <string name="trashcan">Смітник</string>
+  <string name="mult_rename_help" formatted="false">Використайте стандартні регулярні вирази, щоб знайти шаблон у назвах файлів і замінити знайдене.\n
+У рядку заміни, зворотне посилання $1 підставить вміст перших дужок (...) рядка-шаблона.\n
 \\$ - знак $.\n
 \%# - лічильник файлів, \%## - двоцифровий тощо.</string>
   <string name="find_str">Шукати рядок:</string>
@@ -277,7 +292,7 @@
   <string name="info">Інформація</string>
   <string name="confirm">Точно?</string>
   <string name="alert">Увага</string>
-  <string name="progress">Хід</string>
+  <string name="progress">Поступ</string>
   <string name="inprogress">Файл у роботі</string>
   <string name="server">Сервер:</string>
   <string name="path">Шлях:</string>
@@ -303,6 +318,7 @@
   <string name="selection_zone_setup">Зона обрання</string>
   <string name="summary_selection_zone_setup">Налаштувати, як обирати файли й теки</string>
   <string name="sel_onright">Обрати праворуч</string>
+  <string name="highlight_zones">Підсвітити</string>
   <string name="show_confirm">Підтвердження</string>
   <string name="summary_show_confirm">Перепитати, чи виконати певні дії</string>
   <string name="prefs_label">Параметри</string>
@@ -326,16 +342,21 @@
   <string name="summary_panels_mode">Показати дві панелі одним розділеним екраном</string>
   <string name="two_lines">По два рядки</string>
   <string name="summary_two_lines">Показати атрибути файлу під назвою</string>
+  <string name="icons">Піктограми файлів</string>
   <string name="show_icons">Увімкнути піктограми</string>
   <string name="summary_show_icons">Показати піктограми файлів і тек, не лише текст</string>
   <string name="toolbar_settings">Кнопки</string>
-  <string name="summary_toolbar_settings">Налаштувати кнопки внизу екрану</string>
+  <string name="summary_toolbar_settings">Налаштувати кнопки внизу екрана</string>
   <string name="show_actionbar">Увімкнути панель дій</string>
-  <string name="summary_show_actionbar">Показати панель дій угорі екрану. Потрібен перезапуск.</string>
+  <string name="summary_show_actionbar">Показати панель дій угорі екрана. Потрібен перезапуск.</string>
   <string name="show_toolbar">Увімкнути кнопки</string>
-  <string name="summary_show_toolbar">Показати кнопки внизу екрану</string>
+  <string name="summary_show_toolbar">Показати кнопки внизу екрана</string>
   <string name="show_hotkeys">Показати гарячі клавіші</string>
   <string name="summary_show_hotkeys">Показати комбінації клавіш на певних кнопках</string>
+  <string name="show_emoji">Піктограми</string>
+  <string name="summary_show_emoji">Емодзі на кнопках</string>
+  <string name="show_caption">Текст</string>
+  <string name="summary_show_caption">Підписати кнопки</string>
   <string name="toolbar_preference">Налаштувати кнопки</string>
   <string name="summary_toolbar_preference">Обрати кнопки для показу, редагувати й упорядкувати їх</string>
   <string name="tblist_label">Налаштувати кнопки</string>
@@ -349,6 +370,8 @@
   <string name="summary_root_root">Увімкнути root-режим при відкритті кореневої теки пристрою</string>
   <string name="thumbnails">Увімкнути мініатюри</string>
   <string name="summary_thumbnails">Показати мініатюри зображень, не піктограми</string>
+  <string name="pdf_preview">Огляд PDF</string>
+  <string name="summary_pdf_preview">Показати мініатюри PDF-файлів</string>
   <string name="thumbnails_size">Розмір мініатюр</string>
   <string name="summary_thumbnails_size">Встановити відсоток розміру піктограми</string>
   <string name="font_size">Розмір шрифту</string>
@@ -363,6 +386,8 @@
   <string name="summary_sorting">Обрати, як упорядкувати файли й теки</string>
   <string name="sort_case">Нехтувати регістром</string>
   <string name="summary_sort_case">Упорядкувати файли й теки без огляду на розмір літер</string>
+  <string name="sort_adp">Адаптивне сортування</string>
+  <string name="summary_sort_adp">Сортувати за спаданням при виборі режиму «За вагою» чи «За датою». Щоб обернути порядок, оберіть режим іще раз</string>
   <string name="show_hidden">Показати сховані файли</string>
   <string name="summary_show_hidden">Показати файли й теки, назву яких починає крапка</string>
   <string name="compatibility_settings">Кнопки пристрою</string>
@@ -406,6 +431,14 @@
   <string name="summary_su_location">Вказати адресу виконуваного файлу su</string>
   <string name="cpmv_err_ign">Нехтувати помилками зміни прав</string>
   <string name="summary_cpmv_err_ign">Глушити помилки chmod і chown, копіюючи на файлову систему без підтримки дозволів.</string>
+  <string name="foreground_service">Високий пріоритет дій із файлами</string>
+  <string name="summary_foreground_service">Якщо сон пристрою перешкоджає діям із файлами, оберіть цей параметр. Під час роботи програми весь час буде видно піктограму сповіщення.</string>
+  <string name="system_notifications">Сповіщення застосунку</string>
+  <string name="summary_system_notifications">Дозволити чи заборонити певні категорії сповіщень.</string>
+  <string name="show_scrollbars">Бігунок гортання файлів</string>
+  <string name="summary_show_scrollbars">Вимкніть, щоб при гортанні файлових панелей не з\'являвся бігунок.</string>
+  <string name="sort_by_access_date">Сортувати за датою доступу</string>
+  <string name="summary_sort_by_access_date">Дозволити сортування за датою доступу до файлу</string>
   <string name="scan_all">Сканувати всі файли</string>
   <string name="summary_scan_all">Вимкніть, щоб сканувати лише медіафайли</string>
   <string name="execute_command">Виконати команду</string>
@@ -441,6 +474,8 @@
   <string name="manage">Керувати</string>
   <string name="shortcuts">Ярлики</string>
   <string name="pkg_name">Назва пакунку</string>
+  <string name="cert_subj">Суб\'єкт сертифіката</string>
+  <string name="cert_auth">Видавець сертифіката</string>
   <string name="version">Версія</string>
   <string name="version_code">Код версії</string>
   <string name="target_sdk">Для SDK</string>
@@ -458,6 +493,7 @@
   <string name="sftp_missed">Не вдалося завантажити адаптер SFTP: переконайтеся, що плагін Ghost Commander SFTP встановлений.</string>
   <string name="manage_all_files">Відкриються системні налаштування, де вам слід дозволити Ghost Commander керувати всіма файлами.
 Без цього можливості застосунку будуть обмежені.</string>
+  <string name="need_perm">Доступу до сховища не дозволено! Щоб працювати з файловою системою напряму, дозвольте доступ.</string>
   <string name="donate">Підтримати</string>
   <string name="online_help">Онлайн-довідка</string>
   <string name="donation">Невелика пожертва підтримає майбутню розробку.\n
@@ -569,7 +605,7 @@ Ghost Commander відкриває ZIP-архіви, ніби теки.
 </p>]]></string>
   <string name="license_text"><![CDATA[<h3>Ghost Commander</h3>
 <p>Менеджер файлів</p>
-<p>Copyright © 2009-2022 Ghost Squared</p>
+<p>Copyright © 2009-2025 Ghost Squared</p>
 <p>Ця програма - вільне програмне забезпечення; Ви можете розповсюджувати її та/або вносити зміни відповідно до умов Загальної Публічної Ліцензії GNU у тому вигляді, у якому вона була опублікована Фундацією Вільного Програмного Забезпечення; або 3ї версії Ліцензії, або (на Ваш розсуд) будь-якої більш пізньої версії.</p>
 <p>Ця програма розповсюджується із сподіванням, що вона виявиться корисною, але БЕЗ БУДЬ-ЯКОЇ ҐАРАНТІЇ, без навіть УЯВНОЇ ҐАРАНТІЇ КОМЕРЦІЙНОЇ ПРИДАТНОСТІ чи ВІДПОВІДНОСТІ БУДЬ-ЯКОМУ ПЕВНОМУ ЗАСТОСУВАННЮ. Зверніться до Загальної Публічної Ліцензії GNU за подробицями.</p>
 <p>Ви мали отримати копію Загальної Публічної Ліцензії GNU разом з цією програмою. Якщо ні, перегляньте http://www.gnu.org/licenses/</p>]]></string>

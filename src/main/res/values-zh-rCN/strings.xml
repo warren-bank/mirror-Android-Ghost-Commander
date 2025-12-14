@@ -29,8 +29,7 @@
   <string name="filter">Filter</string>
   <string name="enter">改变位置</string>
   <string name="home">主页</string>
-  <string name="sdcard">/sd卡</string>
-  <string name="softkbd">键盘</string>
+    <string name="softkbd">键盘</string>
   <string name="enter_b">位置</string>
   <string name="add_fav">添加到书签</string>
   <string name="add_fav_b">添加书签</string>

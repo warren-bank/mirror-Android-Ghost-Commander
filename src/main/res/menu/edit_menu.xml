@@ -41,7 +41,12 @@
           android:visible="false"/>
     <item android:id="@+id/wrap"
           android:title="@string/wrap"
-          android:showAsAction="never"/>
+          android:showAsAction="never"
+          android:checkable="true"/>
+    <item android:id="@+id/crlf"
+          android:title="@string/crlf"
+          android:showAsAction="never"
+          android:checkable="true"/>
     <item android:id="@+id/encoding"
           android:title="@string/encoding"
           android:icon="@android:drawable/ic_menu_search"

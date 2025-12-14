@@ -118,6 +118,8 @@
   <string name="create_zip">Создать ZIP файл</string>
   <string name="create_zip_title">Создать ZIP</string>
   <string name="extract_zip">Распаковать ZIP</string>
+  <string name="touch">Коснуться</string>
+  <string name="set_date">Изменить дату</string>
   <string name="file_name">Создай</string>
   <string name="wait">подождите&#8230;</string>
   <string name="fail"> (ошибка) </string>
@@ -141,8 +143,8 @@
   <string name="dialog_retry">Повторить</string>
   <string name="dialog_ignore">Игнорировать</string>
   <string name="dialog_replace_all">Заменить все</string>
-  <string name="dialog_skip_all">Не заменять</string>
   <string name="dialog_replace_old">Заменять старые</string>
+  <string name="dialog_skip_all">Не заменять</string>
   <string name="replace_this">Заменить файл?</string>
   <string name="source">Копируемый</string>
   <string name="destination">Существующий</string>
@@ -181,10 +183,10 @@
   <string name="search">Искать (regex):</string>
   <string name="replace_to">Заменить на:</string>
   <string name="preview">Результат</string>
-  <string name="mult_rename_help">Используйте стандартные регулярные выражения
+  <string name="mult_rename_help" formatted="false">Используйте стандартные регулярные выражения
 для поиска подстроки в именах файлов и её замены.\n
 Подстановки:\n
-\$1 - группа символов в оригинальном имени файла.
+$1 - группа символов в оригинальном имени файла.
 (Группа символов маркируется круглыми скобками в строке поиска)\n
 \\$ - знак \$.\n
 \%# - счётчик файлов\n

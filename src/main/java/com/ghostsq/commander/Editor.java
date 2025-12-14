@@ -43,8 +43,10 @@ import com.ghostsq.commander.utils.Credentials;
 import com.ghostsq.commander.utils.Utils;
 
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
+import java.io.UnsupportedEncodingException;
 import java.nio.charset.Charset;
 
 public class Editor extends TextActivityBase implements TextWatcher, OnTouchListener, OnGestureListener, TextEditor.onSelectionChangedListener {
@@ -63,7 +65,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
     private DataLoadTask loader = null;
     private GestureDetector gd = null;
     private Scroller sc = null;
-    private boolean selectionBySearch = false, autoReplace = false;
+    private boolean selectionBySearch = false, autoReplace = false, withCR = false;
 
     /**
      * Called when the activity is first created.
@@ -198,15 +200,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
         if( Utils.str( fileName ) ) {
             if( ".txt".equalsIgnoreCase( Utils.getFileExt( fileName ) ) )
                 te.setInputType( InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES );
-            TextView file_name_tv = (TextView)findViewById( R.id.file_name );
-            if( file_name_tv != null ) {
-                if( fileName.length() > 0 ) {
-                    file_name_tv.setTextSize( 32.0f / ( fileName.length() + 8 ) + 10 );
-                }
-                file_name_tv.setText( fileName );
-            }
-            else
-                setTitle( fileName );
+            setTitle();
         }
         loader = new DataLoadTask();
         loader.execute();
@@ -282,7 +276,8 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
             menu.findItem( R.id.replace_all ).setVisible( sm && rm );
             return true;
         } catch( Error e ) {
-            e.printStackTrace();
+            Log.e( TAG, "", e );
+            Log.e( TAG, "", e );
         }
         return false;
     }
@@ -292,7 +287,9 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
         MenuItem mi_en = menu.findItem( R.id.encoding );
         mi_en.setTitle( getString( R.string.encoding ) + " '" + Utils.getEncodingDescr( this, encoding, Utils.ENC_DESC_MODE_BRIEF ) + "'" );
         MenuItem mi_wr = menu.findItem( R.id.wrap );
-        mi_wr.setTitle( ( horScroll ? "" : "~ " ) + getString( R.string.wrap ) );
+        mi_wr.setChecked( !horScroll );
+        MenuItem mi_cr = menu.findItem( R.id.crlf );
+        mi_cr.setChecked( withCR );
         return super.onPrepareOptionsMenu( menu );
     }
 
@@ -376,11 +373,17 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
         if( id == R.id.wrap ) {
             try {
                 EditText te = (EditText)findViewById( R.id.editor );
-                horScroll = horScroll ? false : true;
+                horScroll = item.isChecked();
+                invalidateOptionsMenu();
                 te.setHorizontallyScrolling( horScroll );
             } catch( Exception e ) {
                 Log.e( TAG, "", e );
             }
+            return true;
+        }
+        if( id == R.id.crlf ) {
+            withCR = !item.isChecked();
+            invalidateOptionsMenu();
             return true;
         }
         if( id == R.id.exit ) {
@@ -392,6 +395,18 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
             }
         }
         return super.onMenuItemSelected( featureId, item );
+    }
+
+    private void setTitle() {
+        TextView file_name_tv = (TextView)findViewById( R.id.file_name );
+        if( file_name_tv != null ) {
+            if( !fileName.isEmpty() ) {
+                file_name_tv.setTextSize( 32.0f / ( fileName.length() + 8 ) + 10 );
+            }
+            file_name_tv.setText( fileName );
+        }
+        else
+            setTitle( fileName );
     }
 
     private final String getEncodingDescr( int mode ) {
@@ -546,7 +561,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
                     is = Editor.this.ca.getContent( uri );
                 }
                 if( is != null ) {
-                    CharSequence cs = Utils.readStreamToBuffer( is, encoding );
+                    CharSequence cs = Editor.this.readStreamToBuffer( is, encoding );
                     if( Editor.this.ca != null ) {
                         Editor.this.ca.closeStream( is );
                     } else
@@ -564,6 +579,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
             return null;
         }
 
+
         @Override
         protected void onProgressUpdate( String... err ) {
             if( err.length > 0 ) Editor.this.showMessage( err[0] );
@@ -576,12 +592,72 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
             Editor.this.dirty = false;
             Editor.this.loader = null;
             Editor.this.restoreSelection();
+            Editor.this.invalidateOptionsMenu();
         }
+    }
+
+    public CharSequence readStreamToBuffer( InputStream is, String encoding ) {
+        if( is != null ) {
+            try {
+                int bytes = is.available();
+                if( bytes < 1024  )
+                    bytes = 1024;
+                if( bytes > 1048576 )
+                    bytes = 1048576;
+                char[] chars = new char[bytes];
+                InputStreamReader isr = null;
+                if( Utils.str( encoding ) ) {
+                    try {
+                        isr = new InputStreamReader( is, encoding );
+                    } catch( UnsupportedEncodingException e ) {
+                        Log.w( "GC", encoding, e );
+                        isr = new InputStreamReader( is );
+                    }
+                } else
+                    isr = new InputStreamReader( is );
+                withCR = false;
+                StringBuffer sb = new StringBuffer( bytes );
+                int n = -1;
+                boolean available_supported = is.available() > 0;
+                while( true ) {
+                    n = isr.read( chars, 0, bytes );
+                    // Log.v( "readStreamToBuffer", "Have read " + n + " chars" );
+                    if( n < 0 )
+                        break;
+                    int from = 0;
+                    for( int i = 0; i < n; i++ ) {
+                        if( chars[i] == 0x0D ) {
+                            withCR = true;
+                            sb.append( chars, from, i - from );
+                            from = ++i;
+                        }
+                    }
+                    sb.append( chars, from, n - from );
+                    if( available_supported ) {
+                        for( int i = 1; i < 5; i++ ) {
+                            if( is.available() > 0 )
+                                break;
+                            // Log.v( "readStreamToBuffer", "Waiting the rest " + i );
+                            Thread.sleep( 10 * i );
+                        }
+                        if( is.available() == 0 ) {
+                            // Log.v( "readStreamToBuffer", "No more data!" );
+                            break;
+                        }
+                    }
+                }
+                return sb;
+            } catch( Throwable e ) {
+                Log.e( "Utils", "Error on reading a stream", e );
+            }
+        }
+        return null;
     }
 
     private class DataSaveTask extends AsyncTask<Uri, String, Boolean> {
         private ProgressDialog pd;
         private boolean close_on_finish;
+        private String saved_as;
         Editable editable;
 
         DataSaveTask( Editable editable, boolean close_on_finish ) {
@@ -624,33 +700,43 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
             }
             Log.d( TAG, "Gout output stream: " + os.toString() );
             try {
-                final int BUF_SIZE = 1024 * 16;
-                OutputStreamWriter osw = Editor.this.encoding != null && Editor.this.encoding.length() != 0 ?
+                OutputStreamWriter osw = Editor.this.encoding != null && !Editor.this.encoding.isEmpty() ?
                         new OutputStreamWriter( os, Editor.this.encoding ) :
                         new OutputStreamWriter( os );
                 int len = editable.length();
                 Log.d( TAG, "length (chars): " + len );
-                if( len < BUF_SIZE ) {
-                    osw.write( editable.toString() );
-                    osw.flush();
-                } else {
-                    char[] chars = new char[BUF_SIZE];
-                    int start = 0, end = BUF_SIZE, cnt = 0;
-                    while( start < len - 1 ) {
-                        editable.getChars( start, end, chars, 0 );
-                        osw.write( chars, 0, end - start );
-                        //Log.d( TAG, "end - start=" + (end - start) + " chars.length=" + chars.length );
-                        start = end;
-                        end += BUF_SIZE;
-                        if( end > len )
-                            end = len;
-                        cnt++;
-                    }
-                    osw.flush();
-                    //Log.d( TAG, "IO iterations: " + cnt );
+                int buf_size = 1024 * 16;
+                if( len < buf_size )
+                    buf_size = len;
+                char[] chars = new char[buf_size];
+                int start = 0, end = buf_size, cnt = 0;
+                while( start < len - 1 ) {
+                    editable.getChars( start, end, chars, 0 );
+                    int n = end - start;
+                    if( withCR ) {
+                        int from = 0;
+                        for( int i = 0; i < n; i++ ) {
+                            if( chars[i] == 0x0A ) {
+                                osw.write( chars, from, i - from );
+                                osw.write( 0x0D );
+                                from = i;
+                            }
+                        }
+                        osw.write( chars, from, n - from );
+                    } else
+                        osw.write( chars, 0, n );
+                    start = end;
+                    end += buf_size;
+                    if( end > len )
+                        end = len;
+                    cnt++;
                 }
+
+                //Log.d( TAG, "IO iterations: " + cnt );
+                osw.flush();
                 Editor.this.ca.closeStream( os );
-                publishProgress( getString( R.string.saved, Utils.str(fileName) ? fileName : uri.toString() ) );
+                saved_as = save_uri.getLastPathSegment();
+                publishProgress( getString( R.string.saved, saved_as ) );
                 return true;
             } catch( Throwable e ) {
                 Log.e( TAG, Favorite.screenPwd( save_uri ), e );
@@ -666,9 +752,13 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
         @Override
         protected void onPostExecute( Boolean succeeded ) {
             pd.cancel();
-            if( succeeded )
+            if( succeeded ) {
                 Editor.this.dirty = false;
-            else
+                if( saved_as != null && !saved_as.equals( Editor.this.fileName ) ) {
+                    Editor.this.fileName = saved_as;
+                    Editor.this.setTitle();
+                }
+            } else
                 Editor.this.showMessage( Editor.this.getString( R.string.cant_save ) );
             if( close_on_finish ) {
                 //Log.d( TAG, "finishing" );

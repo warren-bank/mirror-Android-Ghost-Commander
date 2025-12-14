@@ -24,6 +24,9 @@
   <string name="sz">Calc tamaño</string>
   <string name="refresh">Actualizar</string>
   <string name="swap">Intercambiar</string>
+  <string name="compare">Comparar</string>
+  <string name="filter">Filtro</string>
+  <string name="filter_canceled">Filtro cancelado</string>
   <string name="enter">Editar ruta</string>
   <string name="home">Inicio</string>
   <string name="softkbd">Teclado</string>
@@ -34,6 +37,11 @@
   <string name="remount">Remontar</string>
   <string name="hidden">Oculto</string>
   <string name="favs">Favoritos</string>
+  <string name="df_dnl">Descargas</string>
+  <string name="df_cam">Cámara</string>
+  <string name="df_pic">Imagen</string>
+  <string name="df_mus">Música</string>
+  <string name="df_mov">Películas</string>
   <string name="local">Almacenamiento local</string>
   <string name="external">Tarjeta externa</string>
   <string name="ftp">Sitio FTP</string>
@@ -41,6 +49,9 @@
   <string name="root">Modo \"root\"</string>
   <string name="apps">Aplicaciones</string>
   <string name="exit">Salir</string>
+  <string name="forget">Olividar</string>
+  <string name="favs_descr">Ver y administrar su lista de carpetas y sitios favoritos</string>
+  <string name="temp_descr">Acceso directo a una carpeta temporal</string>
   <string name="shortcut">Crear un acceso directo</string>
   <string name="enter_ftp">Abrir sitio FTP</string>
   <string name="enter_smb">Abrir unidad Samba (Windows)</string>
@@ -103,6 +114,8 @@
   <string name="for_dirs">Carpetas</string>
   <string name="in_subf">Subdirectorios</string>
   <string name="content">Contenido:</string>
+  <string name="mod_after">Después</string>
+  <string name="mod_before">Antes</string>
   <string name="operation">Operaciones</string>
   <string name="view_title">Ver</string>
   <string name="edit_title">Editar</string>

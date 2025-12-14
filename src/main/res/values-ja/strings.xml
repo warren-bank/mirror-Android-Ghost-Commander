@@ -175,7 +175,7 @@
   <string name="search">検索 (正規表現):</string>
   <string name="replace_to">置き換え:</string>
   <string name="preview">プレビュー</string>
-  <string name="mult_rename_help">標準的な正規表現を使用した文字列パターンのファイル名を検索し、見つけたものを置き換えます。\n
+  <string name="mult_rename_help" formatted="false">標準的な正規表現を使用した文字列パターンのファイル名を検索し、見つけたものを置き換えます。\n
 置換文字列は、かっこで囲まれた検索グループを参照するように $1 のような前方参照を使用します。\n
 $ 記号は \\$ を使用します。\n
 ファイルカウンターは　%# を使用します。 2 桁には %## のようにします。       </string>
