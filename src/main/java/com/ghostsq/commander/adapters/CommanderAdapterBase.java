@@ -518,8 +518,8 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
                             if( !item.thumb_is_icon )
                                 img_width = imgWidth;
                             RelativeLayout.LayoutParams rllp = (RelativeLayout.LayoutParams)imgView.getLayoutParams();
-                            rllp.width = img_width;
-                            rllp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                            rllp.width  = img_width;
+                            rllp.height = th.getIntrinsicWidth() > th.getIntrinsicHeight() ? ViewGroup.LayoutParams.WRAP_CONTENT : img_width;
                             imgView.setImageDrawable( th );
                             imgView.requestLayout();
                             imgView.invalidate();
