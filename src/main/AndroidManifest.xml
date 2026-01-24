@@ -110,7 +110,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/*" />
-                <data android:mimeType="*/*" />
+                <data android:mimeType="application/*" />
             </intent-filter>
         </activity>
         <activity 

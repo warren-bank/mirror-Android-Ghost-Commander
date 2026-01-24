@@ -16,7 +16,6 @@ import android.graphics.drawable.Drawable;
 import android.graphics.pdf.PdfRenderer;
 import android.media.ThumbnailUtils;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Message;
 import android.os.ParcelFileDescriptor;
@@ -331,14 +330,12 @@ class ThumbnailsThread extends Thread {
                             options.inTempStorage = buf;
                             Bitmap bitmap = BitmapFactory.decodeStream( in, null, options );
                             if( bitmap != null ) {
-                                if( android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.ECLAIR ) {
-                                    float degrees = ImageInfo.getImageFileOrientationDegree( fn );
-                                    Log.d( TAG, "Rotating " + degrees );
-                                    if( degrees > 0 ) {
-                                        Bitmap rbmp = PictureViewer.rotateBitmap( bitmap, degrees );
-                                        if( rbmp != null )
-                                            bitmap = rbmp;
-                                    }
+                                float degrees = ImageInfo.getImageFileOrientationDegree( fn );
+                                Log.d( TAG, "Rotating " + degrees );
+                                if( degrees > 0 ) {
+                                    Bitmap rbmp = PictureViewer.rotateBitmap( bitmap, degrees );
+                                    if( rbmp != null )
+                                        bitmap = rbmp;
                                 }
                                 BitmapDrawable drawable = new BitmapDrawable( res, bitmap );
                                 Thumbnail thb = new Thumbnail( drawable, item.width, item.height );
