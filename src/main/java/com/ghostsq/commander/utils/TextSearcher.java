@@ -158,4 +158,9 @@ public class TextSearcher {
     public boolean lastDirectionWasDown() {
         return lastDown;
     }
+
+    public String replace( CharSequence src, String repl ) {
+        Matcher m = searchPattern.matcher( src );
+        return m.replaceAll( repl );
+    }
 }
