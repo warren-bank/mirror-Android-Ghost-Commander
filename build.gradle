@@ -1,7 +1,7 @@
 apply plugin: 'com.android.application'
 
 android {
-    publishNonDefault true
+    publishNonDefault = true
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -17,7 +17,7 @@ android {
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
     buildFeatures {
-        buildConfig true
+        buildConfig = true
     }
     buildTypes {
         release {
@@ -46,9 +46,9 @@ android {
         }
     }
     lint {
-        checkReleaseBuilds false
+        checkReleaseBuilds = false
     }
-    namespace 'com.ghostsq.commander'
+    namespace = 'com.ghostsq.commander'
 }
 
 dependencies {

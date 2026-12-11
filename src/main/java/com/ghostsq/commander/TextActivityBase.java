@@ -26,7 +26,8 @@ public abstract class TextActivityBase extends Activity implements DialogInterfa
     protected ColorsKeeper ck;
     protected Dialog searchDialog;
     protected TextSearcher ts;
-    protected String       replaceTo;
+    protected boolean regex;
+    protected String replaceTo;
 //    protected int begLastFound = -1, endLastFound = -1;
 
     protected abstract CharSequence getText();
@@ -81,14 +82,14 @@ public abstract class TextActivityBase extends Activity implements DialogInterfa
         }
         Dialog d = (Dialog)di;
         String  finds = ((EditText)d.findViewById( R.id.pattern )).getText().toString();
-        boolean regex = ((CheckBox)d.findViewById( R.id.regex )).isChecked();
+        regex = ((CheckBox)d.findViewById( R.id.regex )).isChecked();
         boolean backw = ((CheckBox)d.findViewById( R.id.backwards )).isChecked();
         boolean cases = ((CheckBox)d.findViewById( R.id.case_sensitive )).isChecked();
         boolean words = ((CheckBox)d.findViewById( R.id.whole_words )).isChecked();
         LinearLayout rb = d.findViewById( R.id.replace_block );
-        if( rb.getVisibility() == View.VISIBLE )
-            replaceTo = ((EditText)rb.findViewById( R.id.replace_to )).getText().toString();
-        else
+        if( rb.getVisibility() == View.VISIBLE ) {
+            replaceTo = ( (EditText)rb.findViewById( R.id.replace_to ) ).getText().toString();
+        } else
             replaceTo = null;
 
         SharedPreferences.Editor editor = getSharedPreferences( getClass().getSimpleName(), MODE_PRIVATE ).edit();

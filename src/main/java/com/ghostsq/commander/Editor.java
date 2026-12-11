@@ -496,7 +496,13 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
             showDialog( R.id.replace );
             return;
         }
-        ed.replace( beg, end, replaceTo );
+
+        if( regex ) {
+            CharSequence cs_sel = ed.subSequence( beg, end );
+            ed.replace( beg, end, ts.replace( cs_sel, replaceTo.replace("\\n","\n").replace("\\r","\r").replace("\\t","\t") ) );
+        } else {
+            ed.replace( beg, end, replaceTo );
+        }
         ts.invalidateCurrentString();
         searchAgain( ts.lastDirectionWasDown() );
     }
