@@ -47,7 +47,20 @@ class UserInteractHandler extends Handler {
     }
 
     public boolean isOKtoUse() {
-        return ctx != null && ctx.getApplicationContext() != ctx;
+        return isContextValid();
+    }
+
+    private boolean isContextValid() {
+        if( ctx == null ) return false;
+        Context c = ctx;
+        while( c instanceof android.content.ContextWrapper ) {
+            if( c instanceof android.app.Activity ) {
+                android.app.Activity act = (android.app.Activity) c;
+                return !act.isFinishing() && !act.isDestroyed();
+            }
+            c = ((android.content.ContextWrapper) c).getBaseContext();
+        }
+        return false;
     }
 
     public final void show( String string ) {
@@ -124,9 +137,15 @@ class UserInteractHandler extends Handler {
     private synchronized void dispatch( int what, Bundle data ) {
         try {
             Log.d( TAG, "What: " + what );
+            if( !isContextValid() ) {
+                Log.e( TAG, "Context is not a valid running activity" );
+                bResult = false;
+                notifyAll();
+                return;
+            }
             if( what == SHOW )
                 show( data );
-            if( what == CONFIRM )
+            else if( what == CONFIRM )
                 confirm( data );
             else if( what == PASS )
                 ask( data );
@@ -136,83 +155,107 @@ class UserInteractHandler extends Handler {
                 notifyAll();
         } catch( Exception e ) {
             Log.e( TAG, "", e );
+            bResult = false;
             notifyAll();
         }
     }
 
     private void show( Bundle data ) {
-        OnClickListener ocl = new OnClickListener( null );
-        new AlertDialog.Builder( ctx )
-            .setTitle( "SFTP" )
-            .setMessage( data.getString( PROMPT ) )
-            .setPositiveButton( sftp_res.getString( R.string.ok ), ocl )
-            .show();
+        try {
+            OnClickListener ocl = new OnClickListener( null );
+            new AlertDialog.Builder( ctx )
+                .setTitle( "SFTP" )
+                .setMessage( data.getString( PROMPT ) )
+                .setPositiveButton( sftp_res.getString( R.string.ok ), ocl )
+                .show();
+        } catch( Exception e ) {
+            Log.e( TAG, "Failed to show dialog", e );
+            notifyAll();
+        }
     }
 
     private void confirm( Bundle data ) {
-        OnClickListener ocl = new OnClickListener( null );
-        new AlertDialog.Builder( ctx )
-            .setTitle( "SFTP" )
-            .setMessage( data.getString( PROMPT ) )
-            .setPositiveButton( sftp_res.getString( R.string.yes ), ocl )
-            .setNegativeButton( sftp_res.getString( R.string.no  ), ocl )
-            .show();
+        try {
+            OnClickListener ocl = new OnClickListener( null );
+            new AlertDialog.Builder( ctx )
+                .setTitle( "SFTP" )
+                .setMessage( data.getString( PROMPT ) )
+                .setPositiveButton( sftp_res.getString( R.string.yes ), ocl )
+                .setNegativeButton( sftp_res.getString( R.string.no  ), ocl )
+                .show();
+        } catch( Exception e ) {
+            Log.e( TAG, "Failed to show confirm dialog", e );
+            bResult = false;
+            notifyAll();
+        }
     }
 
     private void ask( Bundle data ) {
-        LinearLayout ll = new LinearLayout( ctx );
-        TextView tv = new TextView( ctx );
-        String prompt = data.getString( PROMPT );
-        if( prompt != null && prompt.contains( "<small>" ) )
-            tv.setText( Html.fromHtml( prompt ) );
-        else
-            tv.setText( prompt );
-        final EditText et = new EditText( ctx );
-        et.setSingleLine();
-        et.setInputType( InputType.TYPE_TEXT_VARIATION_PASSWORD | InputType.TYPE_CLASS_TEXT );
-        et.setTransformationMethod( PasswordTransformationMethod.getInstance() );
-        ll.setOrientation( LinearLayout.VERTICAL );
-        ll.addView( tv );
-        ll.addView( et );
-        ll.setPadding( 50, 40, 50, 10 );
-
-        OnClickListener ocl = new OnClickListener( ll );
-        new AlertDialog.Builder( ctx )
-            .setTitle( "SFTP" )
-            .setView( ll )
-            .setPositiveButton( sftp_res.getString( R.string.ok ), ocl )
-            .setNegativeButton( sftp_res.getString( R.string.cancel ), ocl )
-            .show();
-    }
-
-    private void mult( Bundle data ) {
-        LinearLayout ll = new LinearLayout( ctx );
-        TextView tv = new TextView( ctx );
-        tv.setText( data.getString( PROMPT ) );
-        ll.addView( tv );
-
-        String[] prompts = data.getStringArray( PROMPTS );
-        for( String p : prompts ) {
-            tv = new TextView( ctx );
-            tv.setText( p );
-            ll.addView( tv );
-
-            EditText et = new EditText( ctx );
+        try {
+            LinearLayout ll = new LinearLayout( ctx );
+            TextView tv = new TextView( ctx );
+            String prompt = data.getString( PROMPT );
+            if( prompt != null && prompt.contains( "<small>" ) )
+                tv.setText( Html.fromHtml( prompt ) );
+            else
+                tv.setText( prompt );
+            final EditText et = new EditText( ctx );
             et.setSingleLine();
             et.setInputType( InputType.TYPE_TEXT_VARIATION_PASSWORD | InputType.TYPE_CLASS_TEXT );
             et.setTransformationMethod( PasswordTransformationMethod.getInstance() );
             ll.setOrientation( LinearLayout.VERTICAL );
+            ll.addView( tv );
             ll.addView( et );
-        }
-        ll.setPadding( 50, 40, 50, 10 );
+            ll.setPadding( 50, 40, 50, 10 );
 
-        OnClickListener ocl = new OnClickListener( ll, true );
-        new AlertDialog.Builder( ctx )
-            .setTitle( "SFTP" )
-            .setView( ll )
-            .setPositiveButton( sftp_res.getString( R.string.ok ), ocl )
-            .setNegativeButton( sftp_res.getString( R.string.cancel ), ocl )
-            .show();
+            OnClickListener ocl = new OnClickListener( ll );
+            new AlertDialog.Builder( ctx )
+                .setTitle( "SFTP" )
+                .setView( ll )
+                .setPositiveButton( sftp_res.getString( R.string.ok ), ocl )
+                .setNegativeButton( sftp_res.getString( R.string.cancel ), ocl )
+                .show();
+        } catch( Exception e ) {
+            Log.e( TAG, "Failed to show ask dialog", e );
+            bResult = false;
+            notifyAll();
+        }
+    }
+
+    private void mult( Bundle data ) {
+        try {
+            LinearLayout ll = new LinearLayout( ctx );
+            TextView tv = new TextView( ctx );
+            tv.setText( data.getString( PROMPT ) );
+            ll.addView( tv );
+
+            String[] prompts = data.getStringArray( PROMPTS );
+            for( String p : prompts ) {
+                tv = new TextView( ctx );
+                tv.setText( p );
+                ll.addView( tv );
+
+                EditText et = new EditText( ctx );
+                et.setSingleLine();
+                et.setInputType( InputType.TYPE_TEXT_VARIATION_PASSWORD | InputType.TYPE_CLASS_TEXT );
+                et.setTransformationMethod( PasswordTransformationMethod.getInstance() );
+                ll.setOrientation( LinearLayout.VERTICAL );
+                ll.addView( et );
+            }
+            ll.setPadding( 50, 40, 50, 10 );
+
+            OnClickListener ocl = new OnClickListener( ll, true );
+            new AlertDialog.Builder( ctx )
+                .setTitle( "SFTP" )
+                .setView( ll )
+                .setPositiveButton( sftp_res.getString( R.string.ok ), ocl )
+                .setNegativeButton( sftp_res.getString( R.string.cancel ), ocl )
+                .show();
+        } catch( Exception e ) {
+            Log.e( TAG, "Failed to show mult dialog", e );
+            bResult = false;
+            notifyAll();
+        }
     }
 
     private class OnClickListener implements DialogInterface.OnClickListener {

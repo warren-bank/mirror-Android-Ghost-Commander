@@ -1423,6 +1423,11 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                             dwf.mkdirs();
 
                         String fn = uri.getLastPathSegment();
+                        if( Utils.str( fn ) ) {
+                            fn = new File( fn ).getName();
+                        }
+                        if( !Utils.str( fn ) || "..".equals( fn ) || ".".equals( fn ) )
+                            fn = "download";
                         File f = null;
                         for( int i = 0; i < 99; i++ ) {
                             file_name = i == 0 ? fn : fn + "_" + i;
@@ -1458,6 +1463,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
     }
 
     private final Uri getFileUriFromContentUri( Uri uri, String dst_schema ) {
+        Cursor c = null;
         try {
             String path = SAFAdapter.getPath( getContext(), uri, false );
             if( path != null ) {
@@ -1470,15 +1476,45 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             }
             ContentResolver cr = getContentResolver();
             final String[] projection = { OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE };
-            Cursor c = cr.query( uri, projection, null, null, null );
-            int nci = c.getColumnIndex( OpenableColumns.DISPLAY_NAME );
-            int sci = c.getColumnIndex( OpenableColumns.SIZE );
-            c.moveToFirst();
-            String fn = c.getString( nci );
-            Long fs = c.getLong( sci );
-            if( !Utils.str( fn ) )
+            try {
+                c = cr.query( uri, projection, null, null, null );
+            } catch( Throwable t ) {
+                Log.w( TAG, "Query projection failed, trying query without projection", t );
+            }
+            if( c == null ) {
+                try {
+                    c = cr.query( uri, null, null, null, null );
+                } catch( Throwable t ) {
+                    Log.w( TAG, "Query without projection failed", t );
+                }
+            }
+
+            String fn = null;
+            long fs = -1;
+            if( c != null && c.moveToFirst() ) {
+                int nci = c.getColumnIndex( OpenableColumns.DISPLAY_NAME );
+                if( nci < 0 ) nci = c.getColumnIndex( "_display_name" );
+                if( nci >= 0 ) fn = c.getString( nci );
+
+                int sci = c.getColumnIndex( OpenableColumns.SIZE );
+                if( sci < 0 ) sci = c.getColumnIndex( "_size" );
+                if( sci >= 0 ) fs = c.getLong( sci );
+            }
+            if( c != null ) {
+                c.close();
+                c = null;
+            }
+
+            if( !Utils.str( fn ) ) {
+                fn = uri.getLastPathSegment();
+            }
+            if( Utils.str( fn ) ) {
+                fn = new File( fn ).getName();
+            }
+            if( !Utils.str( fn ) || "..".equals( fn ) || ".".equals( fn ) )
                 fn = "temp.zip";
-            if( uri.toString().contains( "downloads" ) ) {
+
+            if( fs > 0 && uri.toString().contains( "downloads" ) ) {
                 String dn_dir = Utils.getPath( Utils.PubPathType.DOWNLOADS );
                 File dn_file = new File( dn_dir, fn );
                 if( dn_file.exists() && dn_file.length() == fs )
@@ -1498,9 +1534,15 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
             fos.close();
             return Uri.parse( "zip:" + dest.getAbsolutePath() );
         } catch( Throwable e ) {
-            Log.e( TAG, uri.toString(), e );
+            Log.e( TAG, uri != null ? uri.toString() : "null uri", e );
             showError( getString( R.string.cant_open ) );
             return null;
+        } finally {
+            if( c != null ) {
+                try {
+                    c.close();
+                } catch( Exception ignored ) {}
+            }
         }
     }
 
