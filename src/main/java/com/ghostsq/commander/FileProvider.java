@@ -58,6 +58,30 @@ public class FileProvider extends ContentProvider {
         return Utils.mbAddSl( dir ) + ps.get( 2 );
     }
 
+    private boolean isPathAllowed( String path ) {
+        if( path == null ) return false;
+        try {
+            File f = new File( path ).getCanonicalFile();
+            String canonicalPath = f.getAbsolutePath();
+            android.content.Context ctx = getContext();
+            if( ctx != null ) {
+                String dataDir = ctx.getApplicationInfo().dataDir;
+                if( dataDir != null && canonicalPath.startsWith( new File( dataDir ).getCanonicalFile().getAbsolutePath() ) ) {
+                    Log.e( TAG, "Access to internal app data directory denied: " + canonicalPath );
+                    return false;
+                }
+            }
+            if( canonicalPath.startsWith( "/data/data/" ) || canonicalPath.startsWith( "/data/user/" ) || canonicalPath.startsWith( "/system/" ) ) {
+                Log.e( TAG, "Access to restricted system/data directory denied: " + canonicalPath );
+                return false;
+            }
+        } catch( Exception e ) {
+            Log.e( TAG, "Error validating path: " + path, e );
+            return false;
+        }
+        return true;
+    }
+
     @Override
     public boolean onCreate() {
         return true;
@@ -67,7 +91,7 @@ public class FileProvider extends ContentProvider {
     public String getType( Uri uri ) {
         Log.d( TAG, "getType() " );
         String path = getPath( uri );
-        if( path == null )
+        if( path == null || !isPathAllowed( path ) )
             return null;
         String ext  = Utils.getFileExt( path );
         String mime = Utils.getMimeByExt( ext );
@@ -86,7 +110,7 @@ public class FileProvider extends ContentProvider {
         try {
             Log.d( TAG, "query() " + Utils.join( fields, "," ) );
             String path = getPath( uri );
-            if( path == null )
+            if( path == null || !isPathAllowed( path ) )
                 throw new RuntimeException( "Unsupported URI" );
             if( fields == null || fields.length == 0) {
                 fields = new String [] {
@@ -146,13 +170,23 @@ public class FileProvider extends ContentProvider {
     public ParcelFileDescriptor openFile( Uri uri, String access_mode ) throws FileNotFoundException {
         try {
             String path = getPath( uri );
-            if( path == null )
-                throw new RuntimeException( "Unsupported URI" );
+            if( path == null || !isPathAllowed( path ) )
+                throw new FileNotFoundException( "Unsupported URI" );
+            if( access_mode != null && ( access_mode.contains( "w" ) || access_mode.contains( "W" ) ) ) {
+                String callingPackage = getCallingPackage();
+                if( callingPackage != null && !callingPackage.equals( getContext().getPackageName() ) ) {
+                    throw new FileNotFoundException( "Write access denied" );
+                }
+            }
             File file = new File( path );
             if( !file.exists() ) {
-                if( access_mode != null && access_mode.contains( "w" ) )
+                if( access_mode != null && access_mode.contains( "w" ) ) {
+                    String callingPackage = getCallingPackage();
+                    if( callingPackage != null && !callingPackage.equals( getContext().getPackageName() ) ) {
+                        throw new FileNotFoundException( "File creation denied" );
+                    }
                     file.createNewFile();
-                else
+                } else
                     throw new FileNotFoundException();
             }
             int pfd_mode = ParcelFileDescriptor.parseMode( access_mode );

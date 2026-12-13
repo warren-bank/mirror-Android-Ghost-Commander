@@ -12,8 +12,8 @@ android {
     defaultConfig {
         applicationId "com.ghostsq.commander"
         minSdkVersion 21
-        versionCode 479
-        versionName "1.64.2b4.2"
+        versionCode 480
+        versionName "1.64.2b5"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
     buildFeatures {
@@ -80,8 +80,8 @@ dependencies {
 
 task createJar(type: Jar, dependsOn: ':app:compileFreeDebugJavaWithJavac') {
     from('build/intermediates/javac/freeDebug/classes/')
-    setArchivesBaseName('com')
-    destinationDirectory = file('..')
+    archiveBaseName.set('com')
+    destinationDirectory.set(file('..'))
     doLast {
         println ":app classes were packed to ../com.jar\n"
     }

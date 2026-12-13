@@ -153,8 +153,23 @@ public class StreamProvider extends ContentProvider {
         return true;
     }
 
+    private boolean validateAccess( Uri uri ) {
+        if( uri == null ) return false;
+        String callingPackage = getCallingPackage();
+        Context ctx = getContext();
+        if( callingPackage != null && ctx != null && !callingPackage.equals( ctx.getPackageName() ) ) {
+            List<String> ps = uri.getPathSegments();
+            if( ps != null && ps.size() > 0 && QP_MODE_SIG.equals( ps.get( 0 ) ) ) {
+                Log.e( TAG, "QP_MODE_SIG denied for external caller: " + callingPackage );
+                return false;
+            }
+        }
+        return true;
+    }
+
     @Override
     public String getType( Uri uri ) {
+        if( !validateAccess( uri ) ) return null;
         if( BuildConfig.DEBUG ) Log.d( TAG, "getType( " + uri + " ) " );
         Item item = getItem( uri );
         if( item == null ) {
@@ -176,6 +191,7 @@ public class StreamProvider extends ContentProvider {
     @Override
     public Cursor query( Uri uri, String[] fields, String sel, String[] sel_args, String sort, CancellationSignal cancellation ) {
         try {
+            if( !validateAccess( uri ) ) return null;
             if( BuildConfig.DEBUG ) Log.d( TAG, "query( " + uri + " ) " + Utils.join( fields, "," ) );
             if( !AUTHORITY.equals( uri.getAuthority() ) )
                 throw new RuntimeException( "Unsupported URI" );
@@ -355,6 +371,7 @@ public class StreamProvider extends ContentProvider {
     
     @Override
     public ParcelFileDescriptor openFile( Uri uri, String access_mode ) throws FileNotFoundException {
+        if( !validateAccess( uri ) ) throw new FileNotFoundException( "Access denied" );
         if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.O )
             return openProxy( uri, access_mode, null );
         else
@@ -363,6 +380,7 @@ public class StreamProvider extends ContentProvider {
 
     @Override
     public ParcelFileDescriptor openFile( Uri uri, String access_mode, CancellationSignal cancellation ) throws FileNotFoundException {
+        if( !validateAccess( uri ) ) throw new FileNotFoundException( "Access denied" );
         if( Build.VERSION.SDK_INT >= Build.VERSION_CODES.O )
             return openProxy( uri, access_mode, cancellation );
         else

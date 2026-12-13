@@ -180,12 +180,14 @@
         <provider
             android:name=".FileProvider"
             android:authorities="${applicationId}.FileProvider"
-            android:exported="true"
+            android:exported="false"
+            android:grantUriPermissions="true"
             />
         <provider
             android:name=".StreamProvider"
             android:authorities="${applicationId}.StreamProvider"
-            android:exported="true"
+            android:exported="false"
+            android:grantUriPermissions="true"
             />
         <provider
             android:name="com.ghostsq.commander.DocumentsProvider"

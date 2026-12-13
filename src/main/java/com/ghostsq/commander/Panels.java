@@ -553,6 +553,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
 
     public boolean areHiddenFilesShown() {
         CommanderAdapter ca = getListAdapter( true );
+        if( ca == null ) return false;
         int cur_mode = ca.setMode( 0, 0 );
         return ( cur_mode & CommanderAdapter.MODE_HIDDEN ) == CommanderAdapter.SHOW_MODE;
     }
