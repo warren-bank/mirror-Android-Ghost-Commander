@@ -1,0 +1,63 @@
+# File path:
+#   .github/workflows/svn-sync.yml
+
+# Environment variables (required; w/ added quotes for readability of values):
+#   REMOTE_SVN_REPO_URL = "https://svn.code.sf.net/p/ghostcommander-git/svn/"
+#   LOCAL_GIT_BRANCH    = "master"
+
+# Environment secrets (optional; w/ added quotes for readability of values):
+#   REMOTE_SVN_USERNAME = ""
+#   REMOTE_SVN_PASSWORD = ""
+
+name: Sync SVN to GitHub
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # Runs every day at 12:00 AM (00:00)
+  workflow_dispatch: # Allows manual triggers
+
+permissions:
+  contents: write
+
+jobs:
+  svn-fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout GitHub repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Full history is required for git-svn to map commits
+
+      - name: Install Subversion and git-svn
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y subversion git-svn
+
+      - name: Cache git-svn metadata
+        uses: actions/cache@v4
+        with:
+          path: .git/svn
+          key: git-svn-${{ github.sha }}
+          restore-keys: |
+            git-svn-
+
+      - name: Initialize git-svn (if not cached)
+        env:
+          REMOTE_SVN_REPO_URL: ${{ env.REMOTE_SVN_REPO_URL }}
+        run: |
+          git svn init --stdlayout "$REMOTE_SVN_REPO_URL"
+          git update-ref refs/remotes/git-svn refs/heads/main
+
+      - name: Fetch new revisions from SVN
+        env:
+          REMOTE_SVN_USERNAME: ${{ secrets.REMOTE_SVN_USERNAME }}
+          REMOTE_SVN_PASSWORD: ${{ secrets.REMOTE_SVN_PASSWORD }}
+        run: |
+          echo "$REMOTE_SVN_PASSWORD" | git svn fetch --username "$REMOTE_SVN_USERNAME" --non-interactive --trust-server-cert-failures=unknown-ca,cn-mismatch,expired,not-yet-valid,other
+          git rebase refs/remotes/git-svn
+
+      - name: Push updates to GitHub
+        env:
+          LOCAL_GIT_BRANCH: ${{ env.LOCAL_GIT_BRANCH }}
+        run: |
+          git push origin "$LOCAL_GIT_BRANCH"
