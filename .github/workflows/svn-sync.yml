@@ -1,13 +1,25 @@
 # File path:
 #   .github/workflows/svn-sync.yml
 
-# Environment variables (required; w/ added quotes for readability of values):
-#   REMOTE_SVN_REPO_URL = "https://svn.code.sf.net/p/ghostcommander-git/svn/"
-#   LOCAL_GIT_BRANCH    = "master"
+# Repository variables
+#   notes:
+#     - all values are required
+#     - all of the following values are wrapped in double quotes for the purpose of improved readability
+#   instructions:
+#       Settings → Secrets and variables → Actions → Variables → New repository variable
+#   variables:
+#       REMOTE_SVN_REPO_URL = "https://svn.code.sf.net/p/ghostcommander/svn/"
+#       LOCAL_GIT_BRANCH    = "ghostcommander"
 
-# Environment secrets (optional; w/ added quotes for readability of values):
-#   REMOTE_SVN_USERNAME = ""
-#   REMOTE_SVN_PASSWORD = ""
+# Repository secrets
+#   notes:
+#     - all values are optional
+#     - all of the following values are wrapped in double quotes for the purpose of improved readability
+#   instructions:
+#       Settings → Secrets and variables → Actions → Secrets → New repository secret
+#   secrets:
+#       REMOTE_SVN_USERNAME = ""
+#       REMOTE_SVN_PASSWORD = ""
 
 name: Sync SVN to GitHub
 
@@ -43,7 +55,7 @@ jobs:
 
       - name: Initialize git-svn (if not cached)
         env:
-          REMOTE_SVN_REPO_URL: ${{ env.REMOTE_SVN_REPO_URL }}
+          REMOTE_SVN_REPO_URL: ${{ vars.REMOTE_SVN_REPO_URL }}
         run: |
           git svn init --stdlayout "$REMOTE_SVN_REPO_URL"
           git update-ref refs/remotes/git-svn refs/heads/main
@@ -58,6 +70,6 @@ jobs:
 
       - name: Push updates to GitHub
         env:
-          LOCAL_GIT_BRANCH: ${{ env.LOCAL_GIT_BRANCH }}
+          LOCAL_GIT_BRANCH: ${{ vars.LOCAL_GIT_BRANCH }}
         run: |
           git push origin "$LOCAL_GIT_BRANCH"
