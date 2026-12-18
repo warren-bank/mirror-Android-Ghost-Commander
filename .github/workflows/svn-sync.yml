@@ -67,13 +67,17 @@ jobs:
 
       - name: Fetch new revisions from SVN
         env:
+          REMOTE_SVN_REPO_URL: ${{ vars.REMOTE_SVN_REPO_URL }}
           REMOTE_SVN_USERNAME: ${{ secrets.REMOTE_SVN_USERNAME }}
           REMOTE_SVN_PASSWORD: ${{ secrets.REMOTE_SVN_PASSWORD }}
         run: |
-          svn --version --quiet
-          git svn --version
-          echo "$REMOTE_SVN_PASSWORD" | git svn fetch --username "$REMOTE_SVN_USERNAME" --non-interactive --trust-server-cert-failures=unknown-ca,cn-mismatch,expired,not-yet-valid,other
-          git rebase refs/remotes/git-svn
+          if [ -n "$REMOTE_SVN_USERNAME" -a -n "$REMOTE_SVN_PASSWORD" ];then
+            svn log -l 1 --username "$REMOTE_SVN_USERNAME" --password "$REMOTE_SVN_PASSWORD" "$REMOTE_SVN_REPO_URL"
+            git svn fetch --username "$REMOTE_SVN_USERNAME"
+          else
+            git svn fetch
+          fi
+          git merge --no-commit --ff-only refs/remotes/git-svn
 
       - name: Push updates to GitHub
         env:
