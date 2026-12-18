@@ -43,8 +43,9 @@ jobs:
       - name: Install Subversion and git-svn
         run: |
           sudo apt-get update
-          git_version=$(dpkg-query -W -f='${Version}' git)
-          sudo apt-get install -y subversion "git-svn=${git_version}"
+          sudo apt-mark unhold git
+          sudo apt-cache policy git git-svn
+          sudo apt-get install -y --allow-downgrades subversion git=1:2.53.0-1ubuntu1.2 git-man=1:2.53.0-1ubuntu1.2 git-svn=1:2.53.0-1ubuntu1.2
 
       - name: Cache git-svn metadata
         uses: actions/cache@v4
