@@ -61,7 +61,7 @@ jobs:
           LOCAL_GIT_BRANCH: ${{ vars.LOCAL_GIT_BRANCH }}
         run: |
           git svn init --stdlayout "$REMOTE_SVN_REPO_URL"
-          git update-ref refs/remotes/git-svn "refs/heads/${LOCAL_GIT_BRANCH}"
+          git update-ref refs/remotes/git-svn $(git rev-parse "refs/heads/${LOCAL_GIT_BRANCH}")
 
       - name: Fetch new revisions from SVN
         env:
