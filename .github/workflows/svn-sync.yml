@@ -45,7 +45,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-mark unhold git
-          sudo apt-cache policy git git-svn
+          sudo apt-cache policy subversion git git-man git-svn
           sudo apt-get install -y --allow-downgrades subversion git=1:2.53.0-1ubuntu1.2 git-man=1:2.53.0-1ubuntu1.2 git-svn=1:2.53.0-1ubuntu1.2
 
       - name: Cache git-svn metadata
@@ -70,6 +70,8 @@ jobs:
           REMOTE_SVN_USERNAME: ${{ secrets.REMOTE_SVN_USERNAME }}
           REMOTE_SVN_PASSWORD: ${{ secrets.REMOTE_SVN_PASSWORD }}
         run: |
+          svn --version --quiet
+          git svn --version
           echo "$REMOTE_SVN_PASSWORD" | git svn fetch --username "$REMOTE_SVN_USERNAME" --non-interactive --trust-server-cert-failures=unknown-ca,cn-mismatch,expired,not-yet-valid,other
           git rebase refs/remotes/git-svn
 
