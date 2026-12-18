@@ -38,6 +38,7 @@ jobs:
       - name: Checkout GitHub repository
         uses: actions/checkout@v4
         with:
+          ref: ${{ vars.LOCAL_GIT_BRANCH }}
           fetch-depth: 0 # Full history is required for git-svn to map commits
 
       - name: Install Subversion and git-svn
@@ -58,10 +59,11 @@ jobs:
       - name: Initialize git-svn (if not cached)
         env:
           REMOTE_SVN_REPO_URL: ${{ vars.REMOTE_SVN_REPO_URL }}
+          LOCAL_GIT_BRANCH: ${{ vars.LOCAL_GIT_BRANCH }}
         run: |
           git svn init --stdlayout "$REMOTE_SVN_REPO_URL"
           git branch --all
-          git update-ref refs/remotes/git-svn "$(git rev-parse refs/heads/main)"
+          git update-ref refs/remotes/git-svn "refs/heads/${LOCAL_GIT_BRANCH}"
 
       - name: Fetch new revisions from SVN
         env:
