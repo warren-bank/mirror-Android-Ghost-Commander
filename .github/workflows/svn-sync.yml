@@ -58,10 +58,10 @@ jobs:
       - name: Initialize git-svn (if not cached)
         env:
           REMOTE_SVN_REPO_URL: ${{ vars.REMOTE_SVN_REPO_URL }}
-          LOCAL_GIT_BRANCH: ${{ vars.LOCAL_GIT_BRANCH }}
         run: |
           git svn init --stdlayout "$REMOTE_SVN_REPO_URL"
-          git update-ref refs/remotes/git-svn $(git rev-parse "refs/heads/${LOCAL_GIT_BRANCH}")
+          git branch --all
+          git update-ref refs/remotes/git-svn "$(git rev-parse refs/heads/main)"
 
       - name: Fetch new revisions from SVN
         env:
