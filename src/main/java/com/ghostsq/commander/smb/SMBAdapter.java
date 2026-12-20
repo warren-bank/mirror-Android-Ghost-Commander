@@ -100,6 +100,10 @@ public class SMBAdapter extends CommanderAdapterBase implements Engines.IRecieve
 
         if( minv != null ) prop.put( "jcifs.smb.client.minVersion", minv );
         if( maxv != null ) prop.put( "jcifs.smb.client.maxVersion", maxv );
+        if( !"SMB1".equals( minv ) ) {
+            prop.put("jcifs.smb.client.useSMB2Negotiation", "true");
+            prop.put("jcifs.smb.client.port139.enabled", "false");
+        }
 
         if( false && BuildConfig.DEBUG )
             prop.put("jcifs.traceResources", "true");   // eats a lot of memory!
