@@ -716,7 +716,7 @@ public class Editor extends TextActivityBase implements TextWatcher, OnTouchList
                     buf_size = len;
                 char[] chars = new char[buf_size];
                 int start = 0, end = buf_size, cnt = 0;
-                while( start < len - 1 ) {
+                while( start < len ) {
                     editable.getChars( start, end, chars, 0 );
                     int n = end - start;
                     if( withCR ) {
