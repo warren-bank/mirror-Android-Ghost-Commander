@@ -1468,6 +1468,7 @@ public class Panels implements AdapterView.OnItemSelectedListener,
 
     public boolean isFiltered() {
         CommanderAdapter ca = getListAdapter( true );
+        if( ca == null ) return false;
         return ca.getFilter() != null;
     }
 

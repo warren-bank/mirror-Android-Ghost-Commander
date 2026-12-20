@@ -50,7 +50,8 @@ public abstract class Tools {
             R.id.action_select,
             R.id.file,
             R.id.new_zip,
-            R.id.send
+            R.id.send,
+            R.id.panels_mode
         };
         return bia;
     }
@@ -95,6 +96,7 @@ public abstract class Tools {
         if( cn.equals( "tobot"   ) ) return        R.id.tobot;
         if( cn.equals( "go_up"   ) ) return        R.id.action_back;
         if( cn.equals( "swap"    ) ) return        R.id.swap;
+        if( cn.equals( "mode"    ) ) return        R.id.panels_mode;
         if( cn.equals( "compare" ) ) return        R.id.compare;
         if( cn.equals( "filter"  ) ) return        R.id.filter;
         if( cn.equals( "dirsz"   ) ) return        R.id.dirsz;
@@ -115,8 +117,9 @@ public abstract class Tools {
         if( id == R.id.F9 )           return  CommanderAdapter.Feature.F9;
         if( id == R.id.F10 )          return  CommanderAdapter.Feature.F10;
         if( id == R.id.eq )           return  CommanderAdapter.Feature.EQ;
-        if( id == R.id.tgl )          return  CommanderAdapter.Feature.TGL;
-        if( id == R.id.swap )         return  CommanderAdapter.Feature.TGL;
+        if( id == R.id.tgl
+         || id == R.id.panels_mode
+         || id == R.id.swap )         return  CommanderAdapter.Feature.PANEL_CTR;
         if( id == R.id.sz )           return  CommanderAdapter.Feature.SZ;
         if( id == R.id.by_name )      return  CommanderAdapter.Feature.BY_NAME;
         if( id == R.id.by_ext )       return  CommanderAdapter.Feature.BY_EXT;
@@ -195,6 +198,7 @@ public abstract class Tools {
         if( id == R.id.filter )       return  "filter";
         if( id == R.id.dirsz )        return  "dirsz";
         if( id == R.id.send )         return  "send";
+        if( id == R.id.panels_mode )  return  "mode";
         return null;
     }
 
@@ -273,6 +277,7 @@ public abstract class Tools {
         if( id == R.id.filter )       return  R.string.filter;
         if( id == R.id.dirsz )        return  R.string.dirsz;
         if( id == R.id.send )         return  R.string.send_to;
+        if( id == R.id.panels_mode )  return  R.string.b_panels_mode;
         return 0;
     }
 
@@ -304,6 +309,7 @@ public abstract class Tools {
         if( id == R.id.compare )      return  true;
         if( id == R.id.filter )       return  true;
         if( id == R.id.dirsz )        return  true;
+        if( id == R.id.panels_mode )        return  false;
         return false;
     }
 
@@ -350,6 +356,7 @@ public abstract class Tools {
         if( id == R.id.filter )       return  "☔";
         if( id == R.id.dirsz )        return  "📐";
         if( id == R.id.send )         return  "📤";
+        if( id == R.id.panels_mode ) return  "🪟";
         return null;
     }
 

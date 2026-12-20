@@ -102,6 +102,7 @@
 <string name="select_between">Select between</string>
 <string name="select2">Please select at least 2 items</string>
 <string name="toggle_panels_mode">Change panels mode</string>
+<string name="b_panels_mode">Mode</string>
 <string name="prefs">Settings</string>
 <string name="save_prefs">Back up settings</string>
 <string name="rest_prefs">Restore settings</string>

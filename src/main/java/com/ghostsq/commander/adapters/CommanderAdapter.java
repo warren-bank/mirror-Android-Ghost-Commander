@@ -209,7 +209,7 @@ public interface CommanderAdapter {
         F9,
         F10,
         EQ,     // show tool button "Show same location in other panel"
-        TGL,    // show tool button "Toggle"
+        PANEL_CTR, // control panel's behavior
         SZ,     // able to show info on an item
         SORTING,// can sort
         BY_NAME,// show sorting mode tool buttons...

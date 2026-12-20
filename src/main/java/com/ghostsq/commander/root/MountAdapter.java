@@ -51,7 +51,7 @@ public class MountAdapter extends CommanderAdapterBase {
         case F9:
         case F10:
         case EQ:
-        case TGL:
+        case PANEL_CTR:
         case HOME:
         case MENU:
         case FAVS:

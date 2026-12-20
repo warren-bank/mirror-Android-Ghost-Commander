@@ -784,7 +784,7 @@ public abstract class CommanderAdapterBase extends BaseAdapter implements Comman
         case F9:
         case F10:
         case EQ:
-        case TGL:
+        case PANEL_CTR:
         case HOME:
         case ENTER:
         case ADD_FAV:

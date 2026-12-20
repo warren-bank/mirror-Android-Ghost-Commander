@@ -808,7 +808,7 @@ public class FileCommander extends Activity implements Commander, ServiceConnect
                 panels.swapPanels();
                 return;
             }
-            if( id == R.id.toggle_panels_mode ) {
+            if( id == R.id.panels_mode ) {
                 panels.togglePanelsMode();
                 return;
             }
