@@ -61,7 +61,7 @@ jobs:
           REMOTE_SVN_REPO_URL: ${{ vars.REMOTE_SVN_REPO_URL }}
           LOCAL_GIT_BRANCH: ${{ vars.LOCAL_GIT_BRANCH }}
         run: |
-          git svn init --stdlayout "$REMOTE_SVN_REPO_URL"
+          git svn init --no-metadata "$REMOTE_SVN_REPO_URL"
           git branch --all
           git update-ref refs/remotes/git-svn "refs/heads/${LOCAL_GIT_BRANCH}"
 
