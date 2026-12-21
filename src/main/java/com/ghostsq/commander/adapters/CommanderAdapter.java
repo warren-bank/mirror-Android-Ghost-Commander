@@ -5,6 +5,7 @@ import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.util.SparseBooleanArray;
 import android.view.ContextMenu;
+import android.widget.AbsListView;
 import android.widget.AdapterView;
 
 import com.ghostsq.commander.Commander;
@@ -79,50 +80,103 @@ public interface CommanderAdapter {
     }
     
     /**
-     * To initialize an adapter, the adapter creator calls the Init() method.
-     * This needed because only the default constructor can be called
-     * during a creation of a foreign packaged class  
+     * Initializes the adapter with a reference to the main {@link Commander} host instance.
+     * <p>
+     * <b>When to call:</b><br>
+     * Call this method immediately after constructing an adapter via its default constructor,
+     * typically within adapter factory methods (e.g., {@link CA#CreateAdapter}).
+     * </p>
+     * <p>
+     * <b>Workflow Example:</b>
+     * <ol>
+     *   <li>An adapter factory instantiates a specific adapter (e.g., {@code FTPAdapter}).</li>
+     *   <li>The factory invokes {@code adapter.Init(commander)} to attach UI callbacks, context, and engine invocation handlers.</li>
+     * </ol>
+     * </p>
      * 
-	 * @param c - the reference to commander
-	 * 
-	 * @see CA#CreateAdapter
-	 *    
-	 */
-	public void Init( Commander c );
-
-	/**
-	 * @return the scheme the adapter implements
-	 */
-	public String getScheme();
-
-	/**
-	 * @return text describing the source
-     * @param flags - reserved for future use
-	 */
-	public String getDescription( int flags );
+     * @param c The main {@link Commander} host interface.
+     * @see CA#CreateAdapter
+     */
+    public void Init( Commander c );
 
     /**
-     * Just passive set the current URI without an attempt to obtain the list or the similar
+     * Returns the URI scheme implemented by this adapter.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called by URI routers, navigation handlers, or adapter factories to determine if this adapter supports a given URI scheme.
+     * </p>
+     * <p>
+     * <b>Workflow Example:</b>
+     * <ol>
+     *   <li>User enters a URL such as {@code "ftp://example.com/"}.</li>
+     *   <li>The caller queries available adapters using {@code getScheme()} to select {@code FTPAdapter}.</li>
+     * </ol>
+     * </p>
      * 
-     * @param uri - the URI of the resource to connect to or work with  
+     * @return The URI scheme string (e.g., {@code "file"}, {@code "ftp"}, {@code "sftp"}, {@code "smb"}, {@code "zip"}).
+     */
+    public String getScheme();
+
+    /**
+     * Returns a human-readable text description of the adapter's current data source or location.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when updating the panel title bar, status header, or location summary text.
+     * </p>
+     * <p>
+     * <b>Workflow Example:</b>
+     * <ol>
+     *   <li>Active file panel refreshes its UI header.</li>
+     *   <li>It calls {@code getDescription(0)} to display text like {@code "Internal Storage"} or {@code "FTP: user@server.com"}.</li>
+     * </ol>
+     * </p>
+     * 
+     * @param flags Reserved for future use.
+     * @return Text describing the resource source.
+     */
+    public String getDescription( int flags );
+
+    /**
+     * Passively sets the target URI of the resource without fetching directory contents.
+     * <p>
+     * <b>When to call:</b><br>
+     * Call this method when assigning or updating the working URI target of the adapter without triggering an immediate re-read.
+     * </p>
+     * <p>
+     * <b>Workflow Example:</b>
+     * <ol>
+     *   <li>Restoring saved panel state or setting up adapter target path prior to performing an isolated operation.</li>
+     * </ol>
+     * </p>
+     * 
+     * @param uri The URI of the resource to work with.
      */
     public void setUri( Uri uri );
     
     /**
-     * Retrieve the current URI from the adapter
+     * Retrieves the current base URI from the adapter.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called whenever the active panel or system needs the current directory URI (without sensitive credentials).
+     * </p>
+     * <p>
+     * <b>Workflow Example:</b>
+     * <ol>
+     *   <li>User performs an action that needs the current folder location.</li>
+     *   <li>The panel calls {@code getUri()} and appends relative filenames to build full target URIs.</li>
+     * </ol>
+     * </p>
      * 
-     * @return current adapter URI
-     *      Note, that the URI returned always without the credentials. 
-     *      Use the {@link #getCredentials getCredentials()} method separately  
+     * @return Current adapter URI (without credentials). Use {@link #getCredentials()} to obtain credentials separately.
      */
     public Uri getUri();
 	
-	/**
-	 *  Output modes.  
-	 */
-	public final static int MODE_WIDTH = 0x000001, NARROW_MODE = 0x000000,     WIDE_MODE = 0x000001,
-	                      MODE_DETAILS = 0x000002, SIMPLE_MODE = 0x000000, DETAILED_MODE = 0x000002,
-	                      MODE_FINGERF = 0x000004,   SLIM_MODE = 0x000000,      FAT_MODE = 0x000004,
+    /**
+     * Output modes bitwise flags.
+     */
+    public final static int MODE_WIDTH = 0x000001, NARROW_MODE = 0x000000,     WIDE_MODE = 0x000001,
+                          MODE_DETAILS = 0x000002, SIMPLE_MODE = 0x000000, DETAILED_MODE = 0x000002,
+                          MODE_FINGERF = 0x000004,   SLIM_MODE = 0x000000,      FAT_MODE = 0x000004,
                           MODE_HIDDEN  = 0x000008,   SHOW_MODE = 0x000000,     HIDE_MODE = 0x000008,
                         MODE_SORT_DIR  = 0x000040,    SORT_ASC = 0x000000,      SORT_DSC = 0x000040,
                             MODE_CASE  = 0x000080,   CASE_SENS = 0x000000,   CASE_IGNORE = 0x000080,
@@ -145,53 +199,77 @@ public interface CommanderAdapter {
 	/**
      * To set the desired adapter mode or pass some extra data.
      * <p>The mode is about how the adapter outputs the entries
-     * @param mask - could be one of the following  
+     * @param mask - could be one of the following
      *  <p>     {@code MODE_WIDTH}    wide when there are enough space, narrow to output the data in two line to save the space
      *  <p>     {@code MODE_DETAILS}  to output the item details besides just the name
-     *  <p>     {@code MODE_FINGERF}  to enlarge the item view 
+     *  <p>     {@code MODE_FINGERF}  to enlarge the item view
      *  <p>     {@code MODE_HIDDEN}   to show hidden files
      *  <p>     {@code MODE_SORTING}  rules how the entries are sorted
-     *  <p>     {@code MODE_SORT_DIR} direction of the sorting  
-     *  <p>     {@code MODE_CASE}     to honor the case in the sorting     
-     *  <p>     {@code MODE_ATTR}     to show additional attributes  
-     *  <p>     {@code MODE_ROOT}     to show the root and mount in the home adapter  
-     *  <p>     {@code MODE_ICONS}    to show the file icons  
+     *  <p>     {@code MODE_SORT_DIR} direction of the sorting
+     *  <p>     {@code MODE_CASE}     to honor the case in the sorting
+     *  <p>     {@code MODE_ATTR}     to show additional attributes
+     *  <p>     {@code MODE_ROOT}     to show the root and mount in the home adapter
+     *  <p>     {@code MODE_ICONS}    to show the file icons
      *  <p>     {@code MODE_OPSM}     file operations as a submenu of the context menu
      *  <p>     {@code LIST_STATE}    set the current state taken from {@link AbsListView.OnScrollListener#onScrollStateChanged}
-     *  <p>     {@code SET_TBN_SIZE}  to pass the integer - the size of the thubnails  
-     *  <p>     {@code SET_FONT_SIZE} to pass the font size     
-     * @param mode - the real value. See the bits above 
-     * @return the current mode 
+     *  <p>     {@code SET_TBN_SIZE}  to pass the integer - the size of the thubnails
+     *  <p>     {@code SET_FONT_SIZE} to pass the font size
+     * @param mode - the real value. See the bits above
+     * @return the current mode
      */
     public int setMode( int mask, int mode );
     
     /**
-     * @return current adapter's mode bits
+     * Retrieves all active mode bitwise flags.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called by UI list adapters or panel view controllers to query active settings.
+     * </p>
+     * 
+     * @return Active mode bitwise flags.
      */
     public int getMode();
     
     /**
-     * @return current adapter's mode bits
+     * Retrieves active mode bitwise flags filtered by the specified mask.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called to query specific display or sorting mode flags.
+     * </p>
+     * 
+     * @param mask Bitmask of settings to query.
+     * @return Filtered mode flags.
      */
     public int getMode( int mask );
 
-
     /**
-     *   Called when the user taps and holds on an item
-     *   
-     *   @param menu - to call the method .add()
-     *   @param acmi - to know which item is processed
-     *   @param num  - current mode
+     * Populates an Android context menu with items appropriate for the selected file item.
+     * <p>
+     * <b>When to call:</b><br>
+     * Triggered when the user long-presses an item in the file panel list view.
+     * </p>
+     * <p>
+     * <b>Workflow Example:</b>
+     * <ol>
+     *   <li>User long-presses a file entry in the file list.</li>
+     *   <li>Android triggers context menu creation.</li>
+     *   <li>The panel delegates to {@code populateContextMenu(menu, acmi, num)} to add context actions like "Open With", "Send To", or "Permissions".</li>
+     * </ol>
+     * </p>
+     * 
+     * @param menu Context menu object to populate via {@code menu.add()}.
+     * @param acmi Context menu info identifying the target item.
+     * @param num  Current active mode flags.
      */
     public void populateContextMenu( ContextMenu menu, AdapterView.AdapterContextMenuInfo acmi, int num );
 
     /**
-     * To be used in the group parameter of ContextMenu.add()
+     * Context menu item group identifier constants.
      */
     public final static int CM_NAVIGATION = 0, CM_INFO = 1, CM_OPERATION = 2, CM_SPECIAL = 3, CM_INTEGRATION = 4, CM_INTERACTION = 5;
     
     /**
-     *  features to be probed by calling the {@code hasFeature()} 
+     * Feature capability enum probed by {@link #hasFeature(Feature)}.
      */
     public enum Feature {
         FS,     // native file system
@@ -246,214 +324,433 @@ public interface CommanderAdapter {
     }
     
     /**
-     * queries an implemented feature
-     * @return true if the feature  
+     * Queries whether this adapter supports a specific feature capability.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called by UI toolbars, menu controllers, and action handlers to dynamically enable or disable features.
+     * </p>
+     * <p>
+     * <b>Workflow Example:</b>
+     * <ol>
+     *   <li>Toolbar updates its action buttons.</li>
+     *   <li>It checks {@code adapter.hasFeature(Feature.MKZIP)} before displaying the "Create ZIP" button.</li>
+     * </ol>
+     * </p>
+     * 
+     * @param feature The {@link Feature} to query.
+     * @return {@code true} if the feature is supported; {@code false} otherwise.
      */
     public boolean hasFeature( Feature feature );
 
     /**
-     * Pass the user credentials to be used later
+     * Sets user credentials to be used for authentication during remote operations.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when connecting to protected network locations (FTP, SFTP, SMB) or updating saved credentials.
+     * </p>
      * 
-     * @param crd credentials
+     * @param crd The {@link Credentials} object containing authentication information.
      */
     public void setCredentials( Credentials crd );
 
     /**
-     * Obtain the current used credentials
+     * Obtains the current credentials stored in the adapter.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when authentication credentials are required to connect or transfer files to/from a remote server.
+     * </p>
      * 
-     * @return user credentials
+     * @return The active {@link Credentials} object.
      */
     public Credentials getCredentials();
     
     /**
-     * The "main" method to obtain the current adapter's content
+     * Asynchronously reads and populates content entries for a given folder URI.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when navigating to a new directory or refreshing the active panel list view.
+     * </p>
+     * <p>
+     * <b>Workflow Example:</b>
+     * <ol>
+     *   <li>Active panel opens directory {@code uri}.</li>
+     *   <li>Calls {@code readSource(uri, "itemToSelect.txt")}.</li>
+     *   <li>The adapter launches a background thread to fetch directory entries and notifies {@link Commander#notifyMe(android.os.Message)} upon completion.</li>
+     * </ol>
+     * </p>
      * 
-     * @param uri - a folder's URI to initialize. If null passed, just refresh
-     * @param pass_back_on_done - the file name to select
+     * @param uri The folder URI to read; if {@code null}, refreshes the current location.
+     * @param pass_back_on_done Optional item name to automatically select after loading completes.
+     * @return {@code true} if reading was initiated successfully; {@code false} otherwise.
      */
-	public boolean readSource( Uri uri, String pass_back_on_done );
+    public boolean readSource( Uri uri, String pass_back_on_done );
 
-	/**
-     * Tries to do something with the item 
-     * <p>Outside of an adapter we don't know how to process it.
-     * But an adapter knows, is it a folder and can be opened (it calls Commander.Navigate() in this case)
-     * or processed as default action (then it calls Commander.Open() )
-	 * 
-	 * @param position index of the item to action
-	 * 
-	 */
-	public void openItem( int position );
+    /**
+     * Triggers the default action on the item at the specified list position.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when the user single-taps or selects an item in the file list panel.
+     * </p>
+     * <p>
+     * <b>Workflow Example:</b>
+     * <ol>
+     *   <li>User taps an item at {@code position}.</li>
+     *   <li>If the item is a folder, {@code openItem(position)} calls {@link Commander#Navigate(Uri, Credentials, String)}.</li>
+     *   <li>If the item is a file, it calls {@link Commander#Open(Uri, Credentials)}.</li>
+     * </ol>
+     * </p>
+     * 
+     * @param position Index of the target item in the list view.
+     */
+    public void openItem( int position );
 	
     /**
-     * Return the name of an item at the specified position
+     * Returns the item name or path at the specified list position.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when constructing status bar descriptions, copy targets, or title headers for selected items.
+     * </p>
      * 
-     * @param position - numer in the list. 
-     * Starts from 1, because 0 is the link to the parent!
-     * @param full     - true - to return the absolute path, false - only the local name
-     * @return string representation of the item
+     * @param position List index of the item (starts from 1; 0 represents the parent link {@code ".."} ).
+     * @param full If {@code true}, returns full relative/absolute path; if {@code false}, returns display name.
+     * @return String representation of the item.
      */
     public String getItemName( int position, boolean full );    
 
     /**
-     * Return the URI of an item at the specified position
+     * Returns the URI of an item at the specified position.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when resolving the full target URI of a file item for opening, copying, or processing.
+     * </p>
      * 
-     * @param position
-     * @return full URI to access the item without the credentials!
+     * @param position List index of the item.
+     * @return Full item URI (without embedded credentials).
      */
     public Uri getItemUri( int position );    
 
-	/**
-	 * Starts the occupied size calculation procedure, or just some info
-	 * 
-	 * @param  cis selected item (files or directories)
-	 *         will call Commander.NotifyMe( "requested size info", Commander.OPERATION_COMPLETED ) when done  
-	 */
-	public void reqItemsSize( SparseBooleanArray cis );
+    /**
+     * Initiates asynchronous calculation of directory sizes or item info for selected items.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when the user requests folder size calculation or item details.
+     * </p>
+     * <p>
+     * <b>Workflow Example:</b>
+     * <ol>
+     *   <li>User selects multiple folders and clicks "Calculate Sizes".</li>
+     *   <li>The panel calls {@code reqItemsSize(checkedItems)}.</li>
+     *   <li>The adapter launches a calculation thread and notifies {@link Commander#notifyMe(android.os.Message)} when done.</li>
+     * </ol>
+     * </p>
+     * 
+     * @param cis Sparse boolean array of checked list item indices.
+     */
+    public void reqItemsSize( SparseBooleanArray cis );
     
     /**
-     * @param position in the list
-     * @param newName for the item
-     * @param copy file (preserve old name)
-     * @return true if success
+     * Renames or duplicates a single item at the specified list position.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when the user confirms a single-item rename or copy dialog.
+     * </p>
+     * 
+     * @param position Index of the item in the list.
+     * @param newName Target new name for the item.
+     * @param copy If {@code true}, duplicates the file preserving old name; if {@code false}, renames it.
+     * @return {@code true} if operation succeeded; {@code false} otherwise.
      */
     public boolean renameItem( int position, String newName, boolean copy );
     
     /**
-     * @param cis   entries to rename
-     * @param pattern regular expression pattern
-     * @param replace_to mask of new names
-     * @return true if success
+     * Performs batch renaming of selected items using a regex pattern and replacement mask.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when the multi-rename tool is executed on checked items (requires {@link Feature#MULT_RENAME}).
+     * </p>
+     * 
+     * @param cis Checked list item indices to rename.
+     * @param pattern Regular expression pattern to match.
+     * @param replace_to Replacement pattern mask.
+     * @return {@code true} if batch rename succeeded; {@code false} otherwise.
      */
     public boolean renameItems( SparseBooleanArray cis, String pattern, String replace_to );
 	
-	/**
-	 * @param cis	entries to copy
-	 * @param to    an adapter, which method receiveItems() to be called
-	 * @param move  move instead of copy
-	 * @return      true if succeeded
-	 * 
-	 * @see #receiveItems
-	 */
-	public boolean copyItems( SparseBooleanArray cis, CommanderAdapter to, boolean move );
+    /**
+     * Initiates copying or moving of checked items from this adapter to a target adapter.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when transferring files between dual panels.
+     * </p>
+     * <p>
+     * <b>Workflow Example:</b>
+     * <ol>
+     *   <li>User checks files in the active panel and taps "Copy" targeting the opposite panel's adapter.</li>
+     *   <li>Source adapter calls {@code copyItems(checked, targetAdapter, false)}.</li>
+     *   <li>Source adapter collects file URIs and passes them to {@link #receiveItems(String[], int)}.</li>
+     * </ol>
+     * </p>
+     * 
+     * @param cis Checked list item indices to copy or move.
+     * @param to Destination {@link CommanderAdapter} receiving the files.
+     * @param move If {@code true}, performs a move operation; if {@code false}, performs a copy operation.
+     * @return {@code true} if transfer was successfully initiated; {@code false} otherwise.
+     * @see #receiveItems
+     */
+    public boolean copyItems( SparseBooleanArray cis, CommanderAdapter to, boolean move );
 	
-	/**
-	 *  To be used in receiveItems()
-	 *  @see #receiveItems
-	 */
+    /**
+     * Transfer mode constants used by {@link #receiveItems(String[], int)}.
+     */
     public final static int MODE_COPY = 0;
     public final static int MODE_MOVE = 1;
     public final static int MODE_DEL_SRC_DIR = 2;
     public final static int MODE_MOVE_DEL_SRC_DIR = 3;
     public final static int MODE_REPORT_AS_MOVE = 4;
-	/**
-	 * This method receives the files from another adapter 
-	 * 
-	 * @param fileURIs  list of files as universal transport parcel. All kind of adapters (network, etc.)
-	 * 					accepts data as files. It should be called from the current list's adapter
-	 * @param move_mode move mode
-	 * @return          true if succeeded
-	 */
-	public boolean receiveItems( String[] fileURIs, int move_mode );
-
-	/**
-	 * A cast method since at this moment an adapter is also the implementation of the IReciever
-	 * @return interface with receiveItems()
-	 */
-	@Deprecated
-	public Engines.IReciever getReceiver();
 
     /**
-     * Create a new IReceiver object which able to receive entries to the specific directory
-     * @param dir - Uri of the the directory to receive the entries
-     * @return IReceiver object
+     * Receives file URIs transferred from another adapter and writes them into this adapter's active directory.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called by a source adapter or background transfer engine during file copy/move operations.
+     * </p>
+     * 
+     * @param fileURIs Array of source file URI strings to transfer.
+     * @param move_mode Transfer mode (e.g., {@link #MODE_COPY}, {@link #MODE_MOVE}).
+     * @return {@code true} if transfer succeeded; {@code false} otherwise.
      */
-	public IReceiver getReceiver( Uri dir );
+    public boolean receiveItems( String[] fileURIs, int move_mode );
+
+    /**
+     * Obtains the receiver implementation interface for file reception.
+     * 
+     * @return Receiver interface for item transfers.
+     * @deprecated Use {@link #getReceiver(Uri)} instead.
+     */
+    /* TODO: Plan to remove all usages:
+     * Step 1: Refactor call sites in Engine.java, AppsAdapter.java, FTPEngines.java,
+     *         sftp/CopyFromEngine.java, smb/CopyFromEngine.java, ZipAdapter.java, and RootAdapter.java
+     *         to use getReceiver(Uri dir) or the modern IReceiver interface.
+     * Step 2: Update background WorkerHandler message routing to interact with IReceiver instead of Engines.IReciever.
+     * Step 3: Remove getReceiver() overrides from CommanderAdapterBase and all concrete adapter implementations.
+     * Step 4: Delete this getReceiver() method declaration from CommanderAdapter interface.
+     */
+    @Deprecated
+    public Engines.IReciever getReceiver();
+
+    /**
+     * Creates an {@link IReceiver} object capable of receiving transferred entries to a specific directory URI.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called during background transfers targeting a specific sub-directory URI.
+     * </p>
+     * 
+     * @param dir Target directory URI.
+     * @return An {@link IReceiver} instance for receiving entries.
+     */
+    public IReceiver getReceiver( Uri dir );
 	
     /**
-     * @param fileURI - the location of the file  
-     * @return        - the Item with all the information in it
-     * This method is not supposed to be called from the UI thread.
+     * Resolves complete {@link Item} metadata for a given file URI.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called off the UI thread by background engines needing detailed attributes (size, modification date, MIME type).
+     * </p>
+     * 
+     * @param fileURI Target file URI.
+     * @return An {@link Item} object populated with metadata.
      */
     public Item getItem( Uri fileURI );
 
     /**
-     * @param item_URI - the location of the item
-     * @param skip    - tells the data provider to start from a middle point  
-     * @return        - the content of the file
-     * The caller has to call closeStream() after it's done working with the content
+     * Opens an {@link InputStream} to read content from the specified item URI starting at a given byte offset.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called by file viewers, checksum generators, or copy engines to read content data.
+     * </p>
+     * 
+     * @param item_URI Target item URI.
+     * @param skip Byte offset from which to begin reading.
+     * @return Readable {@link InputStream}. The caller must invoke {@link #closeStream(Closeable)} when finished.
      */
     public InputStream getContent( Uri item_URI, long skip );
 
     /**
-     *  same as getContent( fileURI, 0 );
+     * Opens an {@link InputStream} to read content from the specified item URI from the beginning.
+     * <p>
+     * <b>When to call:</b><br>
+     * Equivalent to calling {@code getContent(item_URI, 0)}.
+     * </p>
+     * 
+     * @param item_URI Target item URI.
+     * @return Readable {@link InputStream}. The caller must invoke {@link #closeStream(Closeable)} when finished.
      */
     public InputStream getContent( Uri item_URI );
 
     /**
-     * @param item_URI - the location of the file
-     * @return  stream to data be written 
-     * The caller has to call closeStream() after it's done working with the content
+     * Opens an {@link OutputStream} to write content to the specified item URI.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called by file editors or file copy engines to write data to a target URI.
+     * </p>
+     * 
+     * @param item_URI Target file URI.
+     * @return Writable {@link OutputStream}. The caller must invoke {@link #closeStream(Closeable)} when finished.
      */
     public OutputStream saveContent( Uri item_URI );
     
     /**
-     * @param s - the stream obtained by the getContent() or saveContent() methods to be closed by calling this  
+     * Closes an input or output stream obtained via {@link #getContent} or {@link #saveContent}.
+     * <p>
+     * <b>When to call:</b><br>
+     * Call in a {@code finally} block immediately after completing stream read/write operations.
+     * </p>
+     * 
+     * @param s Stream object to close.
      */
     public void closeStream( Closeable s );
 
     /**
-     * @param name - file name to create  
+     * Creates a new empty file with the given name in the current directory.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when the user initiates a "Create File" action.
+     * </p>
+     * 
+     * @param name File name to create.
+     * @return {@code true} if file creation succeeded; {@code false} otherwise.
      */
     public boolean createFile( String name );
 
     /**
-     * @param name - the location of the folder (directory) to create
+     * Creates a new directory with the given name in the current location.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when the user initiates a "Create Directory" action.
+     * </p>
+     * 
+     * @param name Directory name to create.
      */
-	public void createFolder( String name );
+    public void createFolder( String name );
 
     /**
-     * @param  cis selected item (files or directories)
-     *         will call Commander.NotifyMe( "requested size info", Commander.OPERATION_COMPLETED ) when done  
+     * Deletes selected files or directories.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when the user confirms a file deletion request.
+     * </p>
+     * 
+     * @param cis Sparse boolean array of checked list item indices to delete.
+     * @return {@code true} if deletion was initiated; {@code false} otherwise.
      */
-	public boolean deleteItems( SparseBooleanArray cis );
+    public boolean deleteItems( SparseBooleanArray cis );
     
     /**
-     * @param command_id - command id to execute
-     * @param cis - selected or checked entries to work with
+     * Executes a specialized command on selected items.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when triggering custom adapter commands (e.g., creating archives, calculating checksums).
+     * </p>
+     * 
+     * @param command_id Command ID to execute.
+     * @param cis Checked list item indices.
      */
     public void doIt( int command_id, SparseBooleanArray cis );
 
     /**
-     * this method is called when the Commander can't find what to do with an activity result
+     * Handles activity results for external intents launched by this adapter.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called from {@code FileCommander.onActivityResult} when returning from external permission or auth activities.
+     * </p>
+     * 
+     * @param requestCode Activity request code.
+     * @param resultCode Result status code.
+     * @param data Intent result data payload.
+     * @return {@code true} if the result was handled by this adapter; {@code false} otherwise.
      */
     public boolean handleActivityResult( int requestCode, int resultCode, Intent data );
     
     /**
-     * to be called before the adapter is going to be destroyed
+     * Terminates active background operations managed by this adapter.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called prior to destroying the adapter to abort active background threads.
+     * </p>
      */
-	public void terminateOperation();
-	public void prepareToDestroy();
+    public void terminateOperation();
+
+    /**
+     * Prepares the adapter for destruction and releases resources.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when replacing the adapter or closing the file panel.
+     * </p>
+     */
+    public void prepareToDestroy();
 	
-	/*
-	 * If an adapter supports entries filtering (Feature.FILTER),
-	 * the filter could be controlled through the following methods
-	 */
+    /**
+     * Retrieves current filename filter properties.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called to inspect current filter settings on adapters supporting {@link Feature#FILTER}.
+     * </p>
+     * 
+     * @return Current {@link FilterProps} object.
+     */
     public FilterProps getFilter();
+
+    /**
+     * Applies filename filter properties to the adapter content.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when setting search wildcard/regex patterns to filter displayed list items.
+     * </p>
+     * 
+     * @param filter Target {@link FilterProps} configuration.
+     */
     public void setFilter( FilterProps filter );
+
+    /**
+     * Cancels the active item filter.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when clearing filename filters to show all directory contents.
+     * </p>
+     */
     public void cancelFilter();
 
+    /**
+     * Retrieves active search properties.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when inspecting active search state for adapters supporting {@link Feature#SEARCH}.
+     * </p>
+     * 
+     * @return Active {@link SearchProps} configuration.
+     */
     public SearchProps getSearch();
 
     /**
-     * set the specifed time to the selected items
-     * @param time time to set
-     * @param cis - selected or checked entries to work with
-     *            see Feature.TOUCH
+     * Sets the specified last-modified timestamp on checked items.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called when executing touch/timestamp update operations (requires {@link Feature#TOUCH}).
+     * </p>
+     * 
+     * @param time Target modification time in milliseconds since epoch.
+     * @param cis Checked item indices to update.
      */
     public void setTimestamp( long time, SparseBooleanArray cis );
 
-	/**
-	 * Returns an error text of the latest operation
-	 */
-	public String getLatestError();
+    /**
+     * Returns the error message string from the most recent failed operation.
+     * <p>
+     * <b>When to call:</b><br>
+     * Called after an operation failure to log details or display error alerts.
+     * </p>
+     * 
+     * @return Error message text of the latest failure.
+     */
+    public String getLatestError();
 }

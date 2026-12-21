@@ -196,7 +196,7 @@ public class MediaScanEngine extends Engine implements MediaScannerConnection.Me
                     File f = new File( path );
                     if( f.isFile() && f.length() == 0 ) {
                         if( ctx.getContentResolver().delete( uri, null, null ) > 0 ) {
-                            Log.w( "scanMedia()", "Deleteing " + path );
+                            Log.w( "scanMedia()", "Deleting " + path );
                             //f.delete();
                         }
                     }

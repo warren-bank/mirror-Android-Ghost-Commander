@@ -7,8 +7,58 @@ import java.io.OutputStream;
 import java.util.Date;
 
 /**
- * A Receiver object holds the context of a current destination directory to receive entries into
- * The methods which parameter is an URI assume the item to operate with does exist.
+ * Interface representing a destination directory context for receiving file and directory entries.
+ * <p>
+ * An {@code IReceiver} object is instantiated for a specific destination directory URI (via
+ * {@link CommanderAdapter#getReceiver(Uri)}) and encapsulates operations required to write files,
+ * create directories, query item existence, delete items, and set timestamps within that target directory.
+ * </p>
+ *
+ * <h2>Architecture & Interconnection</h2>
+ * <p>
+ * The transfer and file manipulation subsystem consists of four interconnected components:
+ * <ul>
+ *   <li><b>{@link Engine}</b>: The background thread orchestrator responsible for performing asynchronous
+ *       file operations (e.g. copying, moving). It reads source data from an adapter or input stream and
+ *       coordinates writing to the destination via {@code IReceiver} and {@link IDestination}.</li>
+ *   <li><b>{@link IReceiver}</b>: The destination target handler bound to a specific folder URI. It hides adapter-specific
+ *       file creation, directory creation, stream writing, and deletion mechanics behind a uniform interface.</li>
+ *   <li><b>{@link IDestination}</b>: An optional extension interface to {@code IReceiver} (checked via {@code instanceOf IDestination}).
+ *       It provides {@link IDestination#getItem(Uri)} to retrieve detailed metadata (size, modification date, attributes) of existing
+ *       destination items without breaking backward compatibility for legacy plugins.</li>
+ *   <li><b>{@link Manipulator}</b>: A direct manipulation interface implemented by specific adapters (e.g., FTP, SFTP, SMB)
+ *       to perform lightweight single-item actions (renaming or deleting an {@link CommanderAdapter.Item}) directly on the adapter
+ *       without creating background {@code Engine} threads or streaming file data.</li>
+ * </ul>
+ * </p>
+ *
+ * <h2>Sequence of Operations (Engine & IReceiver Workflow)</h2>
+ * <ol>
+ *   <li><b>Instantiation:</b> The {@link Engine} (or host transfer job) obtains an {@code IReceiver} bound to the target directory URI by calling
+ *       {@code targetAdapter.getReceiver(dest_dir_uri)}.</li>
+ *   <li><b>Directory Setup ({@code Engine.handleDirOnReceiver}):</b>
+ *       For sub-directories, {@code Engine} calls {@link #getItemURI(String, boolean)} to check if the directory exists.
+ *       If missing, it calls {@link #makeDirectory(String)} to create it and retrieve its URI for recursive traversal.</li>
+ *   <li><b>Conflict Resolution & Metadata Inspection ({@code Engine.handleItemOnReceiver}):</b>
+ *       Before writing a file, {@code Engine} calls {@link #getItemURI(String, boolean)}. If the file exists:
+ *       <ul>
+ *         <li>If {@code receiver instanceof IDestination}, {@code Engine} calls {@link IDestination#getItem(Uri)} to get the destination file's
+ *             size and modification timestamp.</li>
+ *         <li>{@code Engine} compares source and destination timestamps/sizes and prompts the user for conflict resolution
+ *             (e.g., Replace, Skip, Replace if Older).</li>
+ *         <li>If replacing, {@code Engine} calls {@link #delete(Uri)} to remove the existing file prior to writing.</li>
+ *       </ul>
+ *   </li>
+ *   <li><b>Stream Copying ({@code Engine.copyStreamToReceiver}):</b>
+ *       The {@code Engine} calls {@link #receive(String)} to obtain a writable {@link OutputStream}, streams byte chunks from the source,
+ *       updates UI progress/speed, and finally invokes {@link #closeStream(Closeable)}.</li>
+ *   <li><b>Finalization:</b>
+ *       If copying succeeds, {@code Engine} calls {@link #setDate(Uri, Date)} to set the original timestamp.
+ *       On cancellation or error, {@code Engine} calls {@link #delete(Uri)} to clean up partial files.
+ *       Upon completing all batch operations, {@link #done()} is called to release locks and finalize network/adapter handles.</li>
+ * </ol>
+ *
+ * <p><i>Note: Methods taking a {@link Uri} parameter assume the target item exists.</i></p>
  */
 public interface IReceiver {
         /**
@@ -61,7 +111,7 @@ public interface IReceiver {
         boolean setDate( Uri item_uri, Date timestamp );
 
         /**
-         * To be called before destroyng this receiver
+         * To be called before destroying this receiver
          * @return true on a success
          */
         boolean done();
