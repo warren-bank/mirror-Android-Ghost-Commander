@@ -56,12 +56,21 @@ jobs:
           restore-keys: |
             git-svn-
 
+      - name: Delete git-svn metadata cache (optional)
+        env:
+          DELETE_CACHE: "1"
+        run: |
+          if [ "$DELETE_CACHE" == "1" ];then
+            git config --remove-section svn-remote.svn 2>/dev/null || true
+            rm -rf .git/svn .git/refs/remotes/git-svn .git/refs/remotes/svn .git/logs/refs/remotes/git-svn .git/logs/refs/remotes/svn
+          fi
+
       - name: Initialize git-svn (if not cached)
         env:
           REMOTE_SVN_REPO_URL: ${{ vars.REMOTE_SVN_REPO_URL }}
           LOCAL_GIT_BRANCH: ${{ vars.LOCAL_GIT_BRANCH }}
         run: |
-          git svn init --stdlayout --no-metadata "$REMOTE_SVN_REPO_URL"
+          git svn init --no-metadata "$REMOTE_SVN_REPO_URL"
           git branch --all
           git update-ref refs/remotes/git-svn "refs/heads/${LOCAL_GIT_BRANCH}"
 
@@ -70,7 +79,7 @@ jobs:
           REMOTE_SVN_REPO_URL: ${{ vars.REMOTE_SVN_REPO_URL }}
           REMOTE_SVN_USERNAME: ${{ secrets.REMOTE_SVN_USERNAME }}
           REMOTE_SVN_PASSWORD: ${{ secrets.REMOTE_SVN_PASSWORD }}
-          GIT_TRACE: "1"
+          GIT_TRACE: "0"
         run: |
           if [ -n "$REMOTE_SVN_USERNAME" -a -n "$REMOTE_SVN_PASSWORD" ];then
             svn log -l 1 --username "$REMOTE_SVN_USERNAME" --password "$REMOTE_SVN_PASSWORD" "$REMOTE_SVN_REPO_URL"
