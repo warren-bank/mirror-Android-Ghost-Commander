@@ -51,27 +51,34 @@ jobs:
       - name: Cache git-svn metadata
         uses: actions/cache@v4
         with:
-          path: .git/svn
+          path: |
+            .git/svn
+            .git/refs/remotes/git-svn
           key: git-svn-${{ github.sha }}
           restore-keys: |
             git-svn-
 
-      - name: Delete git-svn metadata cache (optional)
+      - name: Reset local repo to fetch fresh copy
         env:
-          DELETE_CACHE: "1"
+          RESET: "1"
+          LOCAL_GIT_BRANCH: ${{ vars.LOCAL_GIT_BRANCH }}
         run: |
-          if [ "$DELETE_CACHE" == "1" ];then
-            rm -rf .git/svn .git/refs/remotes/git-svn .git/refs/remotes/svn .git/logs/refs/remotes/git-svn .git/logs/refs/remotes/svn
+          # useful when changing layout (--stdlayout) or metadata (--no-metadata) configurations
+          if [ "$RESET" == "1" ];then
+            # Remove all [svn-remote] sections from .git/config
             git config --local --name-only --get-regexp '^svn-remote\.' 2>/dev/null | sed 's/\.[^.]*$//' | sort -u | xargs -r -n 1 git config --local --remove-section
+            # Delete the .git/svn metadata directory
+            rm -rf .git/svn
+            # Delete any loose or packed SVN refs
             git for-each-ref --format='%(refname)' 'refs/remotes/*svn*' | xargs -r -n 1 git update-ref -d
-          fi
-
-      - name: Print git-svn script (optional, debugging)
-        env:
-          DEBUG: "0"
-        run: |
-          if [ "$DEBUG" == "1" ];then
-            cat /usr/lib/git-core/git-svn
+            # Switch to an empty, history-free branch
+            git checkout --orphan temp
+            # Delete your old local branch
+            git branch -D "$LOCAL_GIT_BRANCH"
+            # Clean out all files from the working directory and staging area
+            git rm -rf . 2>/dev/null || true
+            # Create new local branch with old name
+            git checkout --orphan "$LOCAL_GIT_BRANCH"
           fi
 
       - name: Initialize git-svn (if not cached)
@@ -79,9 +86,7 @@ jobs:
           REMOTE_SVN_REPO_URL: ${{ vars.REMOTE_SVN_REPO_URL }}
           LOCAL_GIT_BRANCH: ${{ vars.LOCAL_GIT_BRANCH }}
         run: |
-          git svn init --no-metadata "$REMOTE_SVN_REPO_URL"
-          git branch --all
-          git update-ref refs/remotes/git-svn "refs/heads/${LOCAL_GIT_BRANCH}"
+          git svn init "$REMOTE_SVN_REPO_URL"
 
       - name: Fetch new revisions from SVN
         env:
@@ -103,4 +108,4 @@ jobs:
         env:
           LOCAL_GIT_BRANCH: ${{ vars.LOCAL_GIT_BRANCH }}
         run: |
-          git push origin "$LOCAL_GIT_BRANCH"
+          git push -f origin "$LOCAL_GIT_BRANCH"
