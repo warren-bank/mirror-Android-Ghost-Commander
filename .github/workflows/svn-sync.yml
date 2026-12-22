@@ -65,6 +65,14 @@ jobs:
             rm -rf .git/svn .git/refs/remotes/git-svn .git/refs/remotes/svn .git/logs/refs/remotes/git-svn .git/logs/refs/remotes/svn
           fi
 
+      - name: Print git-svn script (optional, debugging)
+        env:
+          DEBUG: "0"
+        run: |
+          if [ "$DEBUG" == "1" ];then
+            cat /usr/lib/git-core/git-svn
+          fi
+
       - name: Initialize git-svn (if not cached)
         env:
           REMOTE_SVN_REPO_URL: ${{ vars.REMOTE_SVN_REPO_URL }}
