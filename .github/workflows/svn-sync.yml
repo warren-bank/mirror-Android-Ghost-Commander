@@ -61,8 +61,10 @@ jobs:
           DELETE_CACHE: "1"
         run: |
           if [ "$DELETE_CACHE" == "1" ];then
-            git config --remove-section svn-remote.svn 2>/dev/null || true
             rm -rf .git/svn .git/refs/remotes/git-svn .git/refs/remotes/svn .git/logs/refs/remotes/git-svn .git/logs/refs/remotes/svn
+            git config --remove-section svn-remote.svn 2>/dev/null || true
+            git show-ref | grep svn | awk '{print $2}' | xargs -r -n 1 git update-ref -d
+            git show-ref | grep svn
           fi
 
       - name: Print git-svn script (optional, debugging)
