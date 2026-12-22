@@ -60,7 +60,7 @@ jobs:
 
       - name: Reset local repo to fetch fresh copy
         env:
-          RESET: "1"
+          RESET: "0"
           LOCAL_GIT_BRANCH: ${{ vars.LOCAL_GIT_BRANCH }}
         run: |
           # useful when changing layout (--stdlayout) or metadata (--no-metadata) configurations
