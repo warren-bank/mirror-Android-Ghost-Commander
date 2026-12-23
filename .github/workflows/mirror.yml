@@ -1,0 +1,28 @@
+name: "Mirror SVN to GitHub"
+on:
+  push:
+    branches:
+      - git-svn-fetch
+  schedule:
+    - cron: '0 0 * * *' # Runs every day at 12:00 AM (00:00)
+  workflow_dispatch: # Allows manual triggers
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    name: mirror
+    steps:
+      - name: mirror
+        id: mirror
+        uses: warren-bank/github-action-git-svn-fetch@main
+        with:
+          # GIT_SVN_VERSION: ${{ vars.GIT_SVN_VERSION || '1:2.53.0-1ubuntu1.2' }} # optional (default: "1:2.53.0-1ubuntu1.2") // note: Better to allow the published action to update its default value, as needed. This input can be used to override the default, which could be useful should the published action fall behind on its maintenance.
+          LOCAL_GIT_BRANCH: ${{ vars.LOCAL_GIT_BRANCH || 'main' }}                # optional (default: "main")
+          REMOTE_SVN_REPO_URL: ${{ vars.REMOTE_SVN_REPO_URL }}                    # required
+          REMOTE_SVN_USERNAME: ${{ secrets.REMOTE_SVN_USERNAME }}                 # optional
+          REMOTE_SVN_PASSWORD: ${{ secrets.REMOTE_SVN_PASSWORD }}                 # optional
+          USE_STDLAYOUT: ${{ vars.USE_STDLAYOUT }}                                # optional
+          HARD_RESET: ${{ vars.HARD_RESET }}                                      # optional
